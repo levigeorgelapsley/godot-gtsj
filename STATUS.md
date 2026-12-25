@@ -1,7 +1,7 @@
 # Where things are
 
 ## Being worked on
-Nobody. **Nothing is built yet, and stage 1 hasn't been given the go-ahead:** ask the owner before you start it.
+The owner's Claude: stage 1, from step 1. Started 25 December 2026. The owner has given the go-ahead for stage 1.
 
 ## Stage 1, step by step
 Tick them off here. Each one is worth a commit, and each says how you know it's done.
