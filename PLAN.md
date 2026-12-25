@@ -90,7 +90,7 @@ If the first one fails, stop. The browser version is then the better place to sp
 ## Before stage 1
 
 1. Download Godot 4.8 (.NET version) from godotengine.org, and the .NET 10 SDK from Microsoft.
-2. Write the exporter: a page in the browser game's `tools/` that saves the map as data and the models as .glb.
+2. Write the exporter: a page in the browser game's `tools/` that saves the map as data and the models (done as our own packed files, not .glb: STATUS.md says why).
 3. Take the comparison pictures and timings from the browser game (`tools/_cost.js`).
 
 ## Read more

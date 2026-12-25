@@ -1,22 +1,58 @@
 # Where things are
 
 ## Being worked on
-The owner's Claude: stage 1, from step 1. Started 25 December 2026. The owner has given the go-ahead for stage 1.
+Nobody. Stage 1 is built and measured, and it's **waiting for the owner**: does the car feel the same with a controller, does it look as good, and do we go on to stage 2? Don't start stage 2 before they say so.
+
+## To run it
+Double-click `play.bat`. It wants Godot 4.8 (.NET) in `../godot-tools/godot/` and the .NET 10 SDK in `../godot-tools/dotnet/` (unzipped there, nothing installed). `env.sh` in that folder sets the same up for a Git Bash window: `export DOTNET_ROOT=(that dotnet folder)`, put it on PATH, `GODOT=(the _console.exe)`.
+
+Keys: W A S D, shift to run or boost, space for the handbrake, F in and out of a car, N day or night, F11 window, Esc lets the mouse go, Esc again quits. Controller: as the browser game, Y in and out, Back for day or night.
+
+Tests, after `dotnet build`:
+- `$GODOT --path . --headless -- --check`: the map's counts, and the car against the browser game's recorded drive
+- `$GODOT --path . --disable-vsync -- --play`: presses the keys itself: walks at a wall, gets in, drives, gets out
+- `$GODOT --path . --disable-vsync -- --shot=FILE.png --hour=23 [--auto --after=600] [--cam=x,y,z,tx,ty,tz,fov]`: a picture
+- `$GODOT --path . --disable-vsync --fullscreen -- --bench=300 [--cars=70 --people=87]`: the timing
+- The browser game's half (its `export-godot` branch): `SIZE=1920,1080 LONG=340 bash tools/test/t.sh dr "q=high" "return await W.DRIVE(W, 300, 13)"`
+
+**With the PC's screen asleep, Godot stops at the first frame unless it's given `--disable-vsync`** (an empty project does too). On battery, NVIDIA holds it to 30 frames a second: time it plugged in.
 
 ## Stage 1, step by step
-Tick them off here. Each one is worth a commit, and each says how you know it's done.
+- [ ] **1. Set up.** Opens and runs. **Not done: exporting a Windows .exe.** That needs Godot's export templates, a 1.2 GB download the owner hasn't been asked about yet.
+- [x] **2. Export the map.** 3958 roads and 10242 buildings, the same as the browser game.
+- [x] **3. Export the models.** Five cars, him, nine other people, everything standing within 600 m. Not as .glb: see below.
+- [x] **4. The street.** Compared by eye from the same spot, noon and eleven at night.
+- [x] **5. Him on foot.** Walks at 58 and runs at 122, as the browser game; no frame inside a wall in the `--play` test. **The controller has not been tried with a real one.**
+- [ ] **6. The car.** Same keys for ten seconds from a standstill, through several walls: **the polo ends 4 cm from the browser game's** (1.8 m at the worst moment on the way). **The van ends 2.3 m off**: it's exact for three seconds, then parts at a wall. Not run down; the likely cause is that the road's edge here is a grid and not the exact sum.
+- [x] **7. Life.** 30 people and 15 cars. With 70 cars they jam.
+- [x] **8. Day and night.** Lamps, lit windows with rooms behind them, headlights.
+- [x] **9. The test.** Below.
 
-- [ ] **1. Set up.** Godot 4.8 (.NET version) and the .NET 10 SDK, asking first. An empty C# project in this repo. *Done when it opens, runs, and exports a Windows .exe.*
-- [ ] **2. Export the map.** A page in the browser game's `tools/` that turns `maps/foyle.js` into a data file here: roads, buildings, water, land, hills. The comments in that file say what each list holds. *Done when a script here reads it and the number of buildings and roads matches.*
-- [ ] **3. Export the models.** From the running browser game to .glb: one car, Dezzie, six other people, and the houses near Carrigans post office. *Done when they stand in an empty scene at the right size and colour.*
-- [ ] **4. The street.** Ground, road, houses and hills for 400 m round the post office. *Done when a picture from the same spot as the browser game's matches it.*
-- [ ] **5. Him on foot.** Walk, run, look about, keyboard and controller, not through walls.
-- [ ] **6. The car.** `updateCar` from the browser game's `index.html`, in C#. *Done when both versions, given the same keys for ten seconds from a standstill, end up within a metre of each other.*
-- [ ] **7. Life.** 30 people walking and 15 cars following the road.
-- [ ] **8. Day and night**, with the street lamps lit.
-- [ ] **9. The test in PLAN.md**, with the numbers written here. Then stop, and ask the owner.
+## The test
+GTX 1650 laptop, plugged in, 25 December 2026. Five-minute drive about Carrigans at noon, first minute left out (browser 5.8 km, Godot 5.7 km).
 
-Steps 2 and 3 can be done at the same time by two people. So can 5 and 6, once 4 is in.
+| | Browser game, High | Godot | Wanted |
+|---|---|---|---|
+| Processor, a frame | 10.6 ms | **1.7 ms** | half or less |
+| The same with the browser game's crowd (70 cars, 87 people), 45 s | 10.6 ms | 3.6 ms | |
+| Processor as Windows counts it, all threads, a frame | about 23.5 ms | 4.0 ms | |
+| Graphics card, a frame | 7.6 ms (had dropped to 1609x838) | 2.5 ms, at 1920x1080 | |
+| Longest frame | 398 ms, two over 50 | 39 ms, none over 50 | none over 50 |
+| Memory | 2.0 GB | 1.1 GB | under 2 GB |
+| Car feels the same with a controller | | | **the owner says** |
+| Looks at least as good | | | **the owner says** |
+
+Not quite like for like: the browser game was also running its shops, jobs, guards, animals and sound, and loading the valley as it drove, and it ran in a hidden window. The Godot street has none of those and is all loaded at the start. So expect the gap to narrow as things are added.
+
+## How it's made
+- `data/*.gz` come from the browser game's `tools/export/` (branch `export-godot`, `bash tools/export/export.sh`, about two minutes). Our own packed format, read by `src/Pack.cs`, and not .glb as first planned: .glb can't say which layer of ground lies on which, or which windows are lit.
+- The world is in the browser game's units under one node scaled to metres, so numbers can be copied over as they are.
+- `src/World.cs` builds the street, `Feel.cs` is ground, road edge and walls, `CarSim.cs` is `updateCar`, `Traffic.cs` how traffic drives, `People.cs` the walkers (the graphics card moves their bones), `Main.cs` the loop, cameras and keys, `Watch.cs` says where it's stuck if a frame takes over two seconds.
+- `shaders/` are the browser game's own, turned into Godot's.
+
+## Missing, on purpose, or known
+- No sound, no map on the screen, no weather, no far hills: past 600 m there's only haze. Traffic can drive out past the end of it.
+- The parish past the street, and loading it as he goes, is stage 2.
 
 ## Done
-- 25 December 2026: the plan. The browser game's timings to beat are in it.
+- 25 December 2026: the plan, then stage 1.
