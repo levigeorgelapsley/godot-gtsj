@@ -1,7 +1,7 @@
 # Where things are
 
 ## Being worked on
-Nobody. Stage 1 is built and measured, and it's **waiting for the owner**: does the car feel the same with a controller, does it look as good now (they said no the first time: see "How it looks"), and do we go on to stage 2? Don't start stage 2 before they say so.
+Levi's Claude, from 25 December 2026: **stage 2, the whole valley streamed in**, on the branch `stage2`. The owner has said stage 1 is good enough and to carry on.
 
 ## To run it
 Double-click `play.bat`. It wants Godot 4.8 (.NET) in `../godot-tools/godot/` and the .NET 10 SDK in `../godot-tools/dotnet/` (unzipped there, nothing installed). `env.sh` in that folder sets the same up for a Git Bash window: `export DOTNET_ROOT=(that dotnet folder)`, put it on PATH, `GODOT=(the _console.exe)`.
