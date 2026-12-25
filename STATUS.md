@@ -29,15 +29,15 @@ Tests, after `dotnet build`:
 - [x] **9. The test.** Below.
 
 ## The test
-GTX 1650 laptop, plugged in, 25 December 2026. Five-minute drive about Carrigans at noon, first minute left out (browser 5.8 km, Godot 5.7 km).
+GTX 1650 laptop, plugged in, 25 December 2026. Five-minute drive about Carrigans at noon, first minute left out (browser 5.8 km, Godot 6.2 km, on High, timed again after the looks were put right).
 
 | | Browser game, High | Godot | Wanted |
 |---|---|---|---|
-| Processor, a frame | 10.6 ms | **1.7 ms** | half or less |
-| The same with the browser game's crowd (70 cars, 87 people), 45 s | 10.6 ms | 3.6 ms | |
-| Processor as Windows counts it, all threads, a frame | about 23.5 ms | 4.0 ms | |
-| Graphics card, a frame | 7.6 ms (had dropped to 1609x838) | 2.5 ms, at 1920x1080 | |
-| Longest frame | 398 ms, two over 50 | 39 ms, none over 50 | none over 50 |
+| Processor, a frame | 10.6 ms | **2.1 ms** | half or less |
+| The same with the browser game's crowd (70 cars, 87 people), 45 s | 10.6 ms | 3.6 ms (before the new looks) | |
+| Processor as Windows counts it, all threads, a frame | about 23.5 ms | 4.0 ms (before the new looks) | |
+| Graphics card, a frame | 7.6 ms (had dropped to 1609x838) | 5.0 ms, at 1920x1080 | |
+| Longest frame | 398 ms, two over 50 | 38 ms, none over 50 | none over 50 |
 | Memory | 2.0 GB | 1.1 GB | under 2 GB |
 | Car feels the same with a controller | | | **the owner says** |
 | Looks at least as good | | | **the owner says** |
@@ -71,4 +71,4 @@ Still different from the browser game: the white lines are not worn, the low wal
 - The parish past the street, and loading it as he goes, is stage 2.
 
 ## Done
-- 25 December 2026: the plan, then stage 1.
+- 25 December 2026: the plan, then stage 1, then the looks and the settings.
