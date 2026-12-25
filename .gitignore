@@ -1,5 +1,4 @@
 .godot/
-*.import.tmp
 bin/
 obj/
 build/
