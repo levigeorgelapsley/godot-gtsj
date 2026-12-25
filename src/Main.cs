@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Text.Json;
 
 /// The test street. Keys as in the browser game (W A S D, shift, space, F in and out of a car), N for night, and a controller.
-/// After "--" on the command line: --check (what the map holds, and the ten-second drive), --shot=file --cam=x,y,z,tx,ty,tz,fov --hour=23 (a picture), --bench=300 (drives itself that many seconds, and says how long the frames took)
+/// After "--" on the command line: --play (presses the keys itself: into a wall, into the car, off down the road, out again), --check (what the map holds, and the ten-second drive), --shot=file --cam=x,y,z,tx,ty,tz,fov --hour=23 (a picture), --bench=300 (drives itself that many seconds, and says how long the frames took)
 public partial class Main : Node3D
 {
     const float U = World.U; readonly World world = new(); Feel feel; Node3D root; Camera3D cam; DirectionalLight3D sun; Godot.Environment env; Traffic traffic; Dictionary<string, CarKind> kinds; People people; Label hud; readonly List<Car> cars = new(); readonly List<CarSim> sims = new(); readonly List<Traffic.Driver> drivers = new(); readonly List<(double x, double y)> bodies = new();
@@ -19,7 +19,7 @@ public partial class Main : Node3D
         sun = new DirectionalLight3D { ShadowEnabled = true, DirectionalShadowMode = DirectionalLight3D.ShadowMode.Parallel2Splits, DirectionalShadowMaxDistance = 150, DirectionalShadowSplit1 = 0.2f, ShadowBias = 0.05f, ShadowNormalBias = 1.2f, LightAngularDistance = 0 }; AddChild(sun); cam = new Camera3D { Near = 0.25f, Far = 900, Current = true }; AddChild(cam);
         traffic = new Traffic(); kinds = CarKind.Load(world); people = new People(world); px = feel.At[0]; py = feel.At[1]; yaw = pface = feel.At[2]; me = people.Make(root, 0, 0.1); Fill(); if (args.TryGetValue("hour", out var hh)) hour = double.Parse(hh, System.Globalization.CultureInfo.InvariantCulture);
         hud = new Label { Position = new Vector2(24, 18), Text = "" }; hud.AddThemeFontSizeOverride("font_size", 22); hud.AddThemeColorOverride("font_outline_color", Colors.Black); hud.AddThemeConstantOverride("outline_size", 6); AddChild(hud); SetNight(true); GD.Print($"built in {clock.ElapsedMilliseconds} ms: {world.Tris} triangles, {world.Draws} things to draw, {world.Lamps.Count} lamps, {folk.Count} people, {drivers.Count} cars in the traffic"); clean = 0;
-        if (args.ContainsKey("shot")) { shotAt = 40; hud.Visible = false; } else if (args.ContainsKey("bench")) { auto = true; bench = new Bench(double.Parse(args["bench"])); DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled); RenderingServer.ViewportSetMeasureRenderTime(GetViewport().GetViewportRid(), true); GetIn(mine); traffic.Put(autoD = new Traffic.Driver { C = mine, V0 = 330 }, Near(px, py)); } else Input.MouseMode = Input.MouseModeEnum.Captured;
+        if (args.ContainsKey("shot")) { shotAt =  int.Parse(args.GetValueOrDefault("after", "40")); if (args.ContainsKey("auto")) { auto = true; GetIn(mine); traffic.Put(autoD = new Traffic.Driver { C = mine, V0 = 420 }, Near(px, py)); } hud.Visible = false; } else if (args.ContainsKey("bench")) { auto = true; bench = new Bench(double.Parse(args["bench"])); DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled); RenderingServer.ViewportSetMeasureRenderTime(GetViewport().GetViewportRid(), true); GetIn(mine); traffic.Put(autoD = new Traffic.Driver { C = mine, V0 = 330 }, Near(px, py)); } else Input.MouseMode = Input.MouseModeEnum.Captured;
     }
     int Near(double x, double y, int maxCode = 0) { int b = 0; double bd = 1e18; for (int i = 0; i < traffic.ND.Count; i++) { var n = traffic.ND[i]; double d = (n.X - x) * (n.X - x) + (n.Y - y) * (n.Y - y); if (n.Code <= maxCode && d < bd) { bd = d; b = i; } } return b; }
     void Add(Car c) { cars.Add(c); sims.Add(c.Sim); }
@@ -108,22 +108,33 @@ public partial class Main : Node3D
     readonly List<SpotLight3D> beams = new(); readonly List<Car> near = new();
     void Beams()
     {
-        if (beams.Count == 0) for (int i = 0; i < 5; i++) { var s = new SpotLight3D { LightColor = new Color(1, 0.95f, 0.84f), SpotRange = 55, SpotAngle = 34, SpotAngleAttenuation = 1.6f, SpotAttenuation = 0.9f, Visible = false }; AddChild(s); beams.Add(s); }
+        if (beams.Count == 0) for (int i = 0; i < 5; i++) { var s = new SpotLight3D { LightColor = new Color(1, 0.95f, 0.84f), SpotRange = 55, SpotAngle = 34, SpotAngleAttenuation = 1.6f, SpotAttenuation = 0.3f, Visible = false }; AddChild(s); beams.Add(s); }
         bool on = night > 0.4f; if (!on) { if (beams[0].Visible) foreach (var b in beams) b.Visible = false; return; } var e = cam.GlobalPosition * U; near.Clear(); near.AddRange(cars); near.RemoveAll(c => c == mine && car != mine); near.Sort((a, b) => D(a).CompareTo(D(b))); double D(Car c) => c == car ? -1 : (c.Sim.X - e.X) * (c.Sim.X - e.X) + (c.Sim.Y - e.Z) * (c.Sim.Y - e.Z);
-        for (int i = 0; i < beams.Count; i++) { bool y = i < near.Count; beams[i].Visible = y; if (!y) continue; var g = near[i].Root.GlobalTransform; var f = g.Basis.X.Normalized(); var at = g.Origin + f * (near[i].Kind.Len * 0.5f / U) + Vector3.Up * (13 / U); beams[i].LookAtFromPosition(at, at + f - Vector3.Up * 0.11f); beams[i].LightEnergy = 9; }
+        for (int i = 0; i < beams.Count; i++) { bool y = i < near.Count; beams[i].Visible = y; if (!y) continue; var g = near[i].Root.GlobalTransform; var f = g.Basis.X.Normalized(); var at = g.Origin + f * (near[i].Kind.Len * 0.5f / U) + Vector3.Up * (13 / U); beams[i].LookAtFromPosition(at, at + f - Vector3.Up * 0.13f); beams[i].LightEnergy = 40; }
     }
 
     Traffic.Driver autoD; Bench bench;
+    // steps 5 and 6 of STATUS.md with real key presses: [second, key, down or up]
+    int playAt; double playT, deep, far; static readonly (double t, Key k, bool down)[] Play = { (0.5, Key.W, true), (2.5, Key.Shift, true), (5, Key.W, false), (5, Key.Shift, false), (5.2, Key.A, true), (8, Key.A, false), (9, Key.F, true), (9.1, Key.F, false), (9.5, Key.W, true), (13, Key.W, false), (13, Key.S, true), (15.5, Key.S, false), (17, Key.F, true), (17.1, Key.F, false), (18, Key.D, true), (20, Key.D, false), (21, Key.Escape, false) };
+    void PlayOn(double dt)
+    {
+        playT += dt; if (playAt == 0 && playT < 0.1) { px = feel.At[0]; py = feel.At[1]; GD.Print($"stood at {px:0},{py:0}"); } if (car == null) { if (feel.Inside(px, py, 0)) deep++; far = Math.Max(far, Math.Sqrt(pvx * pvx + pvy * pvy)); }
+        while (playAt < Play.Length && playT > Play[playAt].t) { var q = Play[playAt++]; if (q.k == Key.F && q.down && car == null) { px = mine.Sim.X + Math.Sin(mine.Sim.Angle) * 40; py = mine.Sim.Y - Math.Cos(mine.Sim.Angle) * 40; } Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = q.k, Keycode = q.k, Pressed = q.down }); GD.Print($"{playT:0.0}s {(car == null ? "on foot" : "driving")} at {(car == null ? px : car.Sim.X):0},{(car == null ? py : car.Sim.Y):0} going {(car == null ? Math.Sqrt(pvx * pvx + pvy * pvy) : car.Sim.Speed):0}, then {q.k} {(q.down ? "down" : "up")}"); }
+        if (playAt == Play.Length) { GD.Print($"fastest on foot {far:0} (the browser game: walk 58, run 122); frames spent inside a wall: {deep}"); GetTree().Quit(); }
+    }
+
     public override void _Process(double raw)
     {
-        long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); double dt = Math.Min(0.033, raw); t += dt; if (args.ContainsKey("check")) return; hour += dt / 60; if (hour >= 24) hour -= 24; SetNight();
-        bodies.Clear(); foreach (var w in folk) bodies.Add((w.X, w.Y)); if (car == null) bodies.Add((px, py)); foreach (var c in cars) { if (c == car) continue; var d = drivers.Find(q => q.C == c); c.Sim.Step(d == null ? default : traffic.Drive(d, dt, sims, bodies), dt); if (d != null && d.Jam > 14) { d.Way.Reverse(0, 2); d.Jam = 0; d.Back = 1; } }
-        if (car != null) car.Sim.Step(auto ? traffic.Drive(autoD, dt, sims, bodies) : Hands(), dt); for (int i = 0; i < sims.Count; i++) for (int j = i + 1; j < sims.Count; j++) CarSim.Collide(sims[i], sims[j]); foreach (var c in cars) { c.Parked = c != car && c == mine; c.Show(dt, night); } Folk(dt);
-        Beams();
+        Watch.Beat(); Watch.At = "start of the frame";
+        long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); double dt = Math.Min(0.033, raw); t += dt; if (args.ContainsKey("play")) PlayOn(dt); if (args.ContainsKey("check")) return; hour += dt / 60; if (hour >= 24) hour -= 24; SetNight();
+        Watch.At = "traffic"; bodies.Clear(); foreach (var w in folk) bodies.Add((w.X, w.Y)); if (car == null) bodies.Add((px, py)); foreach (var c in cars) { if (c == car) continue; var d = drivers.Find(q => q.C == c); c.Sim.Step(d == null ? default : traffic.Drive(d, dt, sims, bodies), dt); if (d != null && d.Jam > 14) { d.Way.Reverse(0, 2); d.Jam = 0; d.Back = 1; } }
+        Watch.At = "his car"; if (car != null) car.Sim.Step(auto ? traffic.Drive(autoD, dt, sims, bodies) : Hands(), dt); Watch.At = "cars hitting cars"; for (int i = 0; i < sims.Count; i++) for (int j = i + 1; j < sims.Count; j++) CarSim.Collide(sims[i], sims[j]); Watch.At = "showing the cars"; foreach (var c in cars) { c.Parked = c != car && c == mine; c.Show(dt, night); } Watch.At = "people"; Folk(dt);
+        Watch.At = "headlights"; Beams(); Watch.At = "him and the camera";
+
         if (args.TryGetValue("cam", out var cs)) { var f = Array.ConvertAll(cs.Split(','), v => float.Parse(v, System.Globalization.CultureInfo.InvariantCulture)); me.Show(px, py, feel.Ground(px, py), pface, 0, dt); cam.Position = new Vector3(f[0], f[1], f[2]) / U; cam.LookAt(new Vector3(f[3], f[4], f[5]) / U); cam.Fov = f[6]; } else if (car != null) Chase(dt); else { OnFoot(dt); Behind(dt); }
-        RenderingServer.GlobalShaderParameterSet("g_time", (float)t); RenderingServer.GlobalShaderParameterSet("g_eye", cam.GlobalPosition * U);
+        Watch.At = "after"; RenderingServer.GlobalShaderParameterSet("g_time", (float)t); RenderingServer.GlobalShaderParameterSet("g_eye", cam.GlobalPosition * U);
         if (hud.Visible) hud.Text = car != null ? $"{Math.Abs(car.Sim.Speed) * 0.19:0} km/h     F or Y: get out     N: day / night" : "F or Y: get in a car     Shift: run     N: day / night";
-        if (shotAt > 0 && --shotAt == 0) { GetViewport().GetTexture().GetImage().SavePng(args["shot"]); GetTree().Quit(); } double ms = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency; if (bench != null && bench.Frame(raw, ms, this)) GetTree().Quit();
+        if (shotAt > 0 && --shotAt == 0) { GetViewport().GetTexture().GetImage().SavePng(args["shot"]); GetTree().Quit(); } double ms = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency; if (bench != null && bench.Frame(raw, ms, this)) GetTree().Quit(); Watch.At = "drawing (not our code)";
     }
 
     // ---- steps 2 and 6 of STATUS.md
