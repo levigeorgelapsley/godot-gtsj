@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode specular_disabled, ambient_light_disabled, cull_disabled, shadows_disabled, skip_vertex_transform;
+#define OWN_LIGHT
 #include "light.gdshaderinc"
 uniform sampler2D map : source_color, filter_linear_mipmap_anisotropic, repeat_enable; uniform float shade = 1.275; varying float fade; uniform float cell = 0.0625; varying vec3 tc;
 varying vec4 vcol;
@@ -10,7 +11,7 @@ void vertex() {
 }
 void fragment() {
 	if (fade > dither(FRAGCOORD.xy)) discard; vec4 m = texture(map, UV, -0.4); if (m.a < 0.5) discard; ALBEDO = m.rgb * vcol.rgb * tc * shade;
-	EMISSION += ALBEDO * from_sky(NORMAL, INV_VIEW_MATRIX);
-	FOG = mist(VERTEX);
+	LIT
+	
 }
-void light() { float n = clamp(dot(NORMAL, LIGHT) * 0.74 + 0.26, 0.0, 1.0); DIFFUSE_LIGHT += n * ATTENUATION * LIGHT_COLOR / PI; if (LIGHT_IS_DIRECTIONAL) { float th = clamp(dot(-VIEW, LIGHT), 0.0, 1.0); th *= th; DIFFUSE_LIGHT += LIGHT_COLOR / PI * ATTENUATION * vec3(1.25, 1.2, 0.45) * th * th * 0.34; } }
+void light() { float n = clamp(dot(NORMAL, LIGHT) * 0.74 + 0.26, 0.0, 1.0); float sk = LIGHT_IS_DIRECTIONAL ? v_sun : 1.0; DIFFUSE_LIGHT += sk * n * ATTENUATION * LIGHT_COLOR / PI; if (LIGHT_IS_DIRECTIONAL) { float th = clamp(dot(-VIEW, LIGHT), 0.0, 1.0); th *= th; DIFFUSE_LIGHT += sk * LIGHT_COLOR / PI * ATTENUATION * vec3(1.25, 1.2, 0.45) * th * th * 0.34; } }

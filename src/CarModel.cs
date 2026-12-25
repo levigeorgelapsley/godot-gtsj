@@ -10,7 +10,7 @@ public class CarKind
     public static Dictionary<string, CarKind> Load(World w)
     {
         var p = Pack.Open("cars.gz"); var all = new Dictionary<string, CarKind>(); var mats = new List<Material>();
-        foreach (var m in p.J.GetProperty("mats").EnumerateArray()) { var s = new ShaderMaterial { Shader = w.Sh("car") }; s.SetShaderParameter("map", p.Tex(Pack.I(m, "map"))); foreach (var (k, u) in new[] { ("from", "from_c"), ("to", "to_c") }) if (Pack.Has(m, k)) { var f = Pack.Fs(m.GetProperty(k)); s.SetShaderParameter(u, new Vector3(f[0], f[1], f[2])); } mats.Add(s); }
+        foreach (var m in p.J.GetProperty("mats").EnumerateArray()) { var s = new ShaderMaterial { Shader = w.Sh("car") }; var glass = new ShaderMaterial { Shader = w.Glass(), RenderPriority = 2 }; glass.SetShaderParameter("map", p.Tex(Pack.I(m, "map"))); s.NextPass = glass; s.SetShaderParameter("map", p.Tex(Pack.I(m, "map"))); foreach (var (k, u) in new[] { ("from", "from_c"), ("to", "to_c") }) if (Pack.Has(m, k)) { var f = Pack.Fs(m.GetProperty(k)); s.SetShaderParameter(u, new Vector3(f[0], f[1], f[2])); } mats.Add(s); }
         foreach (var c in p.J.GetProperty("cars").EnumerateArray())
         {
             double D(string k) => c.GetProperty(k).GetDouble(); var q = new CarKind { Name = Pack.S(c, "kind"), Len = Pack.F(c, "len"), Wid = Pack.F(c, "wid"), R = D("r"), MaxSpeed = D("maxSpeed"), Accel = D("accel"), Turn = D("turn"), Mass = D("mass"), Off = D("off"), Hold = D("hold") }; all[q.Name] = q;

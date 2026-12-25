@@ -43,5 +43,5 @@ vec2 fLab(ivec2 i) { return texelFetch(uFLab, clamp(i, ivec2(0), ivec2(uFSize) -
 	VERTEX = lifted((MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, lift); NORMAL = normalize((MODELVIEW_MATRIX * vec4(NORMAL, 0.0)).xyz); }
 void fragment() {
 	vec2 push; float px = max(length(dFdx(wp)), length(dFdy(wp))); ALBEDO = fields(wp, px, push); NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(push.x, 0.0, push.y, 0.0)).xyz);
-	EMISSION = ALBEDO * from_sky(NORMAL, INV_VIEW_MATRIX); FOG = mist(VERTEX);
+	EMISSION = vec3(0.0); LIT
 }

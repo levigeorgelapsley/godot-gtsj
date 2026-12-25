@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://cvyholynoiftm"
+path="res://.godot/imported/look_half.glsl-4edf90d1a854679c93ed579491f713b5.res"
+
+[deps]
+
+source_file="res://shaders/look_half.glsl"
+dest_files=["res://.godot/imported/look_half.glsl-4edf90d1a854679c93ed579491f713b5.res"]
+
+[params]
+

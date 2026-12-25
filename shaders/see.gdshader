@@ -1,14 +1,14 @@
 shader_type spatial;
 render_mode diffuse_lambert, specular_disabled, ambient_light_disabled, skip_vertex_transform, cull_disabled, blend_mix, depth_draw_never, shadows_disabled;
 #include "light.gdshaderinc"
-uniform vec4 col = vec4(1.0); uniform sampler2D map : source_color, filter_linear_mipmap, repeat_enable; uniform bool vc = false; uniform bool has_map = false; uniform float lift = 0.0; uniform bool lone = false;
+uniform vec4 col = vec4(1.0); uniform sampler2D map : source_color, filter_linear_mipmap, repeat_enable; uniform bool vc = false; uniform bool has_map = false; uniform float lift = 0.0; uniform bool lone = false; uniform bool va = false;
 varying vec4 vcol;
 void vertex() {
 	vcol = CUSTOM0;
 	VERTEX = lifted((MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, lift); NORMAL = normalize((MODELVIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
 void fragment() {
-	vec4 c = col; if (vc) c.rgb *= vcol.rgb; if (has_map) c *= texture(map, UV); ALBEDO = c.rgb; ALPHA = c.a; if (lone) { EMISSION = c.rgb; ALBEDO = vec3(0.0); }
-	EMISSION += ALBEDO * from_sky(NORMAL, INV_VIEW_MATRIX);
-	FOG = mist(VERTEX);
+	vec4 c = col; if (vc) c.rgb *= vcol.rgb; if (va) c.a *= vcol.a; if (has_map) c *= texture(map, UV); ALBEDO = c.rgb; ALPHA = c.a; if (lone) { EMISSION = c.rgb; ALBEDO = vec3(0.0); }
+	LIT
+	
 }

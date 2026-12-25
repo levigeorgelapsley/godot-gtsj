@@ -10,6 +10,6 @@ void vertex() {
 }
 void fragment() {
 	vec4 m = texture(map, UV); if (m.a < 0.42) discard; ALBEDO = m.rgb * tc; NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
-	EMISSION += ALBEDO * from_sky(NORMAL, INV_VIEW_MATRIX);
-	FOG = mist(VERTEX);
+	LIT
+	
 }

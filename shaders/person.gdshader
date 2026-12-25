@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode ambient_light_disabled, cull_disabled, skip_vertex_transform;
+#define OWN_LIGHT
 #include "light.gdshaderinc"
 // real/people.js of the browser game. The walk, the run and the stand are rows of a picture, 34 bones to a row, so moving somebody costs the processor nothing.
 // COLOR: how much of each bone; CUSTOM0: colour and the dark of corners; CUSTOM1: cloth uv; CUSTOM2: which cloth, what sort of thing it is, how rough, a fourth; CUSTOM3: which bones
@@ -27,10 +28,10 @@ void fragment() {
 	else { vec2 e = vec2(vdet.x * 1.3 - vp0.x, vdet.y - vp0.y); float r = length(e) / 0.47; base = mix(vec3(0.62, 0.57, 0.53), vec3(0.62, 0.36, 0.32), smoothstep(0.55, 1.0, abs(vdet.x)) * 0.6); vec3 ir = vp1.rgb * (0.75 + 1.1 * smoothstep(0.3, 0.85, r)); ir = mix(vec3(0.004), ir, smoothstep(0.36, 0.44, r)); ir *= 1.0 - 0.75 * smoothstep(0.8, 1.0, r); base = mix(ir, base, smoothstep(0.94, 1.06, r)); base *= 1.0 - 0.6 * smoothstep(0.05, 0.62, vdet.y); base += vec3(1.1) * (1.0 - smoothstep(0.05, 0.11, length(e - vec2(0.17, 0.2)))); }
 	vec2 bp = (ct.rg * 2.0 - 1.0) * BUMPS[lay] * (kind == 4 || kind == 1 ? 0.55 : 1.0) + fold * 2.0; vec3 n = tipped(NORMAL, VERTEX, vdet, bp); if (kind == 4) n = tipped(n, VERTEX, vdet, age * 0.75); NORMAL = n;
 	float ao = vcol.a, nv = clamp(dot(n, normalize(-VERTEX)), 0.0, 1.0), rim = pow(1.0 - nv, 3.0); ALBEDO = base; k_ao = ao; k_rough = clamp(vmt.z * gl + (kind == 0 ? 0.0 : (0.5 - ct.b) * 0.2), 0.06, 1.0); k_shine = kind == 0 ? 0.0 : 1.0; ROUGHNESS = k_rough; SPECULAR = 0.0;
-	vec3 ind = from_sky(n, INV_VIEW_MATRIX) * ao * 1.12; if (k_skin > 0.5) ind *= vec3(1.06, 0.98, 0.95); EMISSION = base * ind * (1.0 + rim * clothk * 0.35 * ao); FOG = mist(VERTEX);
+	vec4 q_ = light_at(n, VERTEX, INV_VIEW_MATRIX); v_sun = q_.w; vec3 ind = q_.rgb * ao * 1.12; if (k_skin > 0.5) ind *= vec3(1.06, 0.98, 0.95); EMISSION = base * ind * (1.0 + rim * clothk * 0.35 * ao);
 }
 void light() {
-	float nl = dot(NORMAL, LIGHT); vec3 sl = LIGHT_COLOR / PI; DIFFUSE_LIGHT += clamp(nl, 0.0, 1.0) * ATTENUATION * sl * (0.45 + 0.55 * k_ao); vec3 h = normalize(VIEW + LIGHT);
+	float nl = dot(NORMAL, LIGHT); vec3 sl = LIGHT_COLOR / PI * (LIGHT_IS_DIRECTIONAL ? v_sun : 1.0); DIFFUSE_LIGHT += clamp(nl, 0.0, 1.0) * ATTENUATION * sl * (0.45 + 0.55 * k_ao); vec3 h = normalize(VIEW + LIGHT);
 	if (k_skin > 0.5) DIFFUSE_LIGHT += sl * smoothstep(-0.35, 0.1, nl) * (1.0 - smoothstep(0.05, 0.45, nl)) * vec3(0.22, 0.075, 0.045) * k_ao * ATTENUATION;
 	if (k_hair > 0.5) SPECULAR_LIGHT += (ALBEDO * 1.6 + 0.02) * sl * pow(clamp(dot(NORMAL, h), 0.0, 1.0), 26.0) * 0.8 * k_ao * step(0.0, nl) * ATTENUATION;
 	else { float a = k_rough * k_rough, a2 = a * a, nh = clamp(dot(NORMAL, h), 0.0, 1.0), d = nh * nh * (a2 - 1.0) + 1.0; SPECULAR_LIGHT += sl * 0.04 * a2 / (d * d) * 0.25 * clamp(nl, 0.0, 1.0) * k_ao * ATTENUATION; }

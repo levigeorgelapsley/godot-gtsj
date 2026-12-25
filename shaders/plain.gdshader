@@ -12,6 +12,6 @@ void fragment() {
 	ALBEDO = c.rgb; EMISSION = glow * c.rgb;
 	if (lone) { EMISSION = c.rgb; ALBEDO = vec3(0.0); }
 	
-	EMISSION += ALBEDO * from_sky(NORMAL, INV_VIEW_MATRIX);
-	FOG = mist(VERTEX);
+	LIT
+	
 }

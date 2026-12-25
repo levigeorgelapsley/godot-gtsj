@@ -12,6 +12,6 @@ void fragment() {
 	vec3 c = col.rgb * vcol.rgb * texture(map, UV).rgb; vec2 h = normalize(dn.xz + 1e-4); float s = dot(dp.xz, vec2(-h.y, h.x));
 	float bl = texture(dz, vec2(s, dp.y) / 240.0).r, st = texture(dz, vec2(s / 80.0, dp.y / 900.0)).g; c *= 1.0 - 0.34 * smoothstep(0.55, 0.8, st); c = mix(c, c * vec3(0.7, 0.78, 0.55), smoothstep(0.52, 0.72, bl) * 0.6);
 	ALBEDO = c;
-	EMISSION += ALBEDO * from_sky(NORMAL, INV_VIEW_MATRIX);
-	FOG = mist(VERTEX);
+	LIT
+	
 }

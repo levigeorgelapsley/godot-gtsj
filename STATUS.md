@@ -1,17 +1,17 @@
 # Where things are
 
 ## Being worked on
-Nobody. Stage 1 is built and measured, and it's **waiting for the owner**: does the car feel the same with a controller, does it look as good, and do we go on to stage 2? Don't start stage 2 before they say so.
+Nobody. Stage 1 is built and measured, and it's **waiting for the owner**: does the car feel the same with a controller, does it look as good now (they said no the first time: see "How it looks"), and do we go on to stage 2? Don't start stage 2 before they say so.
 
 ## To run it
 Double-click `play.bat`. It wants Godot 4.8 (.NET) in `../godot-tools/godot/` and the .NET 10 SDK in `../godot-tools/dotnet/` (unzipped there, nothing installed). `env.sh` in that folder sets the same up for a Git Bash window: `export DOTNET_ROOT=(that dotnet folder)`, put it on PATH, `GODOT=(the _console.exe)`.
 
-Keys: W A S D, shift to run or boost, space for the handbrake, F in and out of a car, N day or night, F11 window, Esc lets the mouse go, Esc again quits. Controller: as the browser game, Y in and out, Back for day or night.
+Keys: W A S D, shift to run or boost, space for the handbrake, F in and out of a car, N day or night, G graphics (low, medium, high, ultra), F11 window, Esc lets the mouse go, Esc again quits. Controller: as the browser game, Y in and out, Back for day or night.
 
 Tests, after `dotnet build`:
 - `$GODOT --path . --headless -- --check`: the map's counts, and the car against the browser game's recorded drive
 - `$GODOT --path . --disable-vsync -- --play`: presses the keys itself: walks at a wall, gets in, drives, gets out
-- `$GODOT --path . --disable-vsync -- --shot=FILE.png --hour=23 [--auto --after=600] [--cam=x,y,z,tx,ty,tz,fov]`: a picture
+- `$GODOT --path . --disable-vsync -- --shot=FILE.png --hour=23 [--auto --after=600] [--cam=x,y,z,tx,ty,tz,fov]`: a picture. Also `--q=low|medium|high|ultra`, `--at=x,y,face` (where he stands), `--empty` (his parked car out of the way)
 - `$GODOT --path . --disable-vsync --fullscreen -- --bench=300 [--cars=70 --people=87]`: the timing
 - The browser game's half (its `export-godot` branch): `SIZE=1920,1080 LONG=340 bash tools/test/t.sh dr "q=high" "return await W.DRIVE(W, 300, 13)"`
 
@@ -44,6 +44,22 @@ GTX 1650 laptop, plugged in, 25 December 2026. Five-minute drive about Carrigans
 
 Not quite like for like: the browser game was also running its shops, jobs, guards, animals and sound, and loading the valley as it drove, and it ran in a hidden window. The Godot street has none of those and is all loaded at the start. So expect the gap to narrow as things are added.
 
+## How it looks
+The owner said the first go did not look as good, and it did not. Put right on 25 December 2026 by standing both games at the same five spots:
+- The browser game finishes its picture in ways that had not come across: contrast and colour, a tint for the hour, haze and low mist, dark corners, glow. Now in `src/Look.cs` with `shaders/look.glsl` and `look_half.glsl`.
+- Its baked light (shade at the foot of walls, pools under lamps, light from windows, cloud shade) comes from `data/air.gz`, used by `shaders/light.gdshaderinc`.
+- The layers of ground cut through each other; now the top layer wins, by stencil (`Laid` in `World.cs`). Shade under houses was drawn as black slabs. Car glass was speckled. The far hills were cut off.
+- He and the cars sank into the bridge: its deck is now in `feel.gz`.
+
+Settings (`Tier` in `Main.cs`), 1920x1080, 22 seconds each:
+
+| | Low | Medium | High | Ultra |
+|---|---|---|---|---|
+| Whole frame | 3.6 ms | 3.9 ms | 5.8 ms | 11.2 ms |
+| Graphics card | 1.8 ms | 3.0 ms | 5.2 ms | 10.6 ms |
+
+Still different from the browser game: the white lines are not worn, the low wall by the phone box comes out lighter, there is no wear in the slates and road up close as on its Ultra, and walkers can go through doorsteps.
+
 ## How it's made
 - `data/*.gz` come from the browser game's `tools/export/` (branch `export-godot`, `bash tools/export/export.sh`, about two minutes). Our own packed format, read by `src/Pack.cs`, and not .glb as first planned: .glb can't say which layer of ground lies on which, or which windows are lit.
 - The world is in the browser game's units under one node scaled to metres, so numbers can be copied over as they are.
@@ -51,7 +67,7 @@ Not quite like for like: the browser game was also running its shops, jobs, guar
 - `shaders/` are the browser game's own, turned into Godot's.
 
 ## Missing, on purpose, or known
-- No sound, no map on the screen, no weather, no far hills: past 600 m there's only haze. Traffic can drive out past the end of it.
+- No sound, no map on the screen, no weather. Past 600 m there are hills and far houses but no hedges or near detail. Traffic can drive out past the end of it.
 - The parish past the street, and loading it as he goes, is stage 2.
 
 ## Done
