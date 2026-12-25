@@ -1,0 +1,16 @@
+shader_type spatial;
+render_mode specular_disabled, ambient_light_disabled, cull_disabled, shadows_disabled, skip_vertex_transform;
+#include "light.gdshaderinc"
+uniform sampler2D map : source_color, filter_linear_mipmap_anisotropic, repeat_enable; uniform float shade = 1.275; varying float fade; uniform float cell = 0.0625; varying vec3 tc;
+varying vec4 vcol;
+void vertex() {
+	vcol = CUSTOM0;
+	vec3 o = MODEL_MATRIX[3].xyz; vec2 d = normalize(g_eye.xz / U - o.xz); vec3 r = vec3(d.y, 0.0, -d.x); fade = 1.0 - smoothstep(960.0, 1050.0, distance(g_eye.xz, o.xz * U)); vec2 q = VERTEX.xy; UV.x += INSTANCE_CUSTOM.a * cell; tc = INSTANCE_CUSTOM.rgb;
+	NORMAL = normalize((VIEW_MATRIX * vec4(vec3(d.x, 0.0, d.y) * 0.75 + r * q.x * 1.5 + vec3(0.0, q.y * 1.1 - 0.2, 0.0), 0.0)).xyz); VERTEX = (VIEW_MATRIX * vec4(o + r * q.x * length(MODEL_MATRIX[0].xyz) + vec3(0.0, q.y * length(MODEL_MATRIX[1].xyz), 0.0), 1.0)).xyz;
+}
+void fragment() {
+	if (fade > dither(FRAGCOORD.xy)) discard; vec4 m = texture(map, UV, -0.4); if (m.a < 0.5) discard; ALBEDO = m.rgb * vcol.rgb * tc * shade;
+	EMISSION += ALBEDO * from_sky(NORMAL, INV_VIEW_MATRIX);
+	FOG = mist(VERTEX);
+}
+void light() { float n = clamp(dot(NORMAL, LIGHT) * 0.74 + 0.26, 0.0, 1.0); DIFFUSE_LIGHT += n * ATTENUATION * LIGHT_COLOR / PI; if (LIGHT_IS_DIRECTIONAL) { float th = clamp(dot(-VIEW, LIGHT), 0.0, 1.0); th *= th; DIFFUSE_LIGHT += LIGHT_COLOR / PI * ATTENUATION * vec3(1.25, 1.2, 0.45) * th * th * 0.34; } }

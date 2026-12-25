@@ -1,0 +1,55 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+using System.Text.Json;
+
+/// What each sort of car looks like and how it drives, out of data/cars.gz. Every car of a sort shares the one set of shapes
+public class CarKind
+{
+    public string Name; public float Len, Wid; public double R, MaxSpeed, Accel, Turn, Mass, Off, Hold; readonly List<(Mesh m, Material mat, int lod, float far, int wheel, bool front, Vector3 at)> parts = new();
+    public static Dictionary<string, CarKind> Load(World w)
+    {
+        var p = Pack.Open("cars.gz"); var all = new Dictionary<string, CarKind>(); var mats = new List<Material>();
+        foreach (var m in p.J.GetProperty("mats").EnumerateArray()) { var s = new ShaderMaterial { Shader = w.Sh("car") }; s.SetShaderParameter("map", p.Tex(Pack.I(m, "map"))); foreach (var (k, u) in new[] { ("from", "from_c"), ("to", "to_c") }) if (Pack.Has(m, k)) { var f = Pack.Fs(m.GetProperty(k)); s.SetShaderParameter(u, new Vector3(f[0], f[1], f[2])); } mats.Add(s); }
+        foreach (var c in p.J.GetProperty("cars").EnumerateArray())
+        {
+            double D(string k) => c.GetProperty(k).GetDouble(); var q = new CarKind { Name = Pack.S(c, "kind"), Len = Pack.F(c, "len"), Wid = Pack.F(c, "wid"), R = D("r"), MaxSpeed = D("maxSpeed"), Accel = D("accel"), Turn = D("turn"), Mass = D("mass"), Off = D("off"), Hold = D("hold") }; all[q.Name] = q;
+            foreach (var a in c.GetProperty("parts").EnumerateArray())
+            {
+                // turned (and mirrored, for the wheels of one side) here once, so all that's left is where it goes
+                var e = Pack.Fs(a.GetProperty("m")); var B = new Basis(new Vector3(e[0], e[1], e[2]), new Vector3(e[4], e[5], e[6]), new Vector3(e[8], e[9], e[10])); var BN = B.Inverse().Transposed(); bool flip = B.Determinant() < 0; float[] P = p.Floats(a.GetProperty("p")), N = p.Floats(a.GetProperty("n")); int n = P.Length / 3;
+                for (int i = 0; i < n; i++) { var v = B * new Vector3(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); var d = BN * new Vector3(N[i * 3], N[i * 3 + 1], N[i * 3 + 2]); (P[i * 3], P[i * 3 + 1], P[i * 3 + 2]) = (v.X, v.Y, v.Z); (N[i * 3], N[i * 3 + 1], N[i * 3 + 2]) = (d.X, d.Y, d.Z); }
+                int[] I; if (Pack.Has(a, "i")) I = p.Ints(a.GetProperty("i")); else { I = new int[n]; for (int i = 0; i < n; i++) I[i] = i; } if (flip) for (int i = 0; i + 2 < I.Length; i += 3) (I[i + 1], I[i + 2]) = (I[i + 2], I[i + 1]);
+                float[] F(string k) => Pack.Has(a, k) ? p.Floats(a.GetProperty(k)) : null; q.parts.Add((World.Lump(P, N, 3, F("uv"), F("c"), 3, I, F("aM") ?? new float[n * 3], 3), mats[Pack.I(a, "mat")], Pack.I(a, "lod"), Pack.F(a, "far"), Pack.I(a, "wheel"), Pack.B(a, "front"), new Vector3(e[12], e[13], e[14])));
+            }
+        }
+        return all;
+    }
+    public Car Make(Node3D to, Feel f, Color? paint = null)
+    {
+        var c = new Car { Kind = this, Sim = new CarSim { F = f, Len = Len, Wid = Wid, R = R, MaxSpeed = MaxSpeed, Accel = Accel, Turn = Turn, Mass = Mass, Off = Off, Hold = Hold } }; to.AddChild(c.Root); c.Root.AddChild(c.Body); float far = 0; foreach (var p in parts) if (p.lod == 1) far = p.far;
+        foreach (var p in parts)
+        {
+            var i = new MeshInstance3D { Mesh = p.m, MaterialOverride = p.mat, Position = p.at }; if (far > 0 && p.lod == 0) i.VisibilityRangeEnd = far / World.U; if (p.lod == 1) i.VisibilityRangeBegin = far / World.U; if (paint is Color k) i.SetInstanceShaderParameter("paint", new Vector3(k.R, k.G, k.B)); c.Bits.Add(i);
+            if (p.wheel >= 0) { c.Root.AddChild(i); c.Wheels.Add((i, p.front)); } else c.Body.AddChild(i);
+        }
+        return c;
+    }
+}
+
+public class Car
+{
+    public CarKind Kind; public CarSim Sim; public Node3D Root = new(), Body = new(); public List<MeshInstance3D> Bits = new(); public List<(MeshInstance3D m, bool front)> Wheels = new();
+    double pitch, roll, vf, acc, lr, lrV, lp, lpV; float spin; bool placed; public bool Parked; float lamp = -1, tail = -1;
+    /// Stands it on the ground on its four wheels, leans it on its springs, turns the wheels. (sync3D of the browser game)
+    public void Show(double dt, float night)
+    {
+        var c = Sim; var F = c.F; double ca = Math.Cos(c.Angle), sa = Math.Sin(c.Angle), wb = c.Len * 0.32, tw = c.Wid * 0.45, hF = F.Ground(c.X + ca * wb, c.Y + sa * wb), hB = F.Ground(c.X - ca * wb, c.Y - sa * wb), hR = F.Ground(c.X - sa * tw, c.Y + ca * tw), hL = F.Ground(c.X + sa * tw, c.Y - ca * tw);
+        double p = Math.Atan2(hF - hB, 2 * wb), r = -Math.Atan2(hR - hL, 2 * tw), gz = Math.Max((hF + hB + hR + hL) / 4, F.Ground(c.X, c.Y)), k = placed ? 1 - Math.Pow(0.65, dt * 60) : 1; placed = true; pitch += (p - pitch) * k; roll += (r - roll) * k;
+        Root.Transform = new Transform3D(new Basis(Vector3.Up, (float)-c.Angle) * new Basis(Vector3.Back, (float)pitch) * new Basis(Vector3.Right, (float)roll), new Vector3((float)c.X, (float)gz, (float)c.Y));
+        double v = c.Vx * ca + c.Vy * sa; if (dt > 0) { double a = Math.Clamp((v - vf) / dt, -900, 900); acc += (a - acc) * 0.25; vf = v; double soft = Kind.Name is "tractor" or "van" ? 1.35 : 1, sp = Math.Min(1.2, Math.Abs(v) / c.MaxSpeed), tr = -c.Steer * sp * 0.085 * soft, tp = Math.Clamp(acc * 0.00011, -0.05, 0.035) * soft; for (int i = 0; i < 2; i++) { double h = dt / 2; lrV += (150 * (tr - lr) - 13 * lrV) * h; lr += lrV * h; lpV += (170 * (tp - lp) - 12 * lpV) * h; lp += lpV * h; } }
+        Body.Basis = new Basis(Vector3.Back, (float)lp) * new Basis(Vector3.Right, (float)lr); double cap = Kind.Name switch { "tractor" => 0.14, "subaru" => 0.2, "van" => 0.24, "micra" => 0.33, "polo" => 0.42, _ => 0.3 };
+        if (Wheels.Count > 0) { double om = v / Math.Max(1, Wheels[0].m.Position.Y); spin -= (float)Math.Clamp(om / (1 + Math.Abs(om) / 40) * dt, -cap, cap); } var turn = new Basis(Vector3.Back, spin); var steer = new Basis(Vector3.Up, (float)(-c.Steer * 0.45)) * turn; foreach (var (m, front) in Wheels) m.Basis = front ? steer : turn;
+        float l = night > 0.4f && !Parked ? 1 : 0, t = c.Braking ? 3.65f : l > 0 ? 1.31f : Parked ? 0.1f : 0.41f; if (l != lamp || t != tail) { lamp = l; tail = t; foreach (var b in Bits) { b.SetInstanceShaderParameter("lamp", new Vector4(l, 0, 0, 0)); b.SetInstanceShaderParameter("tail", t); } }
+    }
+}

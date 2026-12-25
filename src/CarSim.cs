@@ -1,0 +1,48 @@
+using System;
+
+public struct Pedals { public bool Up, Down, Hand, Boost; public double Steer, UpAmt, DownAmt; }
+
+/// updateCar from the browser game's index.html, in the same order and with the same numbers. Change it there and here together
+public class CarSim
+{
+    public double X, Y, Angle, Speed, Vx, Vy, Steer, Slope, Boost = 0.6, Turbo, DriftT, Shake, MaxSpeed = 625, Accel = 250, Turn = 2.05, Mass = 1, Len = 68, Wid = 34, R = 22, Off, Hold; public bool Player, Braking, Boosting; public Feel F;
+    static double Clamp(double v, double a, double b) => v < a ? a : v > b ? b : v;
+    public static double WrapA(double a) { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; }
+    public void Step(in Pedals p, double dt)
+    {
+        bool onRoad = F.OnRoad(X, Y); Boosting = p.Boost && Boost > 0.02 && p.Up; Braking = p.Down && Speed > 10; if (Boosting) Boost = Math.Max(0, Boost - 0.38 * dt); else Boost = Math.Min(1, Boost + 0.035 * dt); if (Turbo > 0) Turbo -= dt;
+        if (Player) { bool sliding = p.Hand && Math.Abs(Speed) > 190 && Math.Abs(p.Steer) > 0.3; if (sliding) DriftT += dt; else if (!p.Hand) { if (DriftT > 0.7) Turbo = DriftT > 1.4 ? 1.1 : 0.6; DriftT = 0; } }
+        double ca0 = Math.Cos(Angle), sa0 = Math.Sin(Angle), wb = Len * 0.32; Slope = (F.Ground(X + ca0 * wb, Y + sa0 * wb) - F.Ground(X - ca0 * wb, Y - sa0 * wb)) / (2 * wb);
+        double maxSp = MaxSpeed * (onRoad ? 1 : Off > 0 ? Off : 0.5) * (Boosting ? 1.45 : 1) * (Turbo > 0 ? 1.2 : 1) * Clamp(1 - Slope * 1.4, 0.88, 1.1);
+        if (Turbo > 0 && p.Up) Speed += 350 * dt;
+        if (p.Up && (p.UpAmt >= 1 || Speed < maxSp * Math.Max(0.25, p.UpAmt))) Speed += Accel * (Boosting ? 1.8 : 1) * (0.35 + 0.65 * p.UpAmt) * dt;
+        else if (p.Down) Speed -= (Speed > 0 ? 450 : Accel * 0.6) * (0.25 + 0.75 * p.DownAmt) * dt;
+        else Speed -= Math.Sign(Speed) * Math.Min(Math.Abs(Speed), 130 * dt);
+        if (Math.Abs(Speed) > 5 || Math.Abs(Slope) > 0.06) Speed -= 260 * Slope * dt;
+        if (Speed > maxSp) Speed += (maxSp - Speed) * Math.Min(1, 2.5 * dt); if (Speed < -maxSp * 0.35) Speed = -maxSp * 0.35;
+        if (Player)
+        {
+            bool back = Math.Abs(p.Steer) < Math.Abs(Steer) || p.Steer * Steer < 0; double sp01 = Clamp(Math.Abs(Speed) / MaxSpeed, 0, 1), rate = back ? 4 : 1.5 - 0.45 * sp01, want = Clamp(p.Steer - Steer, -rate * dt, rate * dt);
+            Steer += want * (back ? 1 : 0.55 + 0.45 * (1 - Math.Abs(Steer)));
+        }
+        else Steer += (p.Steer - Steer) * Math.Min(1, 12 * dt);
+        double turnF = Math.Min(1, Math.Abs(Speed) / 110) * (Speed < 0 ? -1 : 1), eff = Steer, soft = 1; if (Player) { double s = Clamp(Math.Abs(Speed) / MaxSpeed, 0, 1); soft = 1 - 0.45 * s * s; eff = Steer * (0.5 + 0.5 * Math.Abs(Steer)); }
+        Angle += eff * Turn * turnF * soft * dt * (p.Hand ? Player ? 1.45 : 1.5 : 1);
+        double hx = Math.Cos(Angle), hy = Math.Sin(Angle), grip = p.Hand ? Player ? 2.4 : 1.3 : (onRoad ? 7.5 : 3.5) * (Hold > 0 ? Hold : 1), g = Math.Min(1, grip * dt);
+        Vx += (hx * Speed - Vx) * g; Vy += (hy * Speed - Vy) * g; if (p.Hand) Speed *= 1 - (Player ? 0.3 : 0.7) * dt; X += Vx * dt; Y += Vy * dt; Shake = Math.Max(0, Shake - dt * 40);
+        foreach (var b in F.BoxesBy(X, Y)) Hit(b); foreach (var t in F.TreesBy(X, Y)) { double dx = X - t.X, dy = Y - t.Y, d = Math.Sqrt(dx * dx + dy * dy), m = t.R * 0.55 + R; if (d < m && d > 0.01) { X = t.X + dx / d * m; Y = t.Y + dy / d * m; Bounce(dx / d, dy / d); } }
+    }
+    void Hit(in Feel.Box b)
+    {
+        double ddx = X - b.X, ddy = Y - b.Y, reach = (b.W + b.H) / 2 + 40; if (Math.Abs(ddx) > reach || Math.Abs(ddy) > reach) return; double ca = Math.Cos(b.A), sa = Math.Sin(b.A), hw = b.W / 2, hh = b.H / 2, lx = ddx * ca + ddy * sa, ly = -ddx * sa + ddy * ca, qx = Clamp(lx, -hw, hw), qy = Clamp(ly, -hh, hh), ux = lx - qx, uy = ly - qy, d = Math.Sqrt(ux * ux + uy * uy); if (d >= R) return;
+        if (d < 0.01) { double a0 = lx + hw, a1 = hw - lx, a2 = ly + hh, a3 = hh - ly, m = Math.Min(Math.Min(a0, a1), Math.Min(a2, a3)); ux = m == a0 ? -1 : m == a1 ? 1 : 0; uy = ux != 0 ? 0 : m == a2 ? -1 : 1; if (ux != 0) lx = ux * hw; if (uy != 0) ly = uy * hh; } else { ux /= d; uy /= d; lx = qx; ly = qy; }
+        lx += ux * R; ly += uy * R; X = b.X + lx * ca - ly * sa; Y = b.Y + lx * sa + ly * ca; Bounce(ux * ca - uy * sa, ux * sa + uy * ca);
+    }
+    void Bounce(double nx, double ny) { double vn = Vx * nx + Vy * ny; if (vn >= 0) return; Vx -= 1.5 * vn * nx; Vy -= 1.5 * vn * ny; Speed = (Vx * Math.Cos(Angle) + Vy * Math.Sin(Angle)) * 0.5; if (-vn > 125 && Player) Shake = Math.Min(25, -vn / 12.5); }
+    public static void Collide(CarSim a, CarSim b)
+    {
+        double dx = b.X - a.X, dy = b.Y - a.Y, m = a.R + b.R; if (Math.Abs(dx) > m || Math.Abs(dy) > m) return; double d = Math.Sqrt(dx * dx + dy * dy); if (d >= m || d < 0.01) return; double nx = dx / d, ny = dy / d, ov = m - d, tot = a.Mass + b.Mass;
+        a.X -= nx * ov * b.Mass / tot; a.Y -= ny * ov * b.Mass / tot; b.X += nx * ov * a.Mass / tot; b.Y += ny * ov * a.Mass / tot; double rv = (b.Vx - a.Vx) * nx + (b.Vy - a.Vy) * ny; if (rv >= 0) return; double j = -1.3 * rv / (1 / a.Mass + 1 / b.Mass);
+        a.Vx -= j * nx / a.Mass; a.Vy -= j * ny / a.Mass; b.Vx += j * nx / b.Mass; b.Vy += j * ny / b.Mass; foreach (var c in new[] { a, b }) { c.Speed = c.Vx * Math.Cos(c.Angle) + c.Vy * Math.Sin(c.Angle); if (-rv > 100 && c.Player) c.Shake = 12; }
+    }
+}
