@@ -92,10 +92,11 @@ public partial class Main
             case 44: Move(page / 2 + new Vector2(100, 0), new(100, 0)); break;
             case 45: Mouse(MouseButton.Left, page / 2 + new Vector2(100, 0), false); break;
             case 48: Is("dragging moves it, as far as the mouse went", Math.Abs((hkA - bigMap.Px) * bigZoom - 100) < 3); Is("and leaves no pin", !wayOn); { var p = bigMap.On(-6350, 4545); Mouse(MouseButton.Left, p, true); Mouse(MouseButton.Left, p, false); } break;
-            case 51: Is("a click puts a pin where it was clicked", wayOn && Math.Abs(wayX + 6350) < 30 && Math.Abs(wayY - 4545) < 30); break;
-            case 110: if (wayP == null) { hkN--; if (++hkA > 3000) { Is("a way there is found", false); GetTree().Quit(); } break; } Is($"a way there is found ({wayP.Length} points, {wayRun[^1] / 7500:0.0} km)", wayRun[^1] > 6000); Press(Key.Tab); break;
+            case 51: Is("a click puts a pin where it was clicked", wayOn && Math.Abs(wayX + 6350) < 30 && Math.Abs(wayY - 4545) < 30); hkA = Time.GetTicksMsec(); break;
+            case 110: if (wayP == null) { hkN--; if (Time.GetTicksMsec() - hkA > 10000) { Is("a way there is found", false); GetTree().Quit(); } break; } Is($"a way there is found ({wayP.Length} points, {wayRun[^1] / 7500:0.0} km)", wayRun[^1] > 6000); Press(Key.Tab); break;
             case 114: Is("Tab folds it up", !bigOpen); Go(wayP.Length / 3); break;
             case 120: Is("the way behind him goes", wayDone > wayRun[wayP.Length / 3] - 700 && wayDone < wayRun[wayP.Length / 3] + 700); hkB = wayRun[^1]; StandBy(17077, -31507); cinit = false; break;
+            case 419: if ((wayAsked || wayJob != null) && Time.GetTicksMsec() - hkA < 60000) hkN--; break;   // (worked out on another thread, in its own time)
             case 420: Is($"well off it, a new way is worked out (off {wayOff:0.0}, was {hkB:0}, now {wayRun?[^1]:0}, starts {(wayP == null ? -1 : wayP[0].DistanceTo(new Vector2((float)px, (float)py))):0} from him)", wayP != null && Math.Abs(wayRun[^1] - hkB) > 1 && wayP[0].DistanceTo(new Vector2((float)px, (float)py)) < 1500); px = wayX; py = wayY; break;
             case 426: Is("there, the pin comes out", !wayOn); hkHeld = true; Press(Key.Escape); hkA = t; break;
             case 429: Is("Escape stops the game and lets the mouse go", paused); hkHeld = false; Press(Key.F); break;

@@ -86,6 +86,8 @@ The browser game's haze hid everything past 560 m, because its country stopped t
 
 Known: **Ultra in Derry is under 60 frames a second** on this card. Flat trees throw no shadow; ploughed and stubble fields are plain past the plants. Not checked: how it looks in motion.
 
+**After the join**, two more Claudes read the code and found nine faults, all put right.
+
 **Not checked for all four of the parts above: nobody has played them by hand, nor with a real controller.**
 
 ## First person
@@ -114,6 +116,8 @@ Next: the outer estates (Creggan, Shantallow, the rest of the Waterside), if the
 - `dotnet/packs/Microsoft.NETCore.App.Runtime.win-x64/10.0.16`, the .NET that goes inside. Here it was laid out from `dotnet/shared` so as to download nothing; elsewhere, take `EnableRuntimePackDownload` out of `Gtsj.csproj` and the build fetches it.
 
 **A release build throws lists away early.** Anything made for the engine to read (a Godot `Array`, `Dictionary`, `RD...` thing) must be held till the call is over: use `Give`, `Hold.Texture` and `Hold.Set` in `World.cs`, or `GC.KeepAlive`. Without that the .exe crashed on 4 starts in 24, and the game run from Godot never did. After: none in 60 starts, and 15 whole test runs without an error. **So try the .exe itself, many times over, before giving it to anybody.** It takes the same tests, as `Gtsj.exe --headless -- --play`, with `--log-file FILE` before the `--` to see what it says.
+
+**Tried again** 26 December 2026 with the Garda and the rest in: 74 starts of the .exe, 28 of them drawing, none crashed. If `export.sh` hangs with nothing written, look for a faulty USB drive: Godot asks every drive its name first.
 
 Not checked: another PC. It isn't signed, so Windows may warn about it.
 
