@@ -30,7 +30,7 @@ public partial class Main
     {
         (string, string)[] none = null; Func<(double, double)> P(string id) => () => To(id);
         // the usual sorts of step
-        Step Go(string text, string place, string ride = null, double time = 0, (string, string)[] say = null, Action on = null, Action end = null, bool check = false, double r = 95, bool slow = true, string late = null) => new() { Kind = Do.Go, Text = text, To = P(place), Ride = ride, Time = time, Say = say, On = on, End = end, Check = check, R = r, Slow = slow, Late = late };
+        Step Go(string text, string place, string ride = null, double time = 0, (string, string)[] say = null, Action on = null, Action end = null, bool check = false, double r = 95, bool slow = true, string late = null) => new() { Kind = Do.Go, Text = text, To = ride is null or "foot" ? P(place) : () => PullUp(place), Ride = ride, Time = time, Say = say, On = on, End = end, Check = check, R = r, Slow = slow, Late = late };
         Step In(string text, string id, Action on = null, (string, string)[] say = null, bool check = false) => new() { Kind = Do.Ride, Text = text, Ride = id, On = on, Say = say, Check = check };
         Step Use(string text, string ask, string place, string room = null, Action on = null, Action end = null, (string, string)[] say = null, bool check = false) => new() { Kind = Do.Use, Text = text, Ask = ask, To = P(place), In = room, On = on, End = end, Say = say, Check = check };
         Step Fight(string text, string place, Action on, (string, string)[] say = null, bool check = true, Action end = null, string room = null) => new() { Kind = Do.Beat, Text = text, To = P(place), In = room, On = () => { hush = true; on(); }, Say = say, Check = check, End = end };

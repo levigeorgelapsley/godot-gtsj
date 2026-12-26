@@ -45,6 +45,12 @@ public partial class Main
         var p = JobPlace(id); double a = p.face + (n % 5 - 2) * .55, r = 58 + n / 5 * 34 + n % 2 * 20; for (int i = 0; i < 9; i++) { double b = a + (i + 1) / 2 * (i % 2 == 0 ? .5 : -.5), x = p.x + Math.Cos(b) * r, y = p.y + Math.Sin(b) * r; if (Clear(x, y, 9) && !feel.Wet(x, y, 0)) return (x, y); } return (p.x, p.y);
     }
     (double x, double y) To(string id) { var p = JobPlace(id); return (p.x, p.y); }
+    /// where to pull up for there: straight out from the door till it's road. (The doors stand back from it, and nobody can drive up the path)
+    readonly Dictionary<string, (double x, double y)> pulls = new();
+    (double x, double y) PullUp(string id)
+    {
+        if (pulls.TryGetValue(id, out var had)) return had; var p = JobPlace(id); if (SpotOf(id) != null) for (double v = 0; v < 260; v += 6) { double x = p.x + Math.Cos(p.face) * v, y = p.y + Math.Sin(p.face) * v; if (feel.OnCars(x, y, -10)) return pulls[id] = (x, y); } return pulls[id] = (p.x, p.y);
+    }
     /// a clear bit of footpath as near as can be to there, and the way that looks across the road
     (double x, double y, double face) Kerb(double x, double y)
     {
