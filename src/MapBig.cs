@@ -11,7 +11,7 @@ public partial class Main
 
     void BigMake(Func<Action<Piece>, Control, Piece> P)
     {
-        north = P(p => { p.Pic("north", 0, 0, 15); }, face); bigWell = new Control { MouseFilter = Control.MouseFilterEnum.Ignore, Visible = false }; front.AddChild(bigWell); bigBack = P(p => p.DrawRect(new Rect2(-4, -4, page.X + 8, page.Y + 8), new Color("cdbf95")), bigWell); bigMap = new MapView(map, world, true); bigWell.AddChild(bigMap); bigMarks = P(BigMarks, bigWell); bigFrame = P(BigFrame, bigWell);
+        north = P(p => { p.Pic("north", 0, 0, 15); }, face); bigWell = new Control { MouseFilter = Control.MouseFilterEnum.Ignore, Visible = false }; front.AddChild(bigWell); bigBack = P(p => p.DrawRect(new Rect2(-4, -4, page.X + 8, page.Y + 8), new Color("5a5139")), bigWell); bigMap = new MapView(map, world, true); bigWell.AddChild(bigMap); bigMarks = P(BigMarks, bigWell); bigFrame = P(BigFrame, bigWell);
     }
     void BigOpen(bool on)
     {
@@ -41,9 +41,9 @@ public partial class Main
     void BigMarks(Piece p)
     {
         // the river's own name, on the water; then the towns, the big ones bigger
-        var blue = new Color("2b6d96"); foreach (var (x, y) in Foyle()) { var q = bigMap.On(x, y); p.Text(Piece.Slim, "River  Foyle", q.X, q.Y + 8, 24, blue, .5f, 6, new Color("a9d3e6")); }
+        var blue = new Color("2b6d96"); if (bigZoom > .013) foreach (var (x, y, lie) in Foyle()) { p.DrawSetTransform(bigMap.On(x, y), lie); p.Text(Piece.Slim, "R i v e r   F o y l e", 0, 8, (int)Math.Clamp(500 * bigZoom + 10, 16, 40), blue, .5f); } p.DrawSetTransform(Vector2.Zero);
         double hx = car?.Sim.X ?? px, hy = car?.Sim.Y ?? py; foreach (var n in feel.Towns) { var q = bigMap.On(n.X, n.Y); if (q.X < -300 || q.Y < -100 || q.X > page.X + 300 || q.Y > page.Y + 100) continue; int z = (int)Math.Clamp((n.R > 9000 ? 40 : n.R > 6000 ? 32 : 24) * (.75 + bigZoom * 5), 18, 56); q.Y -= (float)Math.Min(60, n.R * bigZoom * .5) + 6; p.Text(n.R > 6000 ? Piece.Bold : Piece.Bold, n.Name, q.X, q.Y, z, Stamp.Ink, .5f, Math.Max(6, z / 4), new Color(1, .98f, .9f, .92f)); if (bigZoom > .045) p.Text(Piece.Plain, n.Tag, q.X, q.Y + z * .85f, (int)(z * .62f), new Color("4b4332"), .5f, 6, new Color(1, .98f, .9f, .92f)); }
-        if (car != mine) { var q = bigMap.On(mine.Sim.X, mine.Sim.Y); p.Pic("car", q.X, q.Y, 19); } if (stars > 0) { int g = 0; foreach (var c in Guards()) { var q = bigMap.On(c.x, c.y); p.Pic(blink ^ (g++ % 2 == 0) ? "blue" : "red", q.X, q.Y, c.car ? 14 : 11); } } var h = bigMap.On(hx, hy); p.DrawSetTransform(h, (float)((car?.Sim.Angle ?? pface) + Math.PI / 2)); p.Pic("him", 0, 0, 25); p.DrawSetTransform(Vector2.Zero);
+        if (car != mine) { var q = bigMap.On(mine.Sim.X, mine.Sim.Y); p.Pic("car", q.X, q.Y, 19); } if (stars > 0) { int g = 0; foreach (var c in Chasers()) { var q = bigMap.On(c.x, c.y); p.Pic(blink ^ (g++ % 2 == 0) ? "blue" : "red", q.X, q.Y, c.car ? 14 : 11); } } var h = bigMap.On(hx, hy); p.DrawSetTransform(h, (float)((car?.Sim.Angle ?? pface) + Math.PI / 2)); p.Pic("him", 0, 0, 25); p.DrawSetTransform(Vector2.Zero);
         if (wayOn) { var q = bigMap.On(wayX, wayY); p.Pic("pin", q.X, q.Y - 26, 31); if (wayP != null) { string s = $"{Math.Max(0, wayRun[^1] - Math.Max(0, wayDone)) / 7500:0.0} km"; float w = Piece.Wide(Piece.Bold, s, 22) + 22; p.Plate(new Rect2(q.X + 24, q.Y - 52, w, 34), Stamp.Ink, 7); p.Text(Piece.Bold, s, q.X + 35, q.Y - 27, 22, Stamp.Cream); } }
         if (byPad) { var c = page / 2; foreach (var (k, w) in new[] { (Stamp.Cream, 7f), (Stamp.Ink, 3f) }) foreach (var d in new Vector2[] { new(1, 0), new(-1, 0), new(0, 1), new(0, -1) }) p.DrawLine(c + d * 9, c + d * 26, k, w, true); }
     }
@@ -56,9 +56,10 @@ public partial class Main
         double km = 1; foreach (double k in new[] { .1, .2, .5, 1, 2, 5 }) if (k * 7500 * bigZoom < 260) km = k; float l = (float)(km * 7500 * bigZoom), x = W - 60 - l, y = H - 112; p.Plate(new Rect2(x - 20, y - 42, l + 40, 62), new Color(Stamp.Cream, .94f), 8, 2, Stamp.Ink); p.DrawRect(new Rect2(x, y, l, 8), Stamp.Ink); p.DrawRect(new Rect2(x + l / 2, y + 2, l / 2 - 2, 4), Stamp.Cream); p.Text(Piece.Bold, km < 1 ? $"{km * 1000:0} m" : $"{km:0} km", x + l / 2, y - 12, 22, Stamp.Ink, .5f);
         x = 48; y = H - 38; void K(string k, string s) { x += p.Key(k, x, y, 38) + 12; x += p.Text(Piece.Bold, s, x, y + 9, 24, Stamp.Cream) + 38; } if (byPad) { K("L stick", "Move"); K($"{lt}  {rt}", "Out and in"); K(bottom, "Put a pin in it"); K(left, "Take it out"); K(top, "Where am I?"); K(lb, "Fold it up"); } else { K("Drag", "Move"); K("Wheel", "In and out"); K("Click", "Put a pin in it"); K("Right click", "Take it out"); K("Space", "Where am I?"); K("Tab", "Fold it up"); }
     }
-    List<(double, double)> foyle; List<(double, double)> Foyle()
+    List<(double, double, float)> foyle; List<(double, double, float)> Foyle()
     {
-        if (foyle != null) return foyle; foyle = new(); foreach (double y in new[] { -46000.0, -30000, -16000, 0, 13000, 28000, 45000, 60000, 75000, 88000 }) { double best = 0, at = 0, from = double.NaN; for (double x = Feel.X0; x < map.All.End.X; x += 100) { bool wet = feel.Water(x, y, out _) < 0; if (wet && double.IsNaN(from)) from = x; if (!wet && !double.IsNaN(from)) { if (x - from > best) { best = x - from; at = (x + from) / 2; } from = double.NaN; } } if (best > 600) foyle.Add((at, y)); } return foyle;
+        if (foyle != null) return foyle; foyle = new(); (double at, double wide) Mid(double y) { double best = 0, at = 0, from = double.NaN; for (double x = Feel.X0; x < map.All.End.X; x += 100) { bool wet = feel.Water(x, y, out _) < 0; if (wet && double.IsNaN(from)) from = x; if (!wet && !double.IsNaN(from)) { if (x - from > best) { best = x - from; at = (x + from) / 2; } from = double.NaN; } } return (at, best); }
+        foreach (double y in new[] { -44000.0, -30000, -16000, 0, 12000, 28000, 45000, 60000, 75000 }) { var m = Mid(y); var a = Mid(y - 1500); var b = Mid(y + 1500); if (m.wide < 900 || Math.Abs(a.at - b.at) > 9000) continue; double lie = Math.Atan2(3000, b.at - a.at); if (lie > Math.PI / 2) lie -= Math.PI; foyle.Add((m.at, y, (float)lie)); } return foyle;
     }
 
     // ---- the pin, and the way to it
@@ -67,9 +68,40 @@ public partial class Main
     void Guide(double x, double y, double dt)
     {
         if (!wayOn) return; if (Math.Abs(wayX - x) < 200 && Math.Abs(wayY - y) < 200 && !bigOpen) { Unmark(); Note("There ye are now"); return; }
-        if (wayAsked && wayJob == null) { wayAsked = false; double tx = wayX, ty = wayY; wayJob = Task.Run(() => { var w = traffic.Route(Near(x, y, 5), Near(tx, ty, 5)); return w.Count > 1 ? w : traffic.Route(Near(x, y, 2), Near(tx, ty, 2)); }); }
+        if (wayAsked && wayJob == null) { wayAsked = false; double tx = wayX, ty = wayY; wayJob = Task.Run(() => { var w0 = System.Diagnostics.Stopwatch.StartNew(); try { var w = traffic.Route(Near(x, y, 5), Near(tx, ty, 5)); return w.Count > 1 ? w : traffic.Route(Near(x, y, 2), Near(tx, ty, 2)); } finally { GD.Print($"a way to the pin, {w0.ElapsedMilliseconds} ms on another thread"); } }); }
         if (wayJob is { IsCompleted: true }) { var l = wayJob.IsCompletedSuccessfully ? wayJob.Result : new(); wayJob = null; if (wayAsked) return; if (l.Count < 2) { wayP = null; return; } wayP = new Vector2[l.Count]; wayRun = new float[l.Count]; var pen = new MapData.Pen(); for (int i = 0; i < l.Count; i++) { var n = traffic.ND[l[i]]; wayP[i] = new((float)n.X, (float)n.Y); if (i == 0) continue; float d = wayP[i].DistanceTo(wayP[i - 1]); pen.Line(wayP[i - 1].X, wayP[i - 1].Y, wayP[i].X, wayP[i].Y, 12, Colors.White, false, wayRun[i - 1]); wayRun[i] = wayRun[i - 1] + d; } var m = pen.Mesh(); bigMap.Way(m); mini.Way(m); wayI = 0; wayDone = -1; wayOff = 0; bigMarks.QueueRedraw(); }
         if (wayP == null) return; var at = new Vector2((float)x, (float)y); float best = 1e18f, run = 0; int b = wayI; for (int i = Math.Max(0, wayI - 3); i < Math.Min(wayP.Length - 1, wayI + 40); i++) { var s = wayP[i + 1] - wayP[i]; float k = Math.Clamp((at - wayP[i]).Dot(s) / Math.Max(1, s.LengthSquared()), 0, 1), d = (at - wayP[i] - s * k).LengthSquared(); if (d < best) { best = d; b = i; run = wayRun[i] + s.Length() * k; } } wayI = b;
         if (Math.Abs(run - wayDone) > 6) { wayDone = run; mini.Passed(run); bigMap.Passed(run); } wayOff = best > 500 * 500 ? wayOff + dt : 0; if (wayOff > 2.5 && !bigOpen) { wayOff = -6; wayAsked = true; }
+    }
+}
+
+/// --hudkeys, with --headless --fixed-fps 60: the keys and mouse of the display, pressed the way the engine presses them, and the way to a pin followed, left and come to the end of
+public partial class Main
+{
+    bool? hkHeld; int hkN, hkBad; double hkA, hkB; void HudKeys()
+    {
+        void Is(string what, bool ok) { GD.Print($"  {what}: {(ok ? "yes" : "NO")}"); if (!ok) hkBad++; } void Press(Key k) { foreach (bool on in new[] { true, false }) Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = k, Keycode = k, Pressed = on }); } Vector2 z = GetViewport().GetFinalTransform().Scale; void Mouse(MouseButton b, Vector2 at, bool on) => Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = b, Position = at * scale * z, GlobalPosition = at * scale * z, Pressed = on }); void Move(Vector2 at, Vector2 by) => Input.ParseInputEvent(new InputEventMouseMotion { Position = at * scale * z, GlobalPosition = at * scale * z, Relative = by * scale * z, ButtonMask = MouseButtonMask.Left });
+        void Go(int i) { px = wayP[i].X; py = wayP[i].Y; cinit = false; } switch (hkN++)
+        {
+            case 30: Is("the keys are shown at the start", keyCard.Visible); Press(Key.F1); break;
+            case 33: Is("F1 hides them", !keyCard.Visible); Press(Key.F1); break;
+            case 36: Is("and shows them", keyCard.Visible); Press(Key.F1); Press(Key.Tab); hkA = t; break;
+            case 40: Is("Tab opens the map, and the game waits", bigOpen && t - hkA < .04); hkA = bigZoom; Mouse(MouseButton.WheelUp, page / 2, true); break;
+            case 43: Is("the wheel brings it nearer", bigZoom > hkA * 1.2); hkA = bigMap.Px; Mouse(MouseButton.Left, page / 2, true); break;
+            case 44: Move(page / 2 + new Vector2(100, 0), new(100, 0)); break;
+            case 45: Mouse(MouseButton.Left, page / 2 + new Vector2(100, 0), false); break;
+            case 48: Is("dragging moves it, as far as the mouse went", Math.Abs((hkA - bigMap.Px) * bigZoom - 100) < 3); Is("and leaves no pin", !wayOn); { var p = bigMap.On(-6350, 4545); Mouse(MouseButton.Left, p, true); Mouse(MouseButton.Left, p, false); } break;
+            case 51: Is("a click puts a pin where it was clicked", wayOn && Math.Abs(wayX + 6350) < 30 && Math.Abs(wayY - 4545) < 30); break;
+            case 110: if (wayP == null) { hkN--; if (++hkA > 3000) { Is("a way there is found", false); GetTree().Quit(); } break; } Is($"a way there is found ({wayP.Length} points, {wayRun[^1] / 7500:0.0} km)", wayRun[^1] > 6000); Press(Key.Tab); break;
+            case 114: Is("Tab folds it up", !bigOpen); Go(wayP.Length / 3); break;
+            case 120: Is("the way behind him goes", wayDone > wayRun[wayP.Length / 3] - 700 && wayDone < wayRun[wayP.Length / 3] + 700); hkB = wayRun[^1]; StandBy(17077, -31507); cinit = false; break;
+            case 420: Is($"well off it, a new way is worked out (off {wayOff:0.0}, was {hkB:0}, now {wayRun?[^1]:0}, starts {(wayP == null ? -1 : wayP[0].DistanceTo(new Vector2((float)px, (float)py))):0} from him)", wayP != null && Math.Abs(wayRun[^1] - hkB) > 1 && wayP[0].DistanceTo(new Vector2((float)px, (float)py)) < 1500); px = wayX; py = wayY; break;
+            case 426: Is("there, the pin comes out", !wayOn); hkHeld = true; Press(Key.Escape); hkA = t; break;
+            case 429: Is("Escape stops the game and lets the mouse go", paused); hkHeld = false; Press(Key.F); break;
+            case 432: Is("F does nothing while it is stopped", car == null && t - hkA < .06); Mouse(MouseButton.Left, page / 2, true); Mouse(MouseButton.Left, page / 2, false); break;
+            case 435: Is("a click carries on, and hits nobody", !paused && swingT > 1); hkHeld = true; Press(Key.Escape); break;
+            case 438: hkHeld = false; GD.Print(hkBad == 0 ? "hudkeys: all as it should be, if it now quits by Escape" : $"hudkeys: {hkBad} WRONG"); Press(Key.Escape); break;
+            case 444: GD.Print("hudkeys: WRONG, Escape again did not quit"); GetTree().Quit(); break;
+        }
     }
 }
