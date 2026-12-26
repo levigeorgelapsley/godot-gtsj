@@ -60,6 +60,10 @@ public class Feel
     public double SideClear(double x, double y) { double best = 999; foreach (var s in side.At(x, y)) best = Math.Min(best, SegD(x, y, s.Ax, s.Ay, s.Bx, s.By) - s.Hw - (s.Vil >= 0 ? 28 : 0)); return best; }
     /// on a road, near enough
     public bool OnRoad(double x, double y) => OnSide(x, y, 8) || Edge(x, y) < 8;
+    public IEnumerable<(Godot.Vector2 a, Godot.Vector2 b, float hw, int code)> RoadsBy(double x, double y) { foreach (var s in side.At(x, y)) yield return (new((float)s.Ax, (float)s.Ay), new((float)s.Bx, (float)s.By), (float)s.Hw, s.Code); }
+    /// more to bump into, and more to walk over: only while the game is starting, before anything else asks
+    public void Add(Box b) { double r = (b.W + b.H) / 2 + 100; boxes.Put(b, b.X - r, b.Y - r, b.X + r, b.Y + r); }
+    public void Add(double ax, double ay, double bx, double by, double w, double z0, double z1) { double l = Math.Sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay)); spans.Put(new Span(ax, ay, bx, by, l, 0, new Bridge { W = w, L = l, Z0 = z0, Z1 = z1 }), Math.Min(ax, bx) - w, Math.Min(ay, by) - w, Math.Max(ax, bx) + w, Math.Max(ay, by) + w); }
     public List<Box> BoxesBy(double x, double y) => boxes.At(x, y);
     public List<Tree> TreesBy(double x, double y) => trees.At(x, y);
     public bool Inside(double x, double y, double pad) { foreach (var b in BoxesBy(x, y)) { double ca = Math.Cos(b.A), sa = Math.Sin(b.A), X = x - b.X, Y = y - b.Y; if (Math.Abs(X * ca + Y * sa) < b.W / 2 + pad && Math.Abs(-X * sa + Y * ca) < b.H / 2 + pad) return true; } return false; }
