@@ -146,12 +146,14 @@ public partial class Main
         if (near && q.Straight)
         {
             // straight at him
-            double tx = h.x + h.vx * .3, ty = h.y + h.vy * .3; if (car == null) v = d < 130 ? 0 : d < 220 ? 130 : 240;
+            double tx = h.x + h.vx * .3, ty = h.y + h.vy * .3; if (car == null) v = Pull(d);
             else if (h.v < 40 && d < 120) v = 0;
             else
             {
                 bool ram = q.Ram < 1.1; if ((q.Ram -= dt) < 0) q.Ram = Dice(5.5, 9) - stars * .9; var p = stars < 2 ? (x: -30.0, y: 0.0) : Places[q.Role % Places.Length]; double k = ram ? 0 : Math.Clamp(h.v / 320, .1, 1), cb = Math.Cos(car.Sim.Angle), sb = Math.Sin(car.Sim.Angle), lead = Math.Clamp(d / 550, 0, .5); tx = h.x + h.vx * lead + (cb * p.x - sb * p.y) * k; ty = h.y + h.vy * lead + (sb * p.x + cb * p.y) * k;
                 v = stars < 2 && !ram ? Math.Max(150, h.v + (d - 95) * .9) : Math.Max(170, h.v + (ram ? 90 + stars * 18 : 50) + d * .3);
+                // (once he is slowing they only lean on him: shoved at full tilt he would be pushed across half the county and never stop)
+                if (d < 170 && (h.v < 130 || !car.Sim.Gas)) v = Math.Min(v, h.v * (h.v < 160 ? .7 : .97));
                 // (nobody keeps his foot down for ever, but at the top: that's when to lose them)
                 if (stars < 4 && (q.Keen -= dt) < 0) { v = Math.Min(v, Math.Max(150, h.v * .74)); if (q.Keen < -3) q.Keen = Dice(8, 14); }
             }
@@ -163,8 +165,10 @@ public partial class Main
             // lost him: where he was, then all round it, in a circle that gets smaller
             if (q.SpotT <= 0 || Far(c.X, c.Y, q.SpotX, q.SpotY) < 170) { q.SpotT = 11; q.WayT = 0; q.SpotX = seekX; q.SpotY = seekY; if (unseen > 9 || q.Role > 1) { double a = Dice(0, 6.283), r = Math.Max(400, seekR) * Math.Sqrt(dice.NextDouble()); int i = Road(seekX + Math.Cos(a) * r, seekY + Math.Sin(a) * r); if (i >= 0) { q.SpotX = traffic.ND[i].X; q.SpotY = traffic.ND[i].Y; } } } q.SpotT -= dt; gx = q.SpotX; gy = q.SpotY; top = 470;
         }
-        (st, v) = ByRoad(q, c, gx, gy, top, dt); if (car == null && know && d < 230) v = Math.Min(v, d < 130 ? 0 : 130); return Going(q, c, st, v, 30, dt);
+        (st, v) = ByRoad(q, c, gx, gy, top, dt); if (car == null && know && d < 600) v = Math.Min(v, Pull(d)); return Going(q, c, st, v, 30, dt);
     }
+    // he is on foot: pulled up a bit short of him, and not in his lap
+    static double Pull(double d) => d < 150 ? 0 : Math.Min(420, 60 + Math.Sqrt(620 * (d - 150)));
     // wedged against something: back off and go round
     Pedals Going(Cop q, CarSim c, double st, double v, double slack, double dt) { q.Want = v; if (Math.Abs(c.Speed) < 16 && v > 60) { q.Stuck += dt; if (q.Stuck > .9) { q.Stuck = 0; q.Back = Dice(.7, 1.2); q.BackS = st == 0 ? 1 : -Math.Sign(st); if (++q.Wedged > 1) { q.RoadT = 2.5; q.WayT = 0; } } } else if (Math.Abs(c.Speed) > 90) q.Stuck = 0; return To(c, st, v, slack); }
     // the clear way nearest to the one he wants: a feel ahead, then to either side
@@ -191,8 +195,8 @@ public partial class Main
     // ---------------------------------------------------------------- blue lights and sirens
     void Blue(Cop q, bool on)
     {
-        int n = !on ? -2 : (int)((t + q.Role * .13) * 9) % 6; if (n == q.Blink) { if (on) q.Glow.LightEnergy = q.Glow.Visible && n is 0 or 2 or 3 or 5 ? 9 : 0; return; } q.Blink = n; bool a = n is 0 or 2, b = n is 3 or 5;   // (two quick on the one side, two on the other)
-        for (int i = 0; i < 2; i++) { bool lit = i == 0 ? a : b; q.Lens[i].SetInstanceShaderParameter(gOn, lit ? 1f : 0f); q.Halo[i].Visible = lit; } q.Glow.Visible = on && night > .3f && q.C.Root.Visible; q.Glow.LightEnergy = a || b ? 9 : 0;
+        int n = !on ? -2 : (int)((t + q.Role * .13) * 9) % 6; if (n == q.Blink) { if (on) q.Glow.LightEnergy = q.Glow.Visible && n is 0 or 2 or 3 or 5 ? 6 : 0; return; } q.Blink = n; bool a = n is 0 or 2, b = n is 3 or 5;   // (two quick on the one side, two on the other)
+        for (int i = 0; i < 2; i++) { bool lit = i == 0 ? a : b; q.Lens[i].SetInstanceShaderParameter(gOn, lit ? 1f : 0f); q.Halo[i].Visible = lit; } q.Glow.Visible = on && night > .3f && q.C.Root.Visible; q.Glow.LightEnergy = a || b ? 6 : 0;
     }
     static float[] wail; void Sirens(double dt)
     {
