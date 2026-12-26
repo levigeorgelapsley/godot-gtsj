@@ -31,7 +31,7 @@ public class CarSim
         Angle += eff * Turn * turnF * soft * dt * (p.Hand ? Player ? 1.45 : 1.5 : 1);
         double hx = Math.Cos(Angle), hy = Math.Sin(Angle), grip = p.Hand ? Player ? 2.4 : 1.3 : (onRoad ? 7.5 : 3.5) * (Hold > 0 ? Hold : 1), g = Math.Min(1, grip * dt);
         Vx += (hx * Speed - Vx) * g; Vy += (hy * Speed - Vy) * g; if (p.Hand) Speed *= 1 - (Player ? 0.3 : 0.7) * dt; X += Vx * dt; Y += Vy * dt; Shake = Math.Max(0, Shake - dt * 40);
-        foreach (var b in F.BoxesBy(X, Y)) Hit(b); foreach (var t in F.TreesBy(X, Y)) { double dx = X - t.X, dy = Y - t.Y, d = Math.Sqrt(dx * dx + dy * dy), m = t.R * 0.55 + R; if (d < m && d > 0.01) { X = t.X + dx / d * m; Y = t.Y + dy / d * m; Bounce(dx / d, dy / d); } }
+        foreach (var b in F.BoxesBy(X, Y)) Hit(b); foreach (var t in F.TreesBy(X, Y)) { double dx = X - t.X, dy = Y - t.Y, d = Math.Sqrt(dx * dx + dy * dy), m = t.Trunk + R; if (d < m && d > 0.01) { X = t.X + dx / d * m; Y = t.Y + dy / d * m; Bounce(dx / d, dy / d); } }
     }
     void Hit(in Feel.Box b)
     {
@@ -40,9 +40,11 @@ public class CarSim
         lx += ux * R; ly += uy * R; X = b.X + lx * ca - ly * sa; Y = b.Y + lx * sa + ly * ca; Bounce(ux * ca - uy * sa, ux * sa + uy * ca);
     }
     void Bounce(double nx, double ny) { double vn = Vx * nx + Vy * ny; if (vn >= 0) return; if (-vn > 60) Knock?.Invoke(X, Y, -vn > 330 ? "crash" : "bump", Clamp(-vn / 420, 0.25, 1.1), 0.12); Vx -= 1.5 * vn * nx; Vy -= 1.5 * vn * ny; Speed = (Vx * Math.Cos(Angle) + Vy * Math.Sin(Angle)) * 0.5; if (-vn > 125 && Player) Shake = Math.Min(25, -vn / 12.5); }
+    // how far out the car goes that way: as round as ever in front and behind, but only as wide as it's drawn at the sides, so two can pass without touching air
+    double Out(double nx, double ny) { double on = nx * Math.Cos(Angle) + ny * Math.Sin(Angle), w = Math.Min(R, Wid / 2 + 1); return Math.Sqrt(R * R * on * on + w * w * (1 - on * on)); }
     public static void Collide(CarSim a, CarSim b)
     {
-        double dx = b.X - a.X, dy = b.Y - a.Y, m = a.R + b.R; if (Math.Abs(dx) > m || Math.Abs(dy) > m) return; double d = Math.Sqrt(dx * dx + dy * dy); if (d >= m || d < 0.01) return; double nx = dx / d, ny = dy / d, ov = m - d, tot = a.Mass + b.Mass;
+        double dx = b.X - a.X, dy = b.Y - a.Y, m = a.R + b.R; if (Math.Abs(dx) > m || Math.Abs(dy) > m) return; double d = Math.Sqrt(dx * dx + dy * dy); if (d >= m || d < 0.01) return; double nx = dx / d, ny = dy / d; m = a.Out(nx, ny) + b.Out(nx, ny); if (d >= m) return; double ov = m - d, tot = a.Mass + b.Mass;
         a.X -= nx * ov * b.Mass / tot; a.Y -= ny * ov * b.Mass / tot; b.X += nx * ov * a.Mass / tot; b.Y += ny * ov * a.Mass / tot; double rv = (b.Vx - a.Vx) * nx + (b.Vy - a.Vy) * ny; if (rv >= 0) return; if (-rv > 45) Knock?.Invoke((a.X + b.X) / 2, (a.Y + b.Y) / 2, -rv > 300 ? "crash" : Math.Abs((b.Vx - a.Vx) * ny - (b.Vy - a.Vy) * nx) > -rv * 1.5 ? "scrape" : "bump", Clamp(-rv / 300, 0.25, 1), 0.16); double j = -1.3 * rv / (1 / a.Mass + 1 / b.Mass);
         a.Vx -= j * nx / a.Mass; a.Vy -= j * ny / a.Mass; b.Vx += j * nx / b.Mass; b.Vy += j * ny / b.Mass; foreach (var c in new[] { a, b }) { c.Speed = c.Vx * Math.Cos(c.Angle) + c.Vy * Math.Sin(c.Angle); if (-rv > 100 && c.Player) c.Shake = 12; }
     }

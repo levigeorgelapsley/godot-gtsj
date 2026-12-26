@@ -25,9 +25,11 @@ public class CarKind
         }
         return all;
     }
+    /// the word on the Garda cars, for car.gdshader
+    public void Badge(Texture2D word) { foreach (var p in parts) foreach (var m in new[] { p.mat, p.mat.NextPass }) ((ShaderMaterial)m).SetShaderParameter("badge", word); }
     public Car Make(Node3D to, Feel f, Color? paint = null)
     {
-        var c = new Car { Kind = this, Sim = new CarSim { F = f, Len = Len, Wid = Wid, R = R, MaxSpeed = MaxSpeed, Accel = Accel, Turn = Turn, Mass = Mass, Off = Off, Hold = Hold } }; to.AddChild(c.Root); c.Root.AddChild(c.Body); float far = 0; foreach (var p in parts) if (p.lod == 1) far = p.far;
+        var c = new Car { Kind = this, Sim = new CarSim { F = f, Len = Len, Wid = Wid, R = R, MaxSpeed = MaxSpeed, Accel = Accel, Turn = Turn, Mass = Mass, Off = Off, Hold = Hold } }; to.AddChild(c.Root); c.Root.AddChild(c.Body); float far = 0; foreach (var p in parts) if (p.lod == 1) far = p.far * 2;
         foreach (var p in parts)
         {
             var i = new MeshInstance3D { Mesh = p.m, MaterialOverride = p.mat, Position = p.at }; if (far > 0 && p.lod == 0) i.VisibilityRangeEnd = far / World.U; if (p.lod == 1) i.VisibilityRangeBegin = far / World.U; if (paint is Color k) i.SetInstanceShaderParameter("paint", new Vector3(k.R, k.G, k.B)); c.Bits.Add(i);

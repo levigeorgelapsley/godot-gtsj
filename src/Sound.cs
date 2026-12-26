@@ -62,6 +62,9 @@ public class Sound
     public void Synth(Wave k, float f0, float f1, float s, float g, float pan = 0, double wait = 0) { if (g < .002f || add.Count > 60) return; Tell("synth"); var (L, R) = Sides(pan); add.Enqueue(new Shot { Kind = 1 + (int)k, F0 = f0, F1 = f1, Of = Math.Max(1, (int)(s * SR)), G = g, L = L, R = R, Wait = (int)(wait * SR) }); }
     public Engine Start(string bank) { var l = new List<(float, Clip)>(); foreach (var (n, c) in clips) if (n.StartsWith("e_" + bank + "_")) l.Add((float.Parse(n[(n.LastIndexOf('_') + 1)..]), c)); l.Sort((a, b) => a.Item1.CompareTo(b.Item1)); var e = new Engine { Steps = l.ToArray(), At = new double[l.Count], G = new float[l.Count] }; for (int i = 0; i < l.Count; i++) e.At[i] = rnd.NextDouble() * l[i].Item2.D.Length * .6; var q = new List<Engine>(engines); q.RemoveAll(o => o.Gone && o.Quiet); q.Add(e); engines = q.ToArray(); return e; }
 
+    /// one loop of our own, that goes round at the speed F (1: as it was made)
+    public Engine Start(float[] loop) { var c = new Clip { D = loop }; var e = new Engine { Steps = new[] { (1f, c), (1e6f, c) }, At = new double[2], G = new float[2], F = 1 }; var q = new List<Engine>(engines); q.RemoveAll(o => o.Gone && o.Quiet); q.Add(e); engines = q.ToArray(); return e; }
+
     // ---------------------------------------------------------------- the mixing
     static float To(float v, float want, float s, float dt) => v + (want - v) * (1 - MathF.Exp(-dt / s));
     static float Read(float[] d, double at) { int i = (int)at; float u = (float)(at - i), a = d[i]; return a + (d[i + 1 < d.Length ? i + 1 : 0] - a) * u; }

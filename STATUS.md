@@ -1,20 +1,21 @@
 # Where things are
 
 ## Being worked on
-Levi's Claude, 26 December 2026, branch `walls-garda-hud`: invisible walls, people and cars walking into buildings, Garda and stars, a map on the screen and a new HUD, plants seen from further off.
+Nobody.
 
 The owner asked for these next (26 December 2026), **one at a time, each finished, merged and pushed before the next is begun**:
 
 1. ~~Finish stage 2~~ (done)
 2. ~~A first-person view~~ (done)
 3. ~~Better textures, more realism~~ (done)
-4. ~~More gruesome violence~~ (done, with the fighting it needed. The rest of stage 4, Garda, stars and being lifted, is not begun)
+4. ~~More gruesome violence~~ (done, with the fighting it needed)
 5. ~~Derry, the middle of the city~~ (done. The outer estates are not begun)
+6. ~~No invisible walls, nobody stuck on a house, Garda and stars, a map on the screen, a better display, plants seen from further off~~ (done, 26 December 2026)
 
 ## To run it
 Double-click `play.bat`. It wants Godot 4.8 (.NET) in `../godot-tools/godot/` and the .NET 10 SDK in `../godot-tools/dotnet/` (unzipped there, nothing installed). `env.sh` in that folder sets the same up for a Git Bash window: `export DOTNET_ROOT=(that dotnet folder)`, put it on PATH, `GODOT=(the _console.exe)`.
 
-Keys: W A S D, shift to run or boost, space for the handbrake, F in and out of a car, V his own eyes or behind him, left click to hit or fire, right click to aim, Q fists or shotgun, R to load, N day or night, G graphics (low, medium, high, ultra), F11 window, Esc lets the mouse go, Esc again quits. Controller (`src/Pad.cs`): whichever was touched last; the help on screen changes to its names. Top button in and out, bottom to run or handbrake, RT or left button to hit or fire, LT to aim, right button to boost or load, RB fists or shotgun, right stick pressed for the view, Back for day or night, up on the cross for graphics, Start stops the game and shows all this (Back then quits).
+Keys: W A S D, shift to run or boost, space for the handbrake, F in and out of a car, V his own eyes or behind him, left click to hit or fire, right click to aim, Q fists or shotgun, R to load, N day or night, G graphics (low, medium, high, ultra), F11 window, Tab the big map, F1 the keys, Esc stops the game and lets the mouse go (Esc again quits, a click carries on). Controller (`src/Pad.cs`): whichever was touched last; the help on screen changes to its names. Top button in and out, bottom to run or handbrake, RT or left button to hit or fire, LT to aim, right button to boost or load, RB fists or shotgun, LB the big map, right stick pressed for the view, Back for day or night, up on the cross for graphics, Start stops the game and shows all this (Back then quits).
 
 Tests, after `dotnet build`:
 - `$GODOT --path . --headless -- --check`: the map's counts, and the car against the browser game's recorded drive
@@ -25,6 +26,67 @@ Tests, after `dotnet build`:
 - The browser game's half (its `export-godot` branch): `SIZE=1920,1080 LONG=340 bash tools/test/t.sh dr "q=high" "return await W.DRIVE(W, 300, 13)"`
 
 **With the PC's screen asleep, Godot stops at the first frame unless it's given `--disable-vsync`** (an empty project does too). On battery, NVIDIA holds it to 30 frames a second: time it plugged in.
+
+## Walls, and people finding their way
+- What's bumped into is cut to what's drawn. `data/walls.gz` says which of the browser game's boxes to drop (986 had nothing drawn in them) and which to cut up (1,707). It is written by `--headless -- --walls=make`: **run that again after any new map data**. `--walls` measures it both ways round, and `--oldwalls` plays with the old boxes. Trees are as thick as their trunks. Cars bump at their drawn width.
+- `Way()` in `src/Walk.cs` takes somebody on foot round buildings. Use it for anybody new who has to get somewhere. It looks about 60 m; `Foot.Lost` means it found no way.
+
+Measured: straight lines over open ground stopped by something that isn't there, on foot 156 in 13,442 before and 2 now; in a car 344 in 10,692 before and 21 now. Walkers getting nowhere: 19 in 100 before, under 1 in five towns now.
+
+Tests: `--walls`; `--folk --people=60 --cars=40 --mute` (or `--folk=derry`), with `--headless --fixed-fps 60`.
+
+Known: field walls, garden walls and hedges still aren't solid. People walk well out on the road in Derry (11 to 15 in 100 of the time). A car catches on a tight corner now and then.
+
+## The Garda
+`src/Garda.cs` (heat, stars, being lifted), `GardaCar.cs`, `GardaFoot.cs`, `GardaTest.cs`; `shaders/beacon`, `beaconhalo`, and the livery in `car.gdshader`.
+- `Crime(x, y, bad)` adds heat: more if a guard sees it, less if nobody is near. Five stars, at 2.2, 5.5, 10, 17 and 27; no more than two from one act.
+- For 5 s after losing sight of him they know which way he went. Then the search runs down, quicker outside the circle and slower inside it. All the stars go at once. Cars sent out by then go to where he was last seen, not to where he is.
+- 6 cars and 10 guards, made once and used over. They come by road from where he can't see, then go straight at him, ram him and box him in. Road blocks from 3 stars, guns from 4.
+- Lifted after about 2 s in their hands, or 2.4 s in a car that has all but stopped; out at the nearest of six stations. Beaten to the ground with no guard near, they leave him lying and the stars go.
+- Guards can be hurt and killed, and a Garda car can be taken. A quiet patrol goes about when he has no stars.
+- They are off in the other tests unless `--stars=N` or `--chase` is given.
+
+Tests: `--chase --hour=13 --mute` with `--headless --fixed-fps 60` (about two minutes; try `--town=derry` and others too). For pictures, `--auto --flee --stars=4`, `--garage=TURN,UP,FAR`, `--blockade=TURN,UP,FAR`.
+
+Known: their cars wedge now and then in tight streets (up to 2 in 100 of the time they are trying to go). Not checked: nobody has listened to the siren.
+
+## The display and the maps
+A Donegal roadside: the yellow warning diamond for what's in his hands, the white town sign, the red round of a speed limit for his speed, and a walker's paper map. The lettering is Bahnschrift, which comes with Windows 10 and 11 (Segoe UI or Arial if it's missing).
+- `src/Hud.cs` is what's shown and when, drawn again only when it changes. `Say("...")` is a line at the bottom, `Banner("LIFTED", "small words")` big ones with the colour drained out of the picture. The ring on the map is the Garda's own `seekX`, `seekY`, `seekR`.
+- `src/MapView.cs` makes the map once, on another thread. The small and big maps draw the same sheets (`shaders/mapink.gdshader`, `mappaper.gdshader`). `src/MapBig.cs` is the big map, the pin, and the way to it by road. `src/Stamp.cs` has the little pictures and the lettering.
+- The picture widens on wide screens instead of getting black bars.
+
+Tests: `--hudkeys` (with `--headless --fixed-fps 60`); `--pad` has the map in it too. For pictures: `--hud --shot=... --hudstars=3` and `--hudshow=pause|map|far|way|banner|keys|gun|hurt|caption|load|loading`. `--nohud` hides it.
+
+Known: north's arrow goes behind the clock when he faces south. Look at the first second after touching `MapView`: its paper once covered the screen. Not checked: a 4K screen, a PC without Bahnschrift.
+
+## How far he can see
+The browser game's haze hid everything past 560 m, because its country stopped there. Ours doesn't, so the haze is pushed back (`src/Far.cs`) and what stands in it is drawn out to there.
+
+| | Low | Medium | High | Ultra |
+|---|---|---|---|---|
+| Short grass | none | 115 m | 200 m | 285 m |
+| Tall plants | 38 m | 115 m | 200 m | 285 m |
+| Round trees, then flat ones for the whole map | 140 m | 200 m | 360 m | 440 m |
+| Hedges and stone walls | 0.7 km | 1.2 km | 1.7 km | 2.4 km |
+| Haze at its thickest, by day | 0.7 km | 1.1 km | 1.6 km | 2.0 km |
+| Sun's shadows | 90 m | 150 m | 320 m | 540 m |
+
+- `src/Grass.cs`: two rings of patches, the outer with fewer, broader tufts. `shaders/meadow.gdshaderinc` gives plants the same light and dark as the field under them: change it and `fields.gdshader` together.
+- `src/Valley.cs`: past the squares built in full, "lite" squares hold only their hedges and stone walls. `Quality(q)` has the distances; shaders read them as `g_far`.
+- `src/Views.cs`: `--views=FOLDER --shot=no --after=99999999 --q=high,ultra` takes the same ten pictures every time and times the card at each.
+
+**Timed** 26 December 2026 with the walls, Garda, display and far view all in, GTX 1650, plugged in, 1920x1080, alone, `--bench=14 --hour=13` (short: a guide only). None had a frame over 50 ms:
+
+| | Low | High | High, 5 stars | High, Derry | Ultra | Ultra, Derry |
+|---|---|---|---|---|---|---|
+| Whole frame | 5.3 ms | 8.1 ms | 7.9 ms | 9.8 ms | 14.3 ms | 18.5 ms |
+| Worst 1 in 100 | 9.0 ms | 12.3 ms | 11.1 ms | 12.9 ms | 16.9 ms | 25.2 ms |
+| Memory | 1.4 GB | 1.4 GB | 1.5 GB | 1.5 GB | 1.5 GB | 1.6 GB |
+
+Known: **Ultra in Derry is under 60 frames a second** on this card. Flat trees throw no shadow; ploughed and stubble fields are plain past the plants. Not checked: how it looks in motion.
+
+**Not checked for all four of the parts above: nobody has played them by hand, nor with a real controller.**
 
 ## First person
 `src/First.cs`. On foot he sees his own body with the head left off it (`headless` in `person.gdshader`; his shadow keeps it). In a car: a dash, a clock that works, a wheel with his hands on it (class `Cabin`), and `car.gdshader` lines the shell and leaves out the driver moulded into some of the models. Where his eyes are in each car is a table in `Cabin`. The mouse or right stick looks about; at speed his head comes back to the road by itself. It costs no more than the view from behind.
@@ -89,7 +151,7 @@ Known: a limb can stretch by half for a frame when a car hits; the gun is simple
 
 ## Closer to real
 Done in the shaders, with nothing downloaded. None of it is in the browser game, so the two no longer match close up, on purpose.
-- Short grass is real blades (`Sward` in `src/Grass.cs`, `shaders/sward.gdshader`), on High and Ultra, up to about 80 m on Ultra and 50 m on High. The taller plants are still the browser game's.
+- Short grass is real blades (`Sward` in `src/Grass.cs`, `shaders/sward.gdshader`), on Medium and up. The taller plants are still the browser game's.
 - `light.gdshaderinc`: `worn` puts grain, bumps and dirt on plain painted things (kerbs, posts, benches) and on roads and paths; `moss` takes the neon out of greens; `SHINE` is the low-angle shine on hard ground. Shade is less blue by day. `grain` 0 on a material turns the wear off (the inside of the car).
 - Trees have light and dark sprays of leaves; fields have patches of colour.
 - Headlights are eased on people as they already were on everything else.
@@ -103,12 +165,12 @@ Done in the shaders, with nothing downloaded. None of it is in the browser game,
 
 No frame over 50 ms in any. Low, Medium and Ultra are slower than in the older table further down, which was timed on the stage 1 street. How much of that is the looks and how much the bigger map was not measured.
 
-Known: a tuft or two still comes up at the edge of a path where a lane meets a road; past the blades a field is plain again; bales and lamp posts still have few sides. Not checked: a person close up in headlights, by picture.
+Known: a tuft or two still comes up at the edge of a path where a lane meets a road; bales and lamp posts still have few sides. Not checked: a person close up in headlights, by picture.
 
 ## Stage 2: the whole valley
 All of it is there and loads as he goes: 2109 squares of 341 m, Killea to Lifford and Strabane. It starts in about 4 seconds.
 
-- [x] Every road, building, field, hedge, tree, wall and river, and the baked light, near him; hills, far houses and 70,000 far trees beyond, always up
+- [x] Every road, building, field, hedge, tree, wall and river, and the baked light, near him; hills, far houses and 97,000 far trees beyond, always up
 - [x] Grass and flowers underfoot, the same plants in the same places as the browser game
 - [x] The Foyle: waves, reflections, foam at the edge. Into it, and he's fished out onto the nearest road
 - [x] Traffic and walkers go with him, a town's name comes up as he enters it
@@ -128,7 +190,7 @@ Tests: `--drive=killea,lifford` drives it for real (any two towns, or `x:y` for 
 
 How it works: `src/Packer.cs` squeezes what the browser game's `tools/export/valley.sh` wrote (750 MB) into `data/valley` (554 MB with Derry, a file for each column of squares), `data/mats.gz` and `data/base.gz`. `src/Valley.cs` reads squares back on two threads, handing the graphics card so much a frame and no more. `src/Feel.cs` has the browser game's exact sums for ground, roads, walls and water. `src/Grass.cs` is `growth.js`.
 
-Known: the van still parts from the browser game's recorded drive after a few walls (5 m at worst; the polo 0.6 m). No map on the screen or weather.
+Known: the van still parts from the browser game's recorded drive after a few walls (5 m at worst; the polo 0.6 m). No weather.
 
 Not checked: a controller, `valley.sh` run from start to finish (its parts were), a PC other than this one.
 
@@ -182,8 +244,9 @@ Still different from the browser game: the white lines are not worn, the low wal
 - `shaders/` are the browser game's own, turned into Godot's.
 
 ## Missing, on purpose, or known
-- No map on the screen, no weather, nobody talks.
+- No weather, nobody talks.
 
 ## Done
 - 25 December 2026: the plan, then stage 1, then the looks and the settings.
 - 26 December 2026: stage 2, the whole valley; the first-person view; grass, wear, shade and trees; fighting and gore; the .exe; the middle of Derry; the controller; the sound.
+- 26 December 2026, later: the walls, the Garda, the display and maps, and seeing further. Four Claudes on four branches, then joined.
