@@ -3,13 +3,13 @@ using System;
 using System.Collections.Generic;
 
 /// People coming out of cars, and why: dragged out by him, shot at, run into, frightened, or the car on fire. They are walkers like any other from then on, made when first wanted and used over and over, that know which car was theirs; if nobody has touched it they go back to it.
-/// For the rest of the game: HitRider (a shot into a car), Alight (it's on fire), Blown (it's gone up), Evict (somebody is taking it), Bail (out they get and run)
+/// For the rest of the game: HitRider (a shot into a car), OnFire (it's on fire), Blown (it's gone up), Evict (somebody is taking it), Bail (out they get and run)
 public partial class Main
 {
     // Do: 1 back to the car, 2 over to give him an earful, 3 after his stolen car, 0 nothing in particular
     class Out4 { public bool Among; public Car Of; public int Crew, Do, Said; public Rider R; public double T, SayT; public string[] Lines; }
     partial class Walker { public Out4 Ex; } readonly List<Walker> exes = new(); const int MostExes = 18; double shoutT = -1, earT = -9, burstT = -9; string shout = ""; Walker ranter; int thrownOut, shotInCars, walkedBack, ranOff, knockedOut;
-    static readonly string[] Robbed = { "\"ME CAR! Me GOOD car!\"", "\"He took the CAR! With me LUNCH in it!\"", "\"Come back wi' that, ye skitter! It's not PAID for!\"", "\"There's a chicken curry on that seat, hi!\"", "\"The clutch is GONE in it! Ha! ...Me car!\"", "\"I know yer mother! I KNOW YER MOTHER!\"" }, Fright2 = { "\"JAYSUS, drive! DRIVE!\"", "\"He's a gun! He's a GUN, Bridie!\"", "\"Lord save us, and me only out for milk!\"", "\"Out! Everybody OUT!\"" }, Grand = { "\"Ach, no harm done!\"", "\"Sorry! Wait, YOU hit ME!\"", "\"It was like that already!\"", "\"Mind yerself, ye clift!\"", "\"Did ye get that licence in a cornflakes box?\"" }, Burning = { "\"It's on FIRE! The heater never worked till now!\"", "\"Out! She's goin' up!\"" };
+    static readonly string[] Robbed = { "\"ME CAR! Me GOOD car!\"", "\"He took the CAR! With me LUNCH in it!\"", "\"Come back wi' that, ye skitter! It's not PAID for!\"", "\"There's a chicken curry on that seat, hi!\"", "\"The clutch is GONE in it! Ha! ...Me car!\"", "\"I know yer mother! I KNOW YER MOTHER!\"" }, Fright2 = { "\"JAYSUS, drive! DRIVE!\"", "\"He's a gun! He's a GUN, Bridie!\"", "\"Lord save us, and me only out for milk!\"", "\"Out! Everybody OUT!\"" }, Grand = { "\"Ach, no harm done!\"", "\"Sorry! Wait, YOU hit ME!\"", "\"It was like that already!\"", "\"Mind yerself, ye clift!\"", "\"Did ye get that licence in a cornflakes box?\"" }, Afire = { "\"It's on FIRE! The heater never worked till now!\"", "\"Out! She's goin' up!\"" };
     static readonly string[][] Rants = { new[] { "\"Would ye LOOK at me bumper!\"", "\"That bumper was a CHRISTENIN' present!\"", "\"Twenty euro and we'll say no more.\"" }, new[] { "\"Where did ye get yer licence? A cornflakes box?\"", "\"I've a perfect record! HAD a perfect record!\"", "\"Twenty euro. Cash.\"" }, new[] { "\"Ye didn't indicate. Ye didn't even LOOK.\"", "\"I've me mother-in-law in the back! ...Was she in the back?\"", "\"That'll be twenty euro.\"" }, new[] { "\"I only had it washed! In 2019!\"", "\"Thon's goin' to need filler. And so are you.\"", "\"Twenty euro. For the filler.\"" } };
     void Shout(string s, double wait) { shout = s; shoutT = t + wait; } string AnyOf(string[] l) => l[seatDice.Next(l.Length)];
 
@@ -55,7 +55,7 @@ public partial class Main
     }
     void Settled(Car c) { if (c.FastT > -1) { c.FastT = -9; var d = c.Held ?? c.Has; if (d != null) d.V0 = c.V0; } }
     /// it's on fire: out they get. Say so once, when it starts
-    void Alight(Car c) { if (c == null || c.Ablaze) return; c.Ablaze = true; if (Aboard(c) > 0) { Shout(AnyOf(Burning), .3); if (CopOf(c) is { In: > 0 } q) Out(q, q.In); else Bail(c, c.Sim.X, c.Sim.Y); } SeatsFright(c.Sim.X, c.Sim.Y, 420, .6); }
+    void OnFire(Car c) { if (c == null || c.Ablaze) return; c.Ablaze = true; if (Aboard(c) > 0) { Shout(AnyOf(Afire), .3); if (CopOf(c) is { In: > 0 } q) Out(q, q.In); else Bail(c, c.Sim.X, c.Sim.Y); } SeatsFright(c.Sim.X, c.Sim.Y, 420, .6); }
     /// it has gone up, and anybody still in it with it. A Garda car's crew the same
     void Blown(Car c, bool his = true) { if (c == null) return; c.Ablaze = true; foreach (var r in c.In.ToArray()) if (!r.Dead && !r.Put && !r.Me) DieIn(c, r, his); }
 
@@ -98,7 +98,7 @@ public partial class Main
     {
         var s = c.Sim; double ax = s.Vx - c.WasVx, ay = s.Vy - c.WasVy, dv = Math.Sqrt(ax * ax + ay * ay), vx = c.WasVx, vy = c.WasVy; c.WasVx = s.Vx; c.WasVy = s.Vy; if (c == car || CopOf(c) != null) return;
         if (c.Honk > 0) { c.Honk -= dt; if (c.SeatOf(0) is { Dead: true }) Horn(c, .55f); else c.Honk = 0; } if (c.FastT > -1 && c.FastT < t && c.Driver != null) Settled(c);
-        if (c.Stun > 0) { c.Stun -= dt; if (c.Stun <= 0 && c.Held is { } h && c.Driver != null) { c.Stun = 0; if (c.Honk < 0) c.Honk = 0; if (c.Lone < 0 && ranter == null && car != null && Far(car.Sim.X, car.Sim.Y, s.X, s.Y) < 420) Earful(c); else Drive(c, h); c.Lone = 0; } return; }
+        if (c.Stun > 0) { c.Stun -= dt; if (c.Stun <= 0 && c.Held is { } h && c.Driver != null) { c.Stun = 0; if (c.Honk < 0) c.Honk = 0; if (c.Lone < 0 && ranter == null && car != null && Far(car.Sim.X, car.Sim.Y, s.X, s.Y) < 420) Earful(c); else BackOn(c, h); c.Lone = 0; } return; }
         // shot, and the others still in it: out when it has stopped
         if (c.SeatOf(0) is { Dead: true }) { if (Aboard(c) > 0 && Math.Abs(s.Speed) < 45) { var k = c.Crew; Bail(c, px, py); foreach (var w in exes) if (w.Ex.Of == c && w.Ex.Do == 1) { w.Ex.Of = null; w.Ex.Do = 0; } } return; }
         if (c.Has is not { } d || c.Driver == null) return; if (c.FastT > t && Math.Abs(s.Speed) < 25) { if ((c.SlowT += dt) > 1.8) { Bail(c, px, py); return; } } else c.SlowT = 0; if (dv < 60 || dt <= 0) return;
@@ -113,7 +113,7 @@ public partial class Main
     // out he gets, to tell him what he thinks of him
     void Earful(Car c) { var w = StepOut(c, c.Driver); if (w == null) return; ranter = w; w.Ex.Of = c; w.Ex.Crew = c.Crew; w.Ex.Do = 2; w.Ex.T = 0; w.Ex.Said = 0; w.Ex.SayT = .6; w.Ex.Lines = Rants[seatDice.Next(Rants.Length)]; }
     // and off down the road again, by whatever bit of it is nearest the way he's facing
-    void Drive(Car c, Traffic.Driver d) { c.Held = null; if (!drivers.Contains(d)) drivers.Add(d); d.Jam = d.Stuck = d.Back = d.PassT = d.ShoveT = d.Dodge = d.Veer = 0; d.To = -1; d.Bad = 0; d.What = null; d.Gap = 1e9; int i = Road(c.Sim.X, c.Sim.Y); if (i < 0) return; var n = traffic.ND[i]; int j = n.To[0]; double best = -9; foreach (int k in n.To) { double u = Math.Cos(Math.Atan2(traffic.ND[k].Y - n.Y, traffic.ND[k].X - n.X) - c.Sim.Angle); if (u > best) { best = u; j = k; } } d.Way = new List<int> { i, j }; }
+    void BackOn(Car c, Traffic.Driver d) { c.Held = null; if (!drivers.Contains(d)) drivers.Add(d); d.Jam = d.Stuck = d.Back = d.PassT = d.ShoveT = d.Dodge = d.Veer = 0; d.To = -1; d.Bad = 0; d.What = null; d.Gap = 1e9; int i = Road(c.Sim.X, c.Sim.Y); if (i < 0) return; var n = traffic.ND[i]; int j = n.To[0]; double best = -9; foreach (int k in n.To) { double u = Math.Cos(Math.Atan2(traffic.ND[k].Y - n.Y, traffic.ND[k].X - n.X) - c.Sim.Angle); if (u > best) { best = u; j = k; } } d.Way = new List<int> { i, j }; }
 
     // ---------------------------------------------------------------- on foot, and calm: what somebody out of a car does with himself. False: he goes for a stroll
     bool Homing(Walker w, double dt)
@@ -140,7 +140,7 @@ public partial class Main
             if (!w.B.Root.Visible) continue; if (!w.Ex.Among) { w.Ex.Among = true; folk.Add(w); } double d = Far(w.X, w.Y, h.x, h.y); if (w.X > 9e6) { Gone(w); continue; } if (w.Mood == Mood.Dead ? w.T > 45 && d > 300 && !Seen(w.X, w.Y) || w.T > 240 && !Seen(w.X, w.Y) : d > 2300 || d > 900 && w.Mood == Mood.Calm && w.Ex.Do == 0 && !Seen(w.X, w.Y)) { Gone(w); continue; }
         }
         // off again when all that are coming back are back
-        for (int i = 0; i < cars.Count; i++) { var c = cars[i]; if (c.Held == null || c.Stun > 0 || c == car || c.Driver == null || c.Ablaze) continue; bool wait = false; if ((c.Lone += dt) < 9) foreach (var w in exes) wait |= w.B.Root.Visible && w.Ex.Of == c && w.Ex.Crew == c.Crew && w.Ex.Do == 1 && w.Mood is not Mood.Dead && Far(w.X, w.Y, c.Sim.X, c.Sim.Y) < 420; if (!wait) { c.Lone = 0; Drive(c, c.Held); } }
+        for (int i = 0; i < cars.Count; i++) { var c = cars[i]; if (c.Held == null || c.Stun > 0 || c == car || c.Driver == null || c.Ablaze) continue; bool wait = false; if ((c.Lone += dt) < 9) foreach (var w in exes) wait |= w.B.Root.Visible && w.Ex.Of == c && w.Ex.Crew == c.Crew && w.Ex.Do == 1 && w.Mood is not Mood.Dead && Far(w.X, w.Y, c.Sim.X, c.Sim.Y) < 420; if (!wait) { c.Lone = 0; BackOn(c, c.Held); } }
         Orphans();
     }
 }

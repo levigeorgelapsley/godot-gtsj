@@ -4,11 +4,11 @@ using System.Collections.Generic;
 
 /// The people in the cars. Every car has a list of who is in it (Car.In), wherever it is; those near enough to be made out through the glass are given one of a pool of bodies, sat down by a row of the picture the walks are in (SeatPose.cs), and the car carries them.
 /// Who is at the wheel follows from what the rest of the game says: him, a driver in the traffic, or a crew of guards. SeatsOut.cs is what happens when they are dragged, shot, frightened or knocked out of it.
-/// Tests: --seats plays it all through and says how it went. --seatpic=SORT,TURN,UP,FAR[,ROW] is a picture of one from close by (add --shot)
+/// Tests: --seats plays it all through and says how it went. --seatpic=SORT,TURN,UP,FAR[,ROW] is a picture of one from close by (add --shot). --noseats: nobody in any of them, to time it without
 public class Rider
 {
     public int Kind, Seat; public double Life = 100, Off; /// put there by a job (or he is Dezzie himself): not thrown out, frightened or hurt
-    public bool Put, Me, Dead; public Main.Sat At; public float Look, LookTo, Phase; public double LookT; public List<(Vector3 at, float to)> Wounds;
+    public bool Put, Me, Dead; public Main.InSeat At; public float Look, LookTo, Phase; public double LookT; public List<(Vector3 at, float to)> Wounds;
 }
 public partial class Car
 {
@@ -31,10 +31,10 @@ public partial class Main
     };
     static Place3 Room(Car c) => Seating.TryGetValue(c.Kind.Name, out var p) ? p : Seating["polo"]; static (Vector3 at, float size) Chair(Car c, int seat) { var p = Room(c); return seat switch { 0 => (p.Hip, p.Size), 1 => (p.Side, p.Size), 2 => (p.Back, p.BackSize), _ => (new Vector3(p.Back.X, p.Back.Y, -p.Back.Z), p.BackSize) }; }
 
-    public class Sat { public Node3D At = new(); internal People.Body B; internal MeshInstance3D Wheel; internal Rider Of; internal Car In; }
-    readonly List<Sat> satAll = new(); readonly Stack<Sat> satFree = new(); const float SatFar = 118; readonly Random seatDice = new(77); readonly Dictionary<string, int> kindNo = new(); Mesh wheelMesh; ShaderMaterial wheelMat; int seatI, seatFrame;
-    int KindOf(string n) => kindNo.GetValueOrDefault(n, 1);
-    Sat NewSat() { var s = new Sat { B = people.Make(null, 1, 0) }; s.At.AddChild(s.B.Root); s.Wheel = new MeshInstance3D { Mesh = wheelMesh, MaterialOverride = wheelMat, Position = People.Hub, Basis = People.Tilt, VisibilityRangeEnd = 45, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off }; s.At.AddChild(s.Wheel); s.B.InCar(SatFar); satAll.Add(s); return s; }
+    public class InSeat { public Node3D At = new(); internal People.Body B; internal MeshInstance3D Wheel; internal Rider Of; internal Car In; }
+    readonly List<InSeat> satAll = new(); readonly Stack<InSeat> satFree = new(); const float SatFar = 118; readonly Random seatDice = new(77); readonly Dictionary<string, int> kindNo = new(); Mesh wheelMesh; ShaderMaterial wheelMat; int seatI, seatFrame;
+    int NamedKind(string n) => kindNo.GetValueOrDefault(n, 1);
+    InSeat NewSat() { var s = new InSeat { B = people.Make(null, 1, 0) }; s.At.AddChild(s.B.Root); s.Wheel = new MeshInstance3D { Mesh = wheelMesh, MaterialOverride = wheelMat, Position = People.Hub, Basis = People.Tilt, VisibilityRangeEnd = 45, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off }; s.At.AddChild(s.Wheel); s.B.InCar(SatFar); satAll.Add(s); return s; }
 
     void SeatsMake()
     {
@@ -47,14 +47,14 @@ public partial class Main
 
     // ---------------------------------------------------------------- who is in which
     static readonly string[] AnyDriver = { "man", "woman", "granny", "man", "woman", "lad", "farmer", "man", "priest", "woman" }, VanDriver = { "man", "lad", "man", "woman", "farmer" }, AnyPassenger = { "woman", "granny", "man", "lad", "woman", "farmer", "man" };
-    int Other(string[] l) { string n = l[seatDice.Next(l.Length)]; if (n is "man" or "woman" && seatDice.Next(2) == 0) for (int i = people.Kinds - 1; i > 0; i--) if (people.NameOf(i) == n) return i; return KindOf(n); }   // (there are two of each of those)
+    int Other(string[] l) { string n = l[seatDice.Next(l.Length)]; if (n is "man" or "woman" && seatDice.Next(2) == 0) for (int i = people.Kinds - 1; i > 0; i--) if (people.NameOf(i) == n) return i; return NamedKind(n); }   // (there are two of each of those)
     Rider Seat(Car c, int seat, int kind) { var r = new Rider { Kind = kind, Seat = seat, Off = seatDice.NextDouble(), Phase = (float)seatDice.NextDouble() }; c.In.Add(r); return r; }
     void Leave(Car c, Rider r) { c.In.Remove(r); Unsit(r); }
     void Clear(Car c, bool all = false) { for (int i = c.In.Count - 1; i >= 0; i--) if (all || !c.In[i].Put) Leave(c, c.In[i]); }
     /// new people in a car out of the traffic
     void Fresh(Car c, Traffic.Driver d)
     {
-        Clear(c); c.Crew++; c.Held = null; c.Ablaze = false; c.Stun = 0; c.Lone = 0; c.SlowT = 0; if (c.FastT > -1) { c.FastT = -9; if (d != null) d.V0 = c.V0; } string n = c.Kind.Name; if (c.SeatOf(0) == null) Seat(c, 0, n == "tractor" ? KindOf("farmer") : Other(n == "van" ? VanDriver : AnyDriver)); int room = Room(c).Shown; if (room < 2 || seatDice.NextDouble() > (n == "van" ? .35 : .45)) return;
+        Clear(c); c.Crew++; c.Held = null; c.Ablaze = false; c.Stun = 0; c.Lone = 0; c.SlowT = 0; if (c.FastT > -1) { c.FastT = -9; if (d != null) d.V0 = c.V0; } string n = c.Kind.Name; if (c.SeatOf(0) == null) Seat(c, 0, n == "tractor" ? NamedKind("farmer") : Other(n == "van" ? VanDriver : AnyDriver)); int room = Room(c).Shown; if (room < 2 || seatDice.NextDouble() > (n == "van" ? .35 : .45)) return;
         double q = seatDice.NextDouble(); int more = q < .66 ? 1 : q < .88 ? 2 : 3; for (int i = 1; i <= more && i < room; i++) if (c.SeatOf(i) == null) Seat(c, i, Other(AnyPassenger));
     }
     /// somebody gets into a car as a passenger (kind: which of the people), and out again. False if there is no room
@@ -97,7 +97,7 @@ public partial class Main
     }
     void SeatsOn(double dt)
     {
-        if (!ready) return; seatFrame++; var eye = cam.GlobalPosition * U; double far = SatFar * U, far2 = far * far; foreach (var c in cars) c.Has = null; foreach (var d in drivers) d.C.Has = d;
+        if (!ready || args.ContainsKey("noseats")) return; seatFrame++; var eye = cam.GlobalPosition * U; double far = SatFar * U, far2 = far * far; foreach (var c in cars) c.Has = null; foreach (var d in drivers) d.C.Has = d;
         for (int i = 0; i < cars.Count; i++)
         {
             var c = cars[i]; Whose(c, CopOf(c), dt); Knocks(c, dt); double dx = c.Sim.X - eye.X, dy = c.Sim.Y - eye.Z, d2 = dx * dx + dy * dy; bool near = c.Root.Visible && d2 < (c == car ? 1e9 : c.In.Count > 0 && c.In[0].At != null ? far2 * 1.05 : far2); int shown = Room(c).Shown;
@@ -112,7 +112,7 @@ public partial class Main
     // ---------------------------------------------------------------- a look at them
     // --seatpic=SORT,TURN,UP,FAR[,ROW[,WHO]] stands one in the road, full, and looks at it from there (add --shot=FILE.png). More than one with ; between them: all on one sheet, three across. --bare: without the car, --alone: only the driver, --steer=1, --zoom=.5 how much of the middle of each is kept
     int seatPicRow = -1, picI, picT; string[] seatPics, seatPic; Car picCar; Image picSheet; void SeatsPicMake() { if (args.TryGetValue("seatpic", out var v)) { seatPics = v.Split(';'); PicNext(0); } }
-    static float Num(string s) => float.Parse(s, System.Globalization.CultureInfo.InvariantCulture); float PicF(int i) => Num(seatPic[i]);
+    static float SeatNum(string s) => float.Parse(s, System.Globalization.CultureInfo.InvariantCulture); float PicF(int i) => SeatNum(seatPic[i]);
     void PicNext(int i) { picI = i; picT = 0; seatPic = seatPics[i].Split(','); seatPicRow = seatPic.Length > 4 ? int.Parse(seatPic[4]) : -1; if (picCar != null) { Clear(picCar, true); picCar.Root.Visible = false; cars.Remove(picCar); sims.Remove(picCar.Sim); picCar = null; } }
     void SeatsPic()
     {
@@ -120,15 +120,15 @@ public partial class Main
         {
             bool cop = seatPic[0] == "garda", his = seatPic[0] == "his"; int i = Road(px + 150, py); var n = traffic.ND[i]; var m = traffic.ND[n.To[0]]; double a = Math.Atan2(m.Y - n.Y, m.X - n.X); foreach (var c in cars) if (Far(c.Sim.X, c.Sim.Y, n.X, n.Y) < 700) c.Sim.X += 1500; gardaOff = true;
             if (cop) { var q = cops[0]; q.Do = Beat.Block; q.In = 2; Show(q, true); picCar = q.C; } else if (his) { picCar = mine; if (!cars.Contains(mine)) Add(mine); mine.Root.Visible = true; if (car == null) GetIn(mine); if (!args.ContainsKey("alone")) PutIn(mine, 3); }
-            else { picCar = kinds[seatPic[0]].Make(root, feel, new Color(.35f, .02f, .03f)); picCar.Kept = true; Add(picCar); Seat(picCar, 0, seatPic.Length > 5 ? int.Parse(seatPic[5]) : seatPic[0] == "tractor" ? KindOf("farmer") : 1 + picI % (people.Kinds - 1)); if (!args.ContainsKey("alone")) for (int k = 1; k < Room(picCar).Shown; k++) Seat(picCar, k, 1 + (k * 3 + picI) % (people.Kinds - 1)); foreach (var r in picCar.In) r.Off = r.Seat * .25; }
+            else { picCar = kinds[seatPic[0]].Make(root, feel, new Color(.35f, .02f, .03f)); picCar.Kept = true; Add(picCar); Seat(picCar, 0, seatPic.Length > 5 ? int.Parse(seatPic[5]) : seatPic[0] == "tractor" ? NamedKind("farmer") : 1 + picI % (people.Kinds - 1)); if (!args.ContainsKey("alone")) for (int k = 1; k < Room(picCar).Shown; k++) Seat(picCar, k, 1 + (k * 3 + picI) % (people.Kinds - 1)); foreach (var r in picCar.In) r.Off = r.Seat * .25; }
             var s = picCar.Sim; s.X = n.X; s.Y = n.Y; s.Angle = a; picCar.WasX = s.X; picCar.WasY = s.Y; if (args.ContainsKey("bare")) foreach (var b in picCar.Bits) b.Visible = false;
         }
-        picCar.Sim.Speed = picCar.Sim.Vx = picCar.Sim.Vy = 0; if (args.TryGetValue("steer", out var st)) picCar.Sim.Steer = Num(st);
+        picCar.Sim.Speed = picCar.Sim.Vx = picCar.Sim.Vy = 0; if (args.TryGetValue("steer", out var st)) picCar.Sim.Steer = SeatNum(st);
     }
     // (after the game's own cameras have had their say)
     void SeatsLook()
     {
         if (picCar == null) return; var c = picCar.Sim; double a = c.Angle + PicF(1); float h = picCar.Kind.Name == "tractor" ? 32 : picCar.Kind.Name == "van" ? 23 : 19; var at = new Vector3((float)c.X, (float)feel.Ground(c.X, c.Y) + h, (float)c.Y); cam.LookAtFromPosition((at + new Vector3((float)Math.Cos(a) * PicF(3), PicF(2), (float)Math.Sin(a) * PicF(3))) / U, at / U, Vector3.Up); cam.Fov = 45;
-        if (seatPics.Length < 2) return; shotAt = 9999; if (++picT < (picI == 0 ? 60 : 14)) return; var im = GetViewport().GetTexture().GetImage(); im.Convert(Image.Format.Rgb8); int w = im.GetWidth(), H = im.GetHeight(), cw = (int)(w * Num(args.GetValueOrDefault("zoom", ".6"))), ch = cw * 9 / 16; im = im.GetRegion(new Rect2I((w - cw) / 2, Math.Max(0, (H - ch) / 2), cw, ch)); im.Resize(640, 360, Image.Interpolation.Lanczos); picSheet ??= Image.CreateEmpty(1920, 360 * ((seatPics.Length + 2) / 3), false, Image.Format.Rgb8); picSheet.BlitRect(im, new Rect2I(0, 0, 640, 360), new Vector2I(picI % 3 * 640, picI / 3 * 360)); if (picI + 1 < seatPics.Length) PicNext(picI + 1); else { picSheet.SavePng(args["shot"]); GetTree().Quit(); seatPics = new[] { "" }; }
+        if (seatPics.Length < 2) return; shotAt = 9999; if (++picT < (picI == 0 ? 60 : 14)) return; var im = GetViewport().GetTexture().GetImage(); im.Convert(Image.Format.Rgb8); int w = im.GetWidth(), H = im.GetHeight(), cw = (int)(w * SeatNum(args.GetValueOrDefault("zoom", ".6"))), ch = cw * 9 / 16; im = im.GetRegion(new Rect2I((w - cw) / 2, Math.Max(0, (H - ch) / 2), cw, ch)); im.Resize(640, 360, Image.Interpolation.Lanczos); picSheet ??= Image.CreateEmpty(1920, 360 * ((seatPics.Length + 2) / 3), false, Image.Format.Rgb8); picSheet.BlitRect(im, new Rect2I(0, 0, 640, 360), new Vector2I(picI % 3 * 640, picI / 3 * 360)); if (picI + 1 < seatPics.Length) PicNext(picI + 1); else { picSheet.SavePng(args["shot"]); GetTree().Quit(); seatPics = new[] { "" }; }
     }
 }
