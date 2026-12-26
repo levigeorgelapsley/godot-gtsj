@@ -14,7 +14,7 @@ public partial class Reek : Node3D
     public Reek(World w, Feel f)
     {
         feel = f; MultiMesh Many(Mesh m, string sh, int n, int order, bool shade = false) { var mm = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = m, InstanceCount = n, VisibleInstanceCount = 0 }; AddChild(new MultiMeshInstance3D { Multimesh = mm, MaterialOverride = new ShaderMaterial { Shader = w.Sh(sh), RenderPriority = order }, CastShadow = shade ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(new Vector3(-1e5f, -1e4f, -1e5f), new Vector3(2e5f, 2e4f, 2e5f)) }); return mm; }
-        var q = new QuadMesh { Size = Vector2.One }; marks = Many(q, "mark", NM, 2); smoke = Many(q, "smoke", NP, 4); flame = Many(q, "flame", NF, 5); glow = Many(q, "spark", NG + 16, 6); bits = Many(new BoxMesh { Size = Vector3.One }, "chunk", NC, 0);
+        var q = new QuadMesh { Size = Vector2.One }; marks = Many(q, "mark", NM, 2); smoke = Many(q, "smoke", NP, 4); AddChild(new MultiMeshInstance3D { Multimesh = smoke, MaterialOverride = new ShaderMaterial { Shader = w.Sh("smokehaze"), RenderPriority = 4 }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(new Vector3(-1e5f, -1e4f, -1e5f), new Vector3(2e5f, 2e4f, 2e5f)) }); flame = Many(q, "flame", NF, 5); glow = Many(q, "spark", NG + 16, 6); bits = Many(new BoxMesh { Size = Vector3.One }, "chunk", NC, 0);
     }
 
     // ---- put there. Everything's in the map's own units, up being the middle one
@@ -58,7 +58,7 @@ public partial class Reek : Node3D
     {
         int n = 0; var back = side.Cross(up); for (int i = 0; i < NP; i++)
         {
-            ref var p = ref ps[i]; if (p.Life <= 0) continue; p.T += dt; float k = p.T / p.Life; if (k >= 1) { p.Life = 0; continue; } p.V *= Math.Max(0, 1 - p.Drag * dt); p.V.Y -= p.Grav * dt; p.X += p.V * dt; p.Rot += p.Spin * dt; float s = p.S0 + (p.S1 - p.S0) * (1 - (1 - k) * (1 - k)), c = MathF.Cos(p.Rot) * s, d = MathF.Sin(p.Rot) * s; var o = p.C; o.A *= Math.Min(1, k * 12) * (1 - k) * (1 - k * .4f); Put(bp, n++, side * c + up * d, up * c - side * d, back, p.X, o, (i * .618f) % 1, k, 0, 0);
+            ref var p = ref ps[i]; if (p.Life <= 0) continue; p.T += dt; float k = p.T / p.Life; if (k >= 1) { p.Life = 0; continue; } p.V *= Math.Max(0, 1 - p.Drag * dt); p.V.Y -= p.Grav * dt; p.X += p.V * dt; p.Rot += p.Spin * dt; float s = p.S0 + (p.S1 - p.S0) * (1 - (1 - k) * (1 - k)), c = MathF.Cos(p.Rot) * s, d = MathF.Sin(p.Rot) * s; var o = p.C; o.A *= Math.Min(1, k * 12) * (1 - k * k) * (1 - k * .35f); Put(bp, n++, side * c + up * d, up * c - side * d, back, p.X, o, (i * .618f) % 1, k, 0, 0);
         }
         Send(smoke, bp, n); Live = n; n = 0; for (int i = 0; i < NG; i++)
         {
