@@ -27,7 +27,10 @@ public partial class Valley : Node3D
     }
     public override void _ExitTree()
     {
-        stop.Cancel(); foreach (var w in workers) w.Join(2000); Task.WaitAll(jobs.ToArray(), 3000); foreach (var s in made) s.Root.Free(); foreach (var s in bin) s.Root.Free(); foreach (var n in later) n.Free(); if (rd == null) return; mapT.TextureRdRid = new Rid(); topT.TextureRdRid = new Rid(); rd.FreeRid(mapR); rd.FreeRid(topR);
+        // what the threads ask of the graphics side is done by this thread, so it has to go on answering while it waits for them, or they never finish and the engine is taken away from under them
+        stop.Cancel(); var t0 = System.Diagnostics.Stopwatch.StartNew(); while ((workers.Exists(w => w.IsAlive) || jobs.Exists(j => !j.IsCompleted)) && t0.ElapsedMilliseconds < 10000) { RenderingServer.ForceSync(); Thread.Sleep(1); }
+        int left = workers.FindAll(w => w.IsAlive).Count + jobs.FindAll(j => !j.IsCompleted).Count; if (left > 0) GD.PrintErr($"closing: {left} threads would not stop"); else GD.Print($"closing: threads stopped in {t0.ElapsedMilliseconds} ms");
+        foreach (var s in made) s.Root.Free(); foreach (var s in bin) s.Root.Free(); foreach (var n in later) n.Free(); if (rd == null) return; mapT.TextureRdRid = new Rid(); topT.TextureRdRid = new Rid(); rd.FreeRid(mapR); rd.FreeRid(topR);
     }
     readonly List<Thread> workers = new();
     static double Gap(int k, double x, double y) { double a = Feel.X0 + (k >> 8) * Sq, b = Feel.Y0 + (k & 255) * Sq, dx = Math.Max(Math.Max(a - x, x - a - Sq), 0), dy = Math.Max(Math.Max(b - y, y - b - Sq), 0); return Math.Sqrt(dx * dx + dy * dy); }
@@ -62,6 +65,7 @@ public partial class Valley : Node3D
         {
             int k = -1; lock (claimed) foreach (int q in want) if (!claimed.Contains(q)) { k = q; claimed.Add(q); break; } if (k < 0) { Thread.Sleep(15); continue; } if (index[(k >> 8) * NY + (k & 255)].n == 0) continue;
             var S = new Square { K = k, Root = new Node3D() }; try { Make(k, S); made.Enqueue(S); }
+            catch (OperationCanceledException) { S.Root.Free(); foreach (var d in S.Kept) d.Dispose(); }
             catch (Exception e)
             {
                 Trouble += e; GD.PushError($"square {k}: {e}"); S.Root.Free(); foreach (var d in S.Kept) d.Dispose(); Thread.Sleep(500); lock (claimed) { failed[k] = failed.GetValueOrDefault(k) + 1; if (failed[k] < 3) claimed.Remove(k); }   // (three goes, and then the hole is let be)
@@ -69,7 +73,7 @@ public partial class Valley : Node3D
         }
     }
     // what goes to the graphics card is handed over by the main thread: so much a frame and no more
-    void Pay(int bytes) { while (!Hurry && Interlocked.Read(ref credit) <= 0 && !stop.IsCancellationRequested) Thread.Sleep(2); Interlocked.Add(ref credit, -bytes); }
+    void Pay(int bytes) { while (!Hurry && Interlocked.Read(ref credit) <= 0 && !stop.IsCancellationRequested) Thread.Sleep(2); stop.Token.ThrowIfCancellationRequested(); Interlocked.Add(ref credit, -bytes); }
 
     ref struct Heap { public ReadOnlySpan<byte> B; public int At; }
     [ThreadStatic] static byte[] room; [ThreadStatic] static byte[] squeezed;

@@ -48,7 +48,7 @@ public class Feel
         return fx >= fy ? H[k] * (1 - fx) + H[k + 1] * (fx - fy) + H[k + NX + 1] * fy : H[k] * (1 - fy) + H[k + NX] * (fy - fx) + H[k + NX + 1] * fx;
     }
     static double Top(Bridge b, double s) { double t = Math.Clamp(s / b.L, 0, 1), e = Math.Min(260, b.L * 0.45); return b.Z0 + (b.Z1 - b.Z0) * t + b.D0 * Math.Max(0, 1 - t * b.L / e) + b.D1 * Math.Max(0, 1 - (1 - t) * b.L / e); }
-    double Deck(double x, double y)
+    public double Deck(double x, double y)
     {
         double h = -1e9; foreach (var d in plates) { double X = x - d.X, Y = y - d.Y; if (Math.Abs(X * d.Ca + Y * d.Sa) <= d.L / 2 && Math.Abs(-X * d.Sa + Y * d.Ca) <= d.W / 2) { h = d.Z; break; } }
         foreach (var g in spans.At(x, y)) { double dx = g.Bx - g.Ax, dy = g.By - g.Ay, l = g.L == 0 ? 1 : g.L, u = ((x - g.Ax) * dx + (y - g.Ay) * dy) / l, v = Math.Abs((x - g.Ax) * dy - (y - g.Ay) * dx) / l; if (v > g.B.W || u < -3 || u > l + 3) continue; h = Math.Max(h, Top(g.B, g.S + u)); } return h;

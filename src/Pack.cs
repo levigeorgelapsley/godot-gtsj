@@ -22,6 +22,7 @@ public class Pack
     public static bool B(JsonElement e, string k) => e.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.True;
     public static string S(JsonElement e, string k) => e.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : "";
     public static float[] Fs(JsonElement e) { var r = new float[e.GetArrayLength()]; int i = 0; foreach (var v in e.EnumerateArray()) r[i++] = v.GetSingle(); return r; }
+    public byte[] Bytes(JsonElement e) => all.AsSpan(At(e), I(e, "n")).ToArray();
     int At(JsonElement e) => b0 + e.GetProperty("at").GetInt32();
     public float[] Floats(JsonElement e)
     {

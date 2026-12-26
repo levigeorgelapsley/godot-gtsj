@@ -55,6 +55,18 @@ Next: the outer estates (Creggan, Shantallow, the rest of the Waterside), if the
 
 Not checked: another PC. It isn't signed, so Windows may warn about it.
 
+## Sound
+The browser game's own recordings (engines, horns, animals, crashes, screams: `SOUND-CREDITS.md`, which must go with the game) in `data/sound.gz`, and noises made up as they're wanted (steps, punches, the shotgun, breath).
+- `src/Sound.cs` is the mixer, `sound/sound.js` of the browser game with the browser's half written out as well. It has a thread of its own and works about 55 ms ahead, so slow frames can't be heard. It starts when the loading is over: before that .NET stops everything for a third of a second at a time.
+- `src/Noise.cs` is what makes which noise and how loud from where he is: his engine and the five nearest, gears, tyres, wind, water, birds by day, steps, blows, drivers kept waiting. `CarSim.Knock` tells it of crashes.
+- H or the left button sounds the horn in a car; M or down on the cross turns it all off and on.
+
+Tests: `--ears` (with `--headless`) tries every recording, the pitch of every engine and forty crashes at once. `--wav=FILE.wav` with any other test, `--headless --fixed-fps 60`, writes down what would have been heard, says how loud it was, and draws it in `FILE.wav.png`. `--mute` keeps it quiet. Any run in a window says at the end how often the sound ran dry: it should be 0.
+
+**Measured** 26 December 2026: 3 to 4 parts in a hundred of one core; never ran dry in four runs in a window, with 37 ms in hand at worst. The frame times weren't measured again: the PC was on battery.
+
+Known: nobody speaks; no rain or thunder, as there's no weather. **Not checked: nobody has listened to it.** It was judged by numbers and pictures, so how loud one thing is against another wants a pair of ears.
+
 ## Fighting
 Fists and a two-barrelled shotgun. People run, or (four in ten) hit back; they go down, get up again, or don't. A close shot takes off a head, an arm or a lower leg. A car at speed knocks people down, kills them, and carries them along. He has life too: beaten, he lies there and gets up five seconds later on the nearest road. The dead go when nobody is looking, after 45 seconds at the soonest.
 - `src/Rag.cs` is the falling (the browser game's `gore-rag.js`: 13 points and 16 sticks). A body starts from the exact pose he was in. It also has the arms: `Reach`, `Fist`.
@@ -67,7 +79,7 @@ Tests: `--gore`, `--brawl` and `--clicks` say how they went and quit; add `--fix
 
 **Timed** 26 December 2026, as below: Low 3.4 ms, Medium 4.5, High 6.3, Ultra 12.8, so it costs nothing until there is a fight. Thirty bodies in a heap, all kept moving: 9.5 ms on High, longest 29.
 
-Known: a limb can stretch by half for a frame when a car hits; the gun is simple shapes; no sound to any of it; people driving take no notice. Not checked: a controller; blood on walls by picture.
+Known: a limb can stretch by half for a frame when a car hits; the gun is simple shapes; people driving take no notice. Not checked: a controller; blood on walls by picture.
 
 ## Closer to real
 Done in the shaders, with nothing downloaded. None of it is in the browser game, so the two no longer match close up, on purpose.
@@ -110,7 +122,7 @@ Tests: `--drive=killea,lifford` drives it for real (any two towns, or `x:y` for 
 
 How it works: `src/Packer.cs` squeezes what the browser game's `tools/export/valley.sh` wrote (750 MB) into `data/valley` (554 MB with Derry, a file for each column of squares), `data/mats.gz` and `data/base.gz`. `src/Valley.cs` reads squares back on two threads, handing the graphics card so much a frame and no more. `src/Feel.cs` has the browser game's exact sums for ground, roads, walls and water. `src/Grass.cs` is `growth.js`.
 
-Known: the van still parts from the browser game's recorded drive after a few walls (5 m at worst; the polo 0.6 m). No sound, map on the screen or weather.
+Known: the van still parts from the browser game's recorded drive after a few walls (5 m at worst; the polo 0.6 m). No map on the screen or weather.
 
 Not checked: a controller, `valley.sh` run from start to finish (its parts were), a PC other than this one.
 
@@ -164,8 +176,8 @@ Still different from the browser game: the white lines are not worn, the low wal
 - `shaders/` are the browser game's own, turned into Godot's.
 
 ## Missing, on purpose, or known
-- No sound, no map on the screen, no weather.
+- No map on the screen, no weather, nobody talks.
 
 ## Done
 - 25 December 2026: the plan, then stage 1, then the looks and the settings.
-- 26 December 2026: stage 2, the whole valley; the first-person view; grass, wear, shade and trees; fighting and gore; the .exe; the middle of Derry.
+- 26 December 2026: stage 2, the whole valley; the first-person view; grass, wear, shade and trees; fighting and gore; the .exe; the middle of Derry; the controller; the sound.
