@@ -46,7 +46,7 @@ public partial class Main
     /// Traffic.Route, but making nothing new and giving up when it has looked far enough: this one is asked every second for every car
     bool Seek(int from, int to, List<int> way, int most = 5000)
     {
-        way.Clear(); if (from < 0 || to < 0) return false; var ND = traffic.ND; if (skBy == null) { skBy = new int[ND.Count]; skMark = new int[ND.Count]; skD = new double[ND.Count]; } skN++; skQ.Clear(); var e = ND[to]; skMark[from] = skN; skD[from] = 0; skBy[from] = -1; skQ.Enqueue(from, 0); bool got = false;
+        way.Clear(); if (from < 0 || to < 0) return false; var ND = traffic.ND; Marks(); skN++; skQ.Clear(); var e = ND[to]; skMark[from] = skN; skD[from] = 0; skBy[from] = -1; skQ.Enqueue(from, 0); bool got = false;
         while (skQ.TryDequeue(out int i, out double f)) { if (i == to) { got = true; break; } if (--most < 0) break; var n = ND[i]; if (f > skD[i] + Far(n.X, n.Y, e.X, e.Y) + 1e-6) continue; foreach (int j in n.To) { var m = ND[j]; if (m.Code > 3 && j != to) continue; double d = skD[i] + Far(n.X, n.Y, m.X, m.Y) * (m.Code == 0 ? 1 : m.Code <= 2 ? 1.1 : 1.6); if (skMark[j] == skN && skD[j] <= d) continue; skMark[j] = skN; skD[j] = d; skBy[j] = i; skQ.Enqueue(j, d + Far(m.X, m.Y, e.X, e.Y)); } }
         if (!got) return false; for (int i = to; i >= 0; i = skBy[i]) way.Add(i); way.Reverse(); return way.Count > 1;
     }
@@ -55,15 +55,20 @@ public partial class Main
     void Show(Cop q, bool on) { if (on == cars.Contains(q.C)) return; q.C.Root.Visible = on; if (on) { cars.Add(q.C); sims.Add(q.C.Sim); } else { cars.Remove(q.C); sims.Remove(q.C.Sim); } }
     void Off(Cop q) { if (q.C == car) return; q.Do = Beat.Off; q.Sees = false; q.In = 0; Show(q, false); Blue(q, false); q.C.Sim.X = q.C.Sim.Y = 1e7; foreach (var w in law) if (w.Law.Of == q) w.Law.Of = null; }
     void Stand(Cop q, double x, double y, double a, double v) { var c = q.C.Sim; c.X = x; c.Y = y; c.Angle = a; c.Speed = v; c.Vx = q.PVx = Math.Cos(a) * v; c.Vy = q.PVy = Math.Sin(a) * v; c.Steer = 0; c.Player = false; q.Stuck = q.Back = q.RoadT = q.WayT = q.Dodge = q.Still = q.T = q.OutT = 0; q.Wedged = 0; q.Near = 1e9; q.SpotT = 0; q.WatchT = 0; q.At = 0; q.Sees = false; }
-    /// one put on a road out of sight with a way to him. False if there's nowhere
+    /// one put on a road out of sight, that comes to him. The roads are followed outwards from where he is, so there's always a way. False if there's nowhere
     bool Send(Cop q, (double x, double y, double vx, double vy, double v) h, double from, double to)
     {
-        for (int n = 0; n < 3; n++)
-        {
-            double tx = stars > 0 && !hunted ? seekX : h.x, ty = stars > 0 && !hunted ? seekY : h.y; int i = traffic.Some(tx + h.vx * 1.4, ty + h.vy * 1.4, from, to, j => { var o = traffic.ND[j]; return Far(o.X, o.Y, h.x, h.y) > from * .8 && !Seen(o.X, o.Y) && !feel.Under(o.X, o.Y, 0) && !sims.Exists(c => Math.Abs(c.X - o.X) < 130 && Math.Abs(c.Y - o.Y) < 130); }); if (i < 0) continue; if (!Seek(i, Road(tx, ty), q.Way, 3000)) continue; double l = 0; for (int k = 1; k < q.Way.Count; k++) l += Far(traffic.ND[q.Way[k]].X, traffic.ND[q.Way[k]].Y, traffic.ND[q.Way[k - 1]].X, traffic.ND[q.Way[k - 1]].Y); if (l > to * 2.4) continue;
-            var a = traffic.ND[q.Way[0]]; var b = traffic.ND[q.Way[1]]; double g = Math.Atan2(b.Y - a.Y, b.X - a.X), o2 = Traffic.Lane(a.Hw) * .6; Stand(q, a.X + Math.Sin(g) * o2, a.Y - Math.Cos(g) * o2, g, 260); q.WayT = 1; q.In = 2; q.Do = Beat.Chase; Show(q, true); return true;
-        } return false;
+        double tx = stars > 0 && !hunted ? seekX : h.x, ty = stars > 0 && !hunted ? seekY : h.y; int at = Road(tx, ty), got = Outward(at, h, from, to); if (got < 0) { at = Near(tx, ty); got = Outward(at, h, from, to); } if (got < 0) return false; q.Way.Clear(); for (int i = got; i >= 0; i = skBy[i]) q.Way.Add(i); if (q.Way.Count < 2) return false;
+        var a = traffic.ND[q.Way[0]]; var b = traffic.ND[q.Way[1]]; double g = Math.Atan2(b.Y - a.Y, b.X - a.X), o = Traffic.Lane(a.Hw) * .6; Stand(q, a.X + Math.Sin(g) * o, a.Y - Math.Cos(g) * o, g, 260); q.WayT = 1; q.In = 2; q.Do = Beat.Chase; Show(q, true); return true;
     }
+    // any bit of road that far off that he can't see, more likely one he's heading for (skBy then says the way back)
+    int Outward(int at, (double x, double y, double vx, double vy, double v) h, double from, double to)
+    {
+        if (at < 0) return -1; var ND = traffic.ND; Marks(); skN++; skQ.Clear(); skMark[at] = skN; skD[at] = 0; skBy[at] = -1; skQ.Enqueue(at, 0); int got = -1, most = 6000; double all = 0;
+        while (skQ.TryDequeue(out int i, out double f)) { if (--most < 0 || f > to * 1.7) break; if (f > skD[i] + 1e-6) continue; var n = ND[i]; double d = Far(n.X, n.Y, h.x, h.y); if (d > from && d < to && n.Code <= 2 && f > from) { double w = h.v > 200 && (n.X - h.x) * h.vx + (n.Y - h.y) * h.vy > 0 ? 3 : 1; all += w; if (dice.NextDouble() * all < w && !Seen(n.X, n.Y) && !feel.Under(n.X, n.Y, 0) && !sims.Exists(c => Math.Abs(c.X - n.X) < 130 && Math.Abs(c.Y - n.Y) < 130)) got = i; } foreach (int j in n.To) { var m = ND[j]; if (m.Code > 3) continue; double e = f + Far(n.X, n.Y, m.X, m.Y) * (m.Code <= 2 ? 1 : 1.5); if (skMark[j] == skN && skD[j] <= e) continue; skMark[j] = skN; skD[j] = e; skBy[j] = i; skQ.Enqueue(j, e); } }
+        return got;
+    }
+    void Marks() { if (skBy == null) { int n = traffic.ND.Count; skBy = new int[n]; skMark = new int[n]; skD = new double[n]; } }
     // back to being like anybody else on the road, and gone when nobody's looking
     void Away(Cop q) { q.Sees = false; q.Do = Beat.Leave; q.T = 0; q.C.Sim.MaxSpeed = 560; q.D.V0 = 210; q.D.Jam = q.D.Stuck = q.D.Back = q.D.PassT = q.D.ShoveT = q.D.Dodge = 0; int i = Road(q.C.Sim.X, q.C.Sim.Y); if (i < 0) { Off(q); return; } var n = traffic.ND[i]; int j = n.To[0]; double best = -9; foreach (int k in n.To) { double u = Math.Cos(Math.Atan2(traffic.ND[k].Y - n.Y, traffic.ND[k].X - n.X) - q.C.Sim.Angle); if (u > best) { best = u; j = k; } } q.D.Way = new List<int> { i, j }; }
     /// the crew's back in (or what's left of it)
@@ -137,7 +142,7 @@ public partial class Main
     {
         var c = q.C.Sim; var h = Him(); double d = Far(c.X, c.Y, h.x, h.y), v, st; if (liftT >= 0 || meRag != null && d < 300) { q.Want = 0; return Whoa(c); } if (q.Back > 0) { q.Back -= dt; return new Pedals { Down = true, DownAmt = 1, Steer = q.BackS }; } q.RoadT -= dt;
         double ca = Math.Cos(c.Angle), sa = Math.Sin(c.Angle), look = 90 + Math.Max(0, c.Speed) * .3; if (feel.Wet(c.X + ca * look, c.Y + sa * look, -5)) { if (Math.Abs(c.Speed) < 30) { q.Back = 1; q.BackS = q.Role % 2 * 2 - 1; q.RoadT = 3; } q.Want = 0; return Whoa(c); }   // (not in after him, thanks)
-        q.WayT -= dt; bool know = hunted || unseen < 2.5, near = know && q.RoadT <= 0 && d < (car == null ? 420 : 620); if ((q.OutT -= dt) <= 0) { q.OutT = .25; q.Straight = near && (d < 80 || Open(c.X, c.Y, h.x, h.y, true, 14)); }
+        q.WayT -= dt; bool know = hunted || unseen < 5, near = know && q.RoadT <= 0 && d < (car == null ? 420 : 620); if ((q.OutT -= dt) <= 0) { q.OutT = .25; q.Straight = near && (d < 80 || Open(c.X, c.Y, h.x, h.y, true, 14)); }
         if (near && q.Straight)
         {
             // straight at him
@@ -156,7 +161,7 @@ public partial class Main
         else
         {
             // lost him: where he was, then all round it, in a circle that gets smaller
-            if (q.SpotT <= 0 || Far(c.X, c.Y, q.SpotX, q.SpotY) < 170) { q.SpotT = 11; q.WayT = 0; q.SpotX = seekX; q.SpotY = seekY; if (unseen > 5 || q.Role > 1) { double a = Dice(0, 6.283), r = Math.Max(400, seekR) * Math.Sqrt(dice.NextDouble()); int i = Road(seekX + Math.Cos(a) * r, seekY + Math.Sin(a) * r); if (i >= 0) { q.SpotX = traffic.ND[i].X; q.SpotY = traffic.ND[i].Y; } } } q.SpotT -= dt; gx = q.SpotX; gy = q.SpotY; top = 380;
+            if (q.SpotT <= 0 || Far(c.X, c.Y, q.SpotX, q.SpotY) < 170) { q.SpotT = 11; q.WayT = 0; q.SpotX = seekX; q.SpotY = seekY; if (unseen > 9 || q.Role > 1) { double a = Dice(0, 6.283), r = Math.Max(400, seekR) * Math.Sqrt(dice.NextDouble()); int i = Road(seekX + Math.Cos(a) * r, seekY + Math.Sin(a) * r); if (i >= 0) { q.SpotX = traffic.ND[i].X; q.SpotY = traffic.ND[i].Y; } } } q.SpotT -= dt; gx = q.SpotX; gy = q.SpotY; top = 470;
         }
         (st, v) = ByRoad(q, c, gx, gy, top, dt); if (car == null && know && d < 230) v = Math.Min(v, d < 130 ? 0 : 130); return Going(q, c, st, v, 30, dt);
     }

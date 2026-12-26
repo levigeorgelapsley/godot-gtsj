@@ -11,7 +11,7 @@ public partial class Main
     /// where they last knew him to be, and how far round it they're looking (0 with no stars): for the map, if it wants them
     double seekX, seekY, seekR;
     // how much trouble each star takes; how many cars come for it, and how long between one and the next; how fast they'll go; how many seconds out of sight it takes to be let alone
-    static readonly double[] Lines = { 2.2, 5.5, 10, 17, 27 }, Gaps = { 5, 5, 4, 3, 2.2, 1.6 }, Tops = { 480, 500, 560, 610, 660, 700 }, Cools = { 1, 12, 16, 20, 24, 28 }; static readonly int[] Wants = { 0, 1, 2, 3, 4, 5 };
+    static readonly double[] Lines = { 2.2, 5.5, 10, 17, 27 }, Gaps = { 5, 5, 4, 3, 2.2, 1.6 }, Tops = { 480, 500, 560, 610, 660, 700 }, Cools = { 1, 13, 18, 22, 27, 32 }; static readonly int[] Wants = { 0, 1, 2, 3, 4, 5 };
     double heat, copT, unseen, blockT, patrolT = 25, crashT = -9, spotT = -9; bool met, gardaOff; Car knownCar; int sightI; readonly Random dice = new(41);   // (its own dice, so the older tests fall as they did)
     static readonly string[][] Radio = {
         null,
@@ -69,8 +69,8 @@ public partial class Main
             Sight(h, dt); if (hunted) { if (!met) { met = true; Say(dice.Next(2) == 0 ? "\"Stop right there, you!\"" : "\"There he is! THERE he is!\""); } else if (unseen > 5) Say("They've seen ye"); unseen = coolK = 0; seekX = h.x; seekY = h.y; seekR = 0; knownCar = car; }
             else
             {
-                // out of the circle, or in a car they haven't seen him in, it blows over the sooner. Before anybody has got there at all it takes longer
-                seekR = 1500 + 150 * stars - 900 * coolK; double was = unseen; unseen += dt; if (unseen > 1.5) coolK += dt / Cools[stars] * (met ? 1 : .4) * (car != knownCar ? 1.7 : 1) * (Far(h.x, h.y, seekX, seekY) < seekR ? .75 : 1.3); if (was < 4 && unseen >= 4 && car != knownCar && car != null) Say("That's not the car they're lookin' for"); if (coolK >= 1) Forgiven(Pick(LostSay));
+                // (for a few seconds they can guess which way he went.) Out of the circle, or in a car they haven't seen him in, it blows over the sooner. Before anybody has got there at all it takes longer
+                seekR = 1500 + 150 * stars - 900 * coolK; double was = unseen; unseen += dt; if (unseen < 5) { seekX = h.x; seekY = h.y; } else coolK += dt / Cools[stars] * (met ? 1 : .4) * (car != knownCar ? 1.7 : 1) * (Far(h.x, h.y, seekX, seekY) < seekR ? .75 : 1.3); if (was < 4 && unseen >= 4 && car != knownCar && car != null) Say("That's not the car they're lookin' for"); if (coolK >= 1) Forgiven(Pick(LostSay));
             }
         }
         else { hunted = false; heat = Math.Max(0, heat - dt * .05); }
@@ -80,7 +80,7 @@ public partial class Main
     {
         int n = cops.Count + law.Count; for (int k = 0; k < 4; k++)
         {
-            int i = sightI++ % n; if (i < cops.Count) { var q = cops[i]; if (q.Do is not (Beat.Chase or Beat.Block) || q.In == 0) { q.Sees = false; continue; } double d = Far(q.C.Sim.X, q.C.Sim.Y, h.x, h.y); q.Sees = d < (car != knownCar && !hunted ? 450 : hunted ? 1500 : 1150) && (d < 90 || Open(q.C.Sim.X, q.C.Sim.Y, h.x, h.y)); }
+            int i = sightI++ % n; if (i < cops.Count) { var q = cops[i]; if (q.Do is not (Beat.Chase or Beat.Block) || q.In == 0) { q.Sees = false; continue; } double d = Far(q.C.Sim.X, q.C.Sim.Y, h.x, h.y); q.Sees = d < (car != knownCar && !hunted ? 450 : hunted ? 1300 : 1050) && (d < 90 || Open(q.C.Sim.X, q.C.Sim.Y, h.x, h.y)); }
             else { var w = law[i - cops.Count]; double d = Far(w.X, w.Y, h.x, h.y); w.Law.Sees = w.B.Root.Visible && w.Mood == Mood.Duty && d < (car != null && car != knownCar && !hunted ? 250 : 800) && (d < 60 || Open(w.X, w.Y, h.x, h.y)); }
         }
         hunted = false; foreach (var q in cops) hunted |= q.Sees && q.Do != Beat.Off; foreach (var w in law) hunted |= w.Law.Sees && w.B.Root.Visible;
@@ -95,7 +95,7 @@ public partial class Main
         if (meRag != null && life <= 0) { bool by = false; foreach (var w in law) by |= w.Mood == Mood.Duty && w.B.Root.Visible && Far(w.X, w.Y, px, py) < 350; if (!by) { Forgiven(null); return; } if (t - meDownT > 2) Lift(); return; }
         holders = 0; foreach (var w in law) if (w.B.Root.Visible && w.Mood == Mood.Duty && w.Hit <= 0 && w.Law.Reach) holders++; if (car != null && h.v > 45) holders = 0;
         holdT = holders > 0 ? holdT + dt * (.75 + .25 * holders) : Math.Max(0, holdT - dt * 1.5); if (holders > 0 && car == null && holdT > .25) { double k = 1 - Math.Min(1, dt * 6); pvx *= k; pvy *= k; }   // (with a guard hanging out of him he can't run as he would)
-        if (holdT > (car != null ? 2.4 : 2)) { if (chStage == 1) { grabs++; holdT = 0; Tell(0, 0); } else Lift(); }
+        if (holdT > (car != null ? 2.4 : 2)) { if (chStage == 1) { grabs++; holdT = 0; } else Lift(); }
     }
     void Lift() { if (car != null) { car.Sim.Speed = car.Sim.Vx = car.Sim.Vy = 0; InOut(); } liftT = 0; liftMoved = false; timesLifted++; Banner("LIFTED", Pick(LiftSay)); hunted = false; pvx = pvy = 0; aiming = false; gun.Visible = dot.Visible = false; At("bump", px, py, .5f, 1.3f); }
     static readonly string[] Stations = { "LIFFORD", "ST JOHNSTON", "CARRIGANS", "KILLEA", "PORTHALL", "BALLINDRAIT" };
