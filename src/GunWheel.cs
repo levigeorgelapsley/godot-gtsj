@@ -86,7 +86,13 @@ public partial class Main
     // the last word on where it's looked at from
     void GunLook()
     {
-        if (picGun == null && scene == null) return; sceneN++; if (picAt == null || car != null) return; var at = new Vector3((float)px, (float)feel.Ground(px, py) + 19, (float)py); double a = pface + picAt[0]; cam.LookAtFromPosition((at + new Vector3((float)Math.Cos(a) * picAt[2], picAt[1], (float)Math.Sin(a) * picAt[2])) / U, at / U, Vector3.Up); cam.Fov = 40;
+        if (args.TryGetValue("gunsheet", out var dir)) { Sheet(dir); return; } if (picGun == null && scene == null) return; sceneN++; if (picAt == null || car != null) return; var at = new Vector3((float)px, (float)feel.Ground(px, py) + 19, (float)py); double a = pface + picAt[0]; cam.LookAtFromPosition((at + new Vector3((float)Math.Cos(a) * picAt[2], picAt[1], (float)Math.Sin(a) * picAt[2])) / U, at / U, Vector3.Up); cam.Fov = 40;
+    }
+    // --gunsheet=FILE,HOW,TURN,UP,FAR,WIDE: all eleven of them one after another on the one sheet, and quits
+    Image sheet; void Sheet(string how)
+    {
+        var f = how.Split(','); if (!ready || t < 1) return; float N(int i, float d) => f.Length > i ? float.Parse(f[i], Inv) : d; int step = sceneN / 30, at = sceneN % 30; if (step >= 11) { sheet.SavePng(f[0]); GetTree().Quit(); return; } if (at == 0) { picGun = arms[step + 1].Id; picHow = f.Length > 1 ? f[1] : "rest"; aimAt = null; GiveGun(picGun, 60); weapon = step + 1; shells = Now.Clip; loadT = 0; fireT = -9; swingT = 9; throwT = -1; } sceneN++;
+        var o = new Vector3((float)px, (float)feel.Ground(px, py) + N(6, 19), (float)py); double a = pface + N(2, .9f); float far = N(4, 60); cam.LookAtFromPosition((o + new Vector3((float)Math.Cos(a) * far, N(3, 8), (float)Math.Sin(a) * far)) / U, o / U, Vector3.Up); cam.Fov = N(5, 34); if (at < 28) return; var im = GetViewport().GetTexture().GetImage(); im.Convert(Image.Format.Rgb8); int h = im.GetHeight(), w = h * 5 / 4; im = im.GetRegion(new Rect2I((im.GetWidth() - w) / 2, 0, w, h)); im.Resize(480, 384, Image.Interpolation.Lanczos); sheet ??= Image.CreateEmpty(1920, 1152, false, Image.Format.Rgb8); if (at == 28) sheet.BlitRect(im, new Rect2I(0, 0, 480, 384), new Vector2I(step % 4 * 480, step / 4 * 384));
     }
     // everything drawn once, small and near, while the loading card is still up: so the graphics card has met it all before it's wanted
     void Warm()
