@@ -12,8 +12,10 @@ public class Pack
     public static Pack Open(string name)
     {
         using var f = new GZipStream(new MemoryStream(Godot.FileAccess.GetFileAsBytes("res://data/" + name)), CompressionMode.Decompress); using var m = new MemoryStream(1 << 24); f.CopyTo(m);
-        var p = new Pack { all = m.ToArray() }; int n = BitConverter.ToInt32(p.all, 0); p.J = JsonDocument.Parse(new ReadOnlyMemory<byte>(p.all, 4, n)).RootElement; p.b0 = 4 + n; return p;
+        var p = new Pack { all = m.ToArray() }; int n = BitConverter.ToInt32(p.all, 0); p.J = JsonDocument.Parse(p.all.AsSpan(4, n).ToArray()).RootElement; p.b0 = 4 + n; return p;
     }
+    /// lets the numbers and pictures go, once they have all been used. What J says can still be read
+    public void Drop() => all = null;
     public static bool Has(JsonElement e, string k) => e.TryGetProperty(k, out var v) && v.ValueKind != JsonValueKind.Null;
     public static float F(JsonElement e, string k, float d = 0) => e.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetSingle() : d;
     public static int I(JsonElement e, string k, int d = 0) => e.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.Number ? (int)v.GetSingle() : d;

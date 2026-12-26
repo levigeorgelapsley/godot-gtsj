@@ -27,13 +27,13 @@ public class World
 
     public ShaderMaterial Mat(JsonElement m, Func<string, bool, Texture> T)
     {
-        string kind = Pack.S(m, "kind"); float see = Pack.F(m, "see", 1), ro = Pack.F(m, "ro"); if (kind == "far") kind = "treefar"; if (Pack.B(m, "once") && Pack.F(m, "ro") == 24 && Pack.S(m, "map").Length < 2) kind = "water"; bool lone = Pack.S(m, "sort") == "Basic"; if (kind == "") kind = Pack.B(m, "blend") || see < 1 ? "see" : Pack.I(m, "side") == 0 ? "plain" : "plain2"; bool laid = Pack.B(m, "once") && kind != "fields"; var s = new ShaderMaterial { Shader = laid ? Laid(kind) : Sh(kind) }; if (laid) s.RenderPriority = order.IndexOf(ro) - 100; if (kind == "see") { s.RenderPriority = 1; s.SetShaderParameter("va", ro == -8); }
+        string kind = Pack.S(m, "kind"); float see = Pack.F(m, "see", 1), ro = Pack.F(m, "ro"); if (kind == "far") kind = "treefar"; if (Pack.B(m, "once") && (Pack.F(m, "ro") == 24 || Pack.F(m, "ro") == 22.6f) && Pack.S(m, "map").Length < 2) kind = "water"; bool lone = Pack.S(m, "sort") == "Basic"; if (kind == "") kind = Pack.B(m, "blend") || see < 1 ? "see" : Pack.I(m, "side") == 0 ? "plain" : "plain2"; bool laid = Pack.B(m, "once") && kind != "fields"; var s = new ShaderMaterial { Shader = laid ? Laid(kind) : Sh(kind) }; if (laid) s.RenderPriority = order.IndexOf(ro) - 100; if (kind == "see") { s.RenderPriority = 1; s.SetShaderParameter("va", ro == -8); }
         var c = V3(m.GetProperty("col")); s.SetShaderParameter("col", new Vector4(c.X, c.Y, c.Z, see)); s.SetShaderParameter("vc", Pack.B(m, "vc")); s.SetShaderParameter("lone", lone);
         if (Pack.S(m, "map").Length > 1) { s.SetShaderParameter("map", T(Pack.S(m, "map"), true)); s.SetShaderParameter("has_map", true); } s.SetShaderParameter("clip", Pack.F(m, "clip")); if (kind.StartsWith("plain")) { if (Pack.Has(m, "glow")) s.SetShaderParameter("glow", V3(m.GetProperty("glow"))); }
         // what lies on what: each layer of the ground is a hair nearer the eye than the one under it
         float lift = laid ? 0.0006f : ro < 0 && ro > -40 ? 0.0022f : ro <= -49 ? -0.0006f : 0; s.SetShaderParameter("lift", lift);
         if (Pack.S(m, "noise").Length > 1) s.SetShaderParameter("dz", T(Pack.S(m, "noise"), true)); if (kind == "window") { s.SetShaderParameter("dz", T(noise, true)); s.SetShaderParameter("sky_day", skies[0]); s.SetShaderParameter("sky_night", skies[1]); }
-        if (kind == "water") { s.SetShaderParameter("wave", Waves()); s.SetShaderParameter("sky_day", skies[0]); s.SetShaderParameter("sky_night", skies[1]); }
+        if (kind == "water") { if (ro < 24) s.SetShaderParameter("burn", 9f); s.SetShaderParameter("wave", Waves()); s.SetShaderParameter("sky_day", skies[0]); s.SetShaderParameter("sky_night", skies[1]); }
         if (kind == "ground") { s.SetShaderParameter("photo", T(Pack.S(m, "photo"), true)); s.SetShaderParameter("lo", T(Pack.S(m, "lo"), true)); s.SetShaderParameter("tint", V3(m.GetProperty("tint"))); s.SetShaderParameter("tile", Pack.F(m, "tile")); s.SetShaderParameter("vary", Pack.F(m, "vary")); }
         if (Pack.Has(m, "f")) foreach (var u in m.GetProperty("f").EnumerateObject()) { if (u.Value.ValueKind == JsonValueKind.String) s.SetShaderParameter(u.Name, T(u.Value.GetString(), u.Name is not ("uFLab" or "uFNear" or "uFBook" or "uMask"))); else { var f = Pack.Fs(u.Value); s.SetShaderParameter(u.Name, f.Length == 2 ? new Vector2(f[0], f[1]) : new Vector4(f[0], f[1], f[2], f[3])); } }
         return s;
@@ -41,6 +41,8 @@ public class World
     readonly List<float> order = new(); readonly Cubemap[] skies = new Cubemap[2]; string noise = ""; public readonly List<ShaderMaterial> Mats = new(); public JsonElement MatJ; Pack mp; JsonElement texNo; public Pack Shared => mp;
     /// a texture that more than one square uses, by its name
     public Texture Tex(string h, bool mips) { if (h.Length < 2) return null; lock (texs) { if (texs.TryGetValue(h, out var t)) return t; return texs[h] = mp.Tex(texNo.GetProperty(h).GetInt32(), mips); } } readonly Dictionary<string, Texture> texs = new(); public byte[] TexBytes(string h) => mp.Bytes(mp.J.GetProperty("tex")[texNo.GetProperty(h).GetInt32()]);
+    /// makes whatever pictures have not been needed yet, and lets the file go
+    public void Done() { foreach (var h in texNo.EnumerateObject()) Tex(h.Name, true); mp.Drop(); }
     /// data/mats.gz, and the sky out of data/base.gz
     public void Load(Pack b)
     {

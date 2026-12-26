@@ -3,11 +3,12 @@ render_mode diffuse_lambert, specular_disabled, ambient_light_disabled, skip_ver
 #include "light.gdshaderinc"
 // The Foyle, the Mourne, the Finn and every lough: game/river.js of the browser game. Ripples in four sizes sliding down the tide, brown and see-through at the edges and near black in the channel,
 // the sky with its clouds, the banks and the towns standing in it, the sun's path, and froth where it meets land
+uniform float burn = 0.0;   // a stream lies on the ground, so it says how deep it is itself
 uniform sampler2D wave : filter_linear_mipmap, repeat_enable; uniform samplerCube sky_day : filter_linear_mipmap; uniform samplerCube sky_night : filter_linear_mipmap; uniform float lift = 0.0; varying vec3 wp;
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz * U; VERTEX = lifted((MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, lift); NORMAL = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz; }
 float near_him(vec2 p) { vec2 f = abs(p - g_land_box.zw); return 1.0 - smoothstep(3500.0, 4200.0, max(f.x, f.y)); }
 void fragment() {
-	vec2 p = wp.xz; float zD = distance(g_eye, wp), T = g_time, dep = max(wp.y - textureLod(g_land, (p - g_land_box.xy) * g_k.w, 0.0).r, 0.0), fine = 1.0 - smoothstep(300.0, 1500.0, zD);
+	vec2 p = wp.xz; float zD = distance(g_eye, wp), T = g_time, dep = max(wp.y - textureLod(g_land, (p - g_land_box.xy) * g_k.w, 0.0).r, burn), fine = 1.0 - smoothstep(300.0, 1500.0, zD);
 	vec3 w0 = texture(wave, p / 1310.0 + T * vec2(0.004, 0.012)).xyz, w1 = texture(wave, p.yx / 417.0 - T * vec2(0.021, 0.013)).xyz, w2 = texture(wave, p / 139.0 + T * vec2(-0.045, 0.05)).xyz, w3 = texture(wave, p.yx / 47.0 + T * vec2(0.1, 0.07)).xyz;
 	float gust = 0.55 + 0.9 * smoothstep(0.35, 0.65, texture(g_noise, p / 2600.0 + T * 0.004).r);   // cat's paws: rougher here, glassy there
 	vec2 sl = ((w0.xy - 0.5) * 0.24 + (w1.yx - 0.5) * 0.36 + (w2.xy - 0.5) * 0.5 * (1.0 - smoothstep(900.0, 3600.0, zD)) + (w3.yx - 0.5) * 0.55 * fine) * gust * (0.55 + 0.3 * smoothstep(0.0, 18.0, dep));

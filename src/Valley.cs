@@ -15,17 +15,21 @@ public partial class Valley : Node3D
     public const double Sq = 2560, Near = 4300, Gone = 5500; const float U = World.U; public readonly int NX, NY; readonly World world; readonly Feel feel; readonly (int at, int n)[] index; readonly string dir = ProjectSettings.GlobalizePath("res://data/valley/");
     sealed class Square { public int K; public Node3D Root; public byte[] Map, Top; public readonly List<IDisposable> Kept = new(); public readonly List<Node3D> Shut = new(); public int Tris, Points; }
     readonly Dictionary<int, Square> up = new(); readonly ConcurrentQueue<Square> made = new(); readonly HashSet<int> claimed = new(); volatile int[] want = Array.Empty<int>(); readonly CancellationTokenSource stop = new(); long credit = 1L << 40; public volatile bool Hurry = true;
-    readonly byte[] mask, maskTo; readonly ImageTexture maskT; bool fading; readonly ShaderMaterial farHouse, wire, halo; readonly int doorMat; public int Loaded => up.Count; public int Tris { get { int t = 0; foreach (var s in up.Values) t += s.Tris; return t; } } public string Trouble = "";
+    readonly byte[] mask, maskTo; readonly ImageTexture maskT; bool fading; readonly ShaderMaterial farHouse, wire, halo; readonly int fieldsNo; public int Loaded => up.Count; public int Tris { get { int t = 0; foreach (var s in up.Values) t += s.Tris; return t; } } public string Trouble = "";
     readonly ConcurrentQueue<Action> later = new(); int building; public bool Ready { get; private set; }
 
     public Valley(World w, Feel f)
     {
         world = w; feel = f; using (var r = new BinaryReader(File.OpenRead(dir + "index.bin"))) { NX = r.ReadInt32(); NY = r.ReadInt32(); index = new (int, int)[NX * NY]; for (int i = 0; i < index.Length; i++) index[i] = (r.ReadInt32(), r.ReadInt32()); }
         mask = new byte[NX * NY]; maskTo = new byte[NX * NY]; maskT = ImageTexture.CreateFromImage(Image.CreateFromData(NX, NY, false, Image.Format.R8, mask)); var box = new Vector4((float)Feel.X0, (float)Feel.Y0, (float)(1 / (NX * Sq)), (float)(1 / (NY * Sq))); farHouse = new ShaderMaterial { Shader = w.Sh("farhouse") }; wire = new ShaderMaterial { Shader = w.Sh("wire"), RenderPriority = 1 }; halo = new ShaderMaterial { Shader = w.Sh("halo") };
-        foreach (var m in new[] { farHouse, w.Mats[Pack.I(f.Base.J, "fieldsFar")] }) { m.SetShaderParameter("uMask", maskT); m.SetShaderParameter("uBox", box); } doorMat = -1; foreach (var q in f.Base.J.GetProperty("big").EnumerateArray()) Big(q);
-        Light(); void Do(Action a) { Interlocked.Increment(ref building); Task.Run(() => { try { a(); } catch (Exception e) { Trouble += e; GD.PushError(e.ToString()); } Interlocked.Decrement(ref building); }); } Do(FarLand); Do(FarHouses); Do(FarTrees); TreesInSquares(); for (int i = 0; i < 2; i++) new Thread(Work) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "squares " + i }.Start();
+        foreach (var m in new[] { farHouse, w.Mats[Pack.I(f.Base.J, "fieldsFar")] }) { m.SetShaderParameter("uMask", maskT); m.SetShaderParameter("uBox", box); } fieldsNo = Pack.I(f.Base.J, "fields"); foreach (var q in f.Base.J.GetProperty("big").EnumerateArray()) Big(q);
+        Light(); void Do(Action a) { Interlocked.Increment(ref building); Task.Run(() => { try { a(); } catch (Exception e) { Trouble += e; GD.PushError(e.ToString()); } Interlocked.Decrement(ref building); }); } Do(FarLand); Do(FarHouses); Do(FarTrees); TreesInSquares(); for (int i = 0; i < 2; i++) { var w0 = new Thread(Work) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "squares " + i }; workers.Add(w0); w0.Start(); }
     }
-    public override void _ExitTree() => stop.Cancel();
+    public override void _ExitTree()
+    {
+        stop.Cancel(); foreach (var w in workers) w.Join(2000); if (rd == null) return; mapT.TextureRdRid = new Rid(); topT.TextureRdRid = new Rid(); rd.FreeRid(mapR); rd.FreeRid(topR);
+    }
+    readonly List<Thread> workers = new();
     static double Gap(int k, double x, double y) { double a = Feel.X0 + (k >> 8) * Sq, b = Feel.Y0 + (k & 255) * Sq, dx = Math.Max(Math.Max(a - x, x - a - Sq), 0), dy = Math.Max(Math.Max(b - y, y - b - Sq), 0); return Math.Sqrt(dx * dx + dy * dy); }
     public bool Has(double x, double y) { int i = (int)Math.Floor((x - Feel.X0) / Sq), j = (int)Math.Floor((y - Feel.Y0) / Sq); return up.ContainsKey(i * 256 + j); }
     /// how near the closest square is that ought to be up and isn't
@@ -45,7 +49,7 @@ public partial class Valley : Node3D
         for (int n = 0; (n < 1 || Hurry) && made.TryDequeue(out var s); n++) { AddChild(s.Root); up[s.K] = s; int m = (s.K & 255) * NX + (s.K >> 8); maskTo[m] = 255; if (Hurry) mask[m] = 255; fading = true; foreach (var d in s.Shut) d.Visible = shut; }
         if (bin.Count > 0) { var s = bin[^1]; if (s.Root.GetChildCount() > 0) { for (int i = 0; i < 12 && s.Root.GetChildCount() > 0; i++) s.Root.GetChild(s.Root.GetChildCount() - 1).Free(); } else { s.Root.Free(); foreach (var d in s.Kept) d.Dispose(); bin.RemoveAt(bin.Count - 1); } }   // (a few things a frame: putting a town away all at once can be felt)
         if (fading) { fading = false; for (int i = 0; i < mask.Length; i++) if (mask[i] != maskTo[i]) { mask[i] = (byte)Math.Min(255, mask[i] + 16); fading = true; } maskT.Update(Image.CreateFromData(NX, NY, false, Image.Format.R8, mask)); } LightAt(x, y);
-        if (!Ready && Volatile.Read(ref building) == 0 && later.IsEmpty && want.Length > 0 && Array.TrueForAll(want, k => up.ContainsKey(k) || index[(k >> 8) * NY + (k & 255)].n == 0) && LightDone) { Ready = true; Hurry = false; credit = 0; }
+        if (!Ready && Volatile.Read(ref building) == 0 && later.IsEmpty && want.Length > 0 && Array.TrueForAll(want, k => up.ContainsKey(k) || index[(k >> 8) * NY + (k & 255)].n == 0) && LightDone) { world.Done(); feel.Base.Drop(); GC.Collect(2, GCCollectionMode.Aggressive, true, true); Ready = true; Hurry = false; credit = 0; }
     }
     public void SetShut(bool v) { foreach (var s in up.Values) foreach (var d in s.Shut) d.Visible = v; }
 
@@ -71,7 +75,7 @@ public partial class Valley : Node3D
         var S = new Square { K = k, Root = new Node3D() }; var own = new List<(ShaderMaterial m, JsonElement j)>(); foreach (var m in J.GetProperty("mats").EnumerateArray()) own.Add((world.Mat(m, (h, mips) => { if (h.Length < 2) return null; if (!m.TryGetProperty("tex", out var tl) || !tl.TryGetProperty(h, out var e)) return world.Tex(h, mips); int tn = e.GetProperty("n").GetInt32(); Pay(tn); var t = Pack.Make(e, room.AsSpan(texAt + e.GetProperty("at").GetInt32(), tn).ToArray(), mips); S.Kept.Add(t); return t; }), m)); foreach (var o in own) S.Kept.Add(o.m);
         (ShaderMaterial m, JsonElement j) M(JsonElement g) { int i = g.GetProperty("m").GetInt32(); return i < 0 ? own[-i - 1] : (world.Mats[i], world.MatJ[i]); }
         // the ground: the heights every 80, and a skirt so there's no daylight between it and the coarse land beyond
-        Put(S, Ground(k), world.Mats[Pack.I(feel.Base.J, "fields")], new Vector3((float)(Feel.X0 + ((k >> 8) + 0.5) * Sq), 0, (float)(Feel.Y0 + ((k & 255) + 0.5) * Sq)), false);
+        Put(S, Ground(k), world.Mats[fieldsNo], new Vector3((float)(Feel.X0 + ((k >> 8) + 0.5) * Sq), 0, (float)(Feel.Y0 + ((k & 255) + 0.5) * Sq)), false);
         foreach (var g in J.GetProperty("meshes").EnumerateArray())
         {
             var (m, j) = M(g); bool door = g.TryGetProperty("door", out _), skip = Fuss(j, door); var mesh = Shape(g, H, j, skip, S); if (skip) continue; var i = Put(S, mesh, m, V3(g.GetProperty("o")), Pack.B(j, "cast")); if (Pack.S(j, "kind") == "detail") i.VisibilityRangeEnd = (760 + 1900) / U; if (door && Pack.S(j, "map").Length > 1 && Pack.S(j, "sort") == "Lambert" && Pack.S(j, "glowMap").Length < 2) S.Shut.Add(i);
