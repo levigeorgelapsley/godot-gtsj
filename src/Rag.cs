@@ -110,7 +110,7 @@ public class Rag
     /// an arm put where it's wanted: the wrist to a spot, the elbow hanging down and out
     public static void Reach(Transform3D[] m, bool right, Vector3 to, Vector3 pole)
     {
-        int ar = right ? ArR : ArL; var S = Joint(m, ar, right ? SR : SL); var E = Joint(m, ar, right ? ER : EL); var W = Joint(m, right ? FoR : FoL, right ? WR : WL); float a = E.DistanceTo(S), b = W.DistanceTo(E); var d = to - S; float l = Math.Clamp(d.Length(), Math.Abs(a - b) + .3f, (a + b) * .995f); d = d.Normalized(); float along = (a * a + l * l - b * b) / (2 * l), off = (float)Math.Sqrt(Math.Max(0, a * a - along * along)); pole = (pole - d * pole.Dot(d)).Normalized(); var E2 = S + d * along + pole * off; var W2 = S + d * l;
+        int ar = right ? ArR : ArL; var S = Joint(m, ar, right ? SR : SL); var E = Joint(m, ar, right ? ER : EL); var W = Joint(m, right ? FoR : FoL, right ? WR : WL); float a = E.DistanceTo(S), b = W.DistanceTo(E); if (a + b < 2) return; /* no arm left to reach with */ var d = to - S; float l = Math.Clamp(d.Length(), Math.Abs(a - b) + .3f, (a + b) * .995f); d = d.Normalized(); float along = (a * a + l * l - b * b) / (2 * l), off = (float)Math.Sqrt(Math.Max(0, a * a - along * along)); pole = (pole - d * pole.Dot(d)).Normalized(); var E2 = S + d * along + pole * off; var W2 = S + d * l;
         var t = About(new Basis(Arc(E - S, E2 - S)), S, S); foreach (int q in right ? OnArmR : OnArmL) m[q] = t * m[q]; t = About(new Basis(Arc(W - E, W2 - E2)), E, E2); foreach (int q in right ? OnForeR : OnForeL) m[q] = t * m[q];
     }
 }
