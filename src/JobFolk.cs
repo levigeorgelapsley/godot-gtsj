@@ -2,6 +2,7 @@ using Godot;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using Inn = Room;
 
 /// Everybody and every car the jobs need: who stands where with work to give, the ones who'd fight ye, and the cars that are followed, raced, chased and stolen. All of them are among the ordinary folk and cars, so shots, fists and bumpers work on them;
 /// whoever isn't wanted any more goes when nobody is looking, and is used again
