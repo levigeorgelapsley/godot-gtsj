@@ -68,7 +68,7 @@ public partial class Main
     {
         if (again is not { } a || meRag != null || liftT >= 0 || run != null) return; again = null; if (car != null) { car.Sim.Speed = car.Sim.Vx = car.Sim.Vy = 0; InOut(); } CullLoose(true); Forgiven(null); life = 100; wind = 1; bannerAt = -99; HoldPin();
         var r = run = new JobRun { J = a.j, K = a.k, From = a.k, At = a.at, Again = true, Clock = a.at.Clock, Pay = a.at.Pay }; r.S = a.j.Make(r); px = a.at.X; py = a.at.Y; pvx = pvy = 0; pface = yaw = a.at.Face; cinit = chase = false; veilT = 1.2; StepStart(true); if (run != r) return;
-        Car c = a.at.Car == null ? null : a.at.Car != "mine" && r.Cars.TryGetValue(a.at.Car, out var q) ? q.C : mine; if (c != null) { SetCar(c, a.at.X, a.at.Y, a.at.Face); Shift(c); GetIn(c); cinit = chase = false; } else { Push(ref px, ref py, 7, true); if (Far(mine.Sim.X, mine.Sim.Y, px, py) > 700 && car == null) { var k = KerbCar(px, py, 160); SetCar(mine, k.x, k.y, k.a); } } Title(a.j.Name, "Take two", false);
+        Car c = a.at.Car == null ? null : a.at.Car != "mine" && r.Cars.TryGetValue(a.at.Car, out var q) ? q.C : mine; if (c != null) { SetCar(c, a.at.X, a.at.Y, a.at.Face); Shift(c); GetIn(c); cinit = chase = false; } else { Push(ref px, ref py, 7, true); if (Far(mine.Sim.X, mine.Sim.Y, px, py) > 330 && car == null) { var k = KerbCar(px, py, 160); SetCar(mine, k.x, k.y, k.a); } } Title(a.j.Name, "Take two", false);
     }
     void SetCar(Car c, double x, double y, double a) { var s = c.Sim; s.X = x; s.Y = y; s.Angle = a; s.Speed = s.Vx = s.Vy = s.Steer = 0; foreach (var q in jcars) if (q.C == c) { q.Vx = q.Vy = 0; q.Skip = 3; } }
 
