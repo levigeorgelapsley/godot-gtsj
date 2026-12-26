@@ -1,20 +1,20 @@
 # Where things are
 
 ## Being worked on
-Levi's Claude, from 25 December 2026: **fighting, then gore**, on the branch `fight`. Stage 2, the first-person view and the better looks are done and on `main`.
+Nobody. Stage 2, the first-person view, the better looks, and fighting with its gore are done and on `main`. Next is Derry, which waits on the owner (below).
 
 The owner asked for these next (26 December 2026), **one at a time, each finished, merged and pushed before the next is begun**:
 
 1. ~~Finish stage 2~~ (done)
 2. ~~A first-person view~~ (done)
 3. ~~Better textures, more realism~~ (done)
-4. More gruesome violence (there is no fighting here yet: it needs stage 4 first)
+4. ~~More gruesome violence~~ (done, with the fighting it needed. The rest of stage 4, Garda, stars and being lifted, is not begun)
 5. Derry/Londonderry. Its middle is outside the map data we have, so it needs a new download from OpenStreetMap: **ask the owner first**
 
 ## To run it
 Double-click `play.bat`. It wants Godot 4.8 (.NET) in `../godot-tools/godot/` and the .NET 10 SDK in `../godot-tools/dotnet/` (unzipped there, nothing installed). `env.sh` in that folder sets the same up for a Git Bash window: `export DOTNET_ROOT=(that dotnet folder)`, put it on PATH, `GODOT=(the _console.exe)`.
 
-Keys: W A S D, shift to run or boost, space for the handbrake, F in and out of a car, V his own eyes or behind him, N day or night, G graphics (low, medium, high, ultra), F11 window, Esc lets the mouse go, Esc again quits. Controller: as the browser game, Y in and out, right stick pressed for the view, Back for day or night.
+Keys: W A S D, shift to run or boost, space for the handbrake, F in and out of a car, V his own eyes or behind him, left click to hit or fire, right click to aim, Q fists or shotgun, R to load, N day or night, G graphics (low, medium, high, ultra), F11 window, Esc lets the mouse go, Esc again quits. Controller: as the browser game, Y in and out, A to run, RT or X to hit or fire, LT to aim, RB fists or shotgun, right stick pressed for the view, Back for day or night.
 
 Tests, after `dotnet build`:
 - `$GODOT --path . --headless -- --check`: the map's counts, and the car against the browser game's recorded drive
@@ -31,6 +31,20 @@ Tests, after `dotnet build`:
 Tests: `--first=TURN,DOWN` (radians) starts him in it, and works with `--play`, `--drive`, `--shot`. `--mine=van` (micra, subaru, tractor) changes the car he has.
 
 Known: the mirrors are plain glass with nothing in them; window edges are ragged close up (the car's picture is too small); his hands are simple shapes. Not checked: a controller.
+
+## Fighting
+Fists and a two-barrelled shotgun. People run, or (four in ten) hit back; they go down, get up again, or don't. A close shot takes off a head, an arm or a lower leg. A car at speed knocks people down, kills them, and carries them along. He has life too: beaten, he lies there and gets up five seconds later on the nearest road. The dead go when nobody is looking, after 45 seconds at the soonest.
+- `src/Rag.cs` is the falling (the browser game's `gore-rag.js`: 13 points and 16 sticks). A body starts from the exact pose he was in. It also has the arms: `Reach`, `Fist`.
+- `src/Blood.cs` is drops, stains, pools, footprints and lumps (`gore-blood.js`), with `shaders/stain.gdshader` and `meat.gdshader`.
+- `src/Fight.cs` is who hits whom, and the tests. Anybody moved by hand gets one of 48 rows in a second small picture of bones (`by_hand` in `person.gdshader`); with none left, he keeps his ordinary pose.
+- `person.gdshader` is at the limit of 32 values passed between its two halves. Pack anything new into `v_few` or `k_few`.
+- What a body is measured from has to follow it (`Ax`, `Ah`, `Ay`), or the engine takes him to be off the screen.
+
+Tests: `--gore`, `--brawl` and `--clicks` say how they went and quit; add `--fixed-fps 60` before the `--`, and `--town=lifford --empty --hour=13` after. `--pile` times thirty bodies at once (without `--fixed-fps`). `--gore --near=2 --shot=FILE.png --after=420` is a picture of one of them from close by. **Look for `Exception` in what they print**: an error every frame shows up as a slow game.
+
+**Timed** 26 December 2026, as below: Low 3.4 ms, Medium 4.5, High 6.3, Ultra 12.8, so it costs nothing until there is a fight. Thirty bodies in a heap, all kept moving: 9.5 ms on High, longest 29.
+
+Known: a limb can stretch by half for a frame when a car hits; the gun is simple shapes; no sound to any of it; people driving take no notice. Not checked: a controller; blood by night; blood on walls by picture.
 
 ## Closer to real
 Done in the shaders, with nothing downloaded. None of it is in the browser game, so the two no longer match close up, on purpose.
@@ -131,4 +145,4 @@ Still different from the browser game: the white lines are not worn, the low wal
 
 ## Done
 - 25 December 2026: the plan, then stage 1, then the looks and the settings.
-- 26 December 2026: stage 2, the whole valley; the first-person view; grass, wear, shade and trees.
+- 26 December 2026: stage 2, the whole valley; the first-person view; grass, wear, shade and trees; fighting and gore.

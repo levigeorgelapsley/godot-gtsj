@@ -105,7 +105,7 @@ public class Rag
     public static void Fist(Transform3D[] m, bool right, float k)
     {
         int r = right ? 1 : 0; float s = right ? 1 : -1, w = .2f * s; Transform3D Turn(Vector3 at, Vector3 axis, float a) { var b = new Basis(axis, a); return new Transform3D(b, at - b * at); }
-        m[20 + r] = m[HaL + r] * Turn(new(.012f, .793f, w), Vector3.Right, s * 1.45f * k); m[22 + r] = m[20 + r] * Turn(new(.016f, .755f, w), Vector3.Right, s * 1.6f * k); m[24 + r] = m[HaL + r] * Turn(new(.026f, .862f, w), new Vector3(.8f, .35f * s, .3f * s).Normalized(), s * 1.25f * k);
+        m[20 + r] = m[HaL + r] * Turn(new(.012f, .793f, w), Vector3.Right, s * 1.45f * k); m[22 + r] = m[20 + r] * Turn(new(.016f, .755f, w), Vector3.Right, s * 1.6f * k); m[24 + r] = m[HaL + r] * Turn(new(.026f, .862f, w), new Vector3(.5f, .85f, 0).Normalized(), s * 1.35f * k);
     }
     /// an arm put where it's wanted: the wrist to a spot, the elbow hanging down and out
     public static void Reach(Transform3D[] m, bool right, Vector3 to, Vector3 pole)
