@@ -56,6 +56,10 @@ public class Rag
     void Knock(int i, float pen) { float v = pen / Step; if (v > 130 && hitT <= 0) { hitT = .12f; Thump?.Invoke(this, i, v); } }
     // a car's shape, near enough: bonnet, windscreen, roof and boot
     static double Deck(CarSim c, double u) => c.Len > 78 ? (u > .72 ? 22 : 38) : u > .5 ? 13.5 + (1 - u) * 3 : u > .16 ? 15 + (.5 - u) * 30 : u > -.62 ? 25 : u > -.8 ? 25 - (-.62 - u) * 45 : 16.5;
+    // how the ground lies under each point: looked up once a frame, not every step
+    readonly (double x, double y, double h, double sx, double sy)[] lie = new (double, double, double, double, double)[NP];
+    void Lie() { const double e = 3; for (int i = 0; i < NP; i++) { double x = Ax + X[i].X, y = Ay + X[i].Z, h = feel.Ground(x, y); lie[i] = Ah + X[i].Y > h + 40 ? (x, y, h, 0, 0) : (x, y, h, Math.Clamp((feel.Ground(x + e, y) - h) / e, -2, 2), Math.Clamp((feel.Ground(x, y + e) - h) / e, -2, 2)); } }
+    public static double AroundMs, StepMs; static double Ms(long a) => (System.Diagnostics.Stopwatch.GetTimestamp() - a) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
     void Touch(int i, List<CarSim> cars)
     {
         float r = Fat[i] * s / 17.2f; double x = Ax + X[i].X, y = Ay + X[i].Z, h = Ah + X[i].Y;
@@ -71,8 +75,8 @@ public class Rag
             // (a body that finds itself deep inside something is eased out, not fired out)
             X[i] += n * pen; if (pen > 6) O[i] += n * (pen - 1); Knock(i, pen); Rub(i, n, Math.Min(pen, 1), mu, v); x = Ax + X[i].X; y = Ay + X[i].Z;
         }
-        double e = 3, floor = feel.Ground(x, y) + (wet ? 0 : r * .82); if (wet && h < sea) X[i].Y += (float)Math.Min(.5, (sea - h) * .16);
-        if (h < floor) { float pen = (float)(floor - h); var n = new Vector3((float)(feel.Ground(x - e, y) - feel.Ground(x + e, y)), (float)(2 * e), (float)(feel.Ground(x, y - e) - feel.Ground(x, y + e))).Normalized(); Knock(i, pen); X[i] += n * (pen * n.Y); Rub(i, n, Math.Min(pen, 1.2f), .72f); if (pen > 3) { X[i].Y = (float)(floor - Ah); if (pen > 6) O[i].Y = X[i].Y; } }
+        var fl = lie[i]; double floor = fl.h + (x - fl.x) * fl.sx + (y - fl.y) * fl.sy + (wet ? 0 : r * .82); if (wet && h < sea) X[i].Y += (float)Math.Min(.5, (sea - h) * .16);
+        if (h < floor) { float pen = (float)(floor - h); var n = new Vector3((float)-fl.sx, 1, (float)-fl.sy).Normalized(); Knock(i, pen); X[i] += n * (pen * n.Y); Rub(i, n, Math.Min(pen, 1.2f), .72f); if (pen > 3) { X[i].Y = (float)(floor - Ah); if (pen > 6) O[i].Y = X[i].Y; } }
     }
     static Quaternion Arc(Vector3 a, Vector3 b) { a = a.Normalized(); b = b.Normalized(); if (a.Dot(b) < -.9999f) return new Quaternion((Mathf.Abs(a.Y) < .9f ? a.Cross(Vector3.Up) : a.Cross(Vector3.Right)).Normalized(), Mathf.Pi); if (a.Dot(b) > .99999f) return Quaternion.Identity; return new Quaternion(a, b); }
     static Transform3D About(Basis r, Vector3 from, Vector3 to) => new(r, to - r * from);
@@ -88,15 +92,21 @@ public class Rag
     public bool Update(float dt, List<CarSim> cars)
     {
         if (hitT > 0) hitT -= dt; if (!Awake) { var m = Mid; double x = Ax + m.X, y = Ay + m.Z; foreach (var c in cars) if (Math.Abs(c.X - x) < 75 && Math.Abs(c.Y - y) < 75 && c.Vx * c.Vx + c.Vy * c.Vy > 81) { double px = x, py = y; if (Feel.PushOut(ref px, ref py, c.X, c.Y, c.Len / 2, c.Wid / 2, c.Angle, 13)) { Wake(); break; } } if (!Awake) return false; }
-        near -= dt; if (near <= 0) { near = .35f; Around(); double x = Ax + X[HL].X, y = Ay + X[HL].Z; wet = feel.Wet(x, y, -4); if (wet) { feel.Water(x, y, out double z); sea = (float)z; } }
-        Age += dt; acc = Math.Min(acc + dt, Step * 5); while (acc >= Step) { acc -= Step; Go(cars); }
+        long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); near -= dt; if (near <= 0) { near = .35f; Around(); double x = Ax + X[HL].X, y = Ay + X[HL].Z; wet = feel.Wet(x, y, -4); if (wet) { feel.Water(x, y, out double z); sea = (float)z; } }
+        AroundMs += Ms(t0); t0 = System.Diagnostics.Stopwatch.GetTimestamp(); Lie(); Age += dt; acc = Math.Min(acc + dt, Step * 5); while (acc >= Step) { acc -= Step; Go(cars); }
         // what he is measured from goes along with him, or the engine thinks he is still back where he fell and leaves him out of the picture
         var far = Mid; if (far.Length() > 15) { Ax += far.X; Ah += far.Y; Ay += far.Z; for (int i = 0; i < NP; i++) { X[i] -= far; O[i] -= far; } }
-        Pose(); if (Speed < 14 || Age > 7 && Speed < 60) Still += dt; else Still = 0; if (Still > .45f && !wet) Awake = false; return true;
+        Pose(); if (Speed < 14 || Age > 7 && Speed < 60) Still += dt; else Still = 0; StepMs += Ms(t0); if (Still > .45f && !wet) Awake = false; return true;
     }
     /// how far the worst of his sticks is from the length it ought to be, as a part of it
     public float Stretch() { float w = 0; for (int q = 0; q < Sticks.Length; q++) w = Math.Max(w, Math.Abs(X[Sticks[q].a].DistanceTo(X[Sticks[q].b]) / len[q] - 1)); return w; }
 
+    /// a hand closed: 1 a fist, less a grip
+    public static void Fist(Transform3D[] m, bool right, float k)
+    {
+        int r = right ? 1 : 0; float s = right ? 1 : -1, w = .2f * s; Transform3D Turn(Vector3 at, Vector3 axis, float a) { var b = new Basis(axis, a); return new Transform3D(b, at - b * at); }
+        m[20 + r] = m[HaL + r] * Turn(new(.012f, .793f, w), Vector3.Right, s * 1.45f * k); m[22 + r] = m[20 + r] * Turn(new(.016f, .755f, w), Vector3.Right, s * 1.6f * k); m[24 + r] = m[HaL + r] * Turn(new(.026f, .862f, w), new Vector3(.8f, .35f * s, .3f * s).Normalized(), s * 1.25f * k);
+    }
     /// an arm put where it's wanted: the wrist to a spot, the elbow hanging down and out
     public static void Reach(Transform3D[] m, bool right, Vector3 to, Vector3 pole)
     {

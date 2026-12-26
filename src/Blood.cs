@@ -69,7 +69,7 @@ public partial class Blood : Node3D
         }
         drops.Multimesh.VisibleInstanceCount = Flying = n; n = 0; foreach (var g in gs)
         {
-            if (g.Life <= 0) continue; g.Life -= dt; if (!g.Rest) { g.Vh -= 640 * dt; g.X += g.Vx * dt; g.Y += g.Vy * dt; g.H += g.Vh * dt; g.Q = new Quaternion(g.Axis, g.W * dt) * g.Q; double f = feel.Ground(g.X, g.Y) + g.Size * .55; if (g.H < f) { g.H = f; if (g.Vh < -90) { Ground(Splat + (ng & 3), g.X, g.Y, g.Size * 2.6f, R(0, 6)); g.Vh *= -.24f; g.Vx *= .45f; g.Vy *= .45f; g.W *= .4f; } else g.Rest = true; } if (feel.Inside(g.X, g.Y, 0)) { g.X -= g.Vx * dt; g.Y -= g.Vy * dt; g.Vx *= -.2f; g.Vy *= -.2f; } }
+            if (g.Life <= 0) continue; g.Life -= dt; if (!g.Rest) { g.Vh -= 640 * dt; g.X += g.Vx * dt; g.Y += g.Vy * dt; g.H += g.Vh * dt; g.Q = (new Quaternion(g.Axis, g.W * dt) * g.Q).Normalized(); double f = feel.Ground(g.X, g.Y) + g.Size * .55; if (g.H < f) { g.H = f; if (g.Vh < -90) { Ground(Splat + (ng & 3), g.X, g.Y, g.Size * 2.6f, R(0, 6)); g.Vh *= -.24f; g.Vx *= .45f; g.Vy *= .45f; g.W *= .4f; } else g.Rest = true; } if (feel.Inside(g.X, g.Y, 0)) { g.X -= g.Vx * dt; g.Y -= g.Vy * dt; g.Vx *= -.2f; g.Vy *= -.2f; } }
             float s = g.Size * Math.Min(1, g.Life / 4); lumps.Multimesh.SetInstanceTransform(n++, new Transform3D(new Basis(g.Q.Normalized()).Scaled(Vector3.One * s) * Basis.FromScale(new Vector3(g.Long, .8f, 1)), new Vector3((float)g.X, (float)g.H, (float)g.Y)));
         }
         lumps.Multimesh.VisibleInstanceCount = n;
