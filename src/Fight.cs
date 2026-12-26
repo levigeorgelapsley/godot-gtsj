@@ -2,50 +2,37 @@ using Godot;
 using System;
 using System.Collections.Generic;
 
-/// Fighting, and what comes of it. Fists and a shotgun; people who run, and people who don't; cars going into people. Rag.cs is the falling, Blood.cs the blood.
-/// Left mouse or RT hits or fires, right mouse or LT aims, Q or RB changes over, R loads. --gore plays a set piece through by itself and says how it went (add --shot and --after for a picture of any frame of it)
+/// Fighting, and what comes of it. People who run, and people who don't; cars going into people. Rag.cs is the falling, Blood.cs the blood.
+/// Left mouse or RT hits or fires, right mouse or LT aims, Q or RB changes over, R loads (all that's in Guns.cs). --gore plays a set piece through by itself and says how it went (add --shot and --after for a picture of any frame of it)
 public partial class Main
 {
     enum Mood { Calm, Flee, Fight, Down, Rise, Dead, Duty }
     partial class Walker { public Mood Mood; public Rag Rag; public double Life = 100, Wits = 45, T, Swing, Hit, Drip, FromX, FromY; public bool Pooled, Hard, Struck; public Transform3D[] Lay; public double LayX, LayH, LayY; }
     // something that's come off somebody
     class Bit { public People.Body B; public Transform3D[] M0, M = new Transform3D[34]; public Vector3 Pivot, Long; public double X, H, Y, T, Bleed; public Vector3 V, Axis; public float W, R; public Quaternion Q = Quaternion.Identity; public bool Rest; }
-    readonly List<Bit> bits = new(); Blood blood; double life = 100, hurtT = -99, swingT = 9, fireT = -9, loadT, aimK, stepT, soles; int weapon, shells = 2, swingSide; bool swung, aiming, lmb, rmb; Rag meRag; double meDownT = -99; string saying = ""; double sayAt = -99; Node3D gun; MeshInstance3D flash; OmniLight3D flare; ColorRect dot; Vector3? aimAt; int killed;
+    readonly List<Bit> bits = new(); Blood blood; double life = 100, hurtT = -99, swingT = 9, fireT = -9, loadT, aimK, stepT, soles; int swingSide; bool swung, aiming, lmb, rmb; Rag meRag; double meDownT = -99; string saying = ""; double sayAt = -99; Node3D gun; ColorRect dot; Vector3? aimAt; int killed;
     float Rn(double a, double b) => (float)(a + (b - a) * rnd.NextDouble());
     void Say(string s) { saying = s; sayAt = t; }
 
     void Arm()
     {
-        blood = new Blood(world, feel); root.AddChild(blood); gun = new Node3D { Visible = false }; root.AddChild(gun); ShaderMaterial Mat(float r, float g, float b) { var m = new ShaderMaterial { Shader = world.Sh("plain") }; m.SetShaderParameter("col", new Vector4(r, g, b, 1)); m.SetShaderParameter("grain", 0f); return m; } var steel = Mat(.035f, .037f, .042f); var wood = Mat(.05f, .02f, .009f); var brass = Mat(.4f, .28f, .09f);
-        void Put(Mesh m, Material a, Vector3 at, Vector3 turn = default) => gun.AddChild(new MeshInstance3D { Mesh = m, MaterialOverride = a, Position = at, Rotation = turn }); var up = new Vector3(0, 0, -Mathf.Pi / 2);   // (x is the way it points, the trigger hand at the middle)
-        foreach (float z in new[] { -.42f, .42f }) { Put(new CylinderMesh { TopRadius = .4f, BottomRadius = .43f, Height = 12.5f, RadialSegments = 12 }, steel, new(7.6f, 1.25f, z), up); Put(new CylinderMesh { TopRadius = .28f, BottomRadius = .28f, Height = .1f, RadialSegments = 10 }, Mat(.002f, .002f, .002f), new(13.88f, 1.25f, z), up); } Put(new BoxMesh { Size = new(3, 1.35f, 1.12f) }, steel, new(.4f, .95f, 0)); Put(new BoxMesh { Size = new(5, .75f, 1.2f) }, wood, new(4.3f, .5f, 0)); Put(new BoxMesh { Size = new(3.2f, 1.15f, .95f) }, wood, new(-2.3f, .35f, 0), new(0, 0, .28f)); Put(new BoxMesh { Size = new(4.2f, 2.1f, 1.05f) }, wood, new(-5.3f, -.6f, 0), new(0, 0, .16f)); Put(new TorusMesh { InnerRadius = .45f, OuterRadius = .62f, Rings = 12, RingSegments = 6 }, brass, new(.2f, -.15f, 0), new(Mathf.Pi / 2, 0, 0));
-        var fm = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, AlbedoColor = new Color(1, .72f, .3f), BlendMode = BaseMaterial3D.BlendModeEnum.Add, Transparency = BaseMaterial3D.TransparencyEnum.Alpha }; flash = new MeshInstance3D { Mesh = new SphereMesh { Radius = 1.4f, Height = 6, RadialSegments = 10, Rings = 6 }, MaterialOverride = fm, Position = new(16.5f, 1.25f, 0), Rotation = up, Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off }; gun.AddChild(flash); flare = new OmniLight3D { LightColor = new Color(1, .75f, .42f), OmniRange = 14, LightEnergy = 3, Visible = false, Position = new(16, 3, 0) }; gun.AddChild(flare);
+        blood = new Blood(world, feel); root.AddChild(blood); gun = new Node3D { Visible = false }; root.AddChild(gun); Forged(); BurnMake();
         dot = new ColorRect { Color = new Color(1, 1, 1, .8f), Size = new Vector2(4, 4), Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore }; dot.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.Center, Control.LayoutPresetMode.KeepSize); AddChild(dot);
-    }
-    void Change() { weapon ^= 1; loadT = 0; At("tick", px, py, 1); Say(weapon == 1 ? "The auld shotgun" : "Yer own two fists"); }
-
-    // ---------------------------------------------------------------- hitting and firing
-    Vector3 Look3() { if (aimAt is { } a) return a; var b = -cam.GlobalTransform.Basis.Z; return b.Normalized(); }
-    void Trigger()
-    {
-        if (car != null || meRag != null || liftT >= 0) return; if (weapon == 0) { if (swingT > .34) { swingT = 0; swung = false; swingSide ^= 1; Whoosh(px, py); } return; } if (loadT > 0 || t - fireT < .32) return; if (shells == 0) { loadT = 1.5; Break(true); return; } shells--; fireT = t; Bang(); if (shells == 0) loadT = 1.7; var way = Look3(); var from = cam.GlobalPosition * U; if (aimAt != null) from = new Vector3((float)px, (float)feel.Ground(px, py) + 24, (float)py); float skip = Math.Max(0, new Vector3((float)px - from.X, 0, (float)py - from.Z).Dot(way)) + 4;
-        var got = new Dictionary<Walker, (double n, int[] zones, List<(Vector3 at, int zone)> hits, double far)>(); for (int i = 0; i < 9; i++) { var d = (way + new Vector3(Rn(-1, 1), Rn(-1, 1), Rn(-1, 1)) * .035f).Normalized(); var h = Ray(from + d * skip, d, 1100, out var w, out int zone, out float far); if (w == null) continue; if (!got.TryGetValue(w, out var g)) got[w] = g = (0, new int[9], new(), far); double fall = Math.Clamp(1.25 - far / 420, .12, 1); g.n += 14 * fall * (zone == 0 ? 3.2 : zone == 1 ? 1 : .6); g.zones[zone]++; g.hits.Add((h, zone)); got[w] = g; }
-        foreach (var (w, g) in got) { int z = 0; for (int i = 1; i < 9; i++) if (g.zones[i] > g.zones[z]) z = i; Harm(w, g.n, way, 95 + g.zones.Length * 8, g.hits, z == 0 && g.zones[0] >= 4 && g.far < 110 || z > 1 && g.zones[z] >= 3 && g.far < 150 ? z : -1, true); } Fright(px, py, 950, 1); Crime(px, py, .7);
-        yaw += Rn(-.012, .012); if (first) gaze = Math.Clamp(gaze - .05, -1.4, 1.35); else pitch = Math.Clamp(pitch - .02, -.5, .9);
     }
     // what a shot meets first. Zones: 0 the head, 1 the body, 2 3 upper arms, 4 5 below the elbow, 6 the thighs, 7 8 below the knee (left, right)
     static readonly (int a, int b, int zone, float r)[] Capsules = { (Rag.SL, Rag.EL, 2, 1.2f), (Rag.SR, Rag.ER, 3, 1.2f), (Rag.EL, Rag.WL, 4, 1.1f), (Rag.ER, Rag.WR, 5, 1.1f), (Rag.HL, Rag.KL, 6, 1.7f), (Rag.HR, Rag.KR, 6, 1.7f), (Rag.KL, Rag.FL, 7, 1.4f), (Rag.KR, Rag.FR, 8, 1.4f) }; readonly Vector3[] pts = new Vector3[13];
     Vector3 Base(Walker w) => w.Rag != null ? new((float)w.Rag.Ax, (float)w.Rag.Ah, (float)w.Rag.Ay) : new((float)w.X, (float)feel.Ground(w.X, w.Y), (float)w.Y);
     Transform3D[] Bones(Walker w) => w.Rag != null ? w.Rag.M : w.B.Take();
-    Vector3 Ray(Vector3 o, Vector3 d, float reach, out Walker who, out int zone, out float far)
+    // whoever is first on the line, if anybody is before far
+    void Bodies(Vector3 o, Vector3 d, float reach, out Walker who, out int zone, out float far)
     {
-        who = null; zone = 1; far = reach; for (float u = 0; u < reach; u += 5) { var p = o + d * u; double g = feel.Ground(p.X, p.Z); bool stop = p.Y < g || p.Y < g + 70 && feel.Inside(p.X, p.Z, 0); if (!stop) foreach (var c in sims) { double x = p.X, y = p.Z; if (Math.Abs(c.X - x) < 60 && Math.Abs(c.Y - y) < 60 && p.Y < g + 22 && Feel.PushOut(ref x, ref y, c.X, c.Y, c.Len / 2, c.Wid / 2, c.Angle, 0)) { stop = true; break; } } if (stop) { far = u; break; } }
+        who = null; zone = 1; far = reach;
         foreach (var w in folk)
         {
             if (!w.B.Root.Visible) continue; var b = Base(w); var m = w.Rag != null ? b + w.Rag.Mid : b + Vector3.Up * 15; float along = (m - o).Dot(d); if (along < -20 || along > far + 20 || (o + d * along - m).Length() > 26) continue; if (w.Rag != null) Array.Copy(w.Rag.X, pts, 13); else Rag.Points(w.B.Take(), pts); var o2 = o - b; var e2 = o2 + d * far;
             void Try(Vector3 a, Vector3 c, float r, int z, ref Walker who2, ref int zone2, ref float far2) { var q = Geometry3D.GetClosestPointsBetweenSegments(o2, e2, a, c); if (q[0].DistanceTo(q[1]) > r) return; float u = Math.Max(0, (q[0] - o2).Length() - r); if (u < far2) { far2 = u; who2 = w; zone2 = z; } }
             if ((w.B.Gone & 1 << 2) == 0) Try(pts[Rag.HD] - Vector3.Up * .1f, pts[Rag.HD] + Vector3.Up * .1f, 2.3f, 0, ref who, ref zone, ref far); Try((pts[0] + pts[1]) / 2, (pts[2] + pts[3]) / 2, 3.3f, 1, ref who, ref zone, ref far); foreach (var (x, y, z, r) in Capsules) Try(pts[x], pts[y], r, z, ref who, ref zone, ref far);
-        } return o + d * far;
+        }
     }
     static readonly int[] ZoneBone = { Rag.Head, Rag.Chest, Rag.ArL, Rag.ArR, Rag.FoL, Rag.FoR, Rag.Pel, Rag.ShL, Rag.ShR };
     // somebody hurt. way: which way it was going; off: the zone that comes off, or -1
@@ -57,11 +44,11 @@ public partial class Main
             var v = new Vector3(way.X, 0, way.Z).Normalized() * shove + Vector3.Up * (gunshot ? 45 : 20); if (w.Rag == null) Fell(w, v, gunshot ? .9f : .6f, 0); else w.Rag.Push(hits.Count > 0 ? Near(w.Rag, hits[0].at) : -1, v * .8f); if (dead) Die(w); else if (w.Mood != Mood.Dead) { w.Mood = Mood.Down; w.T = 3 + rnd.NextDouble() * 3; }
             if (off >= 0) Off(w, off, way); if (hits.Count > 0 && w.Rag != null) w.Rag.Push(Near(w.Rag, hits[0].at), v * .9f);
         }
-        else if (w.Mood is Mood.Calm or Mood.Flee) { w.Mood = w.Hard && !gunshot ? Mood.Fight : Mood.Flee; w.T = 12; } if (dead && !was) { killed++; } Blame(w, gunshot, was);
+        else if (w.Mood is Mood.Calm or Mood.Flee) { w.Mood = w.Hard && !gunshot ? Mood.Fight : Mood.Flee; w.T = 12; } if (dead && !was && blamed) killed++; if (blamed && (!gunshot || was || dead || t - w.Told > 1.5)) { w.Told = t; Blame(w, gunshot, was); }
     }
     static int Near(Rag r, Vector3 at) { var q = at - new Vector3((float)r.Ax, (float)r.Ah, (float)r.Ay); int k = 0; for (int i = 1; i < Rag.NP; i++) if (r.X[i].DistanceSquaredTo(q) < r.X[k].DistanceSquaredTo(q)) k = i; return k; }
     void Fell(Walker w, Vector3 v, float spin, float trip) { double g = feel.Ground(w.X, w.Y); w.Rag = new Rag(feel, w.B.Take(), w.X, g, w.Y, v, spin, trip) { Thump = Thumped }; w.Speed = 0; w.B.Lay(w.Rag.M, w.X, g, w.Y); }
-    void Die(Walker w) { if (w.Mood != Mood.Dead) { w.Mood = Mood.Dead; w.T = 0; w.Pooled = false; } }
+    void Die(Walker w) { if (w.Mood != Mood.Dead) { if (w.Law is { Armed: true }) Dropped(w); w.Mood = Mood.Dead; w.T = 0; w.Pooled = false; } }
     void Thumped(Rag r, int i, float v) { At("thud", r.Ax + r.X[i].X, r.Ay + r.X[i].Z, Math.Clamp(v / 700, .15f, .8f), 1, 0, .06); if (v > 210) blood.Burst(r.Ax + r.X[i].X, r.Ah + r.X[i].Y, r.Ay + r.X[i].Z, Vector3.Up, 3, 60, 40, .7f); }
     void Off(Walker w, int zone, Vector3 way)
     {
@@ -117,29 +104,6 @@ public partial class Main
     {
         var f = new Vector3((float)Math.Cos(face), 0, (float)Math.Sin(face)); var r = new Vector3(-f.Z, 0, f.X); var top = (Rag.Joint(m, Rag.ArL, Rag.SL) + Rag.Joint(m, Rag.ArR, Rag.SR)) / 2; float k = u >= 1 ? 0 : (float)Math.Sin(Math.PI * Math.Pow(u, .7)); foreach (int s in new[] { -1, 1 }) { bool hit = s > 0 == right; var guard = top + f * (5.2f + low * .6f) + r * (s * (1.9f + low * .5f)) + Vector3.Down * (1.2f + low); var o = top + f * 11.5f + r * (s * .3f) + Vector3.Up * (float)(1.2 - low * .8 - down * 11); Rag.Reach(m, s > 0, hit ? guard.Lerp(o, k) : guard, Vector3.Down + r * (s * .55f)); Rag.Fist(m, s > 0, 1); }
     }
-    void Hands(double dt)
-    {
-        bool pull = Axis(JoyAxis.TriggerRight) > .4, aim = Axis(JoyAxis.TriggerLeft) > .4 || rmb || aimAt != null; if (pull && !trig || lmb) Trigger(); trig = pull; lmb = false; aiming = aim && weapon == 1; if (loadT > 0 && (loadT -= dt) <= 0) { shells = 2; Break(true); } else if (loadT > 0 && loadT <= 1.15 && loadT + dt > 1.15) Break(false); double g = feel.Ground(px, py); bool armed = weapon == 1, up = armed && (aiming || t - fireT < 1.1); aimK += ((up ? 1 : 0) - aimK) * Math.Min(1, dt * 13); swingT += dt;
-        dot.Visible = armed && !args.ContainsKey("shot"); gun.Visible = armed; bool lit = t - fireT < .05; flash.Visible = flare.Visible = lit && armed;
-        // wet shoes
-        if (blood.Wet(px, py)) soles = 9; if (soles > 0 && Math.Sqrt(pvx * pvx + pvy * pvy) > 8) { stepT += Math.Sqrt(pvx * pvx + pvy * pvy) * dt; if (stepT > 15) { stepT = 0; soles--; int s = (int)soles % 2 * 2 - 1; blood.Ground(Blood.Sole, px - Math.Sin(pface) * s * 1.8, py + Math.Cos(pface) * s * 1.8, 2.5f, pface, 1, 120, cut: (float)(.5 - soles * .04)); } }
-        if (!armed && swingT > .9) return; var m = me.Take();
-        if (!armed)
-        {
-            var low = folk.Find(w => w.Rag != null && Math.Abs(w.X - px) < 20 && Math.Abs(w.Y - py) < 20); Boxing(m, pface, swingT / .34, swingSide == 1, low != null ? 1 : 0, first ? 2.6f : 0); if (!swung && swingT > .11) { swung = true; Land(); }
-        }
-        else
-        {
-            var way = Look3(); var f = new Vector3((float)Math.Cos(pface), 0, (float)Math.Sin(pface)); var across = new Vector3(f.Z, 0, -f.X); var rest = (f * .55f + across * .75f + Vector3.Down * .6f).Normalized(); way = rest.Lerp(way, (float)aimK).Normalized(); var r = way.Cross(Vector3.Up).Normalized(); var top = (Rag.Joint(m, Rag.ArL, Rag.SL) + Rag.Joint(m, Rag.ArR, Rag.SR)) / 2; float kick = (float)Math.Exp(-(t - fireT) * 11) * 1.6f, k = (float)aimK; double lo = loadT > 0 ? Math.Sin(Math.Min(1, loadT / 1.4) * Math.PI) : 0;
-            var at = top + way * ((4.6f - kick + k) * k) + f * (4.4f * (1 - k)) + r * (2.3f * k) - across * (2.6f * (1 - k)) + Vector3.Up * (-5.5f + 5.6f * k); if (first) at += way * (2.6f * k) + r * (1.1f * k) + Vector3.Down * (2.3f * k); var n = r.Cross(way); if (lo > 0) { way = (way + Vector3.Down * (float)lo * .7f).Normalized(); n = r.Cross(way); } Rag.Reach(m, true, at - way * .8f, Vector3.Down + r * .8f); Rag.Reach(m, false, at + way * (4.4f - (float)lo * 3) - n * .5f, Vector3.Down - r * .5f); Rag.Fist(m, true, .85f); Rag.Fist(m, false, .62f); gun.Transform = new Transform3D(new Basis(way, n, r), new Vector3((float)px, (float)g, (float)py) + at);
-        } me.Lay(m, px, g, py);
-    }
-    bool trig;
-    void Land()
-    {
-        Walker best = null; double bd = 24; foreach (var w in folk) { if (!w.B.Root.Visible) continue; double dx = w.X - px, dy = w.Y - py, d = Math.Sqrt(dx * dx + dy * dy); if (d < bd && (d < 7 || Math.Abs(CarSim.WrapA(Math.Atan2(dy, dx) - pface)) < .8)) { bd = d; best = w; } } if (best == null) return; Fright(px, py, 260, .6);
-        var way = new Vector3((float)Math.Cos(pface), 0, (float)Math.Sin(pface)); bool down = best.Rag != null, headless = (best.B.Gone & 4) != 0; int zone = headless || rnd.NextDouble() < .3 ? 1 : 0; var b = Base(best); var m = Bones(best); Rag.Points(m, pts); var at = b + (zone == 0 ? pts[Rag.HD] - (down ? Vector3.Zero : way * 1.6f) : (pts[0] + pts[1] + pts[2] + pts[3]) / 4 - (down ? Vector3.Zero : way * 2)); Harm(best, down ? 11 : 9 + rnd.NextDouble() * 6, down ? (way + Vector3.Up * .5f).Normalized() : way, down ? 45 : 75, new() { (at, zone) }, -1, false);
-    }
     void Hurt(double n, Vector3 way, float shove) { if (meRag != null) return; life -= n; Blow(px, py, false); Grunt(); hurtT = t; double g = feel.Ground(px, py); blood.Burst(px, g + 22, py, way, 5, 90, 35, .8f); if (life > 0) { px += way.X * shove * .03; py += way.Z * shove * .03; Push(ref px, ref py, 7, true); return; } Floor(way * 90 + Vector3.Up * 40); }
     void Floor(Vector3 v) { double g = feel.Ground(px, py); me.Cut(false); meRag = new Rag(feel, me.Take(), px, g, py, v, .7f, .2f) { Thump = Thumped }; me.Wound(new Vector3(.09f, 1.6f, 0), .1f); meDownT = t; gun.Visible = false; dot.Visible = false; Say("Yer bate, hi"); }
     /// true while he's on the ground
@@ -173,7 +137,7 @@ public partial class Main
 
     // ---------------------------------------------------------------- --gore: a set piece, the same every time with --fixed-fps 60
     /// --near=2: a look at one of them from close by
-    void Near() { GardaLook(); if (cast == null || !args.TryGetValue("near", out var v)) return; var w = cast[int.Parse(v)]; var at = Base(w) + (w.Rag?.Mid ?? Vector3.Up * 20); double a = args.TryGetValue("round", out var q) ? double.Parse(q) : 2.2, far = args.TryGetValue("far", out var z) ? double.Parse(z) : 34; var from = at + new Vector3((float)(Math.Cos(a) * far), (float)(far * .75), (float)(Math.Sin(a) * far)); cam.LookAtFromPosition(from / U, at / U, Vector3.Up); }
+    void Near() { GardaLook(); GunLook(); if (cast == null || !args.TryGetValue("near", out var v)) return; var w = cast[int.Parse(v)]; var at = Base(w) + (w.Rag?.Mid ?? Vector3.Up * 20); double a = args.TryGetValue("round", out var q) ? double.Parse(q) : 2.2, far = args.TryGetValue("far", out var z) ? double.Parse(z) : 34; var from = at + new Vector3((float)(Math.Cos(a) * far), (float)(far * .75), (float)(Math.Sin(a) * far)); cam.LookAtFromPosition(from / U, at / U, Vector3.Up); }
     int goreN; double goreT; Walker[] cast; float worst; int stuck, lost, stray;
     void Gore(double dt)
     {

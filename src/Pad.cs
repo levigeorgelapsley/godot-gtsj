@@ -22,7 +22,7 @@ public partial class Main
     {
         if (menuOpen) { MenuPad(b); return; } if (BigPad(b)) return; if (b == JoyButton.Start) { paused = !paused; if (!paused) Input.MouseMode = Input.MouseModeEnum.Captured; return; } if (paused) { if (b == JoyButton.Back) GetTree().Quit(); return; }
         if (PartsPad(b)) return;
-        if (b == JoyButton.Y) InOut(); if (b == JoyButton.RightShoulder && car == null) Change(); if (b == JoyButton.X) { if (car == null) lmb = true; else Horn(car); } if (b == JoyButton.B && car == null && weapon == 1 && shells < 2 && loadT <= 0) loadT = 1.5; if (b == JoyButton.RightStick) FirstOn(!first); if (b == JoyButton.Back) hour = nightTo > 0.5 ? 13 : 23; if (b == JoyButton.DpadUp) Tier((tier + 1) % 4); if (b == JoyButton.DpadDown) Mute();
+        if (b == JoyButton.Y) InOut(); if (b == JoyButton.X) { if (car == null) lmb = true; else Horn(car); } if (b == JoyButton.RightStick) FirstOn(!first); if (b == JoyButton.Back) hour = nightTo > 0.5 ? 13 : 23; if (b == JoyButton.DpadUp) Tier((tier + 1) % 4); if (b == JoyButton.DpadDown) Mute();
     }
 
     // --pad: every stick and button, sent the way the engine sends them, from a second controller so that finding the right one is tried too

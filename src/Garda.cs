@@ -57,7 +57,7 @@ public partial class Main
     void GardaMake()
     {
         // (the older tests are about other things, and the guards would only be in the way)
-        gardaOff = !args.ContainsKey("stars") && !args.ContainsKey("chase"); if (gardaOff) { gardaOff = false; foreach (string s in new[] { "gore", "brawl", "pile", "clicks", "pad", "play", "drive", "bench", "ears", "folk", "hudkeys" }) gardaOff |= args.ContainsKey(s); } CarsMake(); MenMake();
+        gardaOff = !args.ContainsKey("stars") && !args.ContainsKey("chase"); if (gardaOff) { gardaOff = false; foreach (string s in new[] { "gore", "brawl", "pile", "clicks", "pad", "play", "drive", "bench", "ears", "folk", "hudkeys", "gunpic", "gunscene" }) gardaOff |= args.ContainsKey(s); } CarsMake(); MenMake();
         var l = new CanvasLayer { Layer = -10 }; AddChild(l); black = new ColorRect { Color = new Color(0, 0, 0, 0), Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore }; black.SetAnchorsPreset(Control.LayoutPreset.FullRect); l.AddChild(black);   // (under anything the display writes)
     }
     void GardaOn(double dt)
@@ -110,7 +110,7 @@ public partial class Main
             black.Visible = true; black.Color = new Color(0, 0, 0, (float)Math.Clamp((liftT - 1.6) / .8, 0, 1));
             if (liftT > 2.5)
             {
-                liftMoved = true; meRag = null; me.Mend(); Feel.Town b = null; double bd = 1e18; foreach (var q in feel.Towns) if (Array.IndexOf(Stations, q.Name) >= 0) { double d = Far(q.X, q.Y, px, py); if (d < bd) { bd = d; b = q; } } if (b != null) { StandBy(b.X, b.Y); liftedAt = b.Name; } Push(ref px, ref py, 7, true); life = 100; wind = 1; weapon = 0; shells = 2; loadT = 0; hurtT = -99; cinit = false; Forgiven(null); foreach (var q in cops) if (q.Do != Beat.Taken) Off(q); foreach (var w in law) Home(w); foreach (var w in folk) if (w.Mood == Mood.Fight) w.Mood = Mood.Calm;
+                liftMoved = true; meRag = null; me.Mend(); Feel.Town b = null; double bd = 1e18; foreach (var q in feel.Towns) if (Array.IndexOf(Stations, q.Name) >= 0) { double d = Far(q.X, q.Y, px, py); if (d < bd) { bd = d; b = q; } } if (b != null) { StandBy(b.X, b.Y); liftedAt = b.Name; } Push(ref px, ref py, 7, true); life = 100; wind = 1; weapon = 0; loadT = 0; hurtT = -99; cinit = false; Forgiven(null); foreach (var q in cops) if (q.Do != Beat.Taken) Off(q); foreach (var w in law) Home(w); foreach (var w in folk) if (w.Mood == Mood.Fight) w.Mood = Mood.Calm;
             }
             return true;
         }

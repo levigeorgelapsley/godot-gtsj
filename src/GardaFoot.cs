@@ -6,20 +6,19 @@ using System.Collections.Generic;
 public partial class Main
 {
     class Guard { public Cop Of; public readonly Foot Go = new(); public bool Sees, Reach, Armed, Post; public double Cd, Aim, Rest, Ran, Puff, Side, OffT, OX, OY, BackT, Idle, Swing = 9, Lit; public int Shots; public MeshInstance3D Stick, Gun, Flash; }
-    partial class Walker { public Guard Law; } readonly List<Walker> law = new(); int gardaKind; double batT; MeshInstance3D trace; double traceT;
+    partial class Walker { public Guard Law; } readonly List<Walker> law = new(); int gardaKind; double batT;
 
     void MenMake()
     {
         var one = folk.Find(w => w.B.Name == "garda"); for (int i = 1; i < people.Kinds; i++) { var b = people.Make(root, i, 0); if (b.Name == "garda") gardaKind = i; b.Free(); }
         // nobody goes about dressed as a guard but the guards
         foreach (var w in folk) if (w.B.Kind == gardaKind && !gardaOff) { var tr = w.B.Root.Visible; w.B.Free(); int k = 1 + dice.Next(people.Kinds - 1); while (k == gardaKind) k = 1 + dice.Next(people.Kinds - 1); w.B = people.Make(root, k, dice.NextDouble()); w.B.Root.Visible = tr; }
-        if (gardaOff) return; ShaderMaterial M(float r, float g, float b) { var m = new ShaderMaterial { Shader = world.Sh("plain") }; m.SetShaderParameter("col", new Vector4(r, g, b, 1)); m.SetShaderParameter("grain", 0f); return m; } var black = M(.012f, .012f, .014f); var st = new SurfaceTool(); void Part(Vector3 size, Vector3 at) { var m = new BoxMesh { Size = size }; st.AppendFrom(m, 0, new Transform3D(Basis.Identity, at)); } Part(new(6.5f, .5f, .5f), new(7.2f, 1.2f, 0)); Part(new(6, 1.5f, 1), new(2, .9f, 0)); Part(new(1, 2.6f, .7f), new(2.4f, -.8f, 0)); Part(new(.9f, 1.8f, .8f), new(-.6f, -.7f, 0)); Part(new(3.6f, 1.5f, .8f), new(-3, .4f, 0)); Part(new(1.6f, .5f, .5f), new(2, 2, 0)); var gm = st.Commit(); var stick = new CylinderMesh { TopRadius = .36f, BottomRadius = .3f, Height = 8, RadialSegments = 8, Rings = 1 };
+        if (gardaOff) return; ShaderMaterial M(float r, float g, float b) { var m = new ShaderMaterial { Shader = world.Sh("plain") }; m.SetShaderParameter("col", new Vector4(r, g, b, 1)); m.SetShaderParameter("grain", 0f); return m; } var black = M(.012f, .012f, .014f); var stick = new CylinderMesh { TopRadius = .36f, BottomRadius = .3f, Height = 8, RadialSegments = 8, Rings = 1 };
         var fm = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, AlbedoColor = new Color(1, .75f, .35f), BlendMode = BaseMaterial3D.BlendModeEnum.Add, Transparency = BaseMaterial3D.TransparencyEnum.Alpha }; var fl = new SphereMesh { Radius = 1.3f, Height = 5, RadialSegments = 8, Rings = 4 };
         for (int i = 0; i < 10; i++)
         {
-            var w = new Walker { B = people.Make(root, gardaKind, dice.NextDouble()), Hard = true, Law = new Guard { Side = i % 2 == 0 ? 1 : -1 }, Off = i, Mood = Mood.Duty, A = 0, X = 1e7, Y = 1e7 }; MeshInstance3D Held(Mesh m, Material a) { var o = new MeshInstance3D { Mesh = m, MaterialOverride = a, Visible = false, VisibilityRangeEnd = 90 }; w.B.Root.AddChild(o); return o; } w.Law.Stick = Held(stick, black); w.Law.Gun = Held(gm, black); w.Law.Flash = Held(fl, fm); w.Law.Flash.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; w.B.Root.Visible = false; folk.Add(w); law.Add(w);
+            var w = new Walker { B = people.Make(root, gardaKind, dice.NextDouble()), Hard = true, Law = new Guard { Side = i % 2 == 0 ? 1 : -1 }, Off = i, Mood = Mood.Duty, A = 0, X = 1e7, Y = 1e7 }; MeshInstance3D Held(Mesh m, Material a) { var o = new MeshInstance3D { Mesh = m, MaterialOverride = a, Visible = false, VisibilityRangeEnd = 90 }; w.B.Root.AddChild(o); return o; } w.Law.Stick = Held(stick, black); w.Law.Gun = Held(arms[Gid.Smg].Mesh, gunMat); w.Law.Flash = Held(fl, fm); w.Law.Flash.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; w.B.Root.Visible = false; folk.Add(w); law.Add(w);
         }
-        trace = new MeshInstance3D { Mesh = new BoxMesh { Size = new(1, .22f, .22f) }, MaterialOverride = fm, Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, ExtraCullMargin = 50 }; root.AddChild(trace);
     }
     /// away with him, till he's wanted again
     void Home(Walker w) { Mended(w); w.Mood = Mood.Duty; w.B.Root.Visible = false; w.X = w.Y = 1e7; var g = w.Law; g.Of = null; g.Sees = g.Reach = g.Armed = g.Post = false; g.Aim = g.Rest = g.Ran = g.Puff = g.OffT = g.BackT = g.Idle = g.Lit = 0; g.Swing = 9; g.Stick.Visible = g.Gun.Visible = g.Flash.Visible = false; }
@@ -36,7 +35,7 @@ public partial class Main
     }
     void Men((double x, double y, double vx, double vy, double v) h, double dt)
     {
-        batT -= dt; if (trace != null && trace.Visible && (traceT -= dt) < 0) trace.Visible = false;
+        batT -= dt;
         foreach (var w in law)
         {
             if (!w.B.Root.Visible) continue; var g = w.Law; if (w.Mood is Mood.Calm or Mood.Flee or Mood.Fight) { w.Mood = Mood.Duty; w.Wits = 45; } double d = Far(w.X, w.Y, h.x, h.y); if (w.Rag != null) { g.Reach = false; g.Stick.Visible = g.Gun.Visible = g.Flash.Visible = false; }
@@ -104,8 +103,8 @@ public partial class Main
     }
     int shotsAt, shotsIn; void GunShot(Walker w, double d, double v)
     {
-        shotsAt++; double g0 = feel.Ground(w.X, w.Y); var h = Him(); Synth(Sound.Wave.Hiss, 9000, 600, .07f, 1, w.X, w.Y); Synth(Sound.Wave.Hiss, 2200, 140, .32f, .6f, w.X, w.Y); Synth(Sound.Wave.Sine, 170, 45, .2f, .6f, w.X, w.Y); double ux = (h.x - w.X) / Math.Max(1, d), uy = (h.y - w.Y) / Math.Max(1, d); bool hit = dice.NextDouble() < Math.Clamp(.62 - d / 900 - v * .0016, .06, .6) && Open(w.X, w.Y, h.x, h.y, true); double miss = hit ? 0 : Dice(8, 26) * (dice.Next(2) * 2 - 1), end = hit ? d - (car != null ? 16 : 3) : d + 160;
-        var a = new Vector3((float)(w.X + ux * 17), (float)g0 + 24, (float)(w.Y + uy * 17)); var b = new Vector3((float)(w.X + ux * end - uy * miss), (float)feel.Ground(h.x, h.y) + 17, (float)(w.Y + uy * end + ux * miss)); var l = b - a; trace.Transform = new Transform3D(new Basis(l, Vector3.Up, l.Normalized().Cross(Vector3.Up)), (a + b) / 2); trace.Visible = true; traceT = .04; if (!hit) { if (car != null) return; At("tick", h.x, h.y, .5f, .7f); return; } shotsIn++;
-        if (car == null) { if (meRag == null) Hurt(8 + dice.NextDouble() * 6, new Vector3((float)ux, 0, (float)uy), 30); } else { At("bump", h.x, h.y, .8f, 1.7f); Synth(Sound.Wave.Square, 2400, 900, .05f, .12f, h.x, h.y); car.Sim.Shake = Math.Max(car.Sim.Shake, 5); life = Math.Max(12, life - 4); hurtT = t; }   // (the door takes the worst of it)
+        shotsAt++; double g0 = feel.Ground(w.X, w.Y); var h = Him(); double ux = (h.x - w.X) / Math.Max(1, d), uy = (h.y - w.Y) / Math.Max(1, d); bool hit = dice.NextDouble() < Math.Clamp(.62 - d / 900 - v * .0016, .06, .6) && Open(w.X, w.Y, h.x, h.y, true); double miss = hit ? 0 : Dice(8, 26) * (dice.Next(2) * 2 - 1), end = hit ? d - (car != null ? 16 : 3) : d + 160;
+        var a = new Vector3((float)(w.X + ux * 14), (float)g0 + 25, (float)(w.Y + uy * 14)); var b = new Vector3((float)(w.X + ux * end - uy * miss), (float)feel.Ground(h.x, h.y) + 17, (float)(w.Y + uy * end + ux * miss)); TheirShot(Gid.Smg, a, b, hit); if (!hit) { if (car != null) return; At("tick", h.x, h.y, .5f, .7f); return; } shotsIn++;
+        if (car == null) { if (meRag == null) Hurt(8 + dice.NextDouble() * 6, new Vector3((float)ux, 0, (float)uy), 30); } else { At("bump", h.x, h.y, .8f, 1.7f); Synth(Sound.Wave.Square, 2400, 900, .05f, .12f, h.x, h.y); car.Sim.Shake = Math.Max(car.Sim.Shake, 5); life = Math.Max(12, life - 4); hurtT = t; CarShot(car, b, 2.2, false); }   // (the door takes the worst of it)
     }
 }
