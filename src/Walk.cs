@@ -15,7 +15,7 @@ public partial class Main
         // the corners still to go round, where that way was meant to end, when he looks again, how old the way is
         internal readonly List<(double x, double y)> By = new(); internal int At; internal double Gx = 1e9, Gy, Look, Age;
     }
-    partial class Walker { public readonly Foot Legs = new(); public double Gx, Gy, Best, Since; public int Ga = -1, Gb = -1, Gs; }
+    partial class Walker { public readonly Foot Legs = new(); public double Gx, Gy, Best, Since; public int Lost, Ga = -1, Gb = -1, Gs; }
 
     const double Cell = 7; const int Grid = 151; readonly byte[] land = new byte[Grid * Grid]; readonly int[] came = new int[Grid * Grid]; readonly float[] cost = new float[Grid * Grid]; readonly PriorityQueue<int, float> open = new(); readonly List<int> back = new(); int gridI, gridJ; double gridX, gridY; bool gridKerb; int searches; double searchT = -1;
 
@@ -99,7 +99,7 @@ public partial class Main
     {
         var n = traffic.ND[w.A]; var m = traffic.ND[w.To]; double a = Math.Atan2(m.Y - n.Y, m.X - n.X), sa = Math.Sin(a), ca = Math.Cos(a), was = w.Off; (double, double) best = Path(w, at); double bd = 1e9;
         // out from the kerb and back along the way he came, a bit at a time: the first that's clear, and not on another road, does
-        for (int j = 0; j < 7; j++) for (int i = 0; i < Out.Length; i++) { double o = (at.Hw + (i == 0 ? was : i < 3 ? was - i * 3 : Out[i])) * w.Side, back = j * 14, x = at.X + sa * o - ca * back, y = at.Y - ca * o - sa * back; if (!Clear(x, y, 8) || feel.Wet(x, y, 0)) continue; double d = Math.Abs(i) * 6 + back + (feel.OnTar(x, y, -12) ? 200 : feel.OnTar(x, y, 0) ? 40 : 0); if (d < bd) { bd = d; best = (x, y); } if (bd < 1) return best; } return best;
+        for (int j = 0; j < 7; j++) for (int i = 0; i < Out.Length; i++) { double o = (at.Hw + (i == 0 ? was : i < 3 ? was - i * 3 : Out[i])) * w.Side, back = j * 14, x = at.X + sa * o - ca * back, y = at.Y - ca * o - sa * back; if (!Clear(x, y, 8) || feel.Wet(x, y, 0)) continue; double d = (i < 3 ? i * 2 : Math.Abs(Out[i])) + back + (feel.OnTar(x, y, -12) ? 200 : feel.OnTar(x, y, 0) ? 40 : 0); if (d < bd) { bd = d; best = (x, y); } if (bd < 1) return best; } return best;
     }
     // everybody keeps a bit of room round him. How far he's shoved, and (turn) which way he leans to get by somebody in front
     void Room(Walker w, double dt, out double turn)
@@ -114,14 +114,14 @@ public partial class Main
         double speed = 0; if (w.Wait > 0) w.Wait -= dt; else
         {
             if (w.Ga == -2) Home(w);
-            var (tx, ty) = Aim(w); double dx = tx - w.X, dy = ty - w.Y, d = Math.Sqrt(dx * dx + dy * dy); w.Legs.Kerb = true; if (d < w.Best - 6) { w.Best = d; w.Since = 0; } else w.Since += dt;
+            var (tx, ty) = Aim(w); double dx = tx - w.X, dy = ty - w.Y, d = Math.Sqrt(dx * dx + dy * dy); w.Legs.Kerb = true; if (d < w.Best - 6) { if (!w.Legs.Lost) w.Lost = 0; w.Best = d; w.Since = 0; } else w.Since += dt;
             if (d < 14 || d < 40 && w.Since > .8 && !Clear(tx, ty, 6)) { int o = w.A; w.A = w.To; w.To = traffic.Onward(o, w.A); if (!InTown(w.To)) { w.To = o; w.Side = -w.Side; } if (rnd.NextDouble() < 0.05) w.Wait = 2 + rnd.NextDouble() * 6; }
-            else if (w.Since > (w.Legs.Lost ? 2 : d > 250 ? 9 : 5)) { int o = w.A; w.A = w.To; w.To = o; w.Side = -w.Side; w.Ga = -1; if (w.Legs.Lost && rnd.Next(2) == 0) w.Side = -w.Side; Aim(w); }   // (no nearer for five seconds: back the way he came)
+            else if (w.Since > (w.Legs.Lost ? 2 : d > 250 ? 9 : 5)) { if (w.Legs.Lost && ++w.Lost > 4 && !Seen(w.X, w.Y)) { w.Lost = 0; w.X = 1e7; return; } int o = w.A; w.A = w.To; w.To = o; w.Side = -w.Side; w.Ga = -1; if (w.Legs.Lost && rnd.Next(2) == 0) w.Side = -w.Side; Aim(w); }   // (no nearer for five seconds: back the way he came)
             else { double turn = CarSim.WrapA(Way(w.Legs, w.X, w.Y, tx, ty, 6, dt) + (Lean(w, dt)) - w.Face); w.Face += turn * Math.Min(1, dt * 6); speed = w.Want * Math.Max(0.2, Math.Cos(turn)); }
         }
         if (w.Wait > 0) Room(w, dt, out _); w.Speed += (speed - w.Speed) * Math.Min(1, dt * 5); w.X += Math.Cos(w.Face) * w.Speed * dt; w.Y += Math.Sin(w.Face) * w.Speed * dt; Push(ref w.X, ref w.Y, 6, true);
     }
-    double Lean(Walker w, double dt) { Room(w, dt, out double a); return a; }
+    double Lean(Walker w, double dt) { Room(w, dt, out double a); if (a != 0 && !Clear(w.X + Math.Cos(w.Face + a) * 15, w.Y + Math.Sin(w.Face + a) * 15, 5)) a = -a; return a; }
 
     // ---- running away: of seven ways more or less away from it, the one with the most room, looked at again every second or so
     double Away(Walker w, double dt)
