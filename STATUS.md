@@ -3,6 +3,14 @@
 ## Being worked on
 Levi's Claude, from 25 December 2026: **stage 2, the whole valley streamed in**, on the branch `stage2`. The owner has said stage 1 is good enough and to carry on.
 
+The owner asked for these next (26 December 2026), **one at a time, each finished, merged and pushed before the next is begun**:
+
+1. Finish stage 2
+2. A first-person view
+3. Better textures, more realism
+4. More gruesome violence (there is no fighting here yet: it needs stage 4 first)
+5. Derry/Londonderry. Its middle is outside the map data we have, so it needs a new download from OpenStreetMap: **ask the owner first**
+
 ## To run it
 Double-click `play.bat`. It wants Godot 4.8 (.NET) in `../godot-tools/godot/` and the .NET 10 SDK in `../godot-tools/dotnet/` (unzipped there, nothing installed). `env.sh` in that folder sets the same up for a Git Bash window: `export DOTNET_ROOT=(that dotnet folder)`, put it on PATH, `GODOT=(the _console.exe)`.
 
