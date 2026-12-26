@@ -9,7 +9,7 @@ public partial class City : Node3D
     const float M = 7.5f, WallH = 54, Step = 25; readonly World world; readonly Feel feel; readonly Vector3 mid; readonly System.Text.Json.JsonElement J;
 
     /// a heap of flat pieces that share a material
-    sealed class Heap
+    public sealed class Heap
     {
         readonly List<float> p = new(), n = new(), t = new(), c = new(); public bool Any => p.Count > 0;
         void Pt(Vector3 a, Vector3 q, float u, float v, float k) { p.Add(a.X); p.Add(a.Y); p.Add(a.Z); n.Add(q.X); n.Add(q.Y); n.Add(q.Z); t.Add(u); t.Add(v); c.Add(k); c.Add(k); c.Add(k); }
