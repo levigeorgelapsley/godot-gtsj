@@ -21,7 +21,7 @@ public partial class Main
     (double x, double y) RoomSpot(string id, int place) { if (!roomBy.TryGetValue(id, out var r)) return SpotOf(id) is { } s ? (s.X, s.Y) : (px, py); var m = r.Marks[place % r.Marks.Count]; return (r.X + m.x, r.Y + m.z); }
     /// somebody who stays at that place in there, whether he's in or not, till Unstand
     Walker StandIn(string id, int kind, int place) { if (!roomBy.TryGetValue(id, out var r)) { var (x, y) = RoomSpot(id, place); return Stand(kind, x, y, 0); } var m = r.Marks[place % r.Marks.Count]; var w = Stand(kind, r.X + m.x, r.Y + m.z, m.face); w.In = id; w.Do = Inn.How.Stand; return w; }
-    void Unstand(Walker w) { if (folk.Remove(w)) w.B.Free(); }
+    void Unstand(Walker w) { if (folk.Remove(w)) { w.Lit = 0; lit.Remove(w); w.B.Free(); } }
     /// in through the door of there, wherever he is, or out of where he is: the way the use key does it. now: no fade
     void GoIn(string id, bool now = false) { if (!roomBy.ContainsKey(id)) return; if (now) { Swap(id); return; } if (dimT >= 0) return; dimTo = id; dimT = 0; dimSwap = false; At("bump", px, py, .35f, 1.5f); }
     void GoOut(bool now = false) { if (indoors == null) return; if (now) { Swap(null); return; } if (dimT >= 0) return; dimTo = null; dimT = 0; dimSwap = false; At("bump", px, py, .35f, 1.5f); }

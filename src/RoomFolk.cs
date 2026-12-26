@@ -24,8 +24,8 @@ public partial class Main
     void Crowd(Room r)
     {
         Walker Put(int kind, float x, float z, float face, Inn.How how) { var w = new Walker { B = people.Make(root, kind, rnd2.NextDouble()), Stays = true, In = r.Id, Do = how, X = r.X + x, Y = r.Y + z, Face = face, StayX = r.X + x, StayY = r.Y + z, StayFace = face, A = 0, Hard = rnd2.NextDouble() < .35, SipT = rnd2.NextDouble() * 9, LineT = rnd2.NextDouble() * 10, Off = rnd2.NextDouble() * 9 }; w.To = traffic.ND[0].To.Length > 0 ? traffic.ND[0].To[0] : 0; folk.Add(w); crowd.Add(w); return w; }
-        barman = null; lineT = 2.5; if (r.Spots.TryGetValue("staff", out var s)) { var (n, k) = Servers.GetValueOrDefault(r.Id, ("SERGEANT BISCUIT", 1)); barman = Put(r.Kind == "garda" ? KindOf("garda") : 1 + (k - 1) % (people.Kinds - 1), s.X, s.Y, 0, Inn.How.Serve); if (barman.B.Name == "garda" && r.Kind != "garda") { barman.B.Free(); barman.B = people.Make(root, Anybody(new Random(r.No)), .3); } barman.Staff = true; barman.Who = n; barman.Hard = true; barman.Life = 130; barman.Wits = 70; barman.LineT = 1.2; }
-        if (r.Kind == "garda" && r.Spots.TryGetValue("staff2", out var s2)) { var g = Put(KindOf("garda"), s2.X, s2.Y, HalfPi, Inn.How.Stand); g.Who = "GARDA TUBRIDY"; g.Hard = true; }
+        barman = null; lineT = 2.5; if (r.Spots.TryGetValue("staff", out var s)) { var (n, k) = Servers.GetValueOrDefault(r.Id, ("SERGEANT BISCUIT", 1)); barman = Put(r.Kind == "garda" ? gardaKind : 1 + (k - 1) % (people.Kinds - 1), s.X, s.Y, 0, Inn.How.Serve); if (barman.B.Name == "garda" && r.Kind != "garda") { barman.B.Free(); barman.B = people.Make(root, Anybody(new Random(r.No)), .3); } barman.Staff = true; barman.Who = n; barman.Hard = true; barman.Life = 130; barman.Wits = 70; barman.LineT = 1.2; }
+        if (r.Kind == "garda" && r.Spots.TryGetValue("staff2", out var s2)) { var g = Put(gardaKind, s2.X, s2.Y, HalfPi, Inn.How.Stand); g.Who = "GARDA TUBRIDY"; g.Hard = true; }
         // the bell on the door has hardly stopped and they're all looking at him
         double hr = hour, busy = r.Kind switch { "pub" => hr > 18 || hr < 1.5 ? .95 : hr > 12 ? .5 : .28, "bingo" => hr > 17 && hr < 23 ? .95 : .5, "chipper" => hr > 17 || hr < 2 ? 1 : .6, "home" => 0, _ => hr is > 8 and < 19 ? .8 : .35 }; var d = new Random(r.No * 77 + (int)hour + days * 24); int most = r.Kind is "pub" or "bingo" ? 15 : 5, had = 0; var order = new List<Inn.Seat>(r.Seats); for (int i = order.Count - 1; i > 0; i--) { int j = d.Next(i + 1); (order[i], order[j]) = (order[j], order[i]); } var door = r.Spots["door"];
         foreach (var q in order)
@@ -43,7 +43,7 @@ public partial class Main
     // off home, all of them; but whoever was put there by a job stays as he was, and the guards come out after him
     void FolkAway(Room r)
     {
-        foreach (var w in crowd) if (folk.Remove(w)) w.B.Free(); crowd.Clear(); folkGone.Clear(); barman = null; foreach (var w in folk) if (w.In == r.Id && w.Law == null && w.Foe == null && w.Mood != Mood.Dead) { Mended(w); w.Pose = null; w.X = w.StayX; w.Y = w.StayY; w.Face = w.StayFace; w.B.Root.Visible = true; } LawOut(r); chats.Clear();
+        foreach (var w in crowd) if (folk.Remove(w)) { w.Lit = 0; lit.Remove(w); w.B.Free(); } crowd.Clear(); folkGone.Clear(); barman = null; foreach (var w in folk) if (w.In == r.Id && w.Law == null && w.Foe == null && w.Mood != Mood.Dead) { Mended(w); w.Pose = null; w.X = w.StayX; w.Y = w.StayY; w.Face = w.StayFace; w.B.Root.Visible = true; } LawOut(r); chats.Clear();
     }
 
     // ---- how they sit, stand and sup: bones put where they're wanted. All of it measured from where he stands, floor at 0

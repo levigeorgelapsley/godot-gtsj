@@ -85,7 +85,7 @@ public partial class Main
             if (!w.B.Root.Visible || w.X > 1e6) { if (Seen(w.StayX, w.StayY) && Far(w.StayX, w.StayY, h.x, h.y) < 900 && run != null) continue; Mended(w); w.B.Root.Visible = true; w.X = w.StayX; w.Y = w.StayY; w.Face = w.StayFace; w.Tv = 0; foreach (var o in leaving) if (o.Who == id && o.Mood == Mood.Calm) { w.X = o.X; w.Y = o.Y; w.Face = o.Face; Leave(o, true); break; } continue; }   // (the one from the job is the same one)
             if (w.Mood == Mood.Dead) { if (w.T > 20 && !Seen(w.X, w.Y)) w.X = 1e7; continue; } if (w.Mood != Mood.Calm) continue; double home = Far(w.X, w.Y, w.StayX, w.StayY); if (home > 14 && w.Tv <= 0) { if (!Seen(w.X, w.Y) && !Seen(w.StayX, w.StayY)) { w.X = w.StayX; w.Y = w.StayY; } else w.Go(w.StayX, w.StayY, 60); } if (w.Tv > 0) continue;
             double d = Far(w.X, w.Y, h.x, h.y); w.Face += CarSim.WrapA((d < 170 ? Math.Atan2(h.y - w.Y, h.x - w.X) : w.StayFace) - w.Face) * Math.Min(1, dt * 5);
-            if (run == null && car == null && d < 46 && meRag == null) { var j = Has(id); string who = Called(id); if (j != null) Offer(j.Side ? $"Ask {who} about the wee job" : $"Talk to {who}", d, () => { if (stars > 0) Speak(who, Pick(Hunted_)); else Begin(j); }); else Offer($"Talk to {who}", d + 10, () => Speak(who, Chat(id))); }
+            if (run == null && car == null && indoors == null && d < 46 && meRag == null) { var j = Has(id); string who = Called(id); if (j != null) Offer(j.Side ? $"Ask {who} about the wee job" : $"Talk to {who}", d, () => { if (stars > 0) Speak(who, Pick(Hunted_)); else Begin(j); }); else Offer($"Talk to {who}", d + 10, () => Speak(who, Chat(id))); }
         }
     }
     readonly Dictionary<string, int> chatN = new(); string Chat(string id) { if (!Chats_.TryGetValue(id, out var l)) return "Aye."; int n = chatN.GetValueOrDefault(id); chatN[id] = n + 1; return l[n % l.Length]; }
@@ -117,7 +117,7 @@ public partial class Main
     double foeSayT = -99;
     void FoesOn(double dt)
     {
-        for (int i = leaving.Count - 1; i >= 0; i--) { var w = leaving[i]; if (!w.B.Root.Visible) { leaving.RemoveAt(i); continue; } if (w.In != null) { if (indoors != w.In) Leave(w, true); else if (w.Mood == Mood.Calm) w.Mood = Mood.Flee; continue; } if (w.Mood == Mood.Calm && w.Tv <= 0 && !w.Got) { var n = traffic.ND[Road(w.X, w.Y) is var q && q >= 0 ? traffic.ND[q].To[0] : 0]; w.Go(n.X + Dice(-300, 300), n.Y + Dice(-300, 300), 48); } if (!Seen(w.X, w.Y) || w.X > 1e6) Leave(w); }
+        for (int i = leaving.Count - 1; i >= 0; i--) { var w = leaving[i]; if (!w.B.Root.Visible) { Leave(w, true); continue; } if (w.In != null) { if (indoors != w.In) Leave(w, true); else if (w.Mood == Mood.Calm) w.Mood = Mood.Flee; continue; } if (w.Mood == Mood.Calm && w.Tv <= 0 && !w.Got) { var n = traffic.ND[Road(w.X, w.Y) is var q && q >= 0 ? traffic.ND[q].To[0] : 0]; w.Go(n.X + Dice(-300, 300), n.Y + Dice(-300, 300), 48); } if (!Seen(w.X, w.Y) || w.X > 1e6) Leave(w); }
         if (run == null) return; foreach (var w in run.Foes)
         {
             var f = w.Foe; if (f == null || f.Out) continue; if (w.Mood == Mood.Dead || w.Life <= f.Yield) { f.Out = true; if (f.Stick != null) f.Stick.Visible = false; if (f.Gun != null) f.Gun.Visible = f.Flash.Visible = false; if (w.Mood != Mood.Dead) { if (w.Rag == null) { w.Mood = Mood.Flee; w.T = 25; } w.Hard = false; w.FromX = px; w.FromY = py; if (t - foeSayT > 5) { foeSayT = t; Speak(f.Name, Pick(Enough)); } } continue; }
@@ -128,7 +128,7 @@ public partial class Main
     /// one frame of one of them: at him with whatever he has, or at what he came to break
     void FoeOn(Walker w, double dt)
     {
-        var f = w.Foe; if (w.In != null && indoors != w.In) { w.Speed = 0; return; } var h = HimFor(w); double dx = h.x - w.X, dy = h.y - w.Y, d = Math.Sqrt(dx * dx + dy * dy), x0 = w.X, y0 = w.Y, to = Math.Atan2(dy, dx); f.Swing += dt; f.Cd -= dt; f.Lit -= dt; f.LookT -= dt; bool gun = f.Gun != null, up = false; double long_ = f.Arm == "shotgun" ? 170 : 380;
+        var f = w.Foe; if (w.In != null ? indoors != w.In : inRoom != null && !f.Goal) { w.Speed = 0; return; } var h = HimFor(w); double dx = h.x - w.X, dy = h.y - w.Y, d = Math.Sqrt(dx * dx + dy * dy), x0 = w.X, y0 = w.Y, to = Math.Atan2(dy, dx); f.Swing += dt; f.Cd -= dt; f.Lit -= dt; f.LookT -= dt; bool gun = f.Gun != null, up = false; double long_ = f.Arm == "shotgun" ? 170 : 380;
         void Still(double a) { w.Speed *= Math.Max(0, 1 - dt * 9); w.Face += CarSim.WrapA(a - w.Face) * Math.Min(1, dt * 9); w.X += Math.Cos(w.Face) * w.Speed * dt; w.Y += Math.Sin(w.Face) * w.Speed * dt; Push(ref w.X, ref w.Y, 6, true); }
         void Go(double x, double y, double v) => Run(w, Far(x, y, w.X, w.Y) < 26 ? Math.Atan2(y - w.Y, x - w.X) : Way(w.Legs, w.X, w.Y, x, y, 6, dt), w.Hit > 0 ? v * .2 : v, dt);
         double reach = d; if (car != null) { var c = car.Sim; double ca = Math.Cos(c.Angle), sa = Math.Sin(c.Angle), lx = Math.Max(0, Math.Abs(dx * ca + dy * sa) - c.Len / 2), ly = Math.Max(0, Math.Abs(-dx * sa + dy * ca) - c.Wid / 2); reach = Math.Sqrt(lx * lx + ly * ly); }
@@ -146,7 +146,7 @@ public partial class Main
             double far = f.Arm == "hurl" ? 21 : 17; if (reach > far) Go(h.x, h.y, reach > 60 ? 98 : 48); else Still(to); if (reach < far + 4 && f.Swing > (f.Boss ? 1 : 1.2) + w.Off * .06 && w.Hit <= 0 && meRag == null) { f.Swing = 0; w.Struck = false; Whoosh(w.X, w.Y); }
         }
         if (w.Rag != null) return; double g = feel.Ground(w.X, w.Y); w.B.Show(w.X, w.Y, g, w.Face, Math.Min(w.Speed, dt > 0 ? Far(w.X, w.Y, x0, y0) / dt + 8 : w.Speed), dt);
-        if (f.Swing > .14 && !w.Struck) { w.Struck = true; if (reach < 25 && meRag == null && liftT < 0) { double n = (f.Arm == "hurl" ? 7 : 3.5) + dice.NextDouble() * 4; if (f.Boss) n *= 1.35; if (car == null) Hurt(n, new Vector3((float)(dx / Math.Max(1, d)), 0, (float)(dy / Math.Max(1, d))), 55); else { At("bump", car.Sim.X, car.Sim.Y, .6f, 1.4f); life = Math.Max(6, life - n * .4); hurtT = t; } } }
+        if (f.Swing > .14 && !w.Struck) { w.Struck = true; if (reach < 25 && meRag == null && liftT < 0 && (w.In != null || inRoom == null)) { double n = (f.Arm == "hurl" ? 7 : 3.5) + dice.NextDouble() * 4; if (f.Boss) n *= 1.35; if (car == null) Hurt(n, new Vector3((float)(dx / Math.Max(1, d)), 0, (float)(dy / Math.Max(1, d))), 55); else { At("bump", car.Sim.X, car.Sim.Y, .6f, 1.4f); life = Math.Max(6, life - n * .4); hurtT = t; } } }
         if (gun && !up) { f.Gun.Visible = f.Flash.Visible = false; return; } var m = w.B.Take(); if (up)
         {
             var top = (Rag.Joint(m, Rag.ArL, Rag.SL) + Rag.Joint(m, Rag.ArR, Rag.SR)) / 2; var way = new Vector3((float)dx, (float)(feel.Ground(h.x, h.y) + 17 - g) - top.Y, (float)dy).Normalized(); var r = way.Cross(Vector3.Up).Normalized(); var n = r.Cross(way); var at = top + way * 7.2f + r * 1.2f; Rag.Reach(m, true, at - way * .6f, Vector3.Down + r * .8f); Rag.Reach(m, false, at + way * (f.Arm == "shotgun" ? 4f : .2f) - n * .8f, Vector3.Down - r * .5f); Rag.Fist(m, true, .85f); Rag.Fist(m, false, .8f);
@@ -169,7 +169,7 @@ public partial class Main
     /// what the ones in the jobs' cars do with the pedals (GardaCar.cs asks, for any car with nobody of its own in it)
     Pedals JobDrive(JobCar q, double dt)
     {
-        var c = q.C.Sim; if (q.Loose || q.Mode == Drive.Parked || veilT > .4) return Whoa(c); if (q.Mind.Back > 0 && q.Mode != Drive.Dander) { q.Mind.Back -= dt; return new Pedals { Down = true, DownAmt = 1, Steer = q.Mind.BackS }; }
+        var c = q.C.Sim; if (q.Loose || q.Mode == Drive.Parked || Burnt(q.C) || veilT > .4) return Whoa(c); if (q.Mind.Back > 0 && q.Mode != Drive.Dander) { q.Mind.Back -= dt; return new Pedals { Down = true, DownAmt = 1, Steer = q.Mind.BackS }; }
         if (q.Mode == Drive.Hunt)
         {
             var h = Him(); double d = Far(c.X, c.Y, h.x, h.y); if (meRag != null || car == null && d < 120) return Whoa(c); q.Mind.RoadT -= dt; if ((q.Mind.OutT -= dt) <= 0) { q.Mind.OutT = .25; q.Mind.Straight = d < 80 || d < 520 && Open(c.X, c.Y, h.x, h.y, true, 14); }
@@ -195,5 +195,5 @@ public partial class Main
     int putOn;
     /// the job's over: its people walk off and its cars stand where they are till he's away, and then they're gone
     void LooseAll() { if (run is { } r) { foreach (var w in r.Men.Values) Leave(w); foreach (var w in r.Foes) Leave(w); } foreach (var w in actors) if (w.B.Root.Visible && !leaving.Contains(w)) Leave(w); foreach (var q in jcars) q.Loose = true; }
-    void CullLoose(bool now) { for (int i = jcars.Count - 1; i >= 0; i--) { var q = jcars[i]; if (!q.Loose || q.C == car) continue; var h = Him(); double d = Far(q.C.Sim.X, q.C.Sim.Y, h.x, h.y); if (!now && (d < 700 || Seen(q.C.Sim.X, q.C.Sim.Y) && d < 2600)) continue; jcars.RemoveAt(i); cars.Remove(q.C); sims.Remove(q.C.Sim); q.C.Root.QueueFree(); } }
+    void CullLoose(bool now) { for (int i = jcars.Count - 1; i >= 0; i--) { var q = jcars[i]; if (!q.Loose || q.C == car) continue; var h = Him(); double d = Far(q.C.Sim.X, q.C.Sim.Y, h.x, h.y); if (!now && (d < 700 || Seen(q.C.Sim.X, q.C.Sim.Y) && d < 2600)) continue; jcars.RemoveAt(i); Clear(q.C, true); Mend(q.C); reek.Clean(q.C); drivers.RemoveAll(v => v.C == q.C); cars.Remove(q.C); sims.Remove(q.C.Sim); q.C.Root.QueueFree(); } }
 }

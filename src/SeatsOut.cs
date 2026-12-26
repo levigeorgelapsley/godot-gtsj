@@ -141,7 +141,7 @@ public partial class Main
         {
             if (!w.B.Root.Visible) continue; if (!w.Ex.Among) { w.Ex.Among = true; folk.Add(w); } double d = Far(w.X, w.Y, h.x, h.y); if (w.X > 9e6) { Gone(w); continue; } if (w.Mood == Mood.Dead ? w.T > 45 && d > 300 && !Seen(w.X, w.Y) || w.T > 240 && !Seen(w.X, w.Y) : d > 2300 || d > 900 && w.Mood == Mood.Calm && w.Ex.Do == 0 && !Seen(w.X, w.Y)) { Gone(w); continue; }
         }
-        if (ranter is { Ex: { Asks: true, Do: 2 }, Mood: Mood.Calm } r && !(car != null && byPad)) Twenty(r, Far(r.X, r.Y, h.x, h.y));   // (in a car, right on the cross is the steering: with a controller he gets out to him)
+        if (indoors == null && ranter is { Ex: { Asks: true, Do: 2 }, Mood: Mood.Calm } r && !(car != null && byPad)) Twenty(r, Far(r.X, r.Y, h.x, h.y));   // (in a car, right on the cross is the steering: with a controller he gets out to him)
         // off again when all that are coming back are back
         for (int i = 0; i < cars.Count; i++) { var c = cars[i]; if (c.Held == null || c.Stun > 0 || c == car || c.Driver == null || c.Ablaze) continue; bool wait = false; if ((c.Lone += dt) < 9) foreach (var w in exes) wait |= w.B.Root.Visible && w.Ex.Of == c && w.Ex.Crew == c.Crew && w.Ex.Do == 1 && w.Mood is not Mood.Dead && Far(w.X, w.Y, c.Sim.X, c.Sim.Y) < 420; if (!wait) { c.Lone = 0; BackOn(c, c.Held); } }
         Orphans();

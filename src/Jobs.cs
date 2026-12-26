@@ -35,6 +35,8 @@ public partial class Main
     {
         foreach (string s in new[] { "gore", "brawl", "pile", "clicks", "pad", "play", "drive", "ears", "folk", "hudkeys", "chase", "nojobs" }) jobsOff |= args.ContainsKey(s);
         keeps["jobs"] = (() => { var l = new List<string>(); foreach (var (k, n) in done) l.Add($"{k}:{n}"); return string.Join(",", l); }, s => { done.Clear(); foreach (var q in s.Split(',', StringSplitOptions.RemoveEmptyEntries)) { var f = q.Split(':'); done[f[0]] = f.Length > 1 && int.TryParse(f[1], out int n) ? n : 1; } });
+        // (a car the job needs, gone up in smoke: that's the end of it. One that he was only to stop is stopped)
+        CarBlown += c => { if (run is not { } r || JobOf(c) is not { Loose: false } q) return; q.Hp = 0; q.Mode = Drive.Parked; foreach (var (k, v) in r.Cars) if (v == q && k != "run" && k != "chaser" && !k.StartsWith("rival") && !k.StartsWith("goon")) { Fail($"That's {q.Name} blown to bits"); return; } };
         JobList(); JobPlaces(); KeepMake(); JobHudMake(); if (!jobsOff) CastMake(); TreeExiting += () => KeepNow(true); Slept += () => { if (run == null) KeepNow(); };
         var l = new CanvasLayer { Layer = 2 }; AddChild(l); veil = new ColorRect { Color = Colors.Black, Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore }; veil.SetAnchorsPreset(Control.LayoutPreset.FullRect); l.AddChild(veil);
     }
@@ -69,7 +71,7 @@ public partial class Main
         if (again is not { } a || meRag != null || liftT >= 0 || run != null) return; again = null; if (car != null) { car.Sim.Speed = car.Sim.Vx = car.Sim.Vy = 0; InOut(); } CullLoose(true); Gone(); Outdoors(); Forgiven(null); life = 100; wind = 1; bannerAt = -99; HoldPin();
         var at = a.at with { Clock = a.at.Clock > 0 ? a.at.Clock + 20 : 0 };   // (a bit longer each time: he may have come there with next to nothing left on the clock)
         var r = run = new JobRun { J = a.j, K = a.k, From = a.k, At = at, Again = true, Clock = at.Clock, Pay = a.at.Pay }; r.S = a.j.Make(r); px = a.at.X; py = a.at.Y; pvx = pvy = 0; pface = yaw = a.at.Face; cinit = chase = false; veilT = 1.2; StepStart(true); if (run != r) return;
-        Car c = a.at.Car == null ? null : a.at.Car != "mine" && r.Cars.TryGetValue(a.at.Car, out var q) ? q.C : mine; if (c != null) { SetCar(c, a.at.X, a.at.Y, a.at.Face); Shift(c); GetIn(c); cinit = chase = false; foreach (var w in r.Aboard) PutIn(c, KindOf(w)); r.Lift = c; } else { Push(ref px, ref py, 7, true); if (Far(mine.Sim.X, mine.Sim.Y, px, py) > 330 && car == null) { var k = KerbCar(px, py, 160); SetCar(mine, k.x, k.y, k.a); } } if (r.Now is { Kind: Do.Beat, In: { } place } && SpotOf(place)?.Inside == true && car == null) GoIn(place, true); Title(a.j.Name, "Take two", false);
+        Mend(mine); Car c = a.at.Car == null ? null : a.at.Car != "mine" && r.Cars.TryGetValue(a.at.Car, out var q) ? q.C : mine; if (c != null) { SetCar(c, a.at.X, a.at.Y, a.at.Face); Shift(c); GetIn(c); cinit = chase = false; foreach (var w in r.Aboard) PutIn(c, KindOf(w)); r.Lift = c; } else { Push(ref px, ref py, 7, true); if (Far(mine.Sim.X, mine.Sim.Y, px, py) > 330 && car == null) { var k = KerbCar(px, py, 160); SetCar(mine, k.x, k.y, k.a); } } if (r.Now is { Kind: Do.Beat, In: { } place } && SpotOf(place)?.Inside == true && car == null) GoIn(place, true); Title(a.j.Name, "Take two", false);
     }
     /// whoever was left over from the last go is away before the picture comes back: no walking about among the new ones
     void Gone() { for (int i = leaving.Count - 1; i >= 0; i--) Leave(leaving[i], true); }
@@ -119,7 +121,7 @@ public partial class Main
     }
     /// has he a gun in his hands. (When Guns.cs has more of them than the shotgun: any of them, and not his fists)
     bool Pulled() => GunOut;
-    void NearCar((double x, double y, double vx, double vy, double v) h) { Car b = null; double bd = 1e18; foreach (var c in cars) { if (CopOf(c) != null || JobDriven(c) || JobOf(c) is { Mode: not Drive.Parked }) continue; double d = Far(c.Sim.X, c.Sim.Y, h.x, h.y) * (c == mine ? .3 : 1); if (d < bd) { bd = d; b = c; } } if (b != null) { goal = (b.Sim.X, b.Sim.Y); goalCar = true; } }
+    void NearCar((double x, double y, double vx, double vy, double v) h) { Car b = null; double bd = 1e18; foreach (var c in cars) { if (Burnt(c) || Alight(c) || CopOf(c) != null || JobDriven(c) || JobOf(c) is { Mode: not Drive.Parked }) continue; double d = Far(c.Sim.X, c.Sim.Y, h.x, h.y) * (c == mine ? .3 : 1); if (d < bd) { bd = d; b = c; } } if (b != null) { goal = (b.Sim.X, b.Sim.Y); goalCar = true; } }
 
     // ---- somebody waiting on a lift: pull up, and over they come
     bool Fetching(Step s, (double x, double y, double vx, double vy, double v) h, double dt)

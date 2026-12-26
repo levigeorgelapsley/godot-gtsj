@@ -56,7 +56,7 @@ public partial class Main
     void OnHim() { life = Math.Min(100, life + 12); drunk = Math.Min(1.25, drunk + .3); Say("A round for the house! They'll never believe it"); int n = 0; foreach (var w in crowd) if (!w.Staff && w.Mood == Mood.Calm) { w.SipT = -.2 - rnd2.NextDouble(); if (n++ < 2) Chat(w, n == 1 ? "Good man, Dezzie! I never said a word against ye" : "Is he dyin'?", 3.6); if (w.Held == null) Hand(w, 0); } }
     void Shoppin()
     {
-        var l = new List<(string words, int price, Action pick)>(); foreach (var (id, name, price, fillPrice, fill) in GunList()) { if (!HasGun(id)) l.Add(Buy(name, price, () => { GiveGun(id, fill); Say(name + ". Mind yer toes"); Break(true); }, "guns")); else l.Add(Buy($"{name}: {fill} more rounds", fillPrice, () => { GiveGun(id, fill); Break(false); }, "guns")); }
+        var l = new List<(string words, int price, Action pick)>(); foreach (var (id, name, price, fillPrice, fill) in GunList()) { if (!HasGun(id)) l.Add(Buy(name, price, () => { GiveGun(id, fill); Say(name + ". Mind yer toes"); Break(true); }, "guns")); else if (GunFull(id)) l.Add(($"{name}: ye couldn't carry any more", 0, () => Again("guns"))); else l.Add(Buy($"{name}: {fill} more rounds", fillPrice, () => { GiveGun(id, fill); Break(false); }, "guns")); }
         if (l.Count == 0) l.Add(("Nothin' in. The van went intil the Foyle", 0, () => Chat(barman, "Come back when the tide's out", 3))); l.Add(Buy("Wellies (one left, and it's a left)", 9, () => Say("It's a grand fit on the one foot"), null)); l.Add(Buy("A wooden duck", 15, () => Chat(barman, "He's called Declan. Mind him", 3), null)); Menu(inRoom.Name, l);
     }
     void Sleep()
