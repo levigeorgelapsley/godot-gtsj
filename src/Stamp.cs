@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 
 /// The little pictures on the display, cut out in code as road signs are: flat shapes with a dark edge. Each is worked out once, when the game starts, big enough for a 4K screen, and shrunk by the graphics card
-public static class Stamp
+public static partial class Stamp
 {
     public static readonly Color Ink = new("15190f"), Cream = new("f6efdc"), Whin = new("f7bd1c"), Green = new("0e6b3f"), Leaf = new("4cb563"), Red = new("d5382a"), Blue = new("2a62e8"), Paper = new("ece3c4");
     public static readonly Dictionary<string, Texture2D> All = new();
@@ -36,7 +36,7 @@ public static class Stamp
         S("car", 160, (Disc(0, 0, .96f), Ink), (Disc(0, 0, .84f), Cream), (car, Ink)); S("blue", 96, (Disc(0, 0, .95f), Ink), (Disc(0, 0, .76f), Colors.White), (Disc(0, 0, .60f), Blue)); S("red", 96, (Disc(0, 0, .95f), Ink), (Disc(0, 0, .76f), Colors.White), (Disc(0, 0, .60f), Red));
         var pin = Or(Disc(0, -.30f, .44f), Poly(.02f, -.36f, -.06f, .36f, -.06f, 0, .84f)); S("pin", 192, (Out(pin, .10f), Ink), (pin, Red), (Disc(0, -.30f, .18f), Cream)); S("north", 96, (Disc(0, 0, .95f), Ink), (Poly(.03f, 0, -.72f, .52f, .52f, 0, .26f, -.52f, .52f), Cream));
         var heart = Or(Disc(-.30f, -.22f, .36f), Disc(.30f, -.22f, .36f), Poly(.04f, -.60f, -.02f, .60f, -.02f, 0, .70f)); S("heart", 96, (Out(heart, .16f), Ink), (heart, Colors.White)); var bolt = Poly(.05f, .22f, -.80f, -.50f, .12f, -.06f, .12f, -.22f, .80f, .50f, -.14f, .08f, -.14f); S("bolt", 96, (Out(bolt, .16f), Ink), (bolt, Whin)); var lung = Or(Bar(-.7f, -.35f, .35f, -.35f, .11f), Bar(-.55f, .02f, .62f, .02f, .11f), Bar(-.7f, .39f, .2f, .39f, .11f)); S("puff", 96, (Out(lung, .16f), Ink), (lung, Whin));
-        foreach (var (k, b, n) in Work(made)) { using var i = Image.CreateFromData(n, n, false, Image.Format.Rgba8, b); i.GenerateMipmaps(); All[k] = ImageTexture.CreateFromImage(i); GC.KeepAlive(b); }
+        Places((k, n, l) => S(k, n, l)); foreach (var (k, b, n) in Work(made)) { using var i = Image.CreateFromData(n, n, false, Image.Format.Rgba8, b); i.GenerateMipmaps(); All[k] = ImageTexture.CreateFromImage(i); GC.KeepAlive(b); }
     }
     static List<(string, byte[], int)> Work(List<(string k, int n, (Far f, Color c)[] l)> made)
     {

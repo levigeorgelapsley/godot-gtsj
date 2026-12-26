@@ -28,7 +28,10 @@ public partial class Main
     }
     bool InTheWay(Vector3 p, double g, out What w, out Vector3 n)
     {
-        w = What.Air; n = Vector3.Up; if (p.Y < g) { w = What.Ground; const double e = 3; n = new Vector3((float)(feel.Ground(p.X - e, p.Z) - feel.Ground(p.X + e, p.Z)), (float)(2 * e), (float)(feel.Ground(p.X, p.Z - e) - feel.Ground(p.X, p.Z + e))).Normalized(); return true; } if (p.Y > g + 82) return false;
+        w = What.Air; n = Vector3.Up; if (p.Y < g) { w = What.Ground; const double e = 3; n = new Vector3((float)(feel.Ground(p.X - e, p.Z) - feel.Ground(p.X + e, p.Z)), (float)(2 * e), (float)(feel.Ground(p.X, p.Z - e) - feel.Ground(p.X, p.Z + e))).Normalized(); return true; }
+        // indoors: the ceiling, and whatever of the room's own is as high as that
+        if (IsIndoors(p.X, p.Z)) { if (p.Y > g + 58) { w = What.Wall; n = Vector3.Down; return true; } if (!feel.Hits(p.X, p.Z, p.Y - g, 0)) return false; w = What.Wall; foreach (var b in feel.BoxesBy(p.X, p.Z)) { double x = p.X, y = p.Z; if (b.Top >= p.Y - g && Feel.PushOut(ref x, ref y, b.X, b.Y, b.W / 2, b.H / 2, b.A, 0)) { n = new Vector3((float)(x - p.X), 0, (float)(y - p.Z)); n = n.LengthSquared() < 1e-9f ? Vector3.Up : n.Normalized(); break; } } return true; }
+        if (p.Y > g + 82) return false;
         foreach (var b in feel.BoxesBy(p.X, p.Z)) { double far = (b.W + b.H) / 2; if (Math.Abs(p.X - b.X) > far || Math.Abs(p.Z - b.Y) > far || p.Y > feel.Ground(b.X, b.Y) + (b.Low ? 11 : 80)) continue; double x = p.X, y = p.Z; if (Feel.PushOut(ref x, ref y, b.X, b.Y, b.W / 2, b.H / 2, b.A, 0)) { w = What.Wall; n = new Vector3((float)(x - p.X), 0, (float)(y - p.Z)); n = n.LengthSquared() < 1e-9f ? Vector3.Up : n.Normalized(); return true; } }
         foreach (var q in feel.TreesBy(p.X, p.Z)) { double dx = p.X - q.X, dy = p.Z - q.Y; if (dx * dx + dy * dy < q.Trunk * q.Trunk) { w = What.Tree; n = new Vector3((float)dx, 0, (float)dy).Normalized(); return true; } } return false;
     }

@@ -6,7 +6,7 @@ using System.Text.Json;
 /// The people, out of data/people.gz. The bones of every step are in one picture, so a person is three shapes (near, middling, far) and a couple of numbers
 public partial class People
 {
-    internal record struct Clip(int Row, int N, float Secs, float V); internal class Kind { public string Name; public Mesh[] Lod = new Mesh[3]; public Clip Stand, Walk, Run; public int Sit; } readonly List<Kind> kinds = new(); ShaderMaterial mat; public int Kinds => kinds.Count;
+    internal record struct Clip(int Row, int N, float Secs, float V); internal class Kind { public string Name; public Mesh[] Lod = new Mesh[3]; public Clip Stand, Walk, Run; public int Sit; } readonly List<Kind> kinds = new(); ShaderMaterial mat; public int Kinds => kinds.Count; public string NameOf(int k) => kinds[k].Name;
     static Mesh Shape(Pack p, JsonElement g)
     {
         float[] P = p.Floats(g.GetProperty("p")), Q = p.Floats(g.GetProperty("nor")), T = p.Floats(g.GetProperty("uv")), W = p.Floats(g.GetProperty("bw")); int n = P.Length / 3; var V = new Vector3[n]; var N = new Vector3[n]; var U = new Vector2[n]; var C = new Color[n]; for (int i = 0; i < n; i++) { V[i] = new(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); N[i] = new Vector3(Q[i * 4], Q[i * 4 + 1], Q[i * 4 + 2]).Normalized(); U[i] = new(T[i * 2], T[i * 2 + 1]); C[i] = new(W[i * 4] / 255, W[i * 4 + 1] / 255, W[i * 4 + 2] / 255, W[i * 4 + 3] / 255); }
@@ -30,7 +30,7 @@ public partial class People
     }
     const int Rows = 48; readonly Half[] half; readonly int TW; readonly float[] hand; readonly Stack<int> free = new(); readonly ImageTexture byHand; bool changed; readonly Material meat; static ArrayMesh stump;
     /// once a frame, after everybody has moved
-    public void Send() { if (!changed) return; changed = false; var b = new byte[hand.Length * 4]; Buffer.BlockCopy(hand, 0, b, 0, b.Length); byHand.Update(Image.CreateFromData(TW, Rows, false, Image.Format.Rgbaf, b)); }
+    public void Send() { if (!changed) return; changed = false; var b = sent ??= new byte[hand.Length * 4]; Buffer.BlockCopy(hand, 0, b, 0, b.Length); using var i = Image.CreateFromData(TW, Rows, false, Image.Format.Rgbaf, b); byHand.Update(i); } byte[] sent;
     public int Free => free.Count;
     // which bones go with a limb that comes off, where it comes off (as he was made: metres, standing), which way that end looks, how thick, and what it was joined to
     public enum Part { Head, ArmL, ArmR, ForeL, ForeR, ShinL, ShinR }
@@ -41,9 +41,9 @@ public partial class People
         // ---- moved by hand
         internal People Of; int row = -1, wounds; Vector4 la, lb; readonly Vector4[] wound = new Vector4[4]; readonly float[] grow = new float[4]; static readonly StringName[] woundN = { "wound_a", "wound_b", "wound_c", "wound_d" }; static readonly StringName goneN = "gone", onlyN = "only"; readonly List<(MeshInstance3D m, int bone, Vector3 at, Vector3 way, float r)> caps = new(); public int Gone { get; private set; }
         /// where every bone is now, measured from where he stands, the way the world lies
-        public Transform3D[] Take()
+        public Transform3D[] Take(Transform3D[] into = null)
         {
-            var o = new Transform3D[34]; int tw = Of.TW; var h = Of.half; float fa = la.Z * la.Y, fb = lb.Z * lb.Y; int na = Math.Max(1, (int)la.Y), nb = Math.Max(1, (int)lb.Y); Span<int> rows = stackalloc int[] { (int)la.X + (int)fa % na, (int)la.X + ((int)fa + 1) % na, (int)lb.X + (int)fb % nb, (int)lb.X + ((int)fb + 1) % nb }; float mb = lb.W, ta = fa - (int)fa, tb = fb - (int)fb; Span<float> w = stackalloc float[] { (1 - ta) * (1 - mb), ta * (1 - mb), (1 - tb) * mb, tb * mb }; var turn = Root.Transform.Basis; Span<float> v = stackalloc float[12];
+            var o = into ?? new Transform3D[34]; int tw = Of.TW; var h = Of.half; float fa = la.Z * la.Y, fb = lb.Z * lb.Y; int na = Math.Max(1, (int)la.Y), nb = Math.Max(1, (int)lb.Y); Span<int> rows = stackalloc int[] { (int)la.X + (int)fa % na, (int)la.X + ((int)fa + 1) % na, (int)lb.X + (int)fb % nb, (int)lb.X + ((int)fb + 1) % nb }; float mb = lb.W, ta = fa - (int)fa, tb = fb - (int)fb; Span<float> w = stackalloc float[] { (1 - ta) * (1 - mb), ta * (1 - mb), (1 - tb) * mb, tb * mb }; var turn = Root.Transform.Basis; Span<float> v = stackalloc float[12];
             for (int b = 0; b < 34; b++) { v.Clear(); for (int j = 0; j < 4; j++) if (w[j] > 0) { int at = (rows[j] * tw + b * 3) * 4; for (int k = 0; k < 12; k++) v[k] += (float)h[at + k] * w[j]; } o[b] = new Transform3D(turn * new Basis(new Vector3(v[0], v[4], v[8]), new Vector3(v[1], v[5], v[9]), new Vector3(v[2], v[6], v[10])), turn * new Vector3(v[3], v[7], v[11])); } return o;
         }
         /// his bones put where they are told, measured from at. False if there is no room for another

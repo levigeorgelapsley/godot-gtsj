@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 /// sums (meshH, deckH, roadEdge, onSide, inRiver, landAt, inBuilding), so what's driven here goes as it does there. Nothing in it changes once it's made, so any thread may ask
 public class Feel
 {
-    public record struct Box(double X, double Y, double W, double H, double A) { public bool Low; public Front F; } public class Front { public double Ox, Oz, Tx, Tz, Nx, Nz, L, Deep; } public record struct Tree(double X, double Y, double R) { public double Trunk; } // (Trunk: how far out the wood goes at leg height. R is the size of all of it)
+    public record struct Box(double X, double Y, double W, double H, double A) { public bool Low; public Front F; public double Top; } public class Front { public double Ox, Oz, Tx, Tz, Nx, Nz, L, Deep; } public record struct Tree(double X, double Y, double R) { public double Trunk; } // (Trunk: how far out the wood goes at leg height. R is the size of all of it)
     record struct Pt(double X, double Y, double Hw); record struct Seg(double Ax, double Ay, double Bx, double By, double Hw, bool Foot, int Vil, int Code); class Bridge { public double W, L, Z0, Z1, D0, D1; } record struct Span(double Ax, double Ay, double Bx, double By, double L, double S, Bridge B); record struct Plate(double X, double Y, double Ca, double Sa, double L, double W, double Z); record struct Bank(double Ax, double Ay, double Bx, double By, double Nx, double Ny, double Z); record struct Strip(double Ax, double Ay, double Bx, double By, double W);
     class Poly { public double[] P, B; public double Z; public int Kind; public List<double[]> Holes = new(); } public record Town(string Name, double X, double Y, double R, string Tag);
     /// things put in by box, and got back by point
@@ -56,12 +56,14 @@ public class Feel
         double h = -1e9; foreach (var d in plates) { double X = x - d.X, Y = y - d.Y; if (Math.Abs(X * d.Ca + Y * d.Sa) <= d.L / 2 && Math.Abs(-X * d.Sa + Y * d.Ca) <= d.W / 2) { h = d.Z; break; } }
         foreach (var g in spans.At(x, y)) { double dx = g.Bx - g.Ax, dy = g.By - g.Ay, l = g.L == 0 ? 1 : g.L, u = ((x - g.Ax) * dx + (y - g.Ay) * dy) / l, v = Math.Abs((x - g.Ax) * dy - (y - g.Ay) * dx) / l; if (v > g.B.W || u < -3 || u > l + 3) continue; h = Math.Max(h, Top(g.B, g.S + u)); } return h;
     }
-    public double Ground(double x, double y) => Math.Max(Land(x, y), Deck(x, y));
+    public double Ground(double x, double y) => y < RoomY ? RoomZ : Math.Max(Land(x, y), Deck(x, y));
     /// how far outside the road's edge (less than 0: on it): the lap of the first two villages
     public double Edge(double x, double y) { double best = 600 * 2 - 85; for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) foreach (var p in lap.At(x + a * 600, y + b * 600)) { double d = Math.Sqrt((p.X - x) * (p.X - x) + (p.Y - y) * (p.Y - y)) - p.Hw; if (d < best) best = d; } return best; }
     public bool OnSide(double x, double y, double m) { foreach (var s in side.At(x, y)) if (SegD(x, y, s.Ax, s.Ay, s.Bx, s.By) < s.Hw + m) return true; return false; }
     /// on a road that cars use
     public bool OnTar(double x, double y, double m) { foreach (var s in side.At(x, y)) if (!s.Foot && s.Code <= 3 && SegD(x, y, s.Ax, s.Ay, s.Bx, s.By) < s.Hw + m) return true; return false; }
+    /// any road a car goes on, big or small (OnTar has only the big ones)
+    public bool OnCars(double x, double y, double m) { foreach (var s in side.At(x, y)) if (!s.Foot && s.Hw >= 28 && SegD(x, y, s.Ax, s.Ay, s.Bx, s.By) < s.Hw + m) return true; return false; }
     public double SideClear(double x, double y) { double best = 999; foreach (var s in side.At(x, y)) best = Math.Min(best, SegD(x, y, s.Ax, s.Ay, s.Bx, s.By) - s.Hw - (s.Vil >= 0 ? 28 : 0)); return best; }
     /// on a road, near enough
     public bool OnRoad(double x, double y) => OnSide(x, y, 8) || Edge(x, y) < 8;
@@ -75,7 +77,11 @@ public class Feel
     /// more to bump into, and more to walk over: only while the game is starting, before anything else asks
     public void Add(Box b) { double r = (b.W + b.H) / 2 + 100; boxes.Put(b, b.X - r, b.Y - r, b.X + r, b.Y + r); }
     public void Add(double ax, double ay, double bx, double by, double w, double z0, double z1) { double l = Math.Sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay)); spans.Put(new Span(ax, ay, bx, by, l, 0, new Bridge { W = w, L = l, Z0 = z0, Z1 = z1 }), Math.Min(ax, bx) - w, Math.Min(ay, by) - w, Math.Max(ax, bx) + w, Math.Max(ay, by) + w); }
-    public List<Box> BoxesBy(double x, double y) => boxes.At(x, y);
+    public List<Box> BoxesBy(double x, double y) => y < RoomY ? rooms.At(x, y) : boxes.At(x, y);
+    /// the insides of buildings (Rooms.cs): all that is north of here is one of those, with a floor of its own that high up. Top: how high over the floor each thing in them stands
+    public const double RoomY = -66000, RoomZ = 6000; readonly Grid<Box> rooms = new(120); public void Indoor(Box b) { double ca = Math.Abs(Math.Cos(b.A)), sa = Math.Abs(Math.Sin(b.A)), w = (b.W * ca + b.H * sa) / 2 + 60, h = (b.W * sa + b.H * ca) / 2 + 60; rooms.Put(b, b.X - w, b.Y - h, b.X + w, b.Y + h); }
+    /// is something in there, that comes up as high as h
+    public bool Hits(double x, double y, double h, double pad) { foreach (ref readonly var b in System.Runtime.InteropServices.CollectionsMarshal.AsSpan(rooms.At(x, y))) { if (b.Top < h) continue; double ca = Math.Cos(b.A), sa = Math.Sin(b.A), X = x - b.X, Y = y - b.Y; if (Math.Abs(X * ca + Y * sa) < b.W / 2 + pad && Math.Abs(-X * sa + Y * ca) < b.H / 2 + pad) return true; } return false; }
     public List<Tree> TreesBy(double x, double y) => trees.At(x, y);
     public bool Inside(double x, double y, double pad) { foreach (ref readonly var b in System.Runtime.InteropServices.CollectionsMarshal.AsSpan(BoxesBy(x, y))) { double far = (b.W + b.H) / 2 + pad * 1.5; if (Math.Abs(x - b.X) > far || Math.Abs(y - b.Y) > far) continue; double ca = Math.Cos(b.A), sa = Math.Sin(b.A), X = x - b.X, Y = y - b.Y; if (Math.Abs(X * ca + Y * sa) < b.W / 2 + pad && Math.Abs(-X * sa + Y * ca) < b.H / 2 + pad) return true; } return false; }
     /// how far from the nearest bank, less than 0 in the water (only right within 260 of one: past that, 999 either way), and how high that water is
@@ -92,6 +98,8 @@ public class Feel
     public bool Under(double x, double y, double m) => Water(x, y, out double z) < -5 && Ground(x, y) < z - m;
     public int LandAt(double x, double y) { var g = land.At(x, y); for (int i = g.Count - 1; i >= 0; i--) { var l = g[i]; if (x > l.B[0] && x < l.B[2] && y > l.B[1] && y < l.B[3] && In(x, y, l.P)) return l.Kind; } return 0; }
     public bool InTown(double x, double y) { int l = LandAt(x, y); if (l == 1 || l == 15) return true; for (int i = 0; i < Towns.Count; i++) { var v = Towns[i]; double d = Math.Sqrt((v.X - x) * (v.X - x) + (v.Y - y) * (v.Y - y)); if (d < (i < 2 ? 2600 : v.R * 0.8)) return true; } return false; }
+    /// flags laid (before a door): no grass comes up there
+    public void Flag(double ax, double ay, double bx, double by, double w) { double r = w * 0.5 + 4; strips.Put(new Strip(ax, ay, bx, by, w), Math.Min(ax, bx) - r, Math.Min(ay, by) - r, Math.Max(ax, bx) + r, Math.Max(ay, by) + r); }
     /// where nothing grows: paths, burns, gardens, and what the circuit keeps clear
     public bool Bare(double x, double y)
     {

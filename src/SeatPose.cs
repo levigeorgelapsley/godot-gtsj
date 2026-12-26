@@ -52,7 +52,7 @@ public partial class People
     {
         var o = new Transform3D[34]; int at = (kinds[kind].Sit + row) * TW * 4; for (int b = 0; b < 34; b++, at += 12) { float V(int i) => (float)half[at + i]; o[b] = new Transform3D(new Basis(new Vector3(V(0), V(4), V(8)), new Vector3(V(1), V(5), V(9)), new Vector3(V(2), V(6), V(10))), new Vector3(V(3), V(7), V(11))); } o[Rag.Prop] = o[Rag.HaR]; return o;
     }
-    public string NameOf(int kind) => kinds[kind].Name;
+    
     public partial class Body
     {
         /// sat down: a and b are rows (a: from the first of n, u of the way along them), mix how much of b. Tells the card only when it has changed

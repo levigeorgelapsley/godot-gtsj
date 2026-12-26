@@ -18,6 +18,8 @@ public partial class Main
     /// what there is to buy: id, name, price, and what a fill of cartridges costs and holds
     IEnumerable<(string id, string name, int price, int fillPrice, int fill)> GunList() { foreach (int i in RoundThem) if (i != Gid.Fists) { var a = arms[i]; yield return (a.Id, a.Name, a.Price, a.FillPrice, a.Fill); } }
     int GunNo(string id) => Array.FindIndex(arms, a => a.Id == id);
+    /// a gun in his hands, that would put the fear in somebody (not a hurl, nor a bottle)
+    bool GunOut => arms[weapon].Grip is Grip.Long or Grip.Short;
     bool HasGun(string id) { int i = GunNo(id); return i >= 0 && has[i]; }
     /// has he room for no more rounds for it?
     bool GunFull(string id) { int i = GunNo(id); return i >= 0 && has[i] && spare[i] >= arms[i].Most; }

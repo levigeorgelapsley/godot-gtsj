@@ -15,7 +15,7 @@ public partial class Main
     }
     void BigOpen(bool on)
     {
-        if (on == bigOpen) return; bigOpen = on; bigWell.Visible = on; dragging = false; if (on) { bigMap.Px = car?.Sim.X ?? px; bigMap.Py = car?.Sim.Y ?? py; bigZoom = Math.Clamp(bigZoom, BigLeast, BigMost); mouseAt = page / 2; } if (!args.ContainsKey("shot") && !args.ContainsKey("pad")) Input.MouseMode = on ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Captured; bigFrame.QueueRedraw(); bigBack.QueueRedraw(); bigMarks.QueueRedraw();
+        if (on == bigOpen) return; bigOpen = on; bigWell.Visible = on; dragging = false; if (on) { BigHome(); bigZoom = Math.Clamp(bigZoom, BigLeast, BigMost); mouseAt = page / 2; } if (!args.ContainsKey("shot") && !args.ContainsKey("pad")) Input.MouseMode = on ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Captured; bigFrame.QueueRedraw(); bigBack.QueueRedraw(); bigMarks.QueueRedraw();
     }
     void BigZoom(double by, Vector2 at) { var (x, y) = bigMap.From(at); bigZoom = Math.Clamp(bigZoom * by, BigLeast, BigMost); bigMap.Zoom = bigZoom; var (u, v) = bigMap.From(at); bigMap.Px += x - u; bigMap.Py += y - v; }
     void BigKey(InputEvent e)
@@ -25,7 +25,7 @@ public partial class Main
         if (e is InputEventKey { Pressed: true, Echo: false } k) switch (k.PhysicalKeycode) { case Key.Tab: case Key.Escape: BigOpen(false); break; case Key.Enter: case Key.KpEnter: Mark(bigMap.Px, bigMap.Py); break; case Key.Delete: case Key.Backspace: Unmark(); break; case Key.Space: BigHome(); break; }
         if (e is InputEventJoypadButton { Pressed: true } j) PadDown(j.ButtonIndex);
     }
-    void BigHome() { bigMap.Px = car?.Sim.X ?? px; bigMap.Py = car?.Sim.Y ?? py; }
+    void BigHome() => (bigMap.Px, bigMap.Py) = Street();
     /// the controller's buttons while it's open, and the one that opens it. True: that was for the map
     bool BigPad(JoyButton b)
     {
@@ -42,7 +42,8 @@ public partial class Main
     {
         // the river's own name, on the water; then the towns, the big ones bigger
         var blue = new Color("2b6d96"); if (bigZoom > .013) foreach (var (x, y, lie) in Foyle()) { p.DrawSetTransform(bigMap.On(x, y), lie); p.Text(Piece.Slim, "R i v e r   F o y l e", 0, 8, (int)Math.Clamp(500 * bigZoom + 10, 16, 40), blue, .5f); } p.DrawSetTransform(Vector2.Zero);
-        double hx = car?.Sim.X ?? px, hy = car?.Sim.Y ?? py; foreach (var n in feel.Towns) { var q = bigMap.On(n.X, n.Y); if (q.X < -300 || q.Y < -100 || q.X > page.X + 300 || q.Y > page.Y + 100) continue; int z = (int)Math.Clamp((n.R > 9000 ? 40 : n.R > 6000 ? 32 : 24) * (.75 + bigZoom * 5), 18, 56); q.Y -= (float)Math.Min(60, n.R * bigZoom * .5) + 6; p.Text(n.R > 6000 ? Piece.Bold : Piece.Bold, n.Name, q.X, q.Y, z, Stamp.Ink, .5f, Math.Max(6, z / 4), new Color(1, .98f, .9f, .92f)); if (bigZoom > .045) p.Text(Piece.Plain, n.Tag, q.X, q.Y + z * .85f, (int)(z * .62f), new Color("4b4332"), .5f, 6, new Color(1, .98f, .9f, .92f)); }
+        var (hx, hy) = Street(); foreach (var n in feel.Towns) { var q = bigMap.On(n.X, n.Y); if (q.X < -300 || q.Y < -100 || q.X > page.X + 300 || q.Y > page.Y + 100) continue; int z = (int)Math.Clamp((n.R > 9000 ? 40 : n.R > 6000 ? 32 : 24) * (.75 + bigZoom * 5), 18, 56); q.Y -= (float)Math.Min(60, n.R * bigZoom * .5) + 6; p.Text(n.R > 6000 ? Piece.Bold : Piece.Bold, n.Name, q.X, q.Y, z, Stamp.Ink, .5f, Math.Max(6, z / 4), new Color(1, .98f, .9f, .92f)); if (bigZoom > .045) p.Text(Piece.Plain, n.Tag, q.X, q.Y + z * .85f, (int)(z * .62f), new Color("4b4332"), .5f, 6, new Color(1, .98f, .9f, .92f)); }
+        foreach (var s in spots) { int i = Array.IndexOf(Stamp.Kinds, s.Kind); if (i < 0) continue; var q = bigMap.On(s.X, s.Y); if (q.X < 0 || q.Y < 0 || q.X > page.X || q.Y > page.Y) continue; p.Pic(PlacePic[i], q.X, q.Y, bigZoom > .02 ? 19 : 11); if (bigZoom > .1) p.Text(Piece.Bold, s.Name, q.X, q.Y + 38, 19, Stamp.Ink, .5f, 6, new Color(1, .98f, .9f, .92f)); }
         if (car != mine) { var q = bigMap.On(mine.Sim.X, mine.Sim.Y); p.Pic("car", q.X, q.Y, 19); } if (stars > 0) { int g = 0; foreach (var c in Chasers()) { var q = bigMap.On(c.x, c.y); p.Pic(blink ^ (g++ % 2 == 0) ? "blue" : "red", q.X, q.Y, c.car ? 14 : 11); } } var h = bigMap.On(hx, hy); p.DrawSetTransform(h, (float)((car?.Sim.Angle ?? pface) + Math.PI / 2)); p.Pic("him", 0, 0, 25); p.DrawSetTransform(Vector2.Zero);
         if (wayOn) { var q = bigMap.On(wayX, wayY); p.Pic("pin", q.X, q.Y - 26, 31); if (wayP != null) { string s = $"{Math.Max(0, wayRun[^1] - Math.Max(0, wayDone)) / 7500:0.0} km"; float w = Piece.Wide(Piece.Bold, s, 22) + 22; p.Plate(new Rect2(q.X + 24, q.Y - 52, w, 34), Stamp.Ink, 7); p.Text(Piece.Bold, s, q.X + 35, q.Y - 27, 22, Stamp.Cream); } }
         if (byPad) { var c = page / 2; foreach (var (k, w) in new[] { (Stamp.Cream, 7f), (Stamp.Ink, 3f) }) foreach (var d in new Vector2[] { new(1, 0), new(-1, 0), new(0, 1), new(0, -1) }) p.DrawLine(c + d * 9, c + d * 26, k, w, true); }
