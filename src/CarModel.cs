@@ -16,7 +16,7 @@ public class CarKind
         foreach (var c in p.J.GetProperty("cars").EnumerateArray())
         {
             double D(string k) => c.GetProperty(k).GetDouble(); var q = new CarKind { Name = Pack.S(c, "kind"), Len = Pack.F(c, "len"), Wid = Pack.F(c, "wid"), R = D("r"), MaxSpeed = D("maxSpeed"), Accel = D("accel"), Turn = D("turn"), Mass = D("mass"), Off = D("off"), Hold = D("hold") }; all[q.Name] = q;
-            if (q.Name is "polo" or "micra") foreach (var a in c.GetProperty("parts").EnumerateArray()) if (Pack.I(a, "wheel") < 0) foreach (var m in new[] { mats[Pack.I(a, "mat")], mats[Pack.I(a, "mat")].NextPass }) ((ShaderMaterial)m).SetShaderParameter("sunroof", q.Name == "polo" ? new Vector4(-8.5f, 9, 8, 22.5f) : new Vector4(-7.5f, 8.5f, 7.2f, 23));
+            if (q.Name is "polo" or "micra") foreach (var a in c.GetProperty("parts").EnumerateArray()) if (Pack.I(a, "wheel") < 0) foreach (var m in new[] { mats[Pack.I(a, "mat")], mats[Pack.I(a, "mat")].NextPass }) ((ShaderMaterial)m).SetShaderParameter("sunroof", q.Name == "polo" ? new Vector4(-12.3f, 12.6f, 8.6f, 22.2f) : new Vector4(-11, 11.8f, 7.8f, 22.6f));
             foreach (var a in c.GetProperty("parts").EnumerateArray())
             {
                 // turned (and mirrored, for the wheels of one side) here once, so all that's left is where it goes
