@@ -33,7 +33,7 @@ void fragment() {
 	vec4 q_ = light_at(n, VERTEX, INV_VIEW_MATRIX); v_sun = q_.w; vec3 ind = q_.rgb * ao * 1.12; if (k_skin > 0.5) ind *= vec3(1.06, 0.98, 0.95); EMISSION = base * ind * (1.0 + rim * clothk * 0.35 * ao);
 }
 void light() {
-	float nl = dot(NORMAL, LIGHT); vec3 sl = LIGHT_COLOR / PI * (LIGHT_IS_DIRECTIONAL ? v_sun : 1.0); DIFFUSE_LIGHT += clamp(nl, 0.0, 1.0) * ATTENUATION * sl * (0.45 + 0.55 * k_ao); vec3 h = normalize(VIEW + LIGHT);
+	float nl = dot(NORMAL, LIGHT); vec3 sl = LIGHT_IS_DIRECTIONAL ? LIGHT_COLOR / PI * v_sun : LIGHT_COLOR / PI / (1.0 + max(LIGHT_COLOR.r, max(LIGHT_COLOR.g, LIGHT_COLOR.b)) / PI * ATTENUATION * 1.4); DIFFUSE_LIGHT += clamp(nl, 0.0, 1.0) * ATTENUATION * sl * (0.45 + 0.55 * k_ao); vec3 h = normalize(VIEW + LIGHT);
 	if (k_skin > 0.5) DIFFUSE_LIGHT += sl * smoothstep(-0.35, 0.1, nl) * (1.0 - smoothstep(0.05, 0.45, nl)) * vec3(0.22, 0.075, 0.045) * k_ao * ATTENUATION;
 	if (k_hair > 0.5) SPECULAR_LIGHT += (ALBEDO * 1.6 + 0.02) * sl * pow(clamp(dot(NORMAL, h), 0.0, 1.0), 26.0) * 0.8 * k_ao * step(0.0, nl) * ATTENUATION;
 	else { float a = k_rough * k_rough, a2 = a * a, nh = clamp(dot(NORMAL, h), 0.0, 1.0), d = nh * nh * (a2 - 1.0) + 1.0; SPECULAR_LIGHT += sl * 0.04 * a2 / (d * d) * 0.25 * clamp(nl, 0.0, 1.0) * k_ao * ATTENUATION; }

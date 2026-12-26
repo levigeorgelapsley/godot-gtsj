@@ -26,7 +26,7 @@ vec2 fLab(ivec2 i) { return texelFetch(uFLab, clamp(i, ivec2(0), ivec2(uFSize) -
       } else if (ty == 13 || ty == 14) {            // yards and mud
         col *= mix(vec3(1.0), fGrain(uFTar, uFTarLo, p / 90.0, 0.0), 0.85) * (0.8 + 0.4 * big);
       } else {                                    // grass, of one sort or another
-        vec3 G = mix(vec3(1.0), gr, ty == 10 ? 0.7 : 0.88) * (0.8 + 0.4 * big); col *= G;
+        vec3 G = mix(vec3(1.0), gr, ty == 10 ? 0.7 : 0.88) * (0.8 + 0.4 * big); col *= G; { vec4 n3 = texture(uFNz, p / 233.0), n4 = texture(uFNz, p.yx / 1710.0 + 0.61); col *= 0.9 + 0.55 * (n3.g - 0.5) * (1.0 - smoothstep(8.0, 30.0, px)) + 0.5 * (n4.b - 0.5); col = mix(col, col * vec3(1.16, 0.98, 0.82), smoothstep(0.5, 0.72, n4.r) * 0.7); }
         if (ty == 0) { float cl = smoothstep(0.56, 0.7, n2.g * 0.6 + n1.b * 0.4); col = mix(col, col * vec3(0.72, 0.86, 0.62), cl * 0.6); col = mix(col, col * vec3(1.35, 1.12, 0.95), smoothstep(0.58, 0.8, n1.g) * 0.55); }
         else if (ty == 1) col *= 1.0 + 0.075 * fRow(s, 118.0, px);
         else if (ty == 9) col *= 1.0 + 0.03 * fRow(s, 64.0, px);
