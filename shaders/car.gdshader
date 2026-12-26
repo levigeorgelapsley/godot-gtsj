@@ -4,13 +4,13 @@ render_mode diffuse_lambert, specular_disabled, ambient_light_disabled, cull_dis
 #include "light.gdshaderinc"
 // real/car-paint.js of the browser game. The sheet's alpha says what a spot is: over 0.7 solid or a groove, about 0.5 glass, about 0.25 a lamp. CUSTOM1: gloss, metal, and glass (or what part of a wheel)
 uniform sampler2D map : source_color, filter_linear_mipmap_anisotropic; uniform vec3 from_c = vec3(0.0); uniform vec3 to_c = vec3(0.0);
-instance uniform vec4 lamp = vec4(0.0); instance uniform float tail = 0.05; instance uniform vec3 lined = vec3(0.0); instance uniform vec3 eye = vec3(0.0); instance uniform vec3 paint = vec3(-1.0);
+instance uniform vec4 lamp = vec4(0.0); instance uniform float tail = 0.05; instance uniform vec3 lined = vec3(0.0); instance uniform vec3 eye = vec3(0.0); instance uniform vec3 paint = vec3(-1.0); instance uniform float garda = 0.0; uniform sampler2D badge : filter_linear_mipmap_anisotropic, hint_default_black, repeat_disable; varying vec3 vno;
 varying vec3 vm; varying vec3 vp; varying vec3 vc; varying float v_gloss; varying vec3 v_r;
 vec3 car_sky(vec3 d) {
 	float y = d.y, az = atan(d.z, d.x); vec3 c = mix(g_fog.rgb * 1.1, g_sky * 0.75, smoothstep(0.0, 0.5, y)); vec2 q = d.xz / (max(y, 0.0) + 0.35);
 	float cl = sin(q.x * 3.1 + sin(q.y * 2.3) * 1.3) * sin(q.y * 2.7 + sin(q.x * 1.9)); float dayk = 1.0 - 0.94 * g_night; c = mix(c, vec3(1.0, 0.98, 0.95) * dayk, smoothstep(0.0, 0.7, cl) * 0.6 * smoothstep(0.05, 0.3, y));
 	float hedge = 0.07 + 0.05 * sin(az * 5.0) + 0.03 * sin(az * 13.0 + 1.0) + 0.015 * sin(az * 41.0); vec3 g = mix(vec3(0.115, 0.11, 0.105), vec3(0.03, 0.045, 0.025), smoothstep(-0.3, -0.02, y)); return mix(g * dayk, c, smoothstep(hedge - 0.02, hedge + 0.025, y)); }
-void vertex() { vm = CUSTOM1.xyz; vp = VERTEX; vc = CUSTOM0.rgb; }
+void vertex() { vm = CUSTOM1.xyz; vp = VERTEX; vc = CUSTOM0.rgb; vno = NORMAL; }
 void fragment() {
 	vec4 t = texture(map, UV); float ta = t.a, lampk = 1.0 - smoothstep(0.32, 0.4, ta), glassk = (1.0 - lampk) * (1.0 - smoothstep(0.58, 0.66, ta)), near = 1.0 - smoothstep(260.0, 420.0, -VERTEX.z * U);
 	vec3 c = t.rgb * vc; float gloss = vm.x, metalk = vm.y, wheelk = step(0.2, vm.z) * step(vm.z, 0.6), paintk = step(0.88, gloss) * (1.0 - step(1.16, gloss)) * (1.0 - lampk) * (1.0 - glassk) * (1.0 - wheelk);
@@ -26,6 +26,12 @@ void fragment() {
 #endif
 	if (glassk > 0.5) { c = vec3(0.012, 0.017, 0.02); gloss = 2.4; metalk = 0.0; }
 	if (fl > 0.0) { float dl = c.r + c.g + c.b, same = (1.0 - smoothstep(0.08, 0.17, distance(c / max(dl, 0.001), from_c / fl))) * smoothstep(0.0, 0.02, dl) * (1.0 - lampk) * (1.0 - glassk); c = mix(c, toc * min(dl / fl, 1.6), same); }
+	// a Garda car: white, with yellow and blue blocks down the sides and its name on it
+	if (garda > 0.5 && paintk > 0.5) { c = vec3(0.7, 0.72, 0.74); vec3 blue = vec3(0.01, 0.05, 0.36), yel = vec3(0.86, 0.72, 0.01); float across = abs(vno.z); vec2 q;
+		if (across > 0.6) { float row = floor((vp.y - 7.0) / 4.2), col = floor(vp.x / 9.0); if (row >= 0.0 && row < 2.0 && !(row > 0.5 && abs(vp.x + 0.5) < 9.5)) c = mod(row + col, 2.0) < 0.5 ? blue : yel; q = vec2((vp.z > 0.0 ? vp.x + 0.5 : -vp.x - 0.5) / 17.6 + 0.5, (15.3 - vp.y) / 3.9); }
+		else if (vno.y > 0.6) q = vp.x > 0.0 ? vec2(-vp.z / 18.0 + 0.5, (vp.x - 21.5) / 4.6) : vec2(-1.0); else q = vno.x < -0.5 ? vec2(vp.z / 13.0 + 0.5, (15.6 - vp.y) / 3.0) : vec2(-1.0);
+		if (q.x > 0.0 && q.x < 1.0 && q.y > 0.0 && q.y < 1.0) c = mix(c, blue, texture(badge, q).r); }
+	if (garda > 0.5 && wheelk > 0.5) c = vec3(dot(c, vec3(0.5, 0.4, 0.1)));
 	if (paintk > 0.5) c = mix(c, c * (0.72 + 0.28 * c / (max(c.r, max(c.g, c.b)) + 0.02)), 0.75);
 	c *= 1.0 - 0.8 * metalk; float sunk = near * (1.0 - lampk) * (1.0 - glassk) * (1.0 - smoothstep(0.76, 0.97, ta)); c *= 1.0 - 0.75 * sunk; gloss *= 1.0 - 0.9 * sunk;
 	vec3 lc = c, lampc = vec3(0.0); if (lampk > 0.0) { float white = step(lc.r * 0.42, lc.b), amber = (1.0 - white) * step(lc.r * 0.11, lc.g) * step(0.3, lc.r), bl = dot(lc, vec3(0.333)), front = step(0.0, vp.x);
