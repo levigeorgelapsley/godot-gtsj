@@ -40,7 +40,7 @@ public partial class Cabin : Node3D
 {
     public Vector3 Eye; readonly Node3D wheel = new(), needle = new(); readonly MeshInstance3D[] upper = new MeshInstance3D[2], fore = new MeshInstance3D[2], cuff = new MeshInstance3D[2], hand = new MeshInstance3D[2]; readonly Vector3 hub; readonly Basis tilt; readonly ShaderMaterial glass; float dark = -1; const float Rim = 2.9f; float turn;
     static readonly Dictionary<string, Vector3> Eyes = new() { ["polo"] = new(-9.5f, 21.8f, 6.2f), ["micra"] = new(-8.5f, 22.8f, 5.9f), ["van"] = new(-4, 28, 6.5f), ["subaru"] = new(-10, 20.8f, 6.2f), ["tractor"] = new(-16, 36, 0) };
-    static ShaderMaterial Mat(World w, float r, float g, float b, Texture2D map = null, float glow = 0) { var m = new ShaderMaterial { Shader = w.Sh("plain") }; m.SetShaderParameter("col", new Vector4(r, g, b, 1)); if (map != null) { m.SetShaderParameter("map", map); m.SetShaderParameter("has_map", true); } if (glow > 0) m.SetShaderParameter("glow", Vector3.One * glow); return m; }
+    static ShaderMaterial Mat(World w, float r, float g, float b, Texture2D map = null, float glow = 0) { var m = new ShaderMaterial { Shader = w.Sh("plain") }; m.SetShaderParameter("col", new Vector4(r, g, b, 1)); m.SetShaderParameter("grain", 0f); if (map != null) { m.SetShaderParameter("map", map); m.SetShaderParameter("has_map", true); } if (glow > 0) m.SetShaderParameter("glow", Vector3.One * glow); return m; }
     static MeshInstance3D Put(Node3D to, Mesh m, Material mat, Vector3 at, Vector3 turn = default) { var i = new MeshInstance3D { Mesh = m, MaterialOverride = mat, Position = at, Rotation = turn, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off }; to.AddChild(i); return i; }
     // a speedometer's face, 0 to 220
     static Texture2D Face()

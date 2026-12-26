@@ -9,7 +9,7 @@ void vertex() {
 
 }
 void fragment() {
-	vec4 m = texture(map, UV, -0.8); if (m.a < 0.5) discard; ALBEDO = m.rgb * vcol.rgb * shade;
+	vec4 m = texture(map, UV, -0.8); if (m.a < 0.5) discard; ALBEDO = moss(m.rgb * vcol.rgb * shade);
 	LIT
 	
 }

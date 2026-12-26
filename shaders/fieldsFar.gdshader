@@ -12,7 +12,7 @@ vec2 fLab(ivec2 i) { return texelFetch(uFLab, clamp(i, ivec2(0), ivec2(uFSize) -
       vec2 g = (p + wv - uFBox.xy) * uFBox.z - 0.5, f = fract(g); ivec2 i = ivec2(floor(g)); vec2 a = fLab(i), b = fLab(i + ivec2(1, 0)), c = fLab(i + ivec2(0, 1)), d = fLab(i + ivec2(1, 1));
       float wa = (1.0 - f.x) * (1.0 - f.y), wb = f.x * (1.0 - f.y), wc = (1.0 - f.x) * f.y, wd = f.x * f.y, A = wa + (b == a ? wb : 0.0) + (c == a ? wc : 0.0) + (d == a ? wd : 0.0), B = wb + (c == b ? wc : 0.0) + (d == b ? wd : 0.0), D = wc + (d == c ? wd : 0.0);
       vec2 id = a; float w = A; if (B > w) { id = b; w = B; } if (D > w) { id = c; w = D; } if (wd > w) id = d;
-      ivec2 q = ivec2(id * 255.0 + 0.5); vec4 k = texelFetch(uFBook, q, 0); vec3 col = texelFetch(uFBook, q + ivec2(0, 256), 0).rgb; col = pow(col, vec3(2.2)) * vec3(0.53, 0.6, 0.5); int ty = int(k.r * 15.94);
+      ivec2 q = ivec2(id * 255.0 + 0.5); vec4 k = texelFetch(uFBook, q, 0); vec3 col = texelFetch(uFBook, q + ivec2(0, 256), 0).rgb; col = pow(col, vec3(2.2)) * vec3(0.53, 0.6, 0.5); col = moss(col); int ty = int(k.r * 15.94);
       vec2 nr = texture(uFNear, (p - uFBox.xy) * uFBox.z / uFSize).rg; float e = nr.r * 110.0, fine = 1.0 - smoothstep(3.0, 14.0, px);
       vec3 gr = fGrain(uFPh, uFLo, p / 58.0, 0.0), g2 = fGrain(uFPh, uFLo, p.yx / 47.0 + 0.3, 1.0); gr = mix(gr, g2, smoothstep(0.35, 0.65, n2.r)); float an = k.b * 3.1416; vec2 dr = vec2(-sin(an), cos(an)); float s = dot(p, dr) + (n1.g - 0.5) * 60.0, hd = 1.0 - smoothstep(34.0, 44.0, e); s = mix(s, e, step(0.5, hd)); vec2 rd = dr;
       float big = n1.r * 0.6 + n2.r * 0.4;

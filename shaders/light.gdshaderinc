@@ -19,11 +19,26 @@ vec4 light_at(vec3 nv, vec3 v, mat4 iv) {
 	if (g_night > 0.0) { float dk = textureLod(g_top, P.xz * 9.765625e-5, 0.0).g * near * 306.0, lh = dk > 0.0 ? mix(h0, abs(h0 - dk), smoothstep(-26.0, -4.0, h0 - dk)) : h0, u = 0.36 + 0.64 * up, lr = (m.r * m.r * 2.9 + m.r * 0.45) * g_k.y * u * (1.0 - smoothstep(34.0, 104.0, lh)); lr /= 1.0 + 1.1 * wl * lr;
 		l += mix(vec3(1.0, 0.53, 0.19), vec3(0.95, 0.57, 0.27), wl) * lr + vec3(1.0, 0.6, 0.27) * m.g * g_win.z * u * (1.0 - smoothstep(6.0, 64.0, lh)) + vec3(1.0, 0.74, 0.45) * m.b * g_win.w * u * (1.0 - smoothstep(14.0, 84.0, lh)); }
 	return vec4(l, sh); }
-#define LIT { vec4 q_ = light_at(NORMAL, VERTEX, INV_VIEW_MATRIX); v_sun = q_.w; EMISSION += ALBEDO * q_.rgb; }
+// ---- not in the browser game from here to the next line of dashes: what things are like close up
+// greens as they are in Donegal, and not out of a tin
+vec3 moss(vec3 c) { float w = smoothstep(1.02, 1.3, c.g / max(c.r, 1e-4)); return mix(c, mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, 0.9) * vec3(1.0, 0.92, 1.0), w); }
+// grain, bumps, blotches and the dirt of years, laid on by where a thing stands. how: how much. Only for things that stay where they are
+void worn(inout vec3 c, inout vec3 n, vec3 v, mat4 iv, float how) {
+	vec3 P = (iv * vec4(v, 1.0)).xyz * U, N = (iv * vec4(n, 0.0)).xyz, A = abs(N), T = vec3(1.0, 0.0, 0.0), B = vec3(0.0, 0.0, 1.0); vec2 q = P.xz; if (A.x > A.y && A.x > A.z) { q = P.zy; T = vec3(0.0, 0.0, 1.0); B = vec3(0.0, 1.0, 0.0); } else if (A.z > A.y) { q = P.xy; B = vec3(0.0, 1.0, 0.0); }
+	float d = length(v), px = d * U * 0.0011, m = textureLod(g_noise, vec2(0.5), 8.0).r, big = textureLod(g_noise, q / 260.0, max(log2(px), 0.0)).r - m, k = 1.0 - smoothstep(14.0, 38.0, d); c *= 1.0 + big * 0.5 * how;
+	if (k > 0.0) { float lo = max(log2(px * 256.0 / 17.0), 0.0), e = 0.14 + px, h = textureLod(g_noise, q / 17.0, lo).r, hx = textureLod(g_noise, (q + vec2(e, 0.0)) / 17.0, lo).r, hy = textureLod(g_noise, (q + vec2(0.0, e)) / 17.0, lo).r, mid = textureLod(g_noise, q.yx / 61.0, max(lo - 1.8, 0.0)).g; c *= 1.0 + k * how * ((h - m) * 0.4 + (mid - 0.5) * 0.22); N = normalize(N - (T * (hx - h) + B * (hy - h)) / e * 0.07 * how * k); n = normalize((vec4(N, 0.0) * iv).xyz); }
+}
+#ifndef SHINE
+#define SHINE 0.0
+#endif
+varying float v_shine;
+#define LIT { vec4 q_ = light_at(NORMAL, VERTEX, INV_VIEW_MATRIX); v_sun = q_.w; EMISSION += ALBEDO * q_.rgb; v_shine = SHINE; if (v_shine > 0.0) EMISSION += g_sky * v_shine * 0.32 * pow(1.0 - clamp(dot(NORMAL, normalize(-VERTEX)), 0.0, 1.0), 5.0); }
+// ----
 #ifndef OWN_LIGHT
 // headlights: full on the road at their flat angle, but never burning out what is right in front of them
 vec3 eased(vec3 c) { return c / (1.0 + max(c.r, max(c.g, c.b)) * 0.7); }
-void light() { vec3 c = clamp(dot(NORMAL, LIGHT), 0.0, 1.0) * ATTENUATION * LIGHT_COLOR / PI; DIFFUSE_LIGHT += LIGHT_IS_DIRECTIONAL ? c * v_sun : eased(c); }
+void light() { vec3 c = clamp(dot(NORMAL, LIGHT), 0.0, 1.0) * ATTENUATION * LIGHT_COLOR / PI; DIFFUSE_LIGHT += LIGHT_IS_DIRECTIONAL ? c * v_sun : eased(c);
+	if (v_shine > 0.0 && LIGHT_IS_DIRECTIONAL) { vec3 h = normalize(VIEW + LIGHT); float nh = clamp(dot(NORMAL, h), 0.0, 1.0), a2 = 0.09, d = nh * nh * (a2 - 1.0) + 1.0, f = 0.04 + 0.96 * pow(1.0 - clamp(dot(VIEW, h), 0.0, 1.0), 5.0); SPECULAR_LIGHT += min(a2 / (d * d) * f, 2.0) * clamp(dot(NORMAL, LIGHT) * 4.0, 0.0, 1.0) * ATTENUATION * v_sun * v_shine * LIGHT_COLOR / PI; } }
 #endif
 // nearer the eye without moving on the screen
 vec3 lifted(vec3 v, float k) { return v * (1.0 - k); }
