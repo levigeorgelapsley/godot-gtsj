@@ -48,6 +48,8 @@ public class Rag
             var f = Way(X, X[SR] - X[SL] + X[HR] - X[HL]).Column0; void Bend(int h, int k, int e, float d) { float w = d * (X[k] - (X[h] + X[e]) / 2).Dot(f); if (w < 0) { var q = f * (-w * d * .3f); X[k] += q; X[e] -= q; } } Bend(HL, KL, FL, 1); Bend(HR, KR, FR, 1); Bend(SL, EL, WL, -1); Bend(SR, ER, WR, -1);
         }
         for (int i = 0; i < NP; i++) Touch(i, cars);
+        // a car can pull one end of him away from the other: brought back together before anybody sees it
+        for (int n = 0; n < 12; n++) { bool ok = true; for (int q = 0; q < Sticks.Length; q++) { var (a, b) = Sticks[q]; float l = X[a].DistanceTo(X[b]); if (l > len[q] * 1.12f) { ok = false; var a0 = X[a]; var b0 = X[b]; Hold(X, a, b, len[q] * 1.05f, false, Light[a], Light[b]); O[a] += (X[a] - a0) * .8f; O[b] += (X[b] - b0) * .8f; } } if (ok) break; }
     }
     // dragged along what it's touching: it sticks if it's barely moving
     void Rub(int i, Vector3 n, float pen, float mu, Vector3 with = default) { var v = X[i] - O[i] - with * Step; var q = v - n * v.Dot(n); float l = q.Length(); if (l > 1e-6f) X[i] -= q * Math.Min(1, mu * (pen + .012f) / l); }
@@ -87,7 +89,10 @@ public class Rag
     {
         if (hitT > 0) hitT -= dt; if (!Awake) { var m = Mid; double x = Ax + m.X, y = Ay + m.Z; foreach (var c in cars) if (Math.Abs(c.X - x) < 75 && Math.Abs(c.Y - y) < 75 && c.Vx * c.Vx + c.Vy * c.Vy > 81) { double px = x, py = y; if (Feel.PushOut(ref px, ref py, c.X, c.Y, c.Len / 2, c.Wid / 2, c.Angle, 13)) { Wake(); break; } } if (!Awake) return false; }
         near -= dt; if (near <= 0) { near = .35f; Around(); double x = Ax + X[HL].X, y = Ay + X[HL].Z; wet = feel.Wet(x, y, -4); if (wet) { feel.Water(x, y, out double z); sea = (float)z; } }
-        Age += dt; acc = Math.Min(acc + dt, Step * 5); while (acc >= Step) { acc -= Step; Go(cars); } Pose(); if (Speed < 14 || Age > 7 && Speed < 60) Still += dt; else Still = 0; if (Still > .45f && !wet) Awake = false; return true;
+        Age += dt; acc = Math.Min(acc + dt, Step * 5); while (acc >= Step) { acc -= Step; Go(cars); }
+        // what he is measured from goes along with him, or the engine thinks he is still back where he fell and leaves him out of the picture
+        var far = Mid; if (far.Length() > 15) { Ax += far.X; Ah += far.Y; Ay += far.Z; for (int i = 0; i < NP; i++) { X[i] -= far; O[i] -= far; } }
+        Pose(); if (Speed < 14 || Age > 7 && Speed < 60) Still += dt; else Still = 0; if (Still > .45f && !wet) Awake = false; return true;
     }
     /// how far the worst of his sticks is from the length it ought to be, as a part of it
     public float Stretch() { float w = 0; for (int q = 0; q < Sticks.Length; q++) w = Math.Max(w, Math.Abs(X[Sticks[q].a].DistanceTo(X[Sticks[q].b]) / len[q] - 1)); return w; }
