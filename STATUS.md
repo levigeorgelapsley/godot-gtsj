@@ -1,7 +1,7 @@
 # Where things are
 
 ## Being worked on
-Nobody. Stage 2, the first-person view, the better looks, and fighting with its gore are done and on `main`. Next is Derry, which waits on the owner (below).
+Levi's Claude, from 26 December 2026: **Derry**, on the branch `derry`: the middle of the city first (the walls, the quays, the bridges, the Waterside, the road in from Killea). The owner has said yes to the download. Everything before it is done and on `main`.
 
 The owner asked for these next (26 December 2026), **one at a time, each finished, merged and pushed before the next is begun**:
 
