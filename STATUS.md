@@ -1,11 +1,11 @@
 # Where things are
 
 ## Being worked on
-Levi's Claude, from 25 December 2026: **stage 2, the whole valley streamed in**, on the branch `stage2`. The owner has said stage 1 is good enough and to carry on.
+Levi's Claude, from 25 December 2026: **a first-person view**, on the branch `first-person`. Stage 2 is done and on `main`.
 
 The owner asked for these next (26 December 2026), **one at a time, each finished, merged and pushed before the next is begun**:
 
-1. Finish stage 2
+1. ~~Finish stage 2~~ (done)
 2. A first-person view
 3. Better textures, more realism
 4. More gruesome violence (there is no fighting here yet: it needs stage 4 first)
@@ -32,7 +32,7 @@ All of it is there and loads as he goes: 2109 squares of 341 m, Killea to Liffor
 - [x] Grass and flowers underfoot, the same plants in the same places as the browser game
 - [x] The Foyle: waves, reflections, foam at the edge. Into it, and he's fished out onto the nearest road
 - [x] Traffic and walkers go with him, a town's name comes up as he enters it
-- [x] The drive: LEGS
+- [x] The drive, Killea to Lifford by the roads, in traffic, in six legs one after another (19 km, 12 minutes): arrived every time, never put back on the road, never a frame with nothing under him. Two games ran at once, so its timings (8 frames over 50 ms, 84 at worst) are not a fair test. Those long frames were mostly .NET tidying memory, since cut: on one stretch, alone, the longest went from 55 ms to 25
 
 **Timed** 26 December 2026, GTX 1650, 1920x1080, High, nothing else running, along the road from Killea to Lifford at about 860 km/h, which is far harder on the loading than any car (`--fly=1800`):
 
@@ -48,7 +48,9 @@ Tests: `--drive=killea,lifford` drives it for real (any two towns, or `x:y` for 
 
 How it works: `src/Packer.cs` squeezes what the browser game's `tools/export/valley.sh` wrote (750 MB) into `data/valley` (303 MB, a file for each column of squares), `data/mats.gz` and `data/base.gz`. `src/Valley.cs` reads squares back on two threads, handing the graphics card so much a frame and no more. `src/Feel.cs` has the browser game's exact sums for ground, roads, walls and water. `src/Grass.cs` is `growth.js`.
 
-Known: the van still parts from the browser game's recorded drive after a few walls (5 m at worst; the polo 0.6 m). No sound, map on the screen or weather.
+Known: the van still parts from the browser game's recorded drive after a few walls (5 m at worst; the polo 0.6 m). From high up, the far river has a pale patch with a hard edge about 600 m off. No sound, map on the screen or weather.
+
+Not checked: a controller, `valley.sh` run from start to finish (its parts were), Low and Medium timed again, a PC other than this one.
 
 ## Stage 1, step by step
 - [ ] **1. Set up.** Opens and runs. **Not done: exporting a Windows .exe.** That needs Godot's export templates, a 1.2 GB download the owner hasn't been asked about yet.

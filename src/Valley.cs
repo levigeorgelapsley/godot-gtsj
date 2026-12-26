@@ -39,7 +39,7 @@ public partial class Valley : Node3D
     double wx = 1e9, wy = 1e9; readonly List<Square> bin = new();
     public void Follow(double x, double y, double vx, double vy, bool shut)
     {
-        if (!Hurry) Interlocked.Exchange(ref credit, Math.Min(Interlocked.Read(ref credit) + 1_500_000, 3_000_000)); while (later.TryDequeue(out var a)) { AddChild(a); if (!Hurry) break; } RenderingServer.GlobalShaderParameterSet("g_land_box", new Vector4(landX, landY, (float)x, (float)y));
+        if (!Hurry) Interlocked.Exchange(ref credit, Math.Min(Interlocked.Read(ref credit) + 1_500_000, 3_000_000)); while (later.TryDequeue(out var a)) { AddChild(a); if (!Hurry) break; } RenderingServer.GlobalShaderParameterSet(landBox, new Vector4(landX, landY, (float)x, (float)y));
         if (Math.Abs(x - wx) > 120 || Math.Abs(y - wy) > 120)
         {
             wx = x; wy = y; double ax = x + vx * 1.5, ay = y + vy * 1.5; var l = new List<(double, int)>(); int i0 = (int)Math.Floor((x - Feel.X0) / Sq), j0 = (int)Math.Floor((y - Feel.Y0) / Sq); for (int i = i0 - 2; i <= i0 + 2; i++) for (int j = j0 - 2; j <= j0 + 2; j++) if (i >= 0 && j >= 0 && i < NX && j < NY && Gap(i * 256 + j, x, y) <= Near) l.Add((Math.Min(Gap(i * 256 + j, ax, ay), Gap(i * 256 + j, x, y)), i * 256 + j)); l.Sort(); want = l.ConvertAll(q => q.Item2).ToArray();
@@ -52,6 +52,7 @@ public partial class Valley : Node3D
         if (fading) { fading = false; for (int i = 0; i < mask.Length; i++) if (mask[i] != maskTo[i]) { mask[i] = (byte)Math.Min(255, mask[i] + 16); fading = true; } maskT.Update(Image.CreateFromData(NX, NY, false, Image.Format.R8, mask)); } LightAt(x, y);
         if (!Ready && Volatile.Read(ref building) == 0 && later.IsEmpty && want.Length > 0 && Array.TrueForAll(want, k => up.ContainsKey(k) || GivenUp(k) || index[(k >> 8) * NY + (k & 255)].n == 0) && LightDone) { world.Done(); feel.Base.Drop(); GC.Collect(2, GCCollectionMode.Aggressive, true, true); Ready = true; Hurry = false; credit = 0; }
     }
+    static readonly StringName landBox = "g_land_box";
     bool wasShut; public void SetShut(bool v) { foreach (var s in up.Values) foreach (var d in s.Shut) d.Visible = v; }
 
     // ---- the threads that make squares
