@@ -103,7 +103,7 @@ public partial class Main
     }
     int shotsAt, shotsIn; void GunShot(Walker w, double d, double v)
     {
-        shotsAt++; double g0 = feel.Ground(w.X, w.Y); var h = HimFor(w); double ux = (h.x - w.X) / Math.Max(1, d), uy = (h.y - w.Y) / Math.Max(1, d); bool hit = dice.NextDouble() < Math.Clamp(.62 - d / 900 - v * .0016, .06, .6) && Open(w.X, w.Y, h.x, h.y, true); double miss = hit ? 0 : Dice(8, 26) * (dice.Next(2) * 2 - 1), end = hit ? d - (car != null ? 16 : 3) : d + 160;
+        shotsAt++; double g0 = feel.Ground(w.X, w.Y); var h = HimFor(w); double ux = (h.x - w.X) / Math.Max(1, d), uy = (h.y - w.Y) / Math.Max(1, d); bool hit = dice.NextDouble() < Math.Clamp(.62 - d / 900 - v * .0016, .06, .6) * (w.Foe != null ? .55 : 1) && Open(w.X, w.Y, h.x, h.y, true); double miss = hit ? 0 : Dice(8, 26) * (dice.Next(2) * 2 - 1), end = hit ? d - (car != null ? 16 : 3) : d + 160;
         var a = new Vector3((float)(w.X + ux * 14), (float)g0 + 25, (float)(w.Y + uy * 14)); var b = new Vector3((float)(w.X + ux * end - uy * miss), (float)feel.Ground(h.x, h.y) + 17, (float)(w.Y + uy * end + ux * miss)); TheirShot(Gid.Smg, a, b, hit); if (!hit) { if (car != null) return; At("tick", h.x, h.y, .5f, .7f); return; } shotsIn++;
         if (car == null) { if (meRag == null) Hurt(8 + dice.NextDouble() * 6, new Vector3((float)ux, 0, (float)uy), 30); } else { At("bump", h.x, h.y, .8f, 1.7f); Synth(Sound.Wave.Square, 2400, 900, .05f, .12f, h.x, h.y); car.Sim.Shake = Math.Max(car.Sim.Shake, 5); life = Math.Max(12, life - 4); hurtT = t; CarShot(car, b, 2.2, false); }   // (the door takes the worst of it)
     }

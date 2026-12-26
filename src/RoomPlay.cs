@@ -72,8 +72,8 @@ public partial class Main
         (6.5, "Easy now. Easy. I'm gettin' it.", new[] { "Yer tab's still open, mind." }, "Ye'll be back in the mornin' for a cure, I suppose", "Not in MY bar, ye don't!"), (6, "Oh! Oh, Daddy! Oh, the CARDIGANS!", new[] { "Take the beans! Take ALL the beans!" }, "I seen nothin'. I was on the floor.", "DADDY!"), (7.5, "The TICKET MONEY? Have ye no shame?", new[] { "It's for the ROOF, Dezzie!", "God's watchin'. So's Bridget." }, "LADIES! HE'S TAKIN' THE JACKPOT!", "LADIES! GET HIM!"), (4.5, "Mind the float. It's mostly washers.", new[] { "It's in the drawer. The drawer sticks" }, "Same time next week?", "Now ye've done it, hi") };
     static int Manner(Room r) => r.Kind switch { "post" => 0, "chipper" => 1, "pub" => 2, "shop" => 3, "bingo" => 4, _ => 5 };
     (int lo, int hi) Takings(Room r) => r.Kind switch { "post" => (180, 260), "chipper" => (90, 140), "pub" => (120, 200), "shop" => (100, 160), "bingo" => (220, 320), "bookies" => (240, 380), "guns" => (160, 260), _ => (0, 0) };
-    double Clock => days * 24 + hour; bool TillLeft(Room r) => r.Spots.ContainsKey("till") && Clock >= shutTill.GetValueOrDefault(r.Id, -99);
-    void Cash(Room r) { var (a, b) = Takings(r); shutTill[r.Id] = Clock + 5; int n = rnd2.Next(a, b + 1); Earn(n); At("paper", px, py, .9f); Synth(Sound.Wave.Sine, 2100, 2000, .3f, .15f, px, py); }
+    double HourAll => days * 24 + hour; bool TillLeft(Room r) => r.Spots.ContainsKey("till") && HourAll >= shutTill.GetValueOrDefault(r.Id, -99);
+    void Cash(Room r) { var (a, b) = Takings(r); shutTill[r.Id] = HourAll + 5; int n = rnd2.Next(a, b + 1); Earn(n); At("paper", px, py, .9f); Synth(Sound.Wave.Sine, 2100, 2000, .3f, .15f, px, py); }
     void Grab(Room r) { if (!TillLeft(r)) { Say("Ye cleaned it out already, ye clown"); return; } Cash(r); Crime(px, py, 1.6); }
     /// who has he the gun on?
     Walker Aimed() { if (!GunOut || !aiming || barman == null || inRoom == null || inRoom.Kind == "garda") return null; double d = Far(px, py, barman.X, barman.Y); return d < 135 && Math.Abs(CarSim.WrapA(Math.Atan2(barman.Y - py, barman.X - px) - yaw)) < Math.Max(.16, 12 / d) ? barman : null; }

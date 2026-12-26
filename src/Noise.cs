@@ -30,7 +30,7 @@ public partial class Main
     void Gore(double x, double y) { Synth(Sound.Wave.Hiss, 1500, 180, .13f, .4f, x, y); Synth(Sound.Wave.Sine, 300, 90, .09f, .25f, x, y); Synth(Sound.Wave.Saw, 95, 48, .3f, .14f, x, y); }
     void Cry(double x, double y, float g, double odds, double wait = 0) { if (t - cryT < .7 && t >= cryT || rnd2.NextDouble() > odds) return; cryT = t; At("scream", x, y, g, .85f + .35f * rnd2.NextSingle(), wait); } readonly Random rnd2 = new(23);   // (its own dice, so the tests fall as they did)
     void Grunt() { Synth(Sound.Wave.Saw, 150, 105, .22f, .09f, px, py); Synth(Sound.Wave.Hiss, 700, 380, .26f, .07f, px, py); }
-    void Horn(Car c, float g = 1, float rate = 1) { var m = MakeOf(c.Kind.Name); At(m.Horn, c.Sim.X, c.Sim.Y, g, rate * m.HornRate, 0, .3); }
+    void Horn(Car c, float g = 1, float rate = 1) { if (c == car) hornAtT = t; var m = MakeOf(c.Kind.Name); At(m.Horn, c.Sim.X, c.Sim.Y, g, rate * m.HornRate, 0, .3); }
     void Tread(double x, double y, float loud)
     {
         bool road = y < Feel.RoomY || feel.OnRoad(x, y) || feel.OnSide(x, y, 4), deck = feel.Deck(x, y) > -1e8; var (f0, f1, s, g, low) = blood.Wet(x, y) ? (700f, 1600f, .17f, .08f, 0f) : deck ? (2200, 700, .055f, .055f, 150) : road ? (1700, 500, .06f, .05f, 120) : (900, 1900, .1f, .035f, 0); float k = .85f + .3f * rnd2.NextSingle(); Synth(Sound.Wave.Hiss, f0 * k, f1 * k, s, g * loud, x, y); if (low > 0) Synth(Sound.Wave.Sine, low * k, low * .6f, .05f, g * loud * 1.1f, x, y);
@@ -42,7 +42,7 @@ public partial class Main
         if (sound == null || !sound.Ready) return; sound.Begun = true; bool still = paused || bigOpen || menuOpen; sound.Cars = still ? 0 : 1; if (still) return; var ear = Ears(); if (rode != (car != null)) { rode = car != null; At("bump", ear.x, ear.y, .3f, 1.3f); }
         if ((waterT -= dt) < 0) { waterT = .4; double w = feel.Water(ear.x, ear.y, out _); water = w < 90 ? 1 : w < 250 ? .7 : 0; if (water == 0) for (int i = 0; i < 16; i++) { double r = i < 8 ? 430 : 1050, q = i * Math.PI / 4; if (feel.Water(ear.x + Math.Cos(q) * r, ear.y + Math.Sin(q) * r, out _) < 200) { water = i < 8 ? .35 : .12; break; } } inTownNow = feel.InTown(ear.x, ear.y); }
         // the engines: his own and the five nearest
-        nearby.Clear(); foreach (var c in cars) { if (c == car || !drivers.Exists(d => d.C == c) && CopOf(c) is not { In: > 0 }) continue; double dx = c.Sim.X - ear.x, dy = c.Sim.Y - ear.y, d = Math.Sqrt(dx * dx + dy * dy); if (d < 1700) nearby.Add((d, c)); } nearby.Sort((a, b) => a.d.CompareTo(b.d)); if (nearby.Count > 5) nearby.RemoveRange(5, nearby.Count - 5); if (car != null) nearby.Add((0, car));
+        nearby.Clear(); foreach (var c in cars) { if (c == car || !drivers.Exists(d => d.C == c) && CopOf(c) is not { In: > 0 } && !JobDriven(c)) continue; double dx = c.Sim.X - ear.x, dy = c.Sim.Y - ear.y, d = Math.Sqrt(dx * dx + dy * dy); if (d < 1700) nearby.Add((d, c)); } nearby.Sort((a, b) => a.d.CompareTo(b.d)); if (nearby.Count > 5) nearby.RemoveRange(5, nearby.Count - 5); if (car != null) nearby.Add((0, car));
         List<Car> gone = null; foreach (var (c, m) in motors) if (!nearby.Exists(q => q.c == c)) { m.E.Gone = true; (gone ??= new()).Add(c); } if (gone != null) foreach (var c in gone) motors.Remove(c);
         double skid = 0, skidV = 0, fast = 0, grass = 0, road = 0, air = 0, roar = 0;
         foreach (var (_, c) in nearby)

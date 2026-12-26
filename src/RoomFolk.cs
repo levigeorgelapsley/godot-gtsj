@@ -8,7 +8,7 @@ using Inn = Room; // (Main has a Room() of its own)
 public partial class Main
 {
     partial class Walker { /// which place he is inside of (null: out of doors)
-        public string In; public Inn.How Do; public float High; public Node3D Held; public double Sip, SipT, LineT, Nerve, GunT, HandsUp; public bool Staff, Robbed; public Transform3D[] Pose, Kept; public int Shift; public string Who; public MeshInstance3D Arm; }
+        public string In; public Inn.How Do; public float High; public Node3D Held; public double Sip, SipT, LineT, Nerve, GunT, HandsUp; public bool Staff, Robbed; public Transform3D[] Pose, Kept; public int Shift; public MeshInstance3D Arm; }
     readonly List<Walker> crowd = new(); Walker barman; double lineT = 4, murmurT; readonly Dictionary<string, double> shutTill = new(); Mesh pintMesh, mugMesh; ShaderMaterial heldMat;
     /// true if there's nobody to serve him (dead, run away, or fighting)
     bool NoStaff => barman == null || barman.Mood != Mood.Calm || barman.Nerve > 0;
@@ -43,7 +43,7 @@ public partial class Main
     // off home, all of them; but whoever was put there by a job stays as he was, and the guards come out after him
     void FolkAway(Room r)
     {
-        foreach (var w in crowd) if (folk.Remove(w)) w.B.Free(); crowd.Clear(); folkGone.Clear(); barman = null; foreach (var w in folk) if (w.In == r.Id && w.Law == null && w.Mood != Mood.Dead) { Mended(w); w.Pose = null; w.X = w.StayX; w.Y = w.StayY; w.Face = w.StayFace; w.B.Root.Visible = true; } LawOut(r); chats.Clear();
+        foreach (var w in crowd) if (folk.Remove(w)) w.B.Free(); crowd.Clear(); folkGone.Clear(); barman = null; foreach (var w in folk) if (w.In == r.Id && w.Law == null && w.Foe == null && w.Mood != Mood.Dead) { Mended(w); w.Pose = null; w.X = w.StayX; w.Y = w.StayY; w.Face = w.StayFace; w.B.Root.Visible = true; } LawOut(r); chats.Clear();
     }
 
     // ---- how they sit, stand and sup: bones put where they're wanted. All of it measured from where he stands, floor at 0
@@ -99,7 +99,7 @@ public partial class Main
     // whoever serves: to and fro behind the counter, and over to him when he comes up to it
     void Serve(Walker w, double d, double dt)
     {
-        var r = inRoom; Vector2 a = r.Spots["staff"], b = r.Spots.GetValueOrDefault("staff2", a); string how = Temper(r.Id); if (w.Mood == Mood.Flee) { w.Mood = Mood.Calm; if (how == "scared") w.Nerve = 14; else if (how == "gun") { if (w.GunT <= 0) w.GunT = 1.6; } else { w.Mood = Mood.Fight; w.T = 60; w.Pose = null; Chat(w, How[Manner(r)].back, 3); return; } }
+        var r = inRoom; Vector2 a = r.Spots["staff"], b = r.Spots.GetValueOrDefault("staff2", a); string how = run != null && hush ? "scared" : Temper(r.Id); if (w.Mood == Mood.Flee) { w.Mood = Mood.Calm; if (how == "scared") w.Nerve = 14; else if (how == "gun") { if (w.GunT <= 0) w.GunT = 1.6; } else { w.Mood = Mood.Fight; w.T = 60; w.Pose = null; Chat(w, How[Manner(r)].back, 3); return; } }
         if (w.Nerve > 0) { w.Nerve -= dt; if (GunOut && aiming && d < 160) w.Nerve = Math.Max(w.Nerve, 3); w.Speed = 0; w.B.Show(w.X, w.Y, Feel.RoomZ, w.Face, 0, dt); Stance(w, dt); return; }
         double tx = w.X, ty = w.Y, face = w.StayFace; var ab = b - a; float u = 0, l = Math.Max(1, ab.Length()); bool near = false; var h = new Vector2((float)(px - r.X), (float)(py - r.Y)); if (l > 2) { u = Math.Clamp((h - a).Dot(ab) / (l * l), 0, 1); } var by = a + ab * u; if (h.DistanceTo(by) < 58 || w.GunT > 0) near = true; if (!near) { if ((w.SipT -= dt) < 0) { w.SipT = 3 + rnd2.NextDouble() * 6; w.Shift = rnd2.Next(4); } u = w.Shift / 3f; by = a + ab * u; } tx = r.X + by.X; ty = r.Y + by.Y;
         double dx = tx - w.X, dy = ty - w.Y, e = Math.Sqrt(dx * dx + dy * dy); if (w.HandsUp > 0) e = 0; if (e > 1.5) { double v = Math.Min(e * 4, near ? 60 : 34); w.Speed += (v - w.Speed) * Math.Min(1, dt * 8); w.X += dx / e * Math.Min(e, w.Speed * dt); w.Y += dy / e * Math.Min(e, w.Speed * dt); face = near && e < 9 ? Math.Atan2(py - w.Y, px - w.X) : Math.Atan2(dy, dx); } else { w.Speed = 0; face = near || w.HandsUp > 0 ? Math.Atan2(py - w.Y, px - w.X) : Turned(a, b, r) + (w.Shift % 2 == 0 ? Math.PI : 0); }
