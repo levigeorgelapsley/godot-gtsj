@@ -26,23 +26,27 @@ public partial class Main
     void GoIn(string id, bool now = false) { if (!roomBy.ContainsKey(id)) return; if (now) { Swap(id); return; } if (dimT >= 0) return; dimTo = id; dimT = 0; dimSwap = false; At("bump", px, py, .35f, 1.5f); }
     void GoOut(bool now = false) { if (indoors == null) return; if (now) { Swap(null); return; } if (dimT >= 0) return; dimTo = null; dimT = 0; dimSwap = false; At("bump", px, py, .35f, 1.5f); }
 
+    Task<Room[]> roomsJob;
+    /// the furniture, the stuff it is made of and the shapes of it all are begun on other threads as soon as the game is, and are there when RoomsMake wants them
+    void RoomsSoon() { if (roomsJob != null) return; Stuff.Begin(); roomsJob = Task.Run(() => { var made = new Room[Inn.Places.Length]; Parallel.For(0, made.Length, new ParallelOptions { MaxDegreeOfParallelism = 3 }, i => { var r = made[i] = Inn.Make(i); r.K.Ready(); r.G.Ready(); r.Foot = FootBytes(r); }); return made; }); }
     void RoomsMake()
     {
-        var w = System.Diagnostics.Stopwatch.StartNew(); Stuff.Begin(); var made = new Room[Inn.Places.Length]; FrontsFind(); Parallel.For(0, made.Length, new ParallelOptions { MaxDegreeOfParallelism = 4 }, i => made[i] = Inn.Make(i)); long put = w.ElapsedMilliseconds; bool look = DisplayServer.GetName() != "headless"; var glass = new ShaderMaterial { Shader = world.Sh("roomglass"), RenderPriority = 2 }; paneMat = glass; int most = 0, tris = 0; var sheet = Stuff.Sheet();
+        var w = System.Diagnostics.Stopwatch.StartNew(); RoomsSoon(); FrontsFind(); roomsJob.Wait(); var made = roomsJob.Result; long put = w.ElapsedMilliseconds; bool look = DisplayServer.GetName() != "headless"; var glass = new ShaderMaterial { Shader = world.Sh("roomglass"), RenderPriority = 2 }; paneMat = glass; int most = 0, tris = 0; var sheet = Stuff.Sheet(); 
         foreach (var r in made)
         {
             r.X = 2000 + r.No * 640; r.Y = Feel.RoomY - 6000; rooms.Add(r); roomBy[r.Id] = r; foreach (var b in r.Blocks) feel.Indoor(new Feel.Box(r.X + b.X, r.Y + b.Z, b.W, b.D, b.A) { Top = b.Top, Low = b.Top < 18 }); var n = new Node3D { Position = new((float)r.X, (float)Feel.RoomZ, (float)r.Y), Visible = false }; root.AddChild(n); var m = new ShaderMaterial { Shader = world.Sh("room") }; m.SetShaderParameter("stuff", sheet); m.SetShaderParameter("box", new Vector4(r.W / 2, r.D / 2, r.H, 1)); m.SetShaderParameter("foot", FootOf(r)); insideOf[r.Id] = (n, m); most = Math.Max(most, r.Lamps.Count); tris += r.K.Tris;
-            n.AddChild(new MeshInstance3D { Mesh = r.K.Mesh(), MaterialOverride = m }); if (r.G.Any) n.AddChild(new MeshInstance3D { Mesh = r.G.Mesh(), MaterialOverride = glass, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+            n.AddChild(new MeshInstance3D { Mesh = r.K.Mesh(), MaterialOverride = m }); if (r.G.Any) n.AddChild(new MeshInstance3D { Mesh = r.G.Mesh(), MaterialOverride = glass, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off }); r.K.Drop(); r.G.Drop();
         }
         for (int i = 0; i < most; i++) { var l = new OmniLight3D { Visible = false, ShadowBias = .06f, ShadowNormalBias = 1.2f, OmniShadowMode = OmniLight3D.ShadowMode.DualParaboloid, OmniAttenuation = 1.1f }; AddChild(l); lamps.Add(l); }
         var c = new CanvasLayer { Layer = -9 }; AddChild(c); dim = new ColorRect { Color = new Color(0, 0, 0, 0), Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore }; dim.SetAnchorsPreset(Control.LayoutPreset.FullRect); c.AddChild(dim); FrontsMake(sheet); MenuMake(); PlayMake(); long all = w.ElapsedMilliseconds;
         Art.Draw(this, s => { foreach (var (_, m) in insideOf.Values) m.SetShaderParameter("art", s); frontMat.SetShaderParameter("art", s); }); GD.Print($"rooms: {rooms.Count} places, {tris} triangles, put together in {put} ms and made in {all}");
     }
     // the dark at the foot of things: how near each bit of floor is to something standing on it
-    static ImageTexture FootOf(Room r)
+    const int FootN = 160; static ImageTexture FootOf(Room r) { var b = r.Foot; var t = ImageTexture.CreateFromImage(Image.CreateFromData(FootN, FootN, false, Image.Format.R8, b)); GC.KeepAlive(b); r.Foot = null; return t; }
+    static byte[] FootBytes(Room r)
     {
-        const int N = 160; var b = new byte[N * N]; for (int j = 0; j < N; j++) for (int i = 0; i < N; i++) { float x = ((i + .5f) / N - .5f) * r.W, z = ((j + .5f) / N - .5f) * r.D, k = 1; foreach (var o in r.Blocks) { if (o.D > 60 && o.Top > 90 || o.W > 60 && o.Top > 90) continue; float dx = x - o.X, dz = z - o.Z; if (dx * dx + dz * dz > 8000) continue; float c = MathF.Cos(o.A), s = MathF.Sin(o.A), u = Math.Abs(dx * c + dz * s) - o.W / 2, v = Math.Abs(-dx * s + dz * c) - o.D / 2, d = MathF.Sqrt(Math.Max(u, 0) * Math.Max(u, 0) + Math.Max(v, 0) * Math.Max(v, 0)); k *= 1 - (d <= 0 ? .52f : .42f * MathF.Exp(-d / 3.4f)); } b[j * N + i] = (byte)(255 * Math.Clamp(k, .18f, 1)); }
-        var t = ImageTexture.CreateFromImage(Image.CreateFromData(N, N, false, Image.Format.R8, b)); GC.KeepAlive(b); return t;
+        const int N = FootN; var b = new byte[N * N]; for (int j = 0; j < N; j++) for (int i = 0; i < N; i++) { float x = ((i + .5f) / N - .5f) * r.W, z = ((j + .5f) / N - .5f) * r.D, k = 1; foreach (var o in r.Blocks) { if (o.D > 60 && o.Top > 90 || o.W > 60 && o.Top > 90) continue; float dx = x - o.X, dz = z - o.Z; if (dx * dx + dz * dz > 8000) continue; float c = MathF.Cos(o.A), s = MathF.Sin(o.A), u = Math.Abs(dx * c + dz * s) - o.W / 2, v = Math.Abs(-dx * s + dz * c) - o.D / 2, d = MathF.Sqrt(Math.Max(u, 0) * Math.Max(u, 0) + Math.Max(v, 0) * Math.Max(v, 0)); k *= 1 - (d <= 0 ? .52f : .42f * MathF.Exp(-d / 3.4f)); } b[j * N + i] = (byte)(255 * Math.Clamp(k, .18f, 1)); }
+        return b;
     }
 
     // ---- through the door

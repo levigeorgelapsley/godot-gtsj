@@ -17,7 +17,7 @@ public partial class Room
         ("pub_derry", "pub", "THE WEE CANNON", "DERRY", 59318, -46125, 4, "141418", "d8a848"), ("chipper_derry", "chipper", "CODSWALLOP", "DERRY", 59650, -46000, 1, "b8342a", "fff0c0"), ("bookies_derry", "bookies", "SURE THING", "DERRY", 59000, -46300, 1, "5a1f6a", "ffd84a"),
     };
     /// how many places there are inside for others to stand somebody (Main.StandIn): Marks[0] is beside the counter
-    public readonly List<(float x, float z, float face)> Marks = new();
+    public byte[] Foot; public readonly List<(float x, float z, float face)> Marks = new();
     void Mark(float x, float z, float face) => Marks.Add((x, z, face));
     public static Room Make(int i) { var t = Places[i]; var r = new Room(t.id, t.kind, t.name, t.town, 100 + i * 7) { No = i }; switch (t.kind) { case "pub": r.Pub(t.style); break; case "chipper": r.Chipper(t.style); break; case "shop": r.Shop(t.style); break; case "post": r.PostOffice(); break; case "bookies": r.Bookies(t.style); break; case "guns": r.GunShop(); break; case "garda": r.Station(t.style); break; case "bingo": r.Bingo(); break; default: r.Homely(); break; } return r; }
 

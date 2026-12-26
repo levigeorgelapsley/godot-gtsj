@@ -19,8 +19,10 @@ public partial class Main
             if (args.ContainsKey("front")) FrontPic();
         }
         if (args.ContainsKey("roomtour")) RoomTour(dt);
-        if (actDo != null && inRoom != null && (actT -= dt) < 0) { var a = actDo; actDo = null; if (a == "race") PlayStart(new Gallop { Horse = 2, Bet = 5 }); else if (a == "book") PlayStart(new Eyes_()); else Does(a); }
+        if (robPic && inRoom != null) { weapon = 1; rmb = true; aiming = true; if (barman != null) yaw = Math.Atan2(barman.Y - py, barman.X - px); }
+        if (actDo != null && inRoom != null && (actT -= dt) < 0) { var a = actDo; actDo = null; if (a == "rob") { robPic = true; var q = inRoom.Things.Find(o => Needs(o.Do)); px = inRoom.X + q.X; py = inRoom.Y + q.Z + 26; Push(ref px, ref py, 6, true); } else if (a == "arrows") PlayStart(new Arrows()); else if (a == "race") PlayStart(new Gallop { Horse = 2, Bet = 5 }); else if (a == "book") PlayStart(new Eyes_()); else Does(a); }
     }
+    bool robPic;
     void FrontPic()
     {
         if (args.TryGetValue("front", out var fr)) { var q = fr.Split(','); var s = SpotOf(q[0]); var w = walls_[q[0]]; double d = q.Length > 1 ? Num(q[1]) : 120, a = q.Length > 2 ? Num(q[2]) : 40, h = q.Length > 3 ? Num(q[3]) : 26; car = null; px = s.X; py = s.Y; pface = yaw = s.Face; double ca = Math.Cos(w.A), sa = Math.Sin(w.A), x = w.X + ca * d - sa * a, y = w.Y + sa * d + ca * a, g = feel.Ground(s.X, s.Y); args["cam"] = string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{x},{Math.Max(g, feel.Ground(x, y)) + h},{y},{w.X},{g + 24},{w.Y},50"); }

@@ -69,10 +69,15 @@ public class Kit
     /// a pane with something of the shader's own on it (daylight, a match, a fire)
     public void Pane(float x, float y, float z, float w, float h, float turn, int what, Color c, float glow) { Card(x, y, z, w, h, turn, new Rect2(0, 0, 1, 1), glow, .3f, what, 0, c); }
 
+    byte[] packed; Vector3[] pa, na; Vector2[] ta; Color[] ka; int[] ia;
+    /// the slow half of Mesh(), for whatever thread there is
+    public Kit Ready() { if (packed != null) return this; pa = P.ToArray(); na = N.ToArray(); ta = T.ToArray(); ka = K.ToArray(); ia = I.ToArray(); var b = new byte[P.Count * 8]; for (int i = 0; i < P.Count; i++) { var c = C[i]; BitConverter.TryWriteBytes(b.AsSpan(i * 8), (Half)c.R); BitConverter.TryWriteBytes(b.AsSpan(i * 8 + 2), (Half)c.G); BitConverter.TryWriteBytes(b.AsSpan(i * 8 + 4), (Half)c.B); BitConverter.TryWriteBytes(b.AsSpan(i * 8 + 6), (Half)c.A); } packed = b; return this; }
+    /// its shapes are on the card: let go of them here
+    public void Drop() { foreach (var l in new[] { P, N }) { l.Clear(); l.TrimExcess(); } T.Clear(); T.TrimExcess(); foreach (var l in new[] { C, K }) { l.Clear(); l.TrimExcess(); } I.Clear(); I.TrimExcess(); }
     public ArrayMesh Mesh()
     {
-        var a = new Godot.Collections.Array(); a.Resize((int)Godot.Mesh.ArrayType.Max); a[(int)Godot.Mesh.ArrayType.Vertex] = P.ToArray(); a[(int)Godot.Mesh.ArrayType.Normal] = N.ToArray(); a[(int)Godot.Mesh.ArrayType.TexUV] = T.ToArray(); a[(int)Godot.Mesh.ArrayType.Color] = K.ToArray(); a[(int)Godot.Mesh.ArrayType.Index] = I.ToArray();
-        var b = new byte[P.Count * 8]; for (int i = 0; i < P.Count; i++) { var c = C[i]; BitConverter.TryWriteBytes(b.AsSpan(i * 8), (Half)c.R); BitConverter.TryWriteBytes(b.AsSpan(i * 8 + 2), (Half)c.G); BitConverter.TryWriteBytes(b.AsSpan(i * 8 + 4), (Half)c.B); BitConverter.TryWriteBytes(b.AsSpan(i * 8 + 6), (Half)c.A); } a[(int)Godot.Mesh.ArrayType.Custom0] = b;
-        var m = new ArrayMesh(); m.Give(Godot.Mesh.PrimitiveType.Triangles, a, null, null, (Godot.Mesh.ArrayFormat)((long)Godot.Mesh.ArrayCustomFormat.RgbaHalf << (int)Godot.Mesh.ArrayFormat.FormatCustom0Shift)); GC.KeepAlive(b); return m;
+        Ready(); var a = new Godot.Collections.Array(); a.Resize((int)Godot.Mesh.ArrayType.Max); a[(int)Godot.Mesh.ArrayType.Vertex] = pa; a[(int)Godot.Mesh.ArrayType.Normal] = na; a[(int)Godot.Mesh.ArrayType.TexUV] = ta; a[(int)Godot.Mesh.ArrayType.Color] = ka; a[(int)Godot.Mesh.ArrayType.Index] = ia;
+        var b = packed; a[(int)Godot.Mesh.ArrayType.Custom0] = b;
+        var m = new ArrayMesh(); m.Give(Godot.Mesh.PrimitiveType.Triangles, a, null, null, (Godot.Mesh.ArrayFormat)((long)Godot.Mesh.ArrayCustomFormat.RgbaHalf << (int)Godot.Mesh.ArrayFormat.FormatCustom0Shift)); GC.KeepAlive(b); GC.KeepAlive(pa); GC.KeepAlive(na); GC.KeepAlive(ta); GC.KeepAlive(ka); GC.KeepAlive(ia); packed = null; pa = na = null; ta = null; ka = null; ia = null; return m;
     }
 }
