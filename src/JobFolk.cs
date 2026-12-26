@@ -28,6 +28,8 @@ public partial class Main
         foreach (var (k, x, y) in Spots) spotAt[k] = (x, y); { double a = feel.At[2]; foreach (var (on, side) in new[] { (72.0, 0.0), (72, -5), (90, 0), (60, 0), (90, -8), (110, 0), (110, -8) }) { double x = feel.At[0] + Math.Cos(a) * on - Math.Sin(a) * side, y = feel.At[1] + Math.Sin(a) * on + Math.Cos(a) * side; if (!Bare(x, y, 8) || feel.OnTar(x, y, 0)) continue; kerbs["start"] = (x, y, a + Math.PI); break; } }   // (Bridie: the first thing he sees)
         kerbs["packie"] = (-1662, -11650, .1);   // (before his own front door, not in the field across the road from it)
     }
+    /// every place a job sends him
+    static readonly string[] Wanted_ = { "start", "post", "bingo", "packie", "chipper", "garda", "hall_killea", "west", "pub_carrigans", "killea", "health", "garage", "oldstation", "liffordgarda", "pub_strabane", "tinnie", "ballindrait", "bapvan", "shed", "quay", "pub_derry", "pub_stjohnston", "church", "shop", "bridie", "green", "chapel", "mart", "bookies", "tinnies", "bridge", "lifford", "courthouse", "dogs", "monreagh", "racers", "station", "foyle", "home", "diamond" };
     /// where a job wants him: in the street before the door, and the way he'd look coming out of it. Rooms.cs's own spots come first, and where there is none (or Rooms.cs isn't in yet) a clear bit of footpath in the right town.
     /// AT THE JOIN: nothing to change if the rooms use the ids in JobList.cs (pub_carrigans, post ...). Anything they call otherwise wants a line in JobPlaces
     (double x, double y, double face) JobPlace(string id)

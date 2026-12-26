@@ -20,7 +20,7 @@ public partial class Main
     class JobRun
     {
         public Job J; public List<Step> S; public int K, From; public double Clock, Since, Bar = -1, V, Lost; public string BarName = "", Count = ""; public bool Again, Off, BarGood = true; public int N, Pay; public readonly Dictionary<string, JobCar> Cars = new(); public readonly Dictionary<string, Walker> Men = new(); public readonly List<Walker> Foes = new(); public readonly List<string> Aboard = new(); /// what mustn't be bumped
-        public JobCar Frail; public (double x, double y)[] Gates; public string Rode; public Step Now => K >= 0 && K < S.Count ? S[K] : null; public Snap At;
+        public JobCar Frail; public Car Lift; public (double x, double y)[] Gates; public string Rode; public Step Now => K >= 0 && K < S.Count ? S[K] : null; public Snap At;
     }
     /// how things stood when he came to a place to try again from
     record Snap(double X, double Y, double Face, string Car, double Clock, int Pay);
@@ -52,7 +52,7 @@ public partial class Main
     {
         var r = run; var s = r.Now; if (!over && (s.Check || r.K == 0)) { r.From = r.K; r.At = Stood(); } r.Since = r.V = r.Lost = 0; r.Bar = -1; r.Count = ""; r.N = 0; r.Off = false; r.Rode = null; hush = s.Kind is Do.Beat or Do.Race or Do.Stop or Do.Catch; if (s.Time > 0) r.Clock = s.Time; if (s.Time < 0) r.Clock = 0; s.On?.Invoke(); if (run != r) return; if (!over) Speaks(s.Say); wordsT = 0;
     }
-    Snap Stood() { var h = Him(); string c = null; if (car != null) { c = car == mine ? "mine" : "any"; foreach (var (k, q) in run.Cars) if (q.C == car) c = k; } return new Snap(h.x, h.y, car?.Sim.Angle ?? pface, c, run.Clock, run.Pay); }
+    Snap Stood() { var h = Him(); if (indoors != null && SpotOf(indoors) is { } sp) { h.x = sp.X; h.y = sp.Y; } string c = null; if (car != null) { c = car == mine ? "mine" : "any"; foreach (var (k, q) in run.Cars) if (q.C == car) c = k; } return new Snap(h.x, h.y, car?.Sim.Angle ?? pface, c, run.Clock, run.Pay); }
     void Win()
     {
         var r = run; var j = r.J; bool first = !Did(j.Id); done[j.Id] = done.GetValueOrDefault(j.Id) + 1; Tidy(); int pay = r.Pay; if (pay > 0) Earn(pay); Title(first && j.Id == "finale" ? "THE END. OR IS IT?" : "JOB DONE", pay > 0 ? $"€{pay} for ye. Don't spend it all in the one chipper" : "Not a penny in it. But they think well of ye", true); Speaks(j.Outro); foreach (float f in new[] { 523f, 659, 784, 1047 }) Synth(Sound.Wave.Sine, f, f, .22f, .22f, Him().x, Him().y, (f - 523) / 1500); KeepNow();
@@ -62,15 +62,21 @@ public partial class Main
     {
         if (run == null) return; var r = run; Tidy(); talk.Clear(); failWhy = why; again = (r.J, r.From, r.At, why); againT = 0; At("bump", Him().x, Him().y, .6f, .7f); if (liftT < 0 && !(meRag != null && life <= 0)) Banner("BOTCHED IT", why); failCard.QueueRedraw();
     }
-    void Tidy() { LooseAll(); run = null; hush = false; FreePin(); title = null; }
+    void Tidy() { if (run is { Lift: { } l } r) foreach (var w in r.Aboard) TakeOut(l, KindOf(w)); LooseAll(); run = null; hush = false; FreePin(); title = null; }
     /// again from there: put back where he was, in what he was in, with everything the step needs made new
     void Retry()
     {
-        if (again is not { } a || meRag != null || liftT >= 0 || run != null) return; again = null; if (car != null) { car.Sim.Speed = car.Sim.Vx = car.Sim.Vy = 0; InOut(); } CullLoose(true); Forgiven(null); life = 100; wind = 1; bannerAt = -99; HoldPin();
+        if (again is not { } a || meRag != null || liftT >= 0 || run != null) return; again = null; if (car != null) { car.Sim.Speed = car.Sim.Vx = car.Sim.Vy = 0; InOut(); } CullLoose(true); Gone(); Outdoors(); Forgiven(null); life = 100; wind = 1; bannerAt = -99; HoldPin();
         var at = a.at with { Clock = a.at.Clock > 0 ? a.at.Clock + 20 : 0 };   // (a bit longer each time: he may have come there with next to nothing left on the clock)
         var r = run = new JobRun { J = a.j, K = a.k, From = a.k, At = at, Again = true, Clock = at.Clock, Pay = a.at.Pay }; r.S = a.j.Make(r); px = a.at.X; py = a.at.Y; pvx = pvy = 0; pface = yaw = a.at.Face; cinit = chase = false; veilT = 1.2; StepStart(true); if (run != r) return;
-        Car c = a.at.Car == null ? null : a.at.Car != "mine" && r.Cars.TryGetValue(a.at.Car, out var q) ? q.C : mine; if (c != null) { SetCar(c, a.at.X, a.at.Y, a.at.Face); Shift(c); GetIn(c); cinit = chase = false; foreach (var w in r.Aboard) PutIn(c, KindOf(w)); } else { Push(ref px, ref py, 7, true); if (Far(mine.Sim.X, mine.Sim.Y, px, py) > 330 && car == null) { var k = KerbCar(px, py, 160); SetCar(mine, k.x, k.y, k.a); } } Title(a.j.Name, "Take two", false);
+        Car c = a.at.Car == null ? null : a.at.Car != "mine" && r.Cars.TryGetValue(a.at.Car, out var q) ? q.C : mine; if (c != null) { SetCar(c, a.at.X, a.at.Y, a.at.Face); Shift(c); GetIn(c); cinit = chase = false; foreach (var w in r.Aboard) PutIn(c, KindOf(w)); r.Lift = c; } else { Push(ref px, ref py, 7, true); if (Far(mine.Sim.X, mine.Sim.Y, px, py) > 330 && car == null) { var k = KerbCar(px, py, 160); SetCar(mine, k.x, k.y, k.a); } } Title(a.j.Name, "Take two", false);
     }
+    /// whoever was left over from the last go is away before the picture comes back: no walking about among the new ones
+    void Gone() { for (int i = leaving.Count - 1; i >= 0; i--) Leave(leaving[i], true); }
+    /// back out in the street, if he's in a room. AT THE JOIN: GoOut(true) here, which shuts the room and calls Inside(null) itself
+    void Outdoors() { if (indoors != null) Inside(null); }
+    /// whoever he's carrying comes with him if he changes cars
+    void Carried() { if (run is not { } r || car == null || car == r.Lift || r.Aboard.Count == 0) return; foreach (var w in r.Aboard) { if (r.Lift != null) TakeOut(r.Lift, KindOf(w)); PutIn(car, KindOf(w)); } r.Lift = car; }
     void SetCar(Car c, double x, double y, double a) { var s = c.Sim; s.X = x; s.Y = y; s.Angle = a; s.Speed = s.Vx = s.Vy = s.Steer = 0; foreach (var q in jcars) if (q.C == c) { q.Vx = q.Vy = 0; q.Skip = 3; } }
 
     // ---------------------------------------------------------------- every frame
@@ -79,7 +85,7 @@ public partial class Main
     void JobsOn2(double dt)
     {
         if (!ready) return; KeepOn(dt); if (jobsOff) return; if (args.ContainsKey("jobs")) JobsTest(dt); if (args.ContainsKey("job")) JobLook(); if (veilT > 0) { veilT -= dt; if (veilT < .4 && !valley.Has(Him().x, Him().y) && veilT > -9) veilT = .4; veil.Visible = veilT > 0; veil.Color = new Color(0, 0, 0, (float)Math.Clamp(veilT / .4, 0, 1)); }
-        CastOn(dt); JobCarsOn(dt); FoesOn(dt); if (again != null) { againT += dt; if (meRag == null && liftT < 0 && againT > .8) Offer("Try it again", -1, Retry); if (againT > 45) again = null; } if (run == null) { Marking(); return; }
+        CastOn(dt); JobCarsOn(dt); FoesOn(dt); Carried(); if (again != null) { againT += dt; if (meRag == null && liftT < 0 && againT > .8) Offer("Try it again", -1, Retry); if (againT > 45) again = null; } if (run == null) { Marking(); return; }
         var r = run; var s = r.Now; var h = Him(); if (liftT >= 0) { Fail("Lifted by the guards, in the middle of it all"); return; } if (meRag != null && life <= 0) { Fail("Ye got the tar bate out o' ye"); return; }
         if (!(veilT > .4)) { r.Since += dt; if (r.Clock > 0) { double was = r.Clock; r.Clock -= dt; if (r.Clock < 10 && Math.Ceiling(r.Clock) != Math.Ceiling(was)) At("tick", h.x, h.y, .8f); if (r.Clock <= 0) { Fail(s.Late ?? "Too slow. Ye'll be late for yer own funeral"); return; } } }
         bool ok = s.Tick != null && s.Tick(dt); if (run != r || r.Now != s) return; if (ok || StepOn(s, h, dt)) { if (run == r && r.Now == s) StepNext(); } Marking();
@@ -92,7 +98,7 @@ public partial class Main
     {
         var r = run; goal = null; goalCar = false; bid = ""; if (!InIt(s.Ride) && s.Kind != Do.Ride)
         {
-            if (s.Ride == "foot") { bid = h.v > 60 ? "Pull up, and get out" : "Get out"; goal = s.To?.Invoke(); return false; }
+            if (s.Ride == "foot") { goal = s.To?.Invoke(); if (goal is { } to && Far(to.x, to.y, h.x, h.y) > 420) return false; bid = h.v > 60 ? "Pull up, and get out" : "Get out"; return false; }
             if (r.Cars.TryGetValue(s.Ride, out var q)) { goal = (q.C.Sim.X, q.C.Sim.Y); goalCar = true; bid = "Get back into " + q.Name; if (Far(h.x, h.y, q.C.Sim.X, q.C.Sim.Y) > 2600) { Fail($"Ye left {q.Name} behind ye"); } return false; } bid = "Get into a car"; NearCar(h); return false;
         }
         switch (s.Kind)
@@ -113,7 +119,7 @@ public partial class Main
     }
     /// has he a gun in his hands. (When Guns.cs has more of them than the shotgun: any of them, and not his fists)
     bool Pulled() => weapon != 0;
-    void NearCar((double x, double y, double vx, double vy, double v) h) { Car b = null; double bd = 1e18; foreach (var c in cars) { if (CopOf(c) != null || JobOf(c) is { Mode: not Drive.Parked }) continue; double d = Far(c.Sim.X, c.Sim.Y, h.x, h.y) * (c == mine ? .3 : 1); if (d < bd) { bd = d; b = c; } } if (b != null) { goal = (b.Sim.X, b.Sim.Y); goalCar = true; } }
+    void NearCar((double x, double y, double vx, double vy, double v) h) { Car b = null; double bd = 1e18; foreach (var c in cars) { if (CopOf(c) != null || JobDriven(c) || JobOf(c) is { Mode: not Drive.Parked }) continue; double d = Far(c.Sim.X, c.Sim.Y, h.x, h.y) * (c == mine ? .3 : 1); if (d < bd) { bd = d; b = c; } } if (b != null) { goal = (b.Sim.X, b.Sim.Y); goalCar = true; } }
 
     // ---- somebody waiting on a lift: pull up, and over they come
     bool Fetching(Step s, (double x, double y, double vx, double vy, double v) h, double dt)
@@ -125,9 +131,9 @@ public partial class Main
     /// who's in with him by now (when it's gone back to, they have to be put there)
     void Riding(params string[] l) { foreach (var w in l) if (!run.Aboard.Contains(w)) { if (run.Men.Remove(w, out var q)) Leave(q, true); run.Aboard.Add(w); } }
     /// into the car he's in, or to be taken as being in it (when it's gone back to)
-    void Aboard(string who) { var r = run; if (r.Men.Remove(who, out var w)) Leave(w); r.Aboard.Add(who); if (car != null) PutIn(car, KindOf(who)); }
+    void Aboard(string who) { var r = run; if (r.Men.Remove(who, out var w)) Leave(w); if (car != null) { if (r.Lift != car) Carried(); PutIn(car, KindOf(who)); r.Lift = car; } r.Aboard.Add(who); }
     /// and out again, off to somewhere
-    Walker Ashore(string who, (double x, double y) to) { var r = run; r.Aboard.Remove(who); var h = Him(); if (car != null) TakeOut(car, KindOf(who)); double a = car?.Sim.Angle ?? pface; var w = Actor(who, h.x + Math.Sin(a) * 30, h.y - Math.Cos(a) * 30, a); w.Go(to.x, to.y, 60); return w; }
+    Walker Ashore(string who, (double x, double y) to) { var r = run; r.Aboard.Remove(who); var h = Him(); if (r.Lift != null) TakeOut(r.Lift, KindOf(who)); double a = car?.Sim.Angle ?? pface; var w = Actor(who, h.x + Math.Sin(a) * 30, h.y - Math.Cos(a) * 30, a); w.Go(to.x, to.y, 60); return w; }
 
     // ---- behind somebody, not too near and not too far
     bool Tailing((double x, double y, double vx, double vy, double v) h, double dt)
@@ -174,6 +180,6 @@ public partial class Main
     }
     bool JobsPad(JoyButton b)
     {
-        if (again != null && b == JoyButton.LeftStick) { Retry(); return true; } if ((b == JoyButton.LeftStick || b == JoyButton.DpadRight && car == null) && Hush()) return true; return false;
+        if (again != null && b == JoyButton.Back) { again = null; return true; } if (again != null && b == JoyButton.LeftStick) { Retry(); return true; } if ((b == JoyButton.LeftStick || b == JoyButton.DpadRight && car == null) && Hush()) return true; return false;
     }
 }

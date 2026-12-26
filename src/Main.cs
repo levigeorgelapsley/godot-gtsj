@@ -90,7 +90,7 @@ public partial class Main : Node3D
     void InOut()
     {
         if (meRag != null || liftT >= 0) return; if (car != null) { if (Math.Abs(car.Sim.Speed) > 60) return; var c = car.Sim; double s = Math.Sin(c.Angle), k = Math.Cos(c.Angle); px = c.X + s * (c.Wid / 2 + 9); py = c.Y - k * (c.Wid / 2 + 9); Push(ref px, ref py, 7, true); pvx = pvy = 0; pface = yaw = c.Angle; if (cabin != null) { car.Lining(false); cabin.GetParent()?.RemoveChild(cabin); cabin = null; } car = null; cinit = false; me.Root.Visible = true; FirstOn(first); return; }
-        Car best = null; double bd = 62; foreach (var c in cars) { double d = Math.Sqrt((c.Sim.X - px) * (c.Sim.X - px) + (c.Sim.Y - py) * (c.Sim.Y - py)); if (d < bd) { bd = d; best = c; } } if (best != null) { Nick(best); GetIn(best); }
+        Car best = null; double bd = 62; foreach (var c in cars) { if (JobDriven(c)) continue; double d = Math.Sqrt((c.Sim.X - px) * (c.Sim.X - px) + (c.Sim.Y - py) * (c.Sim.Y - py)); if (d < bd) { bd = d; best = c; } } if (best != null) { Nick(best); GetIn(best); }
     }
     void OnFoot(double dt)
     {
