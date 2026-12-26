@@ -1,12 +1,12 @@
 # Where things are
 
 ## Being worked on
-Levi's Claude, from 25 December 2026: **a first-person view**, on the branch `first-person`. Stage 2 is done and on `main`.
+Levi's Claude, from 25 December 2026: **better textures and more realism**, on the branch `looks`. Stage 2 and the first-person view are done and on `main`.
 
 The owner asked for these next (26 December 2026), **one at a time, each finished, merged and pushed before the next is begun**:
 
 1. ~~Finish stage 2~~ (done)
-2. A first-person view
+2. ~~A first-person view~~ (done)
 3. Better textures, more realism
 4. More gruesome violence (there is no fighting here yet: it needs stage 4 first)
 5. Derry/Londonderry. Its middle is outside the map data we have, so it needs a new download from OpenStreetMap: **ask the owner first**
@@ -14,7 +14,7 @@ The owner asked for these next (26 December 2026), **one at a time, each finishe
 ## To run it
 Double-click `play.bat`. It wants Godot 4.8 (.NET) in `../godot-tools/godot/` and the .NET 10 SDK in `../godot-tools/dotnet/` (unzipped there, nothing installed). `env.sh` in that folder sets the same up for a Git Bash window: `export DOTNET_ROOT=(that dotnet folder)`, put it on PATH, `GODOT=(the _console.exe)`.
 
-Keys: W A S D, shift to run or boost, space for the handbrake, F in and out of a car, N day or night, G graphics (low, medium, high, ultra), F11 window, Esc lets the mouse go, Esc again quits. Controller: as the browser game, Y in and out, Back for day or night.
+Keys: W A S D, shift to run or boost, space for the handbrake, F in and out of a car, V his own eyes or behind him, N day or night, G graphics (low, medium, high, ultra), F11 window, Esc lets the mouse go, Esc again quits. Controller: as the browser game, Y in and out, right stick pressed for the view, Back for day or night.
 
 Tests, after `dotnet build`:
 - `$GODOT --path . --headless -- --check`: the map's counts, and the car against the browser game's recorded drive
@@ -24,6 +24,13 @@ Tests, after `dotnet build`:
 - The browser game's half (its `export-godot` branch): `SIZE=1920,1080 LONG=340 bash tools/test/t.sh dr "q=high" "return await W.DRIVE(W, 300, 13)"`
 
 **With the PC's screen asleep, Godot stops at the first frame unless it's given `--disable-vsync`** (an empty project does too). On battery, NVIDIA holds it to 30 frames a second: time it plugged in.
+
+## First person
+`src/First.cs`. On foot he sees his own body with the head left off it (`headless` in `person.gdshader`; his shadow keeps it). In a car: a dash, a clock that works, a wheel with his hands on it (class `Cabin`), and `car.gdshader` lines the shell and leaves out the driver moulded into some of the models. Where his eyes are in each car is a table in `Cabin`. The mouse or right stick looks about; at speed his head comes back to the road by itself. It costs no more than the view from behind.
+
+Tests: `--first=TURN,DOWN` (radians) starts him in it, and works with `--play`, `--drive`, `--shot`. `--mine=van` (micra, subaru, tractor) changes the car he has.
+
+Known: the mirrors are plain glass with nothing in them; window edges are ragged close up (the car's picture is too small); his hands are simple shapes. Not checked: a controller.
 
 ## Stage 2: the whole valley
 All of it is there and loads as he goes: 2109 squares of 341 m, Killea to Lifford and Strabane. It starts in about 4 seconds.
@@ -106,4 +113,4 @@ Still different from the browser game: the white lines are not worn, the low wal
 
 ## Done
 - 25 December 2026: the plan, then stage 1, then the looks and the settings.
-- 26 December 2026: stage 2, the whole valley.
+- 26 December 2026: stage 2, the whole valley; the first-person view.

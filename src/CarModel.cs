@@ -41,6 +41,8 @@ public class Car
 {
     public CarKind Kind; public CarSim Sim; public Node3D Root = new(), Body = new(); public List<MeshInstance3D> Bits = new(); public List<(MeshInstance3D m, bool front)> Wheels = new();
     double pitch, roll, vf, acc, lr, lrV, lp, lpV; float spin; bool placed; public bool Parked; float lamp = -1, tail = -1;
+    /// what it is lined with, for looking at from the inside
+    public void Lining(bool on, Vector3 eye = default) { float front = eye.X + 18; foreach (var b in Bits) if (!Wheels.Exists(w => w.m == b)) { b.SetInstanceShaderParameter("eye", eye); b.SetInstanceShaderParameter("lined", on ? new Vector3(1, front, (float)Sim.Wid / 2 - 3.5f) : Vector3.Zero); } }
     /// Stands it on the ground on its four wheels, leans it on its springs, turns the wheels. (sync3D of the browser game)
     public void Show(double dt, float night)
     {

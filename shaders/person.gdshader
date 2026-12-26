@@ -5,6 +5,7 @@ render_mode ambient_light_disabled, cull_disabled, skip_vertex_transform;
 // real/people.js of the browser game. The walk, the run and the stand are rows of a picture, 34 bones to a row, so moving somebody costs the processor nothing.
 // COLOR: how much of each bone; CUSTOM0: colour and the dark of corners; CUSTOM1: cloth uv; CUSTOM2: which cloth, what sort of thing it is, how rough, a fourth; CUSTOM3: which bones
 uniform sampler2D bones : filter_nearest, repeat_disable; uniform sampler2D map : source_color, filter_linear_mipmap_anisotropic; uniform sampler2DArray cloth : filter_linear_mipmap, repeat_enable; uniform sampler2DArray face : filter_linear_mipmap;
+instance uniform float headless = 0.0; varying float v_up;
 instance uniform vec4 clip_a = vec4(0.0, 1.0, 0.0, 0.0); instance uniform vec4 clip_b = vec4(0.0, 1.0, 0.0, 0.0);
 const float TILES[16] = { 5.0000, 20.0000, 18.1818, 14.2857, 20.0000, 28.5714, 3.3333, 33.3333, 14.2857, 16.6667, 14.2857, 20.0000, 5.0000, 2.3810, 2.0000, 16.6667 }; const float BUMPS[16] = { 0.0000, 0.5000, 1.5000, 0.8000, 0.9000, 0.8000, 0.7500, 0.5000, 0.7000, 1.3000, 1.6000, 1.3000, 0.2500, 1.0000, 1.0000, 1.1000 };
 varying vec4 vcol; varying vec2 vdet; varying float vn; varying flat vec3 vmt; varying flat vec4 vp0; varying flat vec4 vp1; varying flat vec4 vp2; varying flat vec4 vp3; varying float k_ao; varying float k_skin; varying float k_hair; varying float k_shine; varying float k_rough;
@@ -12,11 +13,12 @@ void vertex() {
 	ivec4 bi = ivec4(CUSTOM3 * 255.0 + 0.5) * 3; vec4 w = COLOR; w /= max(w.x + w.y + w.z + w.w, 0.01); mat4 m = mat4(0.0);
 	float fa = clip_a.z * clip_a.y, fb = clip_b.z * clip_b.y; int ra = int(clip_a.x), rb = int(clip_b.x), na = int(clip_a.y), nb = int(clip_b.y); ivec4 rows = ivec4(ra + int(fa) % na, ra + (int(fa) + 1) % na, rb + int(fb) % nb, rb + (int(fb) + 1) % nb); float mb = clip_b.w; vec4 rw = vec4((1.0 - fract(fa)) * (1.0 - mb), fract(fa) * (1.0 - mb), (1.0 - fract(fb)) * mb, fract(fb) * mb);
 	vec4 r0 = vec4(0.0), r1 = vec4(0.0), r2 = vec4(0.0); for (int i = 0; i < 4; i++) { if (w[i] <= 0.0) continue; for (int j = 0; j < 4; j++) { float q = w[i] * rw[j]; if (q <= 0.0) continue; r0 += texelFetch(bones, ivec2(bi[i], rows[j]), 0) * q; r1 += texelFetch(bones, ivec2(bi[i] + 1, rows[j]), 0) * q; r2 += texelFetch(bones, ivec2(bi[i] + 2, rows[j]), 0) * q; } }
-	vec4 p = vec4(VERTEX, 1.0); vec3 n = NORMAL; VERTEX = (MODELVIEW_MATRIX * vec4(dot(r0, p), dot(r1, p), dot(r2, p), 1.0)).xyz; NORMAL = normalize((MODELVIEW_MATRIX * vec4(dot(r0.xyz, n), dot(r1.xyz, n), dot(r2.xyz, n), 0.0)).xyz);
+	v_up = headless > 0.5 && PROJECTION_MATRIX[3][3] == 0.0 ? VERTEX.y : 0.0; vec4 p = vec4(VERTEX, 1.0); vec3 n = NORMAL; VERTEX = (MODELVIEW_MATRIX * vec4(dot(r0, p), dot(r1, p), dot(r2, p), 1.0)).xyz; NORMAL = normalize((MODELVIEW_MATRIX * vec4(dot(r0.xyz, n), dot(r1.xyz, n), dot(r2.xyz, n), 0.0)).xyz);
 	vcol = vec4(CUSTOM0.rgb * CUSTOM0.rgb * 2.0, CUSTOM0.a); vdet = CUSTOM1.xy; vec4 mt = CUSTOM2 * 255.0; vn = mt.w / 255.0; vmt = vec3(mt.x, mt.y, mt.z / 255.0); int y = ra, wo = mt.y > 4.5 ? 106 : 102; vp0 = texelFetch(bones, ivec2(wo, y), 0); vp1 = texelFetch(bones, ivec2(wo + 1, y), 0); vp2 = texelFetch(bones, ivec2(104, y), 0); vp3 = texelFetch(bones, ivec2(105, y), 0);
 }
 vec3 tipped(vec3 n, vec3 pos, vec2 uv, vec2 b) { vec3 q0 = dFdx(pos), q1 = dFdy(pos); vec2 s0 = dFdx(uv), s1 = dFdy(uv); vec3 q1p = cross(q1, n), q0p = cross(n, q0), T = q1p * s0.x + q0p * s1.x, C = q1p * s0.y + q0p * s1.y; float d = max(dot(T, T), dot(C, C)), k = d == 0.0 ? 0.0 : inversesqrt(d); return normalize(n + (T * b.x + C * b.y) * k); }
 void fragment() {
+	if (v_up > 1.45) discard;
 	int lay = int(mod(vmt.x + 0.5, 32.0)), kind = int(vmt.y + 0.5); vec4 ct = texture(cloth, vec3(vdet * TILES[lay], float(lay))); vec3 base = vcol.rgb; vec2 fold = vec2(0.0), age = vec2(0.0); float clothk = 0.0, gl = 1.0; k_skin = 0.0; k_hair = 0.0;
 	if (kind == 0) { base *= texture(map, UV).rgb; clothk = 1.0; vec4 fd = texture(cloth, vec3(vdet * vec2(vmt.x > 31.5 ? 2.0 : 2.38), vmt.x > 31.5 ? 14.0 : 13.0)); fold = (fd.rg * 2.0 - 1.0) * vn; base *= (0.95 + 0.1 * ct.a) * (0.72 + 0.56 * ct.b) * mix(1.0, 0.5 + fd.b, vn); }
 	else if (kind == 1) { k_skin = 1.0; base *= 0.88 + 0.24 * ct.a; base = mix(base, base * vec3(1.0, 0.72, 0.68), vp2.x * 0.18 * ct.b); }

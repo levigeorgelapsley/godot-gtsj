@@ -4,7 +4,7 @@ render_mode diffuse_lambert, specular_disabled, ambient_light_disabled, cull_dis
 #include "light.gdshaderinc"
 // real/car-paint.js of the browser game. The sheet's alpha says what a spot is: over 0.7 solid or a groove, about 0.5 glass, about 0.25 a lamp. CUSTOM1: gloss, metal, and glass (or what part of a wheel)
 uniform sampler2D map : source_color, filter_linear_mipmap_anisotropic; uniform vec3 from_c = vec3(0.0); uniform vec3 to_c = vec3(0.0);
-instance uniform vec4 lamp = vec4(0.0); instance uniform float tail = 0.05; instance uniform vec3 paint = vec3(-1.0);
+instance uniform vec4 lamp = vec4(0.0); instance uniform float tail = 0.05; instance uniform vec3 lined = vec3(0.0); instance uniform vec3 eye = vec3(0.0); instance uniform vec3 paint = vec3(-1.0);
 varying vec3 vm; varying vec3 vp; varying vec3 vc; varying float v_gloss; varying vec3 v_r;
 vec3 car_sky(vec3 d) {
 	float y = d.y, az = atan(d.z, d.x); vec3 c = mix(g_fog.rgb * 1.1, g_sky * 0.75, smoothstep(0.0, 0.5, y)); vec2 q = d.xz / (max(y, 0.0) + 0.35);
@@ -14,7 +14,9 @@ void vertex() { vm = CUSTOM1.xyz; vp = VERTEX; vc = CUSTOM0.rgb; }
 void fragment() {
 	vec4 t = texture(map, UV); float ta = t.a, lampk = 1.0 - smoothstep(0.32, 0.4, ta), glassk = (1.0 - lampk) * (1.0 - smoothstep(0.58, 0.66, ta)), near = 1.0 - smoothstep(260.0, 420.0, -VERTEX.z * U);
 	vec3 c = t.rgb * vc; float gloss = vm.x, metalk = vm.y, wheelk = step(0.2, vm.z) * step(vm.z, 0.6), paintk = step(0.88, gloss) * (1.0 - step(1.16, gloss)) * (1.0 - lampk) * (1.0 - glassk) * (1.0 - wheelk);
-	if (!FRONT_FACING) { if (glassk > 0.5) discard; c = vec3(0.022, 0.022, 0.025); gloss = 0.0; metalk = 0.0; paintk = 0.0; }
+	if (lined.x > 0.5) { vec3 q = vp - eye; if (q.x > -13.0 && q.y < 2.0 && q.y > -17.0 && (q.y > -4.5 ? q.x < 5.0 && abs(q.z) < 3.6 : q.x < 16.0 && abs(q.z) < 6.2)) discard; }   // (and the driver that is moulded into some of them, now that he is the driver)
+	if (lined.x > 0.5 && FRONT_FACING && vp.x < lined.y && abs(vp.z) < lined.z) discard;   // (he is sitting in it: some of them have painted sheets across the inside)
+	if (!FRONT_FACING) { if (glassk > 0.5) discard; c = lined.x > 0.5 ? mix(vec3(0.05, 0.05, 0.055), vec3(0.3, 0.29, 0.27), smoothstep(18.0, 21.0, vp.y)) * (1.0 - 0.8 * g_night) : vec3(0.022, 0.022, 0.025); gloss = 0.0; metalk = 0.0; paintk = 0.0; }
 	gloss *= mix(0.3, 1.0, smoothstep(0.004, 0.03, max(c.r, max(c.g, c.b)))); vec3 toc = paint.r < 0.0 ? to_c : paint; float fl = from_c.r + from_c.g + from_c.b;
 	
 #ifdef GLASS
