@@ -10,5 +10,6 @@ public partial class Main
         ["pub_lifford"] = new(-18806.7, 88739.5, -1.1700, 94), ["bookies"] = new(-18611.4, 88687.5, 1.9824, 166), ["garda_lifford"] = new(-18887.4, 88810.0, -2.7408, 193),
         ["pub_strabane"] = new(-9077.6, 96209.0, -2.6516, 78), ["shop_strabane"] = new(-9975.8, 94302.9, -2.5116, 74),
         ["pub_derry"] = new(59240.3, -46179.1, 2.2600, 108), ["chipper_derry"] = new(59408.1, -45951.2, 2.2700, 289), ["bookies_derry"] = new(58714.4, -46147.8, 0.6800, 66),
+        ["pub_letterkenny"] = new(-138960.7, -10743.9, -2.6116, 95), ["pub_letterkenny2"] = new(-140266.4, -5465.4, 0.8516, 159), ["chipper_letterkenny"] = new(-138520.8, -9854.3, 2.1416, 69), ["shop_letterkenny"] = new(-139032.2, -6651.6, -2.3708, 260), ["bookies_letterkenny"] = new(-138673.8, -8846.0, -2.5808, 120), ["garda_letterkenny"] = new(-139838.4, -7858.6, 0.4200, 121), 
     };
 }
