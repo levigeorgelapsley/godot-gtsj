@@ -28,7 +28,7 @@ public class Kit
     /// a box standing at y, its middle at x, z; edge: how much is taken off its edges
     public void Box(float x, float y, float z, float w, float h, float d, M m, float turn = 0, float edge = -1)
     {
-        if (edge < 0) edge = Math.Min(.35f, Math.Min(w, Math.Min(h, d)) * .12f); if (turn != 0) { Put(x, y, z, turn); x = y = z = 0; } var H = new Vector3(w / 2, h / 2, d / 2); var mid = new Vector3(x, y + h / 2, z); float s = Sz(m), ou = r.NextSingle(), ov = r.NextSingle(); int from = P.Count; Span<int> at = stackalloc int[24]; int longest = w >= h && w >= d ? 0 : h >= d ? 1 : 2;
+        if (edge < 0) edge = Math.Min(.35f, Math.Min(w, Math.Min(h, d)) * .12f); edge = Math.Min(edge, Math.Min(w, Math.Min(h, d)) * .46f); if (turn != 0) { Put(x, y, z, turn); x = y = z = 0; } var H = new Vector3(w / 2, h / 2, d / 2); var mid = new Vector3(x, y + h / 2, z); float s = Sz(m), ou = r.NextSingle(), ov = r.NextSingle(); int from = P.Count; Span<int> at = stackalloc int[24]; int longest = w >= h && w >= d ? 0 : h >= d ? 1 : 2;
         for (int f = 0; f < 6; f++)
         {
             int ax = f / 2, sg = f % 2 * 2 - 1, u = (ax + 1) % 3, v = (ax + 2) % 3; if (m.Lay == Stuff.Groove || m.Lay == Stuff.Tiles || m.Lay == Stuff.Brick || m.Lay == Stuff.Paper) { if (v != 1 && ax != 1) (u, v) = (v, u); } else if (v == longest || u != longest && H[v] > H[u]) (u, v) = (v, u);
@@ -55,7 +55,7 @@ public class Kit
         }
     }
     public void Post(float x, float y, float z, float r0, float r1, float h, M m, int seg = 10) => Turned(x, y, z, m, seg, 0, 0, r0, 0, r1, h, 0, h);
-    public void Ball(float x, float y, float z, float r, M m, int seg = 10) { var p = new float[14]; for (int i = 0; i < 7; i++) { float a = -MathF.PI / 2 + i * MathF.PI / 6; p[i * 2] = i is 0 or 6 ? 0 : MathF.Cos(a) * r; p[i * 2 + 1] = MathF.Sin(a) * r; } Turned(x, y, z, m, seg, p); }
+    public void Ball(float x, float y, float z, float r, M m, int seg = 10) { int e = r > 1.9f ? 12 : 6; if (r > 1.9f) seg = Math.Max(seg, 22); var p = new float[e * 2 + 2]; for (int i = 0; i <= e; i++) { float a = -MathF.PI / 2 + i * MathF.PI / e; p[i * 2] = i == 0 || i == e ? 0 : MathF.Cos(a) * r; p[i * 2 + 1] = MathF.Sin(a) * r; } Turned(x, y, z, m, seg, p); }
     /// a pipe bent through these places
     public void Pipe(float r, M m, int seg, params Vector3[] at)
     {

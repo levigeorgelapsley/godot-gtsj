@@ -36,7 +36,7 @@ public partial class Main
     const float HalfPi = MathF.PI / 2; int days;
     void Hand(Walker w, int what)
     {
-        if (pintMesh == null) { var a = new Kit(); a.Turned(0, 0, 0, Kit.Of(0, "160a05", .8f), 10, .8f, 0, 1.05f, 3.2f); a.Turned(0, 3.2f, 0, Kit.Of(0, "f2e4c0", .2f), 10, 1.05f, 0, 1.08f, .55f, 0, .6f); pintMesh = a.Mesh(); var b = new Kit(); b.Turned(0, 0, 0, Kit.Of(0, "f0ead8", .7f), 10, .8f, 0, 1.05f, .3f, 1.05f, 2.2f, .9f, 2.2f, .85f, 1.7f, 0, 1.7f); mugMesh = b.Mesh(); heldMat = new ShaderMaterial { Shader = world.Sh("room") }; heldMat.SetShaderParameter("stuff", Stuff.Sheet()); heldMat.SetShaderParameter("box", new Vector4(1e4f, 1e4f, 1e4f, 1)); }
+        if (pintMesh == null) { var a = new Kit(); a.Turned(0, 0, 0, Kit.Of(0, "160a05", .8f), 10, .66f, 0, .86f, 2.7f); a.Turned(0, 2.7f, 0, Kit.Of(0, "f2e4c0", .2f), 10, .87f, 0, .9f, .45f, 0, .48f); pintMesh = a.Mesh(); var b = new Kit(); b.Turned(0, 0, 0, Kit.Of(0, "f0ead8", .7f), 10, .8f, 0, 1.05f, .3f, 1.05f, 2.2f, .9f, 2.2f, .85f, 1.7f, 0, 1.7f); mugMesh = b.Mesh(); heldMat = new ShaderMaterial { Shader = world.Sh("room") }; heldMat.SetShaderParameter("stuff", Stuff.Sheet()); heldMat.SetShaderParameter("box", new Vector4(1e4f, 1e4f, 1e4f, 1)); }
         w.Held = new MeshInstance3D { Mesh = what == 0 ? pintMesh : mugMesh, MaterialOverride = heldMat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, VisibilityRangeEnd = 30 }; w.B.Root.AddChild(w.Held);
     }
     // off home, all of them; but whoever was put there by a job stays as he was, and the guards come out after him

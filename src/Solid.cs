@@ -35,16 +35,16 @@ public class Solid
     }
 
     /// for the fronts (RoomFront.cs): how high what is drawn along each of those walls goes, how far out it is, and how much of the wall there is at all
-    public (double h, double off, double full)[] Walls(List<(double X, double Y, double A, double L)> l)
+    public (double h, double off, double full, int stuck)[] Walls(List<(double X, double Y, double A, double L)> l)
     {
-        var o = new (double h, double off, double full)[l.Count]; var tri = new Dictionary<int, List<float[]>>(); for (int w = 0; w < l.Count; w++)
+        var o = new (double h, double off, double full, int stuck)[l.Count]; var tri = new Dictionary<int, List<float[]>>(); for (int w = 0; w < l.Count; w++)
         {
-            var q = l[w]; int i = (int)Math.Floor((q.X - Feel.X0) / Sq), j = (int)Math.Floor((q.Y - Feel.Y0) / Sq); double c = Math.Cos(q.A), s = Math.Sin(q.A), g = feel.Ground(q.X + c * 8, q.Y + s * 8); var top = new double[9]; var outs = new List<double>(); for (int a = i - 1; a <= i + 1; a++) for (int b = j - 1; b <= j + 1; b++)
+            var q = l[w]; int i = (int)Math.Floor((q.X - Feel.X0) / Sq), j = (int)Math.Floor((q.Y - Feel.Y0) / Sq); double c = Math.Cos(q.A), s = Math.Sin(q.A), g = feel.Ground(q.X + c * 8, q.Y + s * 8); var top = new double[9]; var inWay = new bool[9]; var outs = new List<double>(); for (int a = i - 1; a <= i + 1; a++) for (int b = j - 1; b <= j + 1; b++)
             {
                 if (a < 0 || b < 0 || a >= NX || b >= NY) continue; int k = a << 8 | b; if (!tri.TryGetValue(k, out var t)) { tri[k] = t = new(); Square(k, (what, p, ix) => { for (int n = 0; n + 2 < ix.Length; n += 3) { var f = new float[9]; for (int v = 0; v < 3; v++) for (int z = 0; z < 3; z++) f[v * 3 + z] = p[ix[n + v] * 3 + z]; t.Add(f); } }); }
-                foreach (var f in t) { if (Math.Abs(f[0] - q.X) > 200 || Math.Abs(f[2] - q.Y) > 200) continue; double n0 = 0; double lo = 1e9, hi = -1e9, ul = 1e9, uh = -1e9, vl = 1e9, vh = -1e9; for (int v = 0; v < 3; v++) { double x = f[v * 3] - q.X, y = f[v * 3 + 2] - q.Y, u = -x * s + y * c, d = x * c + y * s, h = f[v * 3 + 1] - g; lo = Math.Min(lo, h); hi = Math.Max(hi, h); ul = Math.Min(ul, u); uh = Math.Max(uh, u); vl = Math.Min(vl, d); vh = Math.Max(vh, d); } if (hi - lo < 4 || vh - vl > 1.5 || vl < -7 || vh > 7 || hi < 8) continue; n0 = (vl + vh) / 2; for (int e = 0; e < 9; e++) { double u = (e / 8.0 - .5) * q.L * .94; if (u >= ul - 1 && u <= uh + 1) { top[e] = Math.Max(top[e], hi); outs.Add(n0); } } }
+                foreach (var f in t) { if (Math.Abs(f[0] - q.X) > 200 || Math.Abs(f[2] - q.Y) > 200) continue; double n0 = 0; double lo = 1e9, hi = -1e9, ul = 1e9, uh = -1e9, vl = 1e9, vh = -1e9; for (int v = 0; v < 3; v++) { double x = f[v * 3] - q.X, y = f[v * 3 + 2] - q.Y, u = -x * s + y * c, d = x * c + y * s, h = f[v * 3 + 1] - g; lo = Math.Min(lo, h); hi = Math.Max(hi, h); ul = Math.Min(ul, u); uh = Math.Max(uh, u); vl = Math.Min(vl, d); vh = Math.Max(vh, d); } for (int e = 0; vh > 3 && vl < 26 && hi > 7 && lo < 44 && hi - lo + vh - vl > 1.5 && e < 9; e++) { double u = (e / 8.0 - .5) * q.L; if (u >= ul - 4 && u <= uh + 4 && (vh - vl < 8 || (vl + vh) / 2 < 26)) inWay[e] = true; } if (hi - lo < 4 || vh - vl > 1.5 || vl < -7 || vh > 7 || hi < 8) continue; n0 = (vl + vh) / 2; for (int e = 0; e < 9; e++) { double u = (e / 8.0 - .5) * q.L * .94; if (u >= ul - 1 && u <= uh + 1) { top[e] = Math.Max(top[e], hi); outs.Add(n0); } } }
             }
-            Array.Sort(top); int full = 0; foreach (double v in top) if (v > 10) full++; outs.Sort(); o[w] = (top[4], outs.Count > 0 ? outs[outs.Count * 3 / 4] : 0, full / 9.0);
+            Array.Sort(top); int full = 0; foreach (double v in top) if (v > 10) full++; outs.Sort(); o[w] = (top[4], outs.Count > 0 ? outs[outs.Count * 3 / 4] : 0, full / 9.0, Array.FindAll(inWay, z => z).Length);
         }
         return o;
     }

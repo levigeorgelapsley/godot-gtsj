@@ -44,7 +44,7 @@ public static class Stuff
             case Quarry: { int c = (int)(x * 5), r = (int)(y * 5); float e = Edge(x * 5 - c, .04f) * Edge(y * 5 - r, .04f), n = Rough(x, y, 8, 111), t = .7f + .3f * Hash(c, r, 21), v = e > .5f ? t * (.85f + .2f * n) : .5f; return e > .5f ? (v, v * .96f, v * .93f, .6f + .2f * n) : (v, v, v, .25f); }
             case Groove: { int c = (int)(x * 8); float f = x * 8 - c, e = Edge(f, .09f), g = Grain(y, (x + c * .23f) % 1, 121 + c), v = (.78f + .16f * Hash(c, 1, 4)) * (.8f + .24f * g) * (.45f + .55f * e); return (v, v * .98f, v * .95f, .55f * e + .12f * g); }
             case Cloth: { float a = MathF.Sin(x * MathF.Tau * 24), b = MathF.Sin(y * MathF.Tau * 24), n = Noise(x, y, 8, 8, 5), v = .82f + .05f * a * b + .1f * n; return (v, v, v, .4f + .2f * a * b); }
-            default: { float u = x * 2 % 1, w = y * 2 % 1, e = Edge(u, .035f) * Edge(w, .035f); float n = Noise(x, y, 60, 60, 7), hole = n > .74f ? .82f : 1, v = e > .5f ? .95f * hole : 1; return (v, v, v * .985f, e > .5f ? .4f + .1f * n - (1 - hole) : .75f); }
+            default: { float u = x * 2 % 1, w = y * 2 % 1, e = Edge(u, .035f) * Edge(w, .035f); float n = Noise(x, y, 60, 60, 7), hole = n > .78f ? .93f : 1, v = e > .5f ? .95f * hole : 1; return (v, v, v * .985f, e > .5f ? .4f + .06f * n - (1 - hole) : .6f); }
         }
     }
     static Texture2DArray made; static Image[] cut; static Task job;

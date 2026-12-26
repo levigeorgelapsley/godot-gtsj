@@ -50,19 +50,19 @@ public partial class Main
     {
         if (id != null)
         {
-            var r = roomBy[id]; var q = r.Spots["door"]; if (inRoom != null) Shut(); px = r.X + q.X; py = r.Y + q.Y; pface = yaw = -Math.PI / 2; inRoom = r; roomSince = t; var (n, m) = insideOf[id]; n.Visible = true; Crowd(r); for (int i = 0; i < lamps.Count; i++) { bool on = i < r.Lamps.Count; if (!on) { lamps[i].Visible = false; continue; } var p = r.Lamps[i]; var l = lamps[i]; l.Position = new Vector3((float)r.X + p.At.X, (float)Feel.RoomZ + p.At.Y, (float)r.Y + p.At.Z) / U; l.LightColor = p.C.LinearToSrgb(); l.OmniRange = p.Far; l.ShadowEnabled = p.Shade && tier > 0; l.LightEnergy = Math.Abs(p.E); l.Visible = true; }
+            var r = roomBy[id]; var q = r.Spots["door"]; if (inRoom != null) Shut(); px = r.X + q.X; py = r.Y + q.Y; pface = yaw = -Math.PI / 2; for (int k = 0; k < 11 && !feel.Inside(px, py - 5, 6.5); k++) py -= 2; inRoom = r; roomSince = t; var (n, m) = insideOf[id]; n.Visible = true; Crowd(r); for (int i = 0; i < lamps.Count; i++) { bool on = i < r.Lamps.Count; if (!on) { lamps[i].Visible = false; continue; } var p = r.Lamps[i]; var l = lamps[i]; l.Position = new Vector3((float)r.X + p.At.X, (float)Feel.RoomZ + p.At.Y, (float)r.Y + p.At.Z) / U; l.LightColor = p.C.LinearToSrgb().Lerp(Colors.White, .22f); l.OmniRange = p.Far; l.ShadowEnabled = p.Shade && tier > 0; l.LightEnergy = Math.Abs(p.E); l.Visible = true; }
             roomHour = null; sun.Visible = false; cam.Far = 90; Lit(); Inside(id); RaidThink();
         }
         else if (inRoom != null) { var s = SpotOf(inRoom.Id); Shut(); px = s.X; py = s.Y; Push(ref px, ref py, 7, true); pface = yaw = s.Face + Math.PI; Inside(null); }
         pvx = pvy = 0; pitch = .2; cinit = false; eyeZ = double.NaN; gaze = 0; me.Show(px, py, feel.Ground(px, py), pface, 0, 0);
     }
     // everything to do with being in there put back as it was. (He may have been carried out of it, too: lifted, or beaten)
-    void Shut() { if (inRoom == null) return; var r = inRoom; inRoom = null; insideOf[r.Id].node.Visible = false; foreach (var l in lamps) l.Visible = false; sun.Visible = true; cam.Far = 12000; refog = true; PlayStop(); FolkAway(r); }
+    void Shut() { if (inRoom == null) return; me.Root.Visible = true; var r = inRoom; inRoom = null; insideOf[r.Id].node.Visible = false; foreach (var l in lamps) l.Visible = false; sun.Visible = true; cam.Far = 12000; refog = true; PlayStop(); FolkAway(r); }
     // the light in there: no sun, no fog, no lamps of the street; the rest as the day is, so that eyes and blood look the same
     void Lit()
     {
         if (roomHour != null && look.Now == roomHour) return; var r = inRoom; void G(string k, Variant v) => RenderingServer.GlobalShaderParameterSet(k, v); float n = Mathf.Clamp(night, 0, 1); G("g_sky", r.Sky * (1.12f - .3f * n)); G("g_ground", r.Ground * (1.12f - .25f * n)); G("g_night", 0f); var a = Pack.Fs(air.GetProperty("13").GetProperty("G")); Vector4 Q(int i) => new(a[i], a[i + 1], a[i + 2], a[i + 3]);
-        G("g_k", new Vector4(0, 0, 0, landK)); look.Now = roomHour = new Look.Hour { Fog = Vector4.Zero, FogAt = new(1e7f, 2e7f, 0, 1), Sun = new(0, 1, 0, 0), Haze = Vector4.Zero, Darks = Q(32), Lights = Q(36), Exposure = 1.32f, Night = n }; var m = insideOf[r.Id].mat; m.SetShaderParameter("day", new Vector3(1.25f, 1.3f, 1.35f).Lerp(new Vector3(.02f, .028f, .05f), n)); m.SetShaderParameter("dusk", n);
+        G("g_k", new Vector4(0, 0, 0, landK)); look.Now = roomHour = new Look.Hour { Fog = Vector4.Zero, FogAt = new(1e7f, 2e7f, 0, 1), Sun = new(0, 1, 0, 0), Haze = Vector4.Zero, Darks = Q(32), Lights = Q(36), Exposure = r.Kind is "pub" or "guns" or "home" or "bingo" ? 1.85f : 1.45f, Night = n }; var m = insideOf[r.Id].mat; m.SetShaderParameter("day", new Vector3(1.25f, 1.3f, 1.35f).Lerp(new Vector3(.02f, .028f, .05f), n)); m.SetShaderParameter("dusk", n);
         for (int i = 0; i < r.Lamps.Count; i++) if (r.Lamps[i].E < 0) { lamps[i].LightEnergy = -r.Lamps[i].E * (1 - n); lamps[i].Visible = n < .98f; }
     }
 
@@ -88,7 +88,7 @@ public partial class Main
         double g = RoomFloor; if (!cinit) { cinit = true; gx = px; gz = py; gy = g; cd = 40; roomCd = double.NaN; } double k = Math.Min(1, dt * 14), cy = Math.Cos(yaw), sy = Math.Sin(yaw), p = Math.Clamp(pitch, -.4, .62), cp = Math.Cos(p), sp = Math.Sin(p), off = 6.5 + 3 * aimK, most = aiming ? 32 : 54; gx += (px - gx) * k; gz += (py - gz) * k; gy = g; double Y0 = g + 28, top = g + inRoom.H - 5.5;
         // over to his right first, as far as there's room; then back from there
         double o = off; for (double q = 1; q <= off + 3; q++) if (feel.Hits(gx - sy * q, gz + cy * q, 30, 2)) { o = Math.Max(0, q - 3); break; } double X = gx - sy * o, Z = gz + cy * o, far = most; for (double q = 2; q <= most + 3; q += 1.5) { double x = X - cy * cp * q, z = Z - sy * cp * q, h = 28 + sp * q; if (h > inRoom.H - 4 || feel.Hits(x, z, h, 2.6)) { far = Math.Max(5, q - 3.5); break; } }
-        if (double.IsNaN(roomCd)) roomCd = far; roomCd += (far - roomCd) * Math.Min(1, dt * (far < roomCd ? 40 : 4)); if (roomCd > far + 2) roomCd = far + 2; double Y = Math.Clamp(Y0 + sp * roomCd, g + 6, top); cam.Position = P(X - cy * cp * roomCd, Y, Z - sy * cp * roomCd); cam.LookAt(P(gx + cy * 60 - sy * off * .8, Y0 - 1 - sp * 40 - (aiming ? 0 : 3), gz + sy * 60 + cy * off * .8)); cam.Fov = (float)(68 - (aiming ? 14 : 0) * aimK); me.Cut(roomCd < 11);
+        if (double.IsNaN(roomCd)) roomCd = far; roomCd += (far - roomCd) * Math.Min(1, dt * (far < roomCd ? 40 : 4)); if (roomCd > far + 2) roomCd = far + 2; double Y = Math.Clamp(Y0 + sp * roomCd, g + 6, top); cam.Position = P(X - cy * cp * roomCd, Y, Z - sy * cp * roomCd); cam.LookAt(P(gx + cy * 60 - sy * off * .8, Y0 - 1 - sp * 40 - (aiming ? 0 : 3), gz + sy * 60 + cy * off * .8)); cam.Fov = (float)(68 - (aiming ? 14 : 0) * aimK); me.Cut(false); me.Root.Visible = roomCd > 17;
     }
     double roomCd;
 }

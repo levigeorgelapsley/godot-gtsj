@@ -98,6 +98,8 @@ public class Feel
     public bool Under(double x, double y, double m) => Water(x, y, out double z) < -5 && Ground(x, y) < z - m;
     public int LandAt(double x, double y) { var g = land.At(x, y); for (int i = g.Count - 1; i >= 0; i--) { var l = g[i]; if (x > l.B[0] && x < l.B[2] && y > l.B[1] && y < l.B[3] && In(x, y, l.P)) return l.Kind; } return 0; }
     public bool InTown(double x, double y) { int l = LandAt(x, y); if (l == 1 || l == 15) return true; for (int i = 0; i < Towns.Count; i++) { var v = Towns[i]; double d = Math.Sqrt((v.X - x) * (v.X - x) + (v.Y - y) * (v.Y - y)); if (d < (i < 2 ? 2600 : v.R * 0.8)) return true; } return false; }
+    /// flags laid (before a door): no grass comes up there
+    public void Flag(double ax, double ay, double bx, double by, double w) { double r = w * 0.5 + 4; strips.Put(new Strip(ax, ay, bx, by, w), Math.Min(ax, bx) - r, Math.Min(ay, by) - r, Math.Max(ax, bx) + r, Math.Max(ay, by) + r); }
     /// where nothing grows: paths, burns, gardens, and what the circuit keeps clear
     public bool Bare(double x, double y)
     {

@@ -16,9 +16,14 @@ public partial class Main
         {
             picked = true; if (args.TryGetValue("eye", out var e)) eyeAt = Array.ConvertAll(e.Split(','), v => (float)Num(v)); if (args.ContainsKey("fronts")) { FrontsTell(); GetTree().Quit(); return; } if (args.TryGetValue("cash", out var c)) money = int.Parse(c); if (args.TryGetValue("drunk", out var dr)) drunk = Num(dr);
             if (args.TryGetValue("in", out var id)) { car = null; GoIn(id, true); if (args.TryGetValue("act", out actDo)) actT = .8; if (args.TryGetValue("spot", out var sp)) { var q = sp.Split(','); px = inRoom.X + Num(q[0]); py = inRoom.Y + Num(q[1]); pface = yaw = Num(q[2]); } }
-            if (args.TryGetValue("front", out var fr)) { var q = fr.Split(','); var s = SpotOf(q[0]); var w = walls_[q[0]]; double d = q.Length > 1 ? Num(q[1]) : 120, a = q.Length > 2 ? Num(q[2]) : 40, h = q.Length > 3 ? Num(q[3]) : 26; car = null; px = s.X; py = s.Y; pface = yaw = s.Face; double ca = Math.Cos(w.A), sa = Math.Sin(w.A), x = w.X + ca * d - sa * a, y = w.Y + sa * d + ca * a, g = feel.Ground(s.X, s.Y); args["cam"] = string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{x},{Math.Max(g, feel.Ground(x, y)) + h},{y},{w.X},{g + 24},{w.Y},50"); }
+            if (args.ContainsKey("front")) FrontPic();
         }
+        if (args.ContainsKey("roomtour")) RoomTour(dt);
         if (actDo != null && inRoom != null && (actT -= dt) < 0) { var a = actDo; actDo = null; if (a == "race") PlayStart(new Gallop { Horse = 2, Bet = 5 }); else if (a == "book") PlayStart(new Eyes_()); else Does(a); }
+    }
+    void FrontPic()
+    {
+        if (args.TryGetValue("front", out var fr)) { var q = fr.Split(','); var s = SpotOf(q[0]); var w = walls_[q[0]]; double d = q.Length > 1 ? Num(q[1]) : 120, a = q.Length > 2 ? Num(q[2]) : 40, h = q.Length > 3 ? Num(q[3]) : 26; car = null; px = s.X; py = s.Y; pface = yaw = s.Face; double ca = Math.Cos(w.A), sa = Math.Sin(w.A), x = w.X + ca * d - sa * a, y = w.Y + sa * d + ca * a, g = feel.Ground(s.X, s.Y); args["cam"] = string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{x},{Math.Max(g, feel.Ground(x, y)) + h},{y},{w.X},{g + 24},{w.Y},50"); }
     }
     bool RoomEye(double dt) { if (eyeAt == null || inRoom == null) return false; var f = eyeAt; me.Show(px, py, feel.Ground(px, py), pface, 0, dt); me.Cut(false); cam.Position = P(inRoom.X + f[0], RoomFloor + f[1], inRoom.Y + f[2]); cam.LookAt(P(inRoom.X + f[3], RoomFloor + f[4], inRoom.Y + f[5])); cam.Fov = f.Length > 6 ? f[6] : 60; return true; }
 
