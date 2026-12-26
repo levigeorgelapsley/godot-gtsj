@@ -56,8 +56,10 @@ public partial class Main
     void Off(Cop q) { if (q.C == car) return; q.Do = Beat.Off; q.Sees = false; q.In = 0; Show(q, false); Blue(q, false); q.C.Sim.X = q.C.Sim.Y = 1e7; foreach (var w in law) if (w.Law.Of == q) w.Law.Of = null; }
     void Stand(Cop q, double x, double y, double a, double v) { var c = q.C.Sim; c.X = x; c.Y = y; c.Angle = a; c.Speed = v; c.Vx = q.PVx = Math.Cos(a) * v; c.Vy = q.PVy = Math.Sin(a) * v; c.Steer = 0; c.Player = false; q.Stuck = q.Back = q.RoadT = q.WayT = q.Dodge = q.Still = q.T = q.OutT = 0; q.Wedged = 0; q.Near = 1e9; q.SpotT = 0; q.WatchT = 0; q.At = 0; q.Sees = false; }
     /// one put on a road out of sight, that comes to him. The roads are followed outwards from where he is, so there's always a way. False if there's nowhere
+    bool Lost => stars > 0 && !hunted && unseen >= 5;
     bool Send(Cop q, (double x, double y, double vx, double vy, double v) h, double from, double to)
     {
+        if (Lost) h = (seekX, seekY, 0, 0, 0);   // (they are sent to where they think he is, not to where he is)
         double tx = stars > 0 && !hunted ? seekX : h.x, ty = stars > 0 && !hunted ? seekY : h.y; int at = Road(tx, ty), got = Outward(at, h, from, to); if (got < 0) { at = Near(tx, ty); got = Outward(at, h, from, to); } if (got < 0) return false; q.Way.Clear(); for (int i = got; i >= 0; i = skBy[i]) q.Way.Add(i); if (q.Way.Count < 2) return false;
         var a = traffic.ND[q.Way[0]]; var b = traffic.ND[q.Way[1]]; double g = Math.Atan2(b.Y - a.Y, b.X - a.X), o = Traffic.Lane(a.Hw) * .6; Stand(q, a.X + Math.Sin(g) * o, a.Y - Math.Cos(g) * o, g, 260); q.WayT = 1; q.In = 2; q.Do = Beat.Chase; Show(q, true); return true;
     }
@@ -108,7 +110,7 @@ public partial class Main
         q.Still = hunted && (car == null ? d < 260 : h.v < 45 && d < 190) || q.Wedged > 3 && d < 900 && hunted && car == null ? q.Still + dt : 0; if (q.Still > (car == null ? .15 : .6) && Math.Abs(c.Speed) < 60) { Out(q, 2); return; }
         // too far off to matter, or stuck where nobody can see: they turn up somewhere nearer
         q.WatchT += dt; if (q.WatchT > 3) { if (Far(c.X, c.Y, q.WatchX, q.WatchY) < 70 && q.Want > 60) q.Wedged += 2; else q.Wedged = Math.Max(0, q.Wedged - 1); q.WatchT = 0; q.WatchX = c.X; q.WatchY = c.Y; }
-        if ((d > 2900 || q.Wedged >= 4 && d > 330) && !Seen(c.X, c.Y) && (hunted || coolK < .6) && copT < 3) { copT += .5; int n = q.In; if (Send(q, h, 1000, 2300)) q.In = n; }
+        double off = Lost ? Far(c.X, c.Y, seekX, seekY) : d; if ((off > 2900 || q.Wedged >= 4 && d > 330) && !Seen(c.X, c.Y) && (hunted || coolK < .6) && copT < 3) { copT += .5; int n = q.In; if (Send(q, h, 1000, 2300)) q.In = n; }
         if (feel.Wet(c.X, c.Y, -10) || feel.Under(c.X, c.Y, 8)) { At("splash", c.X, c.Y); int n = Math.Max(1, q.In); if (Send(q, h, 1000, 2600)) q.In = n; else Off(q); }
     }
     // he's gone into one of theirs, or one of theirs into him
