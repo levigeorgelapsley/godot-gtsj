@@ -21,7 +21,7 @@ public partial class Main : Node3D
 
     public override void _Ready()
     {
-        clock = System.Diagnostics.Stopwatch.StartNew(); System.Runtime.GCSettings.LatencyMode = System.Runtime.GCLatencyMode.SustainedLowLatency; foreach (var a in OS.GetCmdlineUserArgs()) { var s = a.TrimStart('-').Split('=', 2); args[s[0]] = s.Length > 1 ? s[1] : ""; } if (args.TryGetValue("pack", out var pk)) { Packer.Run(pk, ProjectSettings.GlobalizePath("res://data"), s => GD.Print(s)); GetTree().Quit(); return; } feel = new Feel(); if (args.ContainsKey("check")) { Check(); GetTree().Quit(); return; }
+        clock = System.Diagnostics.Stopwatch.StartNew(); System.Runtime.GCSettings.LatencyMode = System.Runtime.GCLatencyMode.SustainedLowLatency; foreach (var a in OS.GetCmdlineUserArgs()) { var s = a.TrimStart('-').Split('=', 2); args[s[0]] = s.Length > 1 ? s[1] : ""; } if (args.TryGetValue("pack", out var pk)) { Packer.Run(pk, ProjectSettings.GlobalizePath("res://data"), s => GD.Print(s)); GetTree().Quit(); return; } feel = new Feel(); if (args.ContainsKey("walls")) { Walls(); GetTree().Quit(); return; } if (args.ContainsKey("check")) { Check(); GetTree().Quit(); return; }
         root = new Node3D { Scale = Vector3.One / U }; AddChild(root); world.Load(feel.Base); root.AddChild(city = new City(world, feel)); valley = new Valley(world, feel); root.AddChild(valley); grass = new Grass(world, feel); root.AddChild(grass); Air();
         env = new Godot.Environment { BackgroundMode = Godot.Environment.BGMode.Sky, Sky = new Sky { SkyMaterial = world.Sky, ProcessMode = Sky.ProcessModeEnum.Quality, RadianceSize = Sky.RadianceSizeEnum.Size32 }, AmbientLightSource = Godot.Environment.AmbientSource.Disabled, ReflectedLightSource = Godot.Environment.ReflectionSource.Disabled, TonemapMode = Godot.Environment.ToneMapper.Linear }; look = new Look(); var looks = new Godot.Collections.Array<CompositorEffect> { look }; AddChild(new WorldEnvironment { Environment = env, Compositor = new Compositor { CompositorEffects = looks } }); GC.KeepAlive(looks);
         sun = new DirectionalLight3D { ShadowEnabled = true, DirectionalShadowMode = DirectionalLight3D.ShadowMode.Parallel2Splits, DirectionalShadowMaxDistance = 150, DirectionalShadowSplit1 = 0.2f, ShadowBias = 0.05f, ShadowNormalBias = 1.2f, LightAngularDistance = 0 }; AddChild(sun); cam = new Camera3D { Near = 0.25f, Far = 12000, Current = true }; AddChild(cam);
@@ -69,7 +69,7 @@ public partial class Main : Node3D
     }
     void Push(ref double x, ref double y, double r, bool all)
     {
-        foreach (var b in feel.BoxesBy(x, y)) Feel.PushOut(ref x, ref y, b.X, b.Y, b.W / 2, b.H / 2, b.A, r); foreach (var q in feel.TreesBy(x, y)) { double dx = x - q.X, dy = y - q.Y, d = Math.Sqrt(dx * dx + dy * dy), m = q.R * 0.3 + r; if (d < m && d > 0.01) { x = q.X + dx / d * m; y = q.Y + dy / d * m; } }
+        foreach (var b in feel.BoxesBy(x, y)) Feel.PushOut(ref x, ref y, b.X, b.Y, b.W / 2, b.H / 2, b.A, r); foreach (var q in feel.TreesBy(x, y)) { double dx = x - q.X, dy = y - q.Y, d = Math.Sqrt(dx * dx + dy * dy), m = q.Trunk + r; if (d < m && d > 0.01) { x = q.X + dx / d * m; y = q.Y + dy / d * m; } }
         if (all) foreach (var c in sims) if (Math.Abs(c.X - x) < 90 && Math.Abs(c.Y - y) < 90) Feel.PushOut(ref x, ref y, c.X, c.Y, c.Len / 2, c.Wid / 2, c.Angle, r * 0.6);
     }
 

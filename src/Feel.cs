@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 /// sums (meshH, deckH, roadEdge, onSide, inRiver, landAt, inBuilding), so what's driven here goes as it does there. Nothing in it changes once it's made, so any thread may ask
 public class Feel
 {
-    public record struct Box(double X, double Y, double W, double H, double A) { public bool Low; public Front F; } public class Front { public double Ox, Oz, Tx, Tz, Nx, Nz, L, Deep; } public record struct Tree(double X, double Y, double R);
+    public record struct Box(double X, double Y, double W, double H, double A) { public bool Low; public Front F; } public class Front { public double Ox, Oz, Tx, Tz, Nx, Nz, L, Deep; } public record struct Tree(double X, double Y, double R) { public double Trunk; } // (Trunk: how far out the wood goes at leg height. R is the size of all of it)
     record struct Pt(double X, double Y, double Hw); record struct Seg(double Ax, double Ay, double Bx, double By, double Hw, bool Foot, int Vil, int Code); class Bridge { public double W, L, Z0, Z1, D0, D1; } record struct Span(double Ax, double Ay, double Bx, double By, double L, double S, Bridge B); record struct Plate(double X, double Y, double Ca, double Sa, double L, double W, double Z); record struct Bank(double Ax, double Ay, double Bx, double By, double Nx, double Ny, double Z); record struct Strip(double Ax, double Ay, double Bx, double By, double W);
     class Poly { public double[] P, B; public double Z; public int Kind; public List<double[]> Holes = new(); } public record Town(string Name, double X, double Y, double R, string Tag);
     /// things put in by box, and got back by point
@@ -14,22 +14,25 @@ public class Feel
 
     public readonly Pack Base; public readonly float[] H; public readonly int NX, NY; public const double Step = 80; /* the map's north-west corner, from the map itself */
     public static double X0 { get; private set; } public static double Y0 { get; private set; } public readonly double[] At; public readonly System.Text.Json.JsonElement Drives; public readonly List<Town> Towns = new(); public int Boxes; public readonly float[] TreeData; public readonly int Trees;
-    readonly Grid<Pt> lap = new(600); readonly Grid<Seg> side = new(500); readonly Grid<Span> spans = new(512); readonly List<Plate> plates = new(); readonly Grid<Bank> banks = new(400); readonly Grid<Box> boxes = new(400); readonly Grid<Tree> trees = new(400); readonly Grid<Strip> strips = new(320); readonly Grid<Poly> land = new(600); readonly List<Poly> polys = new(); readonly bool[] wetAt; readonly int wx, wy; const double WC = 100;
+    readonly Grid<Pt> lap = new(600); readonly Grid<Seg> side = new(500); readonly Grid<Span> spans = new(512); readonly List<Plate> plates = new(); readonly Grid<Bank> banks = new(400); readonly Grid<Box> boxes = new(400); readonly Grid<Box> fronts = new(400); readonly Grid<Tree> trees = new(400); readonly Grid<Strip> strips = new(320); readonly Grid<Poly> land = new(600); readonly List<Poly> polys = new(); readonly bool[] wetAt; readonly int wx, wy; const double WC = 100;
     readonly byte[] kept; readonly double keptX, keptY; readonly int keptW, keptH; static double D(System.Text.Json.JsonElement e) => e.GetDouble(); static double[] Ds(System.Text.Json.JsonElement e) { var r = new double[e.GetArrayLength()]; int i = 0; foreach (var v in e.EnumerateArray()) r[i++] = v.GetDouble(); return r; }
     static double[] BoxOf(double[] p) { var b = new[] { 1e9, 1e9, -1e9, -1e9 }; for (int i = 0; i < p.Length; i += 2) { b[0] = Math.Min(b[0], p[i]); b[1] = Math.Min(b[1], p[i + 1]); b[2] = Math.Max(b[2], p[i]); b[3] = Math.Max(b[3], p[i + 1]); } return b; }
     static bool In(double x, double y, double[] P) { bool c = false; for (int i = 0, j = P.Length - 2; i < P.Length; j = i, i += 2) if ((P[i + 1] > y) != (P[j + 1] > y) && x < (P[j] - P[i]) * (y - P[i + 1]) / (P[j + 1] - P[i + 1]) + P[i]) c = !c; return c; }
     static double SegT(double x, double y, double ax, double ay, double bx, double by) { double dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy; return Math.Clamp(((x - ax) * dx + (y - ay) * dy) / (l == 0 ? 1 : l), 0, 1); }
     static double SegD(double x, double y, double ax, double ay, double bx, double by) { double t = SegT(x, y, ax, ay, bx, by), u = ax + (bx - ax) * t - x, v = ay + (by - ay) * t - y; return Math.Sqrt(u * u + v * v); }
 
-    public Feel()
+    /// how thick the trunk of each sort of tree is, as a part of its size, measured from what's drawn (--walls=odd). The last is a bush, which gives
+    static readonly double[] Thick = { 0.21, 0.185, 0.155, 0.125, 0.157, 0.25 };
+    /// asDrawn: with the boxes cut to what's drawn (data/walls.gz). Without, it's as the browser game has it, for the tests
+    public Feel(bool asDrawn = true)
     {
         Drives = Pack.Open("feel.gz").J.GetProperty("drives"); Base = Pack.Open("base.gz"); var J = Base.J; At = Ds(J.GetProperty("at")); { var b = J.GetProperty("box"); X0 = D(b[0]); Y0 = D(b[1]); } var g = J.GetProperty("ground"); NX = g.GetProperty("nx").GetInt32(); NY = g.GetProperty("ny").GetInt32(); H = Base.Floats(g.GetProperty("h"));
         foreach (var q in J.GetProperty("lap").EnumerateArray()) lap.Put(new Pt(D(q[0]), D(q[1]), D(q[2])), D(q[0]), D(q[1]), D(q[0]), D(q[1]));
         foreach (var r in J.GetProperty("side").EnumerateArray()) { double hw = D(r[0]); int code = r[1].GetInt32(), vil = r[4].GetInt32(); bool foot = r[3].GetInt32() == 1; var p = Ds(r[5]); for (int i = 2; i < p.Length; i += 2) { var s = new Seg(p[i - 2], p[i - 1], p[i], p[i + 1], hw, foot, vil, code); side.Put(s, Math.Min(s.Ax, s.Bx) - 235, Math.Min(s.Ay, s.By) - 235, Math.Max(s.Ax, s.Bx) + 235, Math.Max(s.Ay, s.By) + 235); if (foot) Pave(s.Ax, s.Ay, s.Bx, s.By, (hw + 32) * 2); } }
         foreach (var b in J.GetProperty("bridges").EnumerateArray()) { var B = new Bridge { W = D(b[0]), L = D(b[1]), Z0 = D(b[2]), Z1 = D(b[3]), D0 = D(b[4]), D1 = D(b[5]) }; var p = Ds(b[6]); double run = 0; for (int i = 2; i < p.Length; i += 2) { double l = Math.Sqrt((p[i] - p[i - 2]) * (p[i] - p[i - 2]) + (p[i + 1] - p[i - 1]) * (p[i + 1] - p[i - 1])), w = B.W; spans.Put(new Span(p[i - 2], p[i - 1], p[i], p[i + 1], l, run, B), Math.Min(p[i], p[i - 2]) - w, Math.Min(p[i + 1], p[i - 1]) - w, Math.Max(p[i], p[i - 2]) + w, Math.Max(p[i + 1], p[i - 1]) + w); run += l; } }
         foreach (var d in J.GetProperty("decks").EnumerateArray()) plates.Add(new Plate(D(d[0]), D(d[1]), Math.Cos(D(d[2])), Math.Sin(D(d[2])), D(d[3]), D(d[4]), D(d[5])));
-        foreach (var e in J.GetProperty("boxes").EnumerateArray()) { var b = Ds(e); var q = new Box(b[0], b[1], b[2], b[3], b[4]) { Low = ((int)b[5] & 1) != 0 }; if (b.Length > 8) q.F = new Front { Ox = b[8], Oz = b[9], Tx = b[10], Tz = b[11], Nx = b[12], Nz = b[13], L = b[14], Deep = b[15] }; Boxes++; double r = (q.W + q.H) / 2 + 100; boxes.Put(q, q.X - r, q.Y - r, q.X + r, q.Y + r); }
-        g = J.GetProperty("trees"); TreeData = Base.Floats(g.GetProperty("t")); Trees = g.GetProperty("n").GetInt32(); for (int i = 0; i < Trees; i++) { double x = TreeData[i * 10], y = TreeData[i * 10 + 2]; trees.Put(new Tree(x, y, TreeData[i * 10 + 3]), x - 80, y - 80, x + 80, y + 80); }
+        var cut = asDrawn ? Cuts(J.GetProperty("boxes").GetArrayLength()) : null; int no = -1; foreach (var e in J.GetProperty("boxes").EnumerateArray()) { no++; var b = Ds(e); var q = new Box(b[0], b[1], b[2], b[3], b[4]) { Low = ((int)b[5] & 1) != 0 }; if (b.Length > 8) q.F = new Front { Ox = b[8], Oz = b[9], Tx = b[10], Tz = b[11], Nx = b[12], Nz = b[13], L = b[14], Deep = b[15] }; if (q.F != null) { double r = (q.W + q.H) / 2 + 100; fronts.Put(q, q.X - r, q.Y - r, q.X + r, q.Y + r); } if (cut != null && cut.TryGetValue(no, out var l)) { foreach (var p in l) Add(p with { Low = q.Low }); Boxes += l.Length; } else { Add(q); Boxes++; } }
+        g = J.GetProperty("trees"); TreeData = Base.Floats(g.GetProperty("t")); Trees = g.GetProperty("n").GetInt32(); for (int i = 0; i < Trees; i++) { double x = TreeData[i * 10], y = TreeData[i * 10 + 2]; trees.Put(new Tree(x, y, TreeData[i * 10 + 3]) { Trunk = TreeData[i * 10 + 3] * (asDrawn ? Thick[Math.Clamp((int)TreeData[i * 10 + 5], 0, 5)] : 0.3) }, x - 80, y - 80, x + 80, y + 80); }
         foreach (var l in J.GetProperty("land").EnumerateArray()) { var q = new Poly { Kind = l[0].GetInt32(), P = Ds(l[1]) }; q.B = BoxOf(q.P); land.Put(q, q.B[0], q.B[1], q.B[2], q.B[3]); } foreach (var t in J.GetProperty("towns").EnumerateArray()) Towns.Add(new Town(t[0].GetString(), D(t[1]), D(t[2]), D(t[3]), t[4].GetString()));
         foreach (var f in J.GetProperty("paths").EnumerateArray()) { var p = Ds(f[1]); for (int i = 2; i < p.Length; i += 2) Pave(p[i - 2] * 7.5, p[i - 1] * 7.5, p[i] * 7.5, p[i + 1] * 7.5, 12); } foreach (var f in J.GetProperty("burns").EnumerateArray()) { var p = Ds(f); for (int i = 4; i < p.Length; i += 4) Pave(p[i - 4] * 7.5, p[i - 3] * 7.5, p[i] * 7.5, p[i + 1] * 7.5, p[i + 2] * 7.5); }
         g = J.GetProperty("kept"); kept = Base.Bytes(g.GetProperty("d")); keptX = D(g.GetProperty("x0")); keptY = D(g.GetProperty("y0")); keptW = g.GetProperty("w").GetInt32(); keptH = g.GetProperty("h").GetInt32();
@@ -61,6 +64,12 @@ public class Feel
     /// on a road, near enough
     public bool OnRoad(double x, double y) => OnSide(x, y, 8) || Edge(x, y) < 8;
     public IEnumerable<(Godot.Vector2 a, Godot.Vector2 b, float hw, int code)> RoadsBy(double x, double y) { foreach (var s in side.At(x, y)) yield return (new((float)s.Ax, (float)s.Ay), new((float)s.Bx, (float)s.By), (float)s.Hw, s.Code); }
+    /// the boxes that don't fit what's drawn, and what goes in their place (nothing, if nothing is drawn there): made by --walls=make, from src/Solid.cs
+    static Dictionary<int, Box[]> Cuts(int boxes)
+    {
+        const string at = "res://data/walls.gz"; if (!Godot.FileAccess.FileExists(at)) return null; using var z = new System.IO.Compression.GZipStream(new System.IO.MemoryStream(Godot.FileAccess.GetFileAsBytes(at)), System.IO.Compression.CompressionMode.Decompress); using var r = new System.IO.BinaryReader(z); if (r.ReadInt32() != boxes) { Godot.GD.PushError("data/walls.gz is for another map: make it again with --walls=make"); return null; }
+        int n = r.ReadInt32(); var d = new Dictionary<int, Box[]>(n); while (n-- > 0) { int k = r.ReadInt32(); var l = new Box[r.ReadUInt16()]; for (int i = 0; i < l.Length; i++) l[i] = new Box(r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle()); d[k] = l; } return d;
+    }
     /// more to bump into, and more to walk over: only while the game is starting, before anything else asks
     public void Add(Box b) { double r = (b.W + b.H) / 2 + 100; boxes.Put(b, b.X - r, b.Y - r, b.X + r, b.Y + r); }
     public void Add(double ax, double ay, double bx, double by, double w, double z0, double z1) { double l = Math.Sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay)); spans.Put(new Span(ax, ay, bx, by, l, 0, new Bridge { W = w, L = l, Z0 = z0, Z1 = z1 }), Math.Min(ax, bx) - w, Math.Min(ay, by) - w, Math.Max(ax, bx) + w, Math.Max(ay, by) + w); }
@@ -74,6 +83,9 @@ public class Feel
         int i = (int)Math.Round((x - X0) / WC), j = (int)Math.Round((y - Y0) / WC); return i >= 0 && j >= 0 && i < wx && j < wy && wetAt[j * wx + i] ? -999 : 999;
     }
     public bool Wet(double x, double y, double m) => Water(x, y, out _) < m && Deck(x, y) < -1e8 && (m > 0 || !OnSide(x, y, 0));
+    /// for the tests: by the shapes themselves, and places near the banks
+    public bool InWater(double x, double y) { foreach (var q in polys) if (x > q.B[0] && x < q.B[2] && y > q.B[1] && y < q.B[3] && In(x, y, q.P) && !q.Holes.Exists(o => In(x, y, o))) return true; return false; }
+    public IEnumerable<(double, double)> ByWater(int n, Random r) { while (n-- > 0) { var q = polys[r.Next(polys.Count)]; int i = r.Next(q.P.Length / 2) * 2; yield return (q.P[i] + (r.NextDouble() - .5) * 300, q.P[i + 1] + (r.NextDouble() - .5) * 300); } }
     /// ground (or a bridge) that is that far below the water: some small roads run out into the river
     public bool Under(double x, double y, double m) => Water(x, y, out double z) < -5 && Ground(x, y) < z - m;
     public int LandAt(double x, double y) { var g = land.At(x, y); for (int i = g.Count - 1; i >= 0; i--) { var l = g[i]; if (x > l.B[0] && x < l.B[2] && y > l.B[1] && y < l.B[3] && In(x, y, l.P)) return l.Kind; } return 0; }
@@ -82,7 +94,7 @@ public class Feel
     public bool Bare(double x, double y)
     {
         foreach (var q in strips.At(x, y)) if (SegD(x, y, q.Ax, q.Ay, q.Bx, q.By) < q.W * 0.5 + 4) return true; int i = (int)Math.Round((x - keptX) / 20), j = (int)Math.Round((y - keptY) / 20); if (i >= 0 && j >= 0 && i < keptW && j < keptH && kept[j * keptW + i] != 0) return true;
-        foreach (var b in BoxesBy(x, y)) if (b.F != null) { double u = (x - b.F.Ox) * b.F.Tx + (y - b.F.Oz) * b.F.Tz, v = (x - b.F.Ox) * b.F.Nx + (y - b.F.Oz) * b.F.Nz; if (u > -4 && u < b.F.L + 4 && v > -3 && v < b.F.Deep) return true; } return false;
+        foreach (var b in fronts.At(x, y)) { double u = (x - b.F.Ox) * b.F.Tx + (y - b.F.Oz) * b.F.Tz, v = (x - b.F.Ox) * b.F.Nx + (y - b.F.Oz) * b.F.Nz; if (u > -4 && u < b.F.L + 4 && v > -3 && v < b.F.Deep) return true; } return false;
     }
     public static bool PushOut(ref double px, ref double py, double x, double y, double hw, double hh, double a, double r)
     {
