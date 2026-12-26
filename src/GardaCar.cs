@@ -134,7 +134,7 @@ public partial class Main
     // ---------------------------------------------------------------- driving
     Pedals GardaDrive(Car it, double dt)
     {
-        var q = CopOf(it); if (q == null || q.Do is Beat.Off or Beat.Block or Beat.Taken) return default; if (q.In == 0) { q.Want = 0; return Whoa(it.Sim); } if (q.Do is Beat.Patrol or Beat.Leave) { q.Want = 0; return traffic.Drive(q.D, dt, sims, bodies); } return After(q, dt);
+        var q = CopOf(it); if (q == null && JobOf(it) is { } jq) return JobDrive(jq, dt); if (q == null || q.Do is Beat.Off or Beat.Block or Beat.Taken) return default; if (q.In == 0) { q.Want = 0; return Whoa(it.Sim); } if (q.Do is Beat.Patrol or Beat.Leave) { q.Want = 0; return traffic.Drive(q.D, dt, sims, bodies); } return After(q, dt);
     }
     static Pedals Whoa(CarSim c) => new() { Down = c.Speed > 12, Up = c.Speed < -12, UpAmt = 1, DownAmt = 1, Hand = Math.Abs(c.Speed) < 60 };
     static Pedals To(CarSim c, double steer, double v, double slack) => new() { Up = c.Speed < v, UpAmt = 1, Down = c.Speed > v + slack, DownAmt = 1, Steer = Math.Clamp(steer, -1, 1) };

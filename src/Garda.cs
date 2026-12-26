@@ -38,7 +38,7 @@ public partial class Main
     /// something he shouldn't have done, there, and how bad (1: a dig in the gob, 5: a guard killed). It counts for half if nobody saw it, and for more if a guard did
     void Crime(double x, double y, double bad)
     {
-        if (gardaOff || liftT >= 0) return; bool guard = false; foreach (var q in cops) if (q.Do != Beat.Off && q.Do != Beat.Taken && Far(q.C.Sim.X, q.C.Sim.Y, x, y) < 700 && Open(q.C.Sim.X, q.C.Sim.Y, x, y)) { guard = true; break; } if (!guard) foreach (var w in law) if (w.B.Root.Visible && w.Rag == null && Far(w.X, w.Y, x, y) < 600 && Open(w.X, w.Y, x, y)) { guard = true; break; }
+        if (gardaOff || hush || liftT >= 0) return; bool guard = false; foreach (var q in cops) if (q.Do != Beat.Off && q.Do != Beat.Taken && Far(q.C.Sim.X, q.C.Sim.Y, x, y) < 700 && Open(q.C.Sim.X, q.C.Sim.Y, x, y)) { guard = true; break; } if (!guard) foreach (var w in law) if (w.B.Root.Visible && w.Rag == null && Far(w.X, w.Y, x, y) < 600 && Open(w.X, w.Y, x, y)) { guard = true; break; }
         int near = 0; foreach (var w in folk) if (w.Law == null && w.Rag == null && w.B.Root.Visible && Math.Abs(w.X - x) < 500 && Math.Abs(w.Y - y) < 500) near++; heat = Math.Min(40, heat + bad * (guard ? 1.6 : near == 0 ? .5 : near > 3 ? 1.2 : 1));
         int n = 0; while (n < 5 && heat >= Lines[n]) n++; if (guard && bad >= 1.5) n = Math.Max(n, 1); n = Math.Min(n, stars + 2); if (stars > 0 && (guard || near > 0)) { seekX = x; seekY = y; unseen = Math.Min(unseen, 1); if (!hunted) coolK *= .3; }
         if (n > stars) Wanted(n);
@@ -50,7 +50,7 @@ public partial class Main
     /// let alone. say: what's said about it, if anything
     void Forgiven(string say) { if (stars > 0 && say != null) Say(say); stars = 0; heat = 0; hunted = false; coolK = unseen = holdT = 0; seekR = 0; met = false; patrolT = Dice(60, 130); foreach (var q in cops) if (q.Do is Beat.Chase or Beat.Block) Away(q); }
     /// somebody of his doing: a dig, a shot, or a car (was: he was dead before it)
-    void Blame(Walker w, bool gun, bool was) { bool dead = w.Mood == Mood.Dead; Crime(w.X, w.Y, was ? .15 : w.Law != null ? dead ? 5 : gun ? 3 : 1.8 : dead ? 2.8 : gun ? 1.9 : .8); }
+    void Blame(Walker w, bool gun, bool was) { if (w.Foe != null) return; bool dead = w.Mood == Mood.Dead; Crime(w.X, w.Y, was ? .15 : w.Law != null ? dead ? 5 : gun ? 3 : 1.8 : dead ? 2.8 : gun ? 1.9 : .8); }
     /// where the guards are, for the map
     IEnumerable<(double x, double y, bool car)> Guards() { foreach (var q in cops) if (q.Do != Beat.Off && q.Do != Beat.Taken) yield return (q.C.Sim.X, q.C.Sim.Y, true); foreach (var w in law) if (w.B.Root.Visible && w.Mood != Mood.Dead) yield return (w.X, w.Y, false); }
 
@@ -118,13 +118,13 @@ public partial class Main
     }
 
     // a car out of the traffic that he took and left: once it's well out of sight somebody has come for it
-    int orphanI; void Orphans() { if (cars.Count == 0) return; var c = cars[orphanI++ % cars.Count]; if (c == car || c == mine || CopOf(c) != null || drivers.Exists(d => d.C == c)) return; var h = Him(); if (Far(c.Sim.X, c.Sim.Y, h.x, h.y) < 2600 || Seen(c.Sim.X, c.Sim.Y)) return; int i = Ahead(h.x, h.y, 2000); if (i < 0) return; c.Sim.Player = false; var n = new Traffic.Driver { C = c, V0 = c.Kind.Name == "tractor" ? 110 : Dice(165, 245) }; traffic.Put(n, i); drivers.Add(n); }
+    int orphanI; void Orphans() { if (cars.Count == 0) return; var c = cars[orphanI++ % cars.Count]; if (c == car || c == mine || CopOf(c) != null || JobOf(c) != null || drivers.Exists(d => d.C == c)) return; var h = Him(); if (Far(c.Sim.X, c.Sim.Y, h.x, h.y) < 2600 || Seen(c.Sim.X, c.Sim.Y)) return; int i = Ahead(h.x, h.y, 2000); if (i < 0) return; c.Sim.Player = false; var n = new Traffic.Driver { C = c, V0 = c.Kind.Name == "tractor" ? 110 : Dice(165, 245) }; traffic.Put(n, i); drivers.Add(n); }
     /// he's about to get into a car. Whose is it?
     void Nick(Car c)
     {
         if (gardaOff || c == mine) return; if (CopOf(c) is { } q) { if (q.Do == Beat.Taken) return; Out(q, 2, true); q.Do = Beat.Taken; q.In = 0; Say("That's a GARDA car, ye madman"); Crime(c.Sim.X, c.Sim.Y, 4); return; }
         if (!drivers.Exists(d => d.C == c)) return; double s = Math.Sin(c.Sim.Angle), k = Math.Cos(c.Sim.Angle); c.Sim.Speed *= .3;
         // whoever was driving it is put out on the road: somebody from out of sight does for him
-        Walker b = null; foreach (var w in folk) if (w.Law == null && w.Mood == Mood.Calm && !Seen(w.X, w.Y) && Far(w.X, w.Y, px, py) > 500) { b = w; break; } if (b != null) { Mended(b); b.B.Root.Visible = true; b.X = c.Sim.X - s * (c.Sim.Wid / 2 + 12); b.Y = c.Sim.Y + k * (c.Sim.Wid / 2 + 12); Push(ref b.X, ref b.Y, 6, true); b.Face = c.Sim.Angle + Math.PI / 2; b.FromX = px; b.FromY = py; b.Mood = Mood.Flee; b.T = 9; Cry(b.X, b.Y, .5f, .8); } Crime(c.Sim.X, c.Sim.Y, 2.3);
+        Walker b = null; foreach (var w in folk) if (w.Law == null && !w.Stays && w.Mood == Mood.Calm && !Seen(w.X, w.Y) && Far(w.X, w.Y, px, py) > 500) { b = w; break; } if (b != null) { Mended(b); b.B.Root.Visible = true; b.X = c.Sim.X - s * (c.Sim.Wid / 2 + 12); b.Y = c.Sim.Y + k * (c.Sim.Wid / 2 + 12); Push(ref b.X, ref b.Y, 6, true); b.Face = c.Sim.Angle + Math.PI / 2; b.FromX = px; b.FromY = py; b.Mood = Mood.Flee; b.T = 9; Cry(b.X, b.Y, .5f, .8); } Crime(c.Sim.X, c.Sim.Y, 2.3);
     }
 }

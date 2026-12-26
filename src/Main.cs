@@ -63,7 +63,7 @@ public partial class Main : Node3D
     {
         foreach (var w in folk)
         {
-            if (!w.B.Root.Visible) continue; w.B.Bleed((float)dt); if (w.Rag == null) RunOver(w); if (w.Mood != Mood.Calm) { Upset(w, dt); continue; } if (!w.Stays) Stroll(w, dt); else w.Speed = 0; w.B.Show(w.X, w.Y, feel.Ground(w.X, w.Y), w.Face, w.Speed, dt);
+            if (!w.B.Root.Visible) continue; w.B.Bleed((float)dt); if (w.Rag == null) RunOver(w); if (w.Mood != Mood.Calm) { Upset(w, dt); continue; } if (!w.Stays) Stroll(w, dt); else if (!Errand(w, dt)) w.Speed = 0; w.B.Show(w.X, w.Y, feel.Ground(w.X, w.Y), w.Face, w.Speed, dt);
         }
     }
     void Push(ref double x, ref double y, double r, bool all)
@@ -140,7 +140,7 @@ public partial class Main : Node3D
     MultiMeshInstance3D under;
     void Under()
     {
-        if (under == null) { under = new MultiMeshInstance3D { Multimesh = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = new PlaneMesh { Size = Vector2.One }, InstanceCount = folk.Count + cars.Count + Fleets + 1 }, MaterialOverride = new ShaderMaterial { Shader = world.Sh("under"), RenderPriority = 1 }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(new Vector3(-1e5f, -1e4f, -1e5f), new Vector3(2e5f, 2e4f, 2e5f)) }; root.AddChild(under); } int i = 0;
+        if (under == null) { under = new MultiMeshInstance3D { Multimesh = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = new PlaneMesh { Size = Vector2.One }, InstanceCount = folk.Count + cars.Count + Fleets + 41 }, MaterialOverride = new ShaderMaterial { Shader = world.Sh("under"), RenderPriority = 1 }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(new Vector3(-1e5f, -1e4f, -1e5f), new Vector3(2e5f, 2e4f, 2e5f)) }; root.AddChild(under); } if (under.Multimesh.InstanceCount < folk.Count + cars.Count + 1) under.Multimesh.InstanceCount = folk.Count + cars.Count + 41; int i = 0;
         void Put(double x, double y, double a, double l, double w) { double e = Math.Min(w, 20) * 0.5, c = feel.Ground(x, y); var X = new Vector3((float)(2 * e), (float)(feel.Ground(x + e, y) - feel.Ground(x - e, y)), 0); var Z = new Vector3(0, (float)(feel.Ground(x, y + e) - feel.Ground(x, y - e)), (float)(2 * e)); X /= X.X; Z /= Z.Z; float s = (float)Math.Sin(a), k = (float)Math.Cos(a); under.Multimesh.SetInstanceTransform(i++, new Transform3D((X * k + Z * s) * (float)l, Vector3.Up, (Z * k - X * s) * (float)w, new Vector3((float)x, (float)c + 1.2f, (float)y))); }
         foreach (var w in folk) Put(w.X, w.Y, w.Face, 14, 17); foreach (var c in cars) Put(c.Sim.X, c.Sim.Y, c.Sim.Angle, c.Sim.Len * 1.12, c.Sim.Wid * 1.25); if (car == null) Put(px, py, pface, 14, 17); under.Multimesh.VisibleInstanceCount = i;
     }
