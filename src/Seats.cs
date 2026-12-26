@@ -41,7 +41,7 @@ public partial class Main
         for (int i = people.Kinds - 1; i >= 0; i--) kindNo[people.NameOf(i)] = i;
         wheelMat = new ShaderMaterial { Shader = world.Sh("plain") }; wheelMat.SetShaderParameter("col", new Vector4(.02f, .02f, .022f, 1)); wheelMat.SetShaderParameter("grain", 0f); var st = new SurfaceTool(); void Part(Mesh m, Vector3 at, Vector3 turn = default) => st.AppendFrom(m, 0, new Transform3D(Basis.FromEuler(turn), at)); float R = People.Rim;
         Part(new TorusMesh { InnerRadius = R - .28f, OuterRadius = R + .28f, Rings = 26, RingSegments = 7 }, default); Part(new CylinderMesh { TopRadius = .9f, BottomRadius = 1.1f, Height = .7f, RadialSegments = 10, Rings = 1 }, default); foreach (float a in new[] { 1.45f, -1.45f, Mathf.Pi }) Part(new BoxMesh { Size = new(R, .25f, .7f) }, new(MathF.Cos(a) * R / 2, -.1f, MathF.Sin(a) * R / 2), new(0, -a, 0)); Part(new CylinderMesh { TopRadius = .5f, BottomRadius = .5f, Height = 5, RadialSegments = 7, Rings = 1 }, new(0, -2.8f, 0)); wheelMesh = st.Commit();
-        for (int i = 0; i < 26; i++) satFree.Push(NewSat()); SeatsPicMake();
+        for (int i = 0; i < 26; i++) satFree.Push(NewSat()); for (int i = 0; i < MostExes; i++) NewEx(); SeatsPicMake();
     }
     public override void _Notification(int what) { if (what == NotificationPredelete) foreach (var s in satAll) if (GodotObject.IsInstanceValid(s.At) && s.At.GetParent() == null) s.At.Free(); }
 

@@ -7,16 +7,17 @@ using System.Collections.Generic;
 public partial class Main
 {
     // Do: 1 back to the car, 2 over to give him an earful, 3 after his stolen car, 0 nothing in particular
-    class Out4 { public Car Of; public int Crew, Do, Said; public Rider R; public double T, SayT; public string[] Lines; }
+    class Out4 { public bool Among; public Car Of; public int Crew, Do, Said; public Rider R; public double T, SayT; public string[] Lines; }
     partial class Walker { public Out4 Ex; } readonly List<Walker> exes = new(); const int MostExes = 18; double shoutT = -1, earT = -9, burstT = -9; string shout = ""; Walker ranter; int thrownOut, shotInCars, walkedBack, ranOff, knockedOut;
     static readonly string[] Robbed = { "\"ME CAR! Me GOOD car!\"", "\"He took the CAR! With me LUNCH in it!\"", "\"Come back wi' that, ye skitter! It's not PAID for!\"", "\"There's a chicken curry on that seat, hi!\"", "\"The clutch is GONE in it! Ha! ...Me car!\"", "\"I know yer mother! I KNOW YER MOTHER!\"" }, Fright2 = { "\"JAYSUS, drive! DRIVE!\"", "\"He's a gun! He's a GUN, Bridie!\"", "\"Lord save us, and me only out for milk!\"", "\"Out! Everybody OUT!\"" }, Grand = { "\"Ach, no harm done!\"", "\"Sorry! Wait, YOU hit ME!\"", "\"It was like that already!\"", "\"Mind yerself, ye clift!\"", "\"Did ye get that licence in a cornflakes box?\"" }, Burning = { "\"It's on FIRE! The heater never worked till now!\"", "\"Out! She's goin' up!\"" };
     static readonly string[][] Rants = { new[] { "\"Would ye LOOK at me bumper!\"", "\"That bumper was a CHRISTENIN' present!\"", "\"Twenty euro and we'll say no more.\"" }, new[] { "\"Where did ye get yer licence? A cornflakes box?\"", "\"I've a perfect record! HAD a perfect record!\"", "\"Twenty euro. Cash.\"" }, new[] { "\"Ye didn't indicate. Ye didn't even LOOK.\"", "\"I've me mother-in-law in the back! ...Was she in the back?\"", "\"That'll be twenty euro.\"" }, new[] { "\"I only had it washed! In 2019!\"", "\"Thon's goin' to need filler. And so are you.\"", "\"Twenty euro. For the filler.\"" } };
     void Shout(string s, double wait) { shout = s; shoutT = t + wait; } string AnyOf(string[] l) => l[seatDice.Next(l.Length)];
 
     // ---------------------------------------------------------------- out of the car and onto his feet, or his ear
+    Walker NewEx() { var w = new Walker { B = people.Make(root, 1, seatDice.NextDouble()), X = 1e7, Y = 1e7, Off = 3 + seatDice.NextDouble() * 9, Want = 27 + seatDice.NextDouble() * 12, Side = 1, Ex = new Out4() }; w.B.Root.Visible = false; exes.Add(w); return w; }   // (all of them made at the start; one goes in with the other walkers when it is first wanted, between frames, as somebody may be going through that list)
     Walker Spare()
     {
-        foreach (var w in exes) if (!w.B.Root.Visible) return w; if (exes.Count < MostExes) { var w = new Walker { B = people.Make(root, 1, seatDice.NextDouble()), X = 1e7, Y = 1e7, Off = 3 + seatDice.NextDouble() * 9, Want = 27 + seatDice.NextDouble() * 12, Side = 1, Ex = new Out4() }; w.B.Root.Visible = false; exes.Add(w); folk.Add(w); return w; }
+        foreach (var w in exes) if (!w.B.Root.Visible) return w; if (exes.Count < MostExes) { return NewEx(); }
         Walker best = null; double bd = 400; var h = Him(); foreach (var w in exes) { double d = Far(w.X, w.Y, h.x, h.y); if (d > bd && !Seen(w.X, w.Y)) { bd = d; best = w; } } if (best != null) Gone(best); return best;
     }
     void Gone(Walker w) { Mended(w); w.B.Root.Visible = false; w.X = w.Y = 1e7; w.Ex.Of = null; w.Ex.R = null; w.Ex.Do = 0; if (ranter == w) ranter = null; }
@@ -136,7 +137,7 @@ public partial class Main
         if (shoutT > 0 && t > shoutT) { shoutT = -1; if (t - sayAt > 1.6) Say(shout); else shoutT = t + .8; } var h = Him();
         foreach (var w in exes)
         {
-            if (!w.B.Root.Visible) continue; double d = Far(w.X, w.Y, h.x, h.y); if (w.X > 9e6) { Gone(w); continue; } if (w.Mood == Mood.Dead ? w.T > 45 && d > 300 && !Seen(w.X, w.Y) || w.T > 240 && !Seen(w.X, w.Y) : d > 2300 || d > 900 && w.Mood == Mood.Calm && w.Ex.Do == 0 && !Seen(w.X, w.Y)) { Gone(w); continue; }
+            if (!w.B.Root.Visible) continue; if (!w.Ex.Among) { w.Ex.Among = true; folk.Add(w); } double d = Far(w.X, w.Y, h.x, h.y); if (w.X > 9e6) { Gone(w); continue; } if (w.Mood == Mood.Dead ? w.T > 45 && d > 300 && !Seen(w.X, w.Y) || w.T > 240 && !Seen(w.X, w.Y) : d > 2300 || d > 900 && w.Mood == Mood.Calm && w.Ex.Do == 0 && !Seen(w.X, w.Y)) { Gone(w); continue; }
         }
         // off again when all that are coming back are back
         for (int i = 0; i < cars.Count; i++) { var c = cars[i]; if (c.Held == null || c.Stun > 0 || c == car || c.Driver == null || c.Ablaze) continue; bool wait = false; if ((c.Lone += dt) < 9) foreach (var w in exes) wait |= w.B.Root.Visible && w.Ex.Of == c && w.Ex.Crew == c.Crew && w.Ex.Do == 1 && w.Mood is not Mood.Dead && Far(w.X, w.Y, c.Sim.X, c.Sim.Y) < 420; if (!wait) { c.Lone = 0; Drive(c, c.Held); } }
