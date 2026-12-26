@@ -1,7 +1,7 @@
 # Where things are
 
 ## Being worked on
-Nobody. The middle of Derry is done and on `main`.
+Levi's Claude, 26 December 2026, branch `walls-garda-hud`: invisible walls, people and cars walking into buildings, Garda and stars, a map on the screen and a new HUD, plants seen from further off.
 
 The owner asked for these next (26 December 2026), **one at a time, each finished, merged and pushed before the next is begun**:
 

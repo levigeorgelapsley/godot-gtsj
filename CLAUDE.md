@@ -11,7 +11,7 @@ The desktop remake of [the browser game](https://github.com/levigeorgelapsley/gt
 - **Don't go past stage 1 until it has passed the test in PLAN.md and the owner has said to carry on.**
 - Work on a branch per step, and merge to `main` when it runs. `main` must always open and play.
 - Commit and push often, and whenever your person's usage may be about to run out. Work that isn't pushed can't be picked up.
-- Ask your person before downloading or installing anything, and before starting agents or workflows.
+- Ask your person before downloading or installing anything.
 - **The browser game is finished with** (the owner, 26 December 2026): no more work on it. Its map-maker, on its branch `export-derry`, is only for writing out map data. Anything new is made here.
 - When you stop: say in STATUS.md what's done, what you didn't check, and what's next. Push.
 
