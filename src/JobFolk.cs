@@ -128,7 +128,7 @@ public partial class Main
         void Still(double a) { w.Speed *= Math.Max(0, 1 - dt * 9); w.Face += CarSim.WrapA(a - w.Face) * Math.Min(1, dt * 9); w.X += Math.Cos(w.Face) * w.Speed * dt; w.Y += Math.Sin(w.Face) * w.Speed * dt; Push(ref w.X, ref w.Y, 6, true); }
         void Go(double x, double y, double v) => Run(w, Far(x, y, w.X, w.Y) < 26 ? Math.Atan2(y - w.Y, x - w.X) : Way(w.Legs, w.X, w.Y, x, y, 6, dt), w.Hit > 0 ? v * .2 : v, dt);
         double reach = d; if (car != null) { var c = car.Sim; double ca = Math.Cos(c.Angle), sa = Math.Sin(c.Angle), lx = Math.Max(0, Math.Abs(dx * ca + dy * sa) - c.Len / 2), ly = Math.Max(0, Math.Abs(-dx * sa + dy * ca) - c.Wid / 2); reach = Math.Sqrt(lx * lx + ly * ly); }
-        if (liftT >= 0 || meRag != null) Still(to);
+        if (liftT >= 0 || meRag != null || veilT > .3) Still(to);
         else if (f.Goal && d > 130) { double e = Far(w.X, w.Y, f.Gx, f.Gy); if (e > 26 + w.Off * 3) Go(f.Gx, f.Gy, 88); else { Still(Math.Atan2(f.Gy - w.Y, f.Gx - w.X)); if (f.Swing > 1.2) { f.Swing = 0; w.Struck = true; Blow(w.X, w.Y, false); f.Hit?.Invoke(); } } }
         else if (gun)
         {
