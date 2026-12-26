@@ -6,12 +6,12 @@ using System.Collections.Generic;
 /// and never again. Every word and face of it is made up
 public static class Art
 {
-    public const int S = 3072; sealed record Bit(int X, int Y, int W, int H, Action<Piece, float, float> On); static readonly List<Bit> bits = new(); static readonly Dictionary<string, Rect2> had = new(); static readonly object gate = new(); static int shelfX, shelfY, shelfH; public static int Used => shelfY + shelfH; public static ImageTexture Sheet;
+    public const int S = 3072, T = 4096; sealed record Bit(int X, int Y, int W, int H, Action<Piece, float, float> On); static readonly List<Bit> bits = new(); static readonly Dictionary<string, Rect2> had = new(); static readonly object gate = new(); static int shelfX, shelfY, shelfH; public static int Used => shelfY + shelfH; public static ImageTexture Sheet;
     public static Font Serif, Hand, Fat;
     /// room on the sheet for a picture so many dots by so many, and who draws it (told how wide and high)
     public static Rect2 Put(string name, int w, int h, Action<Piece, float, float> on)
     {
-        lock (gate) { if (had.TryGetValue(name, out var r)) return r; if (shelfX + w + 4 > S) { shelfX = 0; shelfY += shelfH; shelfH = 0; } if (shelfY + h + 4 > S) { GD.PushError($"no room on the sheet for {name}"); return had[name] = new Rect2(0, 0, .001f, .001f); } bits.Add(new(shelfX + 2, shelfY + 2, w, h, on)); r = new Rect2((shelfX + 3f) / S, (shelfY + 3f) / S, (w - 2f) / S, (h - 2f) / S); shelfX += w + 4; shelfH = Math.Max(shelfH, h + 4); return had[name] = r; }
+        lock (gate) { if (had.TryGetValue(name, out var r)) return r; if (shelfX + w + 4 > S) { shelfX = 0; shelfY += shelfH; shelfH = 0; } if (shelfY + h + 4 > T) { GD.PushError($"no room on the sheet for {name}"); return had[name] = new Rect2(0, 0, .001f, .001f); } bits.Add(new(shelfX + 2, shelfY + 2, w, h, on)); r = new Rect2((shelfX + 3f) / S, (shelfY + 3f) / T, (w - 2f) / S, (h - 2f) / T); shelfX += w + 4; shelfH = Math.Max(shelfH, h + 4); return had[name] = r; }
     }
     static Color C(string s) => new(s);
     static Font F(char k) => k switch { 's' => Serif, 'h' => Hand, 't' => Piece.Tight, 'p' => Piece.Plain, 'f' => Fat, _ => Piece.Bold };
@@ -65,7 +65,7 @@ public static class Art
     public static async void Draw(Node on, Action<Texture2D> after)
     {
         static Font Sys(string[] names, int weight) => new SystemFont { FontNames = names, FontWeight = weight }; Serif = Sys(new[] { "Georgia", "Times New Roman", "serif" }, 700); Hand = Sys(new[] { "Segoe Print", "Comic Sans MS", "Georgia" }, 700); Fat = Sys(new[] { "Impact", "Arial Black", "Arial" }, 400); if (DisplayServer.GetName() == "headless") return;
-        int high = Math.Min(S, (Used + 63) / 64 * 64); var v = new SubViewport { Size = new(S, S), Disable3D = true, TransparentBg = false, RenderTargetUpdateMode = SubViewport.UpdateMode.Once, Msaa2D = Viewport.Msaa.Msaa4X }; foreach (var b in bits) { var c = new Control { Position = new(b.X, b.Y), Size = new(b.W, b.H), ClipContents = true, MouseFilter = Control.MouseFilterEnum.Ignore }; var p = new Piece { Size = new(b.W, b.H), On = q => b.On(q, b.W, b.H) }; c.AddChild(p); v.AddChild(c); } on.AddChild(v);
-        for (int i = 0; i < 3; i++) await on.ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw); var im = v.GetTexture().GetImage(); im.Convert(Image.Format.Rgba8); im.GenerateMipmaps(); Sheet = ImageTexture.CreateFromImage(im); v.QueueFree(); after(Sheet); GD.Print($"rooms: {bits.Count} pictures on the sheet, {high} of {S} used");
+        int high = Math.Min(T, (Used + 63) / 64 * 64); var v = new SubViewport { Size = new(S, T), Disable3D = true, TransparentBg = false, RenderTargetUpdateMode = SubViewport.UpdateMode.Once, Msaa2D = Viewport.Msaa.Msaa4X }; foreach (var b in bits) { var c = new Control { Position = new(b.X, b.Y), Size = new(b.W, b.H), ClipContents = true, MouseFilter = Control.MouseFilterEnum.Ignore }; var p = new Piece { Size = new(b.W, b.H), On = q => b.On(q, b.W, b.H) }; c.AddChild(p); v.AddChild(c); } on.AddChild(v);
+        for (int i = 0; i < 3; i++) await on.ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw); var im = v.GetTexture().GetImage(); im.Convert(Image.Format.Rgba8); im.GenerateMipmaps(); Sheet = ImageTexture.CreateFromImage(im); v.QueueFree(); after(Sheet); GD.Print($"rooms: {bits.Count} pictures on the sheet, {high} of {T} used");
     }
 }

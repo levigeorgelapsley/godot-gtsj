@@ -62,6 +62,8 @@ public class Feel
     public bool OnSide(double x, double y, double m) { foreach (var s in side.At(x, y)) if (SegD(x, y, s.Ax, s.Ay, s.Bx, s.By) < s.Hw + m) return true; return false; }
     /// on a road that cars use
     public bool OnTar(double x, double y, double m) { foreach (var s in side.At(x, y)) if (!s.Foot && s.Code <= 3 && SegD(x, y, s.Ax, s.Ay, s.Bx, s.By) < s.Hw + m) return true; return false; }
+    /// any road a car goes on, big or small (OnTar has only the big ones)
+    public bool OnCars(double x, double y, double m) { foreach (var s in side.At(x, y)) if (!s.Foot && s.Hw >= 28 && SegD(x, y, s.Ax, s.Ay, s.Bx, s.By) < s.Hw + m) return true; return false; }
     public double SideClear(double x, double y) { double best = 999; foreach (var s in side.At(x, y)) best = Math.Min(best, SegD(x, y, s.Ax, s.Ay, s.Bx, s.By) - s.Hw - (s.Vil >= 0 ? 28 : 0)); return best; }
     /// on a road, near enough
     public bool OnRoad(double x, double y) => OnSide(x, y, 8) || Edge(x, y) < 8;
