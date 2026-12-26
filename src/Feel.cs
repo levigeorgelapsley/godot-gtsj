@@ -60,6 +60,8 @@ public class Feel
     /// how far outside the road's edge (less than 0: on it): the lap of the first two villages
     public double Edge(double x, double y) { double best = 600 * 2 - 85; for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) foreach (var p in lap.At(x + a * 600, y + b * 600)) { double d = Math.Sqrt((p.X - x) * (p.X - x) + (p.Y - y) * (p.Y - y)) - p.Hw; if (d < best) best = d; } return best; }
     public bool OnSide(double x, double y, double m) { foreach (var s in side.At(x, y)) if (SegD(x, y, s.Ax, s.Ay, s.Bx, s.By) < s.Hw + m) return true; return false; }
+    /// on a road that cars use
+    public bool OnTar(double x, double y, double m) { foreach (var s in side.At(x, y)) if (!s.Foot && s.Code <= 3 && SegD(x, y, s.Ax, s.Ay, s.Bx, s.By) < s.Hw + m) return true; return false; }
     public double SideClear(double x, double y) { double best = 999; foreach (var s in side.At(x, y)) best = Math.Min(best, SegD(x, y, s.Ax, s.Ay, s.Bx, s.By) - s.Hw - (s.Vil >= 0 ? 28 : 0)); return best; }
     /// on a road, near enough
     public bool OnRoad(double x, double y) => OnSide(x, y, 8) || Edge(x, y) < 8;
@@ -75,7 +77,7 @@ public class Feel
     public void Add(double ax, double ay, double bx, double by, double w, double z0, double z1) { double l = Math.Sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay)); spans.Put(new Span(ax, ay, bx, by, l, 0, new Bridge { W = w, L = l, Z0 = z0, Z1 = z1 }), Math.Min(ax, bx) - w, Math.Min(ay, by) - w, Math.Max(ax, bx) + w, Math.Max(ay, by) + w); }
     public List<Box> BoxesBy(double x, double y) => boxes.At(x, y);
     public List<Tree> TreesBy(double x, double y) => trees.At(x, y);
-    public bool Inside(double x, double y, double pad) { foreach (var b in BoxesBy(x, y)) { double ca = Math.Cos(b.A), sa = Math.Sin(b.A), X = x - b.X, Y = y - b.Y; if (Math.Abs(X * ca + Y * sa) < b.W / 2 + pad && Math.Abs(-X * sa + Y * ca) < b.H / 2 + pad) return true; } return false; }
+    public bool Inside(double x, double y, double pad) { foreach (ref readonly var b in System.Runtime.InteropServices.CollectionsMarshal.AsSpan(BoxesBy(x, y))) { double far = (b.W + b.H) / 2 + pad * 1.5; if (Math.Abs(x - b.X) > far || Math.Abs(y - b.Y) > far) continue; double ca = Math.Cos(b.A), sa = Math.Sin(b.A), X = x - b.X, Y = y - b.Y; if (Math.Abs(X * ca + Y * sa) < b.W / 2 + pad && Math.Abs(-X * sa + Y * ca) < b.H / 2 + pad) return true; } return false; }
     /// how far from the nearest bank, less than 0 in the water (only right within 260 of one: past that, 999 either way), and how high that water is
     public double Water(double x, double y, out double z)
     {
