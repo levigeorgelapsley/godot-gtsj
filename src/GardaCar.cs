@@ -93,7 +93,7 @@ public partial class Main
             switch (q.Do)
             {
                 case Beat.Taken: if (q.C != car && d > 2200 && !Seen(c.X, c.Y)) Off(q); break;
-                case Beat.Patrol: if (d > 4200) Off(q); break;
+                case Beat.Patrol: if (d > 5400) Off(q); break;   // (Ahead puts them down as far off as 4400)
                 case Beat.Leave: { bool back = false; foreach (var w in law) back |= w.Law.Of == q && w.B.Root.Visible && w.Mood != Mood.Dead; if (d > 3800 || (d > 900 || q.T > 60 || q.In == 0) && !back && !Seen(c.X, c.Y)) Off(q); break; }
                 case Beat.Block: { double past = (h.x - q.AX) * Math.Cos(q.A) + (h.y - q.AY) * Math.Sin(q.A); if (d > 4200 && !Seen(c.X, c.Y)) Off(q); else if (past > 120 && d > 260 || q.T > 40 || d > 3600) { q.Do = Beat.Chase; q.WayT = 0; q.OutT = 0; foreach (var w in law) if (w.Law.Of == q) w.Law.Post = false; } break; }
                 case Beat.Chase: Chasing(q, h, d, dt); break;
