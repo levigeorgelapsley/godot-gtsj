@@ -27,7 +27,7 @@ public partial class Main
     double Dice(double a, double b) => a + (b - a) * dice.NextDouble();
 
     /// where he is and how he's going, whichever way he's going
-    (double x, double y, double vx, double vy, double v) Him() { double vx = car?.Sim.Vx ?? pvx, vy = car?.Sim.Vy ?? pvy; return (car?.Sim.X ?? px, car?.Sim.Y ?? py, vx, vy, Math.Sqrt(vx * vx + vy * vy)); }
+    (double x, double y, double vx, double vy, double v) Him() { if (inRoom != null) { var (sx, sy) = Street(); return (sx, sy, 0, 0, 0); } double vx = car?.Sim.Vx ?? pvx, vy = car?.Sim.Vy ?? pvy; return (car?.Sim.X ?? px, car?.Sim.Y ?? py, vx, vy, Math.Sqrt(vx * vx + vy * vy)); }
     static double Far(double ax, double ay, double bx, double by) => Math.Sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by));
     /// no house between the two (low: nor a wall)
     bool Open(double ax, double ay, double bx, double by, bool low = false, double pad = 0)
@@ -40,7 +40,7 @@ public partial class Main
     {
         if (gardaOff || liftT >= 0) return; bool guard = false; foreach (var q in cops) if (q.Do != Beat.Off && q.Do != Beat.Taken && Far(q.C.Sim.X, q.C.Sim.Y, x, y) < 700 && Open(q.C.Sim.X, q.C.Sim.Y, x, y)) { guard = true; break; } if (!guard) foreach (var w in law) if (w.B.Root.Visible && w.Rag == null && Far(w.X, w.Y, x, y) < 600 && Open(w.X, w.Y, x, y)) { guard = true; break; }
         int near = 0; foreach (var w in folk) if (w.Law == null && w.Rag == null && w.B.Root.Visible && Math.Abs(w.X - x) < 500 && Math.Abs(w.Y - y) < 500) near++; heat = Math.Min(40, heat + bad * (guard ? 1.6 : near == 0 ? .5 : near > 3 ? 1.2 : 1));
-        int n = 0; while (n < 5 && heat >= Lines[n]) n++; if (guard && bad >= 1.5) n = Math.Max(n, 1); n = Math.Min(n, stars + 2); if (stars > 0 && (guard || near > 0)) { seekX = x; seekY = y; unseen = Math.Min(unseen, 1); if (!hunted) coolK *= .3; }
+        int n = 0; while (n < 5 && heat >= Lines[n]) n++; if (guard && bad >= 1.5) n = Math.Max(n, 1); n = Math.Min(n, stars + 2); if (stars > 0 && (guard || near > 0)) { seekX = x; seekY = y; unseen = Math.Min(unseen, 1); if (!hunted) coolK *= .3; } if (IsIndoors(seekX, seekY)) (seekX, seekY) = Street();
         if (n > stars) Wanted(n);
     }
     void Wanted(int n)
@@ -83,7 +83,7 @@ public partial class Main
             int i = sightI++ % n; if (i < cops.Count) { var q = cops[i]; if (q.Do is not (Beat.Chase or Beat.Block) || q.In == 0) { q.Sees = false; continue; } double d = Far(q.C.Sim.X, q.C.Sim.Y, h.x, h.y); q.Sees = d < (met && car != knownCar && !hunted ? 450 : hunted ? 1300 : 1050) && (d < 90 || Open(q.C.Sim.X, q.C.Sim.Y, h.x, h.y)); }
             else { var w = law[i - cops.Count]; double d = Far(w.X, w.Y, h.x, h.y); w.Law.Sees = w.B.Root.Visible && w.Mood == Mood.Duty && d < (met && car != null && car != knownCar && !hunted ? 250 : 800) && (d < 60 || Open(w.X, w.Y, h.x, h.y)); }
         }
-        hunted = false; foreach (var q in cops) hunted |= q.Sees && q.Do != Beat.Off; foreach (var w in law) hunted |= w.Law.Sees && w.B.Root.Visible;
+        hunted = false; foreach (var q in cops) hunted |= q.Sees && q.Do != Beat.Off; foreach (var w in law) hunted |= w.Law.Sees && w.B.Root.Visible; if (inRoom != null) hunted = LawInside();   // (he is inside, and what they see is the door)
     }
 
     // ---------------------------------------------------------------- lifted
@@ -93,7 +93,7 @@ public partial class Main
         if (liftT >= 0) return; if (stars == 0) { holdT = 0; return; }
         // beaten, or shot: if there's a guard handy he's lifted, and if not they leave him lying
         if (meRag != null && life <= 0) { bool by = false; foreach (var w in law) by |= w.Mood == Mood.Duty && w.B.Root.Visible && Far(w.X, w.Y, px, py) < 350; if (!by) { Forgiven(null); return; } if (t - meDownT > 2) Lift(); return; }
-        holders = 0; foreach (var w in law) if (w.B.Root.Visible && w.Mood == Mood.Duty && w.Hit <= 0 && w.Law.Reach) holders++; if (car != null && h.v > 45) holders = 0;
+        holders = 0; foreach (var w in law) if (w.B.Root.Visible && w.Mood == Mood.Duty && w.Hit <= 0 && w.Law.Reach && (w.In != null) == (inRoom != null)) holders++; if (car != null && h.v > 45) holders = 0;
         holdT = holders > 0 ? holdT + dt * (.75 + .25 * holders) : Math.Max(0, holdT - dt * 1.5); if (holders > 0 && car == null && holdT > .25) { double k = 1 - Math.Min(1, dt * 6); pvx *= k; pvy *= k; }   // (with a guard hanging out of him he can't run as he would)
         if (holdT > (car != null ? 2.4 : 2)) { if (chStage == 1) { grabs++; holdT = 0; } else Lift(); }
     }
@@ -110,7 +110,7 @@ public partial class Main
             black.Visible = true; black.Color = new Color(0, 0, 0, (float)Math.Clamp((liftT - 1.6) / .8, 0, 1));
             if (liftT > 2.5)
             {
-                liftMoved = true; meRag = null; me.Mend(); Feel.Town b = null; double bd = 1e18; foreach (var q in feel.Towns) if (Array.IndexOf(Stations, q.Name) >= 0) { double d = Far(q.X, q.Y, px, py); if (d < bd) { bd = d; b = q; } } if (b != null) { StandBy(b.X, b.Y); liftedAt = b.Name; } Push(ref px, ref py, 7, true); life = 100; wind = 1; weapon = 0; shells = 2; loadT = 0; hurtT = -99; cinit = false; Forgiven(null); foreach (var q in cops) if (q.Do != Beat.Taken) Off(q); foreach (var w in law) Home(w); foreach (var w in folk) if (w.Mood == Mood.Fight) w.Mood = Mood.Calm;
+                liftMoved = true; meRag = null; me.Mend(); Feel.Town b = null; if (inRoom != null) (px, py) = Street(); double bd = 1e18; foreach (var q in feel.Towns) if (Array.IndexOf(Stations, q.Name) >= 0) { double d = Far(q.X, q.Y, px, py); if (d < bd) { bd = d; b = q; } } if (b != null) { StandBy(b.X, b.Y); liftedAt = b.Name; } Push(ref px, ref py, 7, true); life = 100; wind = 1; weapon = 0; shells = 2; loadT = 0; hurtT = -99; cinit = false; Forgiven(null); foreach (var q in cops) if (q.Do != Beat.Taken) Off(q); foreach (var w in law) Home(w); foreach (var w in folk) if (w.Mood == Mood.Fight) w.Mood = Mood.Calm;
             }
             return true;
         }
@@ -125,6 +125,6 @@ public partial class Main
         if (gardaOff || c == mine) return; if (CopOf(c) is { } q) { if (q.Do == Beat.Taken) return; Out(q, 2, true); q.Do = Beat.Taken; q.In = 0; Say("That's a GARDA car, ye madman"); Crime(c.Sim.X, c.Sim.Y, 4); return; }
         if (!drivers.Exists(d => d.C == c)) return; double s = Math.Sin(c.Sim.Angle), k = Math.Cos(c.Sim.Angle); c.Sim.Speed *= .3;
         // whoever was driving it is put out on the road: somebody from out of sight does for him
-        Walker b = null; foreach (var w in folk) if (w.Law == null && w.Mood == Mood.Calm && !Seen(w.X, w.Y) && Far(w.X, w.Y, px, py) > 500) { b = w; break; } if (b != null) { Mended(b); b.B.Root.Visible = true; b.X = c.Sim.X - s * (c.Sim.Wid / 2 + 12); b.Y = c.Sim.Y + k * (c.Sim.Wid / 2 + 12); Push(ref b.X, ref b.Y, 6, true); b.Face = c.Sim.Angle + Math.PI / 2; b.FromX = px; b.FromY = py; b.Mood = Mood.Flee; b.T = 9; Cry(b.X, b.Y, .5f, .8); } Crime(c.Sim.X, c.Sim.Y, 2.3);
+        Walker b = null; foreach (var w in folk) if (w.Law == null && w.In == null && !w.Stays && w.Mood == Mood.Calm && !Seen(w.X, w.Y) && Far(w.X, w.Y, px, py) > 500) { b = w; break; } if (b != null) { Mended(b); b.B.Root.Visible = true; b.X = c.Sim.X - s * (c.Sim.Wid / 2 + 12); b.Y = c.Sim.Y + k * (c.Sim.Wid / 2 + 12); Push(ref b.X, ref b.Y, 6, true); b.Face = c.Sim.Angle + Math.PI / 2; b.FromX = px; b.FromY = py; b.Mood = Mood.Flee; b.T = 9; Cry(b.X, b.Y, .5f, .8); } Crime(c.Sim.X, c.Sim.Y, 2.3);
     }
 }

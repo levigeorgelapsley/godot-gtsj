@@ -22,7 +22,7 @@ public partial class Main
         trace = new MeshInstance3D { Mesh = new BoxMesh { Size = new(1, .22f, .22f) }, MaterialOverride = fm, Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, ExtraCullMargin = 50 }; root.AddChild(trace);
     }
     /// away with him, till he's wanted again
-    void Home(Walker w) { Mended(w); w.Mood = Mood.Duty; w.B.Root.Visible = false; w.X = w.Y = 1e7; var g = w.Law; g.Of = null; g.Sees = g.Reach = g.Armed = g.Post = false; g.Aim = g.Rest = g.Ran = g.Puff = g.OffT = g.BackT = g.Idle = g.Lit = 0; g.Swing = 9; g.Stick.Visible = g.Gun.Visible = g.Flash.Visible = false; }
+    void Home(Walker w) { w.In = null; Mended(w); w.Mood = Mood.Duty; w.B.Root.Visible = false; w.X = w.Y = 1e7; var g = w.Law; g.Of = null; g.Sees = g.Reach = g.Armed = g.Post = false; g.Aim = g.Rest = g.Ran = g.Puff = g.OffT = g.BackT = g.Idle = g.Lit = 0; g.Swing = 9; g.Stick.Visible = g.Gun.Visible = g.Flash.Visible = false; }
     // beside the car: his door, or the other fellow's
     static (double x, double y) Door(CarSim c, double side) { double s = Math.Sin(c.Angle), k = Math.Cos(c.Angle), b = side * (c.Wid / 2 + 10); return (c.X + k * 5 - s * b, c.Y + s * 5 + k * b); }
     /// so many of them out of the car (thrown: by him, on their ear)
@@ -39,7 +39,7 @@ public partial class Main
         batT -= dt; if (trace != null && trace.Visible && (traceT -= dt) < 0) trace.Visible = false;
         foreach (var w in law)
         {
-            if (!w.B.Root.Visible) continue; var g = w.Law; if (w.Mood is Mood.Calm or Mood.Flee or Mood.Fight) { w.Mood = Mood.Duty; w.Wits = 45; } double d = Far(w.X, w.Y, h.x, h.y); if (w.Rag != null) { g.Reach = false; g.Stick.Visible = g.Gun.Visible = g.Flash.Visible = false; }
+            if (!w.B.Root.Visible || w.In != null) continue; var g = w.Law; if (w.Mood is Mood.Calm or Mood.Flee or Mood.Fight) { w.Mood = Mood.Duty; w.Wits = 45; } double d = Far(w.X, w.Y, h.x, h.y); if (w.Rag != null) { g.Reach = false; g.Stick.Visible = g.Gun.Visible = g.Flash.Visible = false; }
             // gone, when nobody's looking: the dead after a while, and those left behind
             g.Idle = w.Mood == Mood.Dead || stars == 0 || g.Of == null && d > 700 ? g.Idle + dt : 0; if ((g.Idle > (w.Mood == Mood.Dead ? 25 : 12) || d > (g.Post ? 4300 : 2300)) && (d > 3200 || !Seen(w.X, w.Y))) { var q = g.Of; bool alive = w.Mood != Mood.Dead; Home(w); if (alive && q != null && q.Do is Beat.Chase or Beat.Block or Beat.Leave && q.In < 2) { q.In++; Aboard(q); } }
         }
@@ -50,7 +50,7 @@ public partial class Main
     // what a guard on his feet does with himself
     void Duty(Walker w, double dt)
     {
-        var g = w.Law; var h = Him(); double x0 = w.X, y0 = w.Y, dx = h.x - w.X, dy = h.y - w.Y, d = Math.Sqrt(dx * dx + dy * dy), ground = feel.Ground(w.X, w.Y); g.Cd -= dt; g.Swing += dt; g.Reach = false; g.Lit -= dt; bool gunUp = false;
+        if (RoomDuty(w, dt)) return; var g = w.Law; var h = HimFor(w); double x0 = w.X, y0 = w.Y, dx = h.x - w.X, dy = h.y - w.Y, d = Math.Sqrt(dx * dx + dy * dy), ground = feel.Ground(w.X, w.Y); g.Cd -= dt; g.Swing += dt; g.Reach = false; g.Lit -= dt; bool gunUp = false;
         void Stand(double to) { w.Speed *= Math.Max(0, 1 - dt * 9); w.X += Math.Cos(w.Face) * w.Speed * dt; w.Y += Math.Sin(w.Face) * w.Speed * dt; w.Face += CarSim.WrapA(to - w.Face) * Math.Min(1, dt * 9); Push(ref w.X, ref w.Y, 6, true); }
         void Go(double x, double y, double v) => Run(w, Way(g.Go, w.X, w.Y, x, y, 6, dt), w.Hit > 0 ? v * .25 : v, dt);
         // his car coming at him: out of the road
@@ -104,7 +104,7 @@ public partial class Main
     }
     int shotsAt, shotsIn; void GunShot(Walker w, double d, double v)
     {
-        shotsAt++; double g0 = feel.Ground(w.X, w.Y); var h = Him(); Synth(Sound.Wave.Hiss, 9000, 600, .07f, 1, w.X, w.Y); Synth(Sound.Wave.Hiss, 2200, 140, .32f, .6f, w.X, w.Y); Synth(Sound.Wave.Sine, 170, 45, .2f, .6f, w.X, w.Y); double ux = (h.x - w.X) / Math.Max(1, d), uy = (h.y - w.Y) / Math.Max(1, d); bool hit = dice.NextDouble() < Math.Clamp(.62 - d / 900 - v * .0016, .06, .6) && Open(w.X, w.Y, h.x, h.y, true); double miss = hit ? 0 : Dice(8, 26) * (dice.Next(2) * 2 - 1), end = hit ? d - (car != null ? 16 : 3) : d + 160;
+        shotsAt++; double g0 = feel.Ground(w.X, w.Y); var h = HimFor(w); Synth(Sound.Wave.Hiss, 9000, 600, .07f, 1, w.X, w.Y); Synth(Sound.Wave.Hiss, 2200, 140, .32f, .6f, w.X, w.Y); Synth(Sound.Wave.Sine, 170, 45, .2f, .6f, w.X, w.Y); double ux = (h.x - w.X) / Math.Max(1, d), uy = (h.y - w.Y) / Math.Max(1, d); bool hit = dice.NextDouble() < Math.Clamp(.62 - d / 900 - v * .0016, .06, .6) && Open(w.X, w.Y, h.x, h.y, true); double miss = hit ? 0 : Dice(8, 26) * (dice.Next(2) * 2 - 1), end = hit ? d - (car != null ? 16 : 3) : d + 160;
         var a = new Vector3((float)(w.X + ux * 17), (float)g0 + 24, (float)(w.Y + uy * 17)); var b = new Vector3((float)(w.X + ux * end - uy * miss), (float)feel.Ground(h.x, h.y) + 17, (float)(w.Y + uy * end + ux * miss)); var l = b - a; trace.Transform = new Transform3D(new Basis(l, Vector3.Up, l.Normalized().Cross(Vector3.Up)), (a + b) / 2); trace.Visible = true; traceT = .04; if (!hit) { if (car != null) return; At("tick", h.x, h.y, .5f, .7f); return; } shotsIn++;
         if (car == null) { if (meRag == null) Hurt(8 + dice.NextDouble() * 6, new Vector3((float)ux, 0, (float)uy), 30); } else { At("bump", h.x, h.y, .8f, 1.7f); Synth(Sound.Wave.Square, 2400, 900, .05f, .12f, h.x, h.y); car.Sim.Shake = Math.Max(car.Sim.Shake, 5); life = Math.Max(12, life - 4); hurtT = t; }   // (the door takes the worst of it)
     }
