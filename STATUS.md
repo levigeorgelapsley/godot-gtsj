@@ -44,7 +44,7 @@ Tests: `--gore`, `--brawl` and `--clicks` say how they went and quit; add `--fix
 
 **Timed** 26 December 2026, as below: Low 3.4 ms, Medium 4.5, High 6.3, Ultra 12.8, so it costs nothing until there is a fight. Thirty bodies in a heap, all kept moving: 9.5 ms on High, longest 29.
 
-Known: a limb can stretch by half for a frame when a car hits; the gun is simple shapes; no sound to any of it; people driving take no notice. Not checked: a controller; blood by night; blood on walls by picture.
+Known: a limb can stretch by half for a frame when a car hits; the gun is simple shapes; no sound to any of it; people driving take no notice. Not checked: a controller; blood on walls by picture.
 
 ## Closer to real
 Done in the shaders, with nothing downloaded. None of it is in the browser game, so the two no longer match close up, on purpose.
