@@ -12,7 +12,7 @@ public partial class Blood : Node3D
     public Blood(World w, Feel f)
     {
         feel = f; for (int i = 0; i < All; i++) st[i] = new(); for (int i = 0; i < ND; i++) ds[i] = new(); for (int i = 0; i < NG; i++) gs[i] = new(); var m = new ShaderMaterial { Shader = w.Sh("stain"), RenderPriority = 3 }; m.SetShaderParameter("sheet", Sheet());
-        MultiMeshInstance3D Many(Mesh mesh, Material mat, int n, bool custom) { var a = new MultiMeshInstance3D { Multimesh = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = custom, Mesh = mesh, InstanceCount = n, VisibleInstanceCount = 0 }, MaterialOverride = mat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(new Vector3(-1e5f, -1e4f, -1e5f), new Vector3(2e5f, 2e4f, 2e5f)) }; AddChild(a); return a; }
+        MultiMeshInstance3D Many(Mesh mesh, Material mat, int n, bool custom) { var a = new MultiMeshInstance3D { Multimesh = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = custom, Mesh = mesh, InstanceCount = n, VisibleInstanceCount = 0 }, MaterialOverride = mat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(new Vector3(-1e6f, -1e4f, -1e6f), new Vector3(2e6f, 2e4f, 2e6f)) }; AddChild(a); return a; }
         land = Many(new PlaneMesh { Size = new Vector2(2, 2) }, m, All, true); for (int i = 0; i < All; i++) land.Multimesh.SetInstanceTransform(i, new Transform3D(new Basis(Vector3.Zero, Vector3.Zero, Vector3.Zero), Vector3.Zero)); var meat = new ShaderMaterial { Shader = w.Sh("meat") }; drops = Many(Ball(7, 5, 0), meat, ND, false); lumps = Many(Ball(12, 9, 1), meat, NG, false);
     }
     /// a ball, or a lump of meat

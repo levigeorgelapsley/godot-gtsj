@@ -98,7 +98,7 @@ public partial class Main
         if (holdT > (car != null ? 2.4 : 2)) { if (chStage == 1) { grabs++; holdT = 0; } else Lift(); }
     }
     void Lift() { if (car != null) { car.Sim.Speed = car.Sim.Vx = car.Sim.Vy = 0; InOut(); } me.Cut(false); cinit = false; liftT = 0; liftMoved = false; timesLifted++; Banner("LIFTED", Pick(LiftSay)); hunted = false; pvx = pvy = 0; aiming = false; gun.Visible = dot.Visible = false; At("bump", px, py, .5f, 1.3f); }
-    static readonly string[] Stations = { "LIFFORD", "ST JOHNSTON", "CARRIGANS", "KILLEA", "PORTHALL", "BALLINDRAIT" };
+    static readonly string[] Stations = { "LIFFORD", "ST JOHNSTON", "CARRIGANS", "KILLEA", "PORTHALL", "BALLINDRAIT", "LETTERKENNY" };
     /// true while they have him: hands up, everything goes black, and he's out again at the nearest barracks
     bool Nicked(double dt)
     {

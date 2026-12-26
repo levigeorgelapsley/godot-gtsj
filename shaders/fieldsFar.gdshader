@@ -2,7 +2,7 @@ shader_type spatial;
 render_mode diffuse_lambert, specular_disabled, ambient_light_disabled, skip_vertex_transform, cull_back;
 #include "light.gdshaderinc"
 uniform sampler2D uFLab : filter_nearest, repeat_disable; uniform sampler2D uFNear : filter_linear, repeat_disable; uniform sampler2D uFBook : filter_nearest, repeat_disable; uniform sampler2D uFNz : filter_linear_mipmap_anisotropic, repeat_enable; uniform sampler2D uFPh : source_color, filter_linear_mipmap_anisotropic, repeat_enable; uniform sampler2D uFLo : source_color, filter_linear_mipmap, repeat_enable; uniform sampler2D uFTar : source_color, filter_linear_mipmap_anisotropic, repeat_enable; uniform sampler2D uFTarLo : source_color, filter_linear_mipmap, repeat_enable; uniform vec4 uFBox; uniform vec2 uFSize; uniform float lift = 0.0; varying vec2 wp;
-uniform sampler2D uOver : source_color, filter_linear_mipmap, repeat_disable; uniform sampler2D uMask : filter_nearest, repeat_disable; uniform vec4 uBox;
+uniform sampler2D uOver : source_color, filter_linear_mipmap, repeat_disable; uniform sampler2D uMask : filter_nearest, repeat_disable; uniform vec4 uBox; uniform vec4 uMine;   // (uBox: all of the map, that uMask is a picture of. uMine: the part of it that these fields and uOver are)
 vec2 fLab(ivec2 i) { return texelFetch(uFLab, clamp(i, ivec2(0), ivec2(uFSize) - 1), 0).rg; }
     float fRow(float s, float per, float px) { return cos(s * 6.2832 / per) * (1.0 - smoothstep(per * 0.1, per * 0.3, px)); }
     // near 1 and right in what it averages: a photo without its own colour
@@ -43,7 +43,7 @@ vec2 fLab(ivec2 i) { return texelFetch(uFLab, clamp(i, ivec2(0), ivec2(uFSize) -
     }void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz * U;
 	VERTEX = lifted((MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, lift); NORMAL = normalize((MODELVIEW_MATRIX * vec4(NORMAL, 0.0)).xyz); }
 void fragment() {
-	vec2 bu = (wp - uBox.xy) * uBox.zw, wq = wp; bool in_ = bu.x > 0.0 && bu.y > 0.0 && bu.x < 1.0 && bu.y < 1.0; if (in_ && texture(uMask, bu).r > dither(FRAGCOORD.xy) + 0.002) discard; if (!in_) { bu = abs(mod(bu + 1.0, 2.0) - 1.0); wq = uBox.xy + bu / uBox.zw; }   // (past the edge of the map: the same again, backwards)
+	vec2 bu = (wp - uBox.xy) * uBox.zw, wq = wp; bool in_ = bu.x > 0.0 && bu.y > 0.0 && bu.x < 1.0 && bu.y < 1.0; if (in_ && texture(uMask, bu).r > dither(FRAGCOORD.xy) + 0.002) discard; bu = (wp - uMine.xy) * uMine.zw; if (bu.x < 0.0 || bu.y < 0.0 || bu.x > 1.0 || bu.y > 1.0) { bu = abs(mod(bu + 1.0, 2.0) - 1.0); wq = uMine.xy + bu / uMine.zw; }   // (past the edge of the map: the same again, backwards)
 	vec2 push; float px = max(length(dFdx(wp)), length(dFdy(wp))); ALBEDO = fields(wq, px, push); NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(push.x, 0.0, push.y, 0.0)).xyz);
 	{ vec4 o = texture(uOver, bu); ALBEDO = mix(ALBEDO, vec3(0.17, 0.17, 0.175), texture(uFNear, (wq - uFBox.xy) * uFBox.z / uFSize).g); ALBEDO = mix(ALBEDO, o.rgb, smoothstep(45.0, 130.0, px)); }
 	EMISSION = vec3(0.0); LIT
