@@ -2,7 +2,7 @@ shader_type spatial;
 render_mode diffuse_lambert, specular_disabled, ambient_light_disabled, skip_vertex_transform, cull_back;
 #include "light.gdshaderinc"
 uniform sampler2D uFLab : filter_nearest, repeat_disable; uniform sampler2D uFNear : filter_linear, repeat_disable; uniform sampler2D uFBook : filter_nearest, repeat_disable; uniform sampler2D uFNz : filter_linear_mipmap_anisotropic, repeat_enable; uniform sampler2D uFPh : source_color, filter_linear_mipmap_anisotropic, repeat_enable; uniform sampler2D uFLo : source_color, filter_linear_mipmap, repeat_enable; uniform sampler2D uFTar : source_color, filter_linear_mipmap_anisotropic, repeat_enable; uniform sampler2D uFTarLo : source_color, filter_linear_mipmap, repeat_enable; uniform vec4 uFBox; uniform vec2 uFSize; uniform float lift = 0.0; varying vec2 wp;
-uniform sampler2D uOver : source_color, filter_linear_mipmap, repeat_disable; uniform sampler2D uMask : filter_nearest, repeat_disable; uniform vec4 uBox, uMine;   // (uBox: all of the map, that uMask is a picture of. uMine: the part of it that these fields and uOver are)
+uniform sampler2D uOver : source_color, filter_linear_mipmap, repeat_disable; uniform sampler2D uMask : filter_nearest, repeat_disable; uniform vec4 uBox; uniform vec4 uMine;   // (uBox: all of the map, that uMask is a picture of. uMine: the part of it that these fields and uOver are)
 vec2 fLab(ivec2 i) { return texelFetch(uFLab, clamp(i, ivec2(0), ivec2(uFSize) - 1), 0).rg; }
     float fRow(float s, float per, float px) { return cos(s * 6.2832 / per) * (1.0 - smoothstep(per * 0.1, per * 0.3, px)); }
     // near 1 and right in what it averages: a photo without its own colour
