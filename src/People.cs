@@ -13,7 +13,7 @@ public class People
         var I = p.Ints(g.GetProperty("i")); for (int i = 0; i + 2 < I.Length; i += 3) (I[i + 1], I[i + 2]) = (I[i + 2], I[i + 1]); var a = new Godot.Collections.Array(); a.Resize((int)Mesh.ArrayType.Max); a[(int)Mesh.ArrayType.Vertex] = V; a[(int)Mesh.ArrayType.Normal] = N; a[(int)Mesh.ArrayType.TexUV] = U; a[(int)Mesh.ArrayType.Color] = C; a[(int)Mesh.ArrayType.Index] = I;
         a[(int)Mesh.ArrayType.Custom0] = p.Bytes(g.GetProperty("col")); a[(int)Mesh.ArrayType.Custom1] = p.Floats(g.GetProperty("det")); a[(int)Mesh.ArrayType.Custom2] = p.Bytes(g.GetProperty("mt")); a[(int)Mesh.ArrayType.Custom3] = p.Bytes(g.GetProperty("bi"));
         long f = (long)Mesh.ArrayCustomFormat.Rgba8Unorm << (int)Mesh.ArrayFormat.FormatCustom0Shift | (long)Mesh.ArrayCustomFormat.RgFloat << (int)Mesh.ArrayFormat.FormatCustom1Shift | (long)Mesh.ArrayCustomFormat.Rgba8Unorm << (int)Mesh.ArrayFormat.FormatCustom2Shift | (long)Mesh.ArrayCustomFormat.Rgba8Unorm << (int)Mesh.ArrayFormat.FormatCustom3Shift;
-        var m = new ArrayMesh { CustomAabb = new Aabb(new Vector3(-22, -2, -22), new Vector3(44, 48, 44)) }; m.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, a, null, null, (Mesh.ArrayFormat)f); return m;
+        var m = new ArrayMesh { CustomAabb = new Aabb(new Vector3(-45, -45, -45), new Vector3(90, 95, 90)) }; m.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, a, null, null, (Mesh.ArrayFormat)f); return m;
     }
     public People(World w)
     {
@@ -23,17 +23,55 @@ public class People
             var k = new Kind { Name = Pack.S(o, "kind") }; int l = 0; foreach (var g in o.GetProperty("lod").EnumerateArray()) k.Lod[l++] = Shape(p, g); var cl = o.GetProperty("clips");
             Clip One(string s) { var c = cl.GetProperty(s); int n = Pack.I(c, "n"); all.AddRange(p.Bytes(c.GetProperty("d"), 2)); var q = new Clip(row, n, Pack.F(c, "secs"), Pack.F(c, "v")); row += n; return q; } k.Stand = One("stand"); k.Walk = One("walk"); k.Run = One("run"); kinds.Add(k);
         }
-        mat = new ShaderMaterial { Shader = w.Sh("person") }; mat.SetShaderParameter("bones", ImageTexture.CreateFromImage(Image.CreateFromData(tw, row, false, Image.Format.Rgbah, all.ToArray()))); mat.SetShaderParameter("map", p.Tex(Pack.I(p.J, "map"))); mat.SetShaderParameter("cloth", p.Tex(Pack.I(p.J, "cloth"))); mat.SetShaderParameter("face", p.Tex(Pack.I(p.J, "face")));
+        // the same bones where the processor can get at them; and rows of a second picture for whoever is moved by hand: fighting, falling, dead
+        half = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, Half>(all.ToArray()).ToArray(); TW = tw; hand = new float[tw * 4 * Rows]; for (int i = Rows - 1; i >= 0; i--) free.Push(i); byHand = ImageTexture.CreateFromImage(Image.CreateFromData(tw, Rows, false, Image.Format.Rgbaf, new byte[hand.Length * 4]));
+        mat = new ShaderMaterial { Shader = w.Sh("person") }; mat.SetShaderParameter("by_hand", byHand); meat = new ShaderMaterial { Shader = w.Sh("meat") }; mat.SetShaderParameter("bones", ImageTexture.CreateFromImage(Image.CreateFromData(tw, row, false, Image.Format.Rgbah, all.ToArray()))); mat.SetShaderParameter("map", p.Tex(Pack.I(p.J, "map"))); mat.SetShaderParameter("cloth", p.Tex(Pack.I(p.J, "cloth"))); mat.SetShaderParameter("face", p.Tex(Pack.I(p.J, "face")));
     }
+    const int Rows = 48; readonly Half[] half; readonly int TW; readonly float[] hand; readonly Stack<int> free = new(); readonly ImageTexture byHand; bool changed; readonly Material meat; static ArrayMesh stump;
+    /// once a frame, after everybody has moved
+    public void Send() { if (!changed) return; changed = false; var b = new byte[hand.Length * 4]; Buffer.BlockCopy(hand, 0, b, 0, b.Length); byHand.Update(Image.CreateFromData(TW, Rows, false, Image.Format.Rgbaf, b)); }
+    public int Free => free.Count;
+    // which bones go with a limb that comes off, where it comes off (as he was made: metres, standing), which way that end looks, how thick, and what it was joined to
+    public enum Part { Head, ArmL, ArmR, ForeL, ForeR, ShinL, ShinR }
+    internal static readonly (int bones, int bone, int stays, Vector3 at, Vector3 way, float r)[] Cuts = { (Of(2, 28, 29, 30, 31), 2, 15, new(-.018f, 1.51f, 0), Vector3.Up, .062f), (Of(3, 5, 18, 20, 22, 24), 3, 1, new(-.004f, 1.36f, -.2f), new(0, -1, -.35f), .066f), (Of(4, 6, 19, 21, 23, 25), 4, 1, new(-.004f, 1.36f, .2f), new(0, -1, .35f), .066f), (Of(5, 18, 20, 22, 24), 5, 3, new(0, 1.12f, -.19f), Vector3.Down, .046f), (Of(6, 19, 21, 23, 25), 6, 4, new(0, 1.12f, .19f), Vector3.Down, .046f), (Of(9, 11, 26), 9, 7, new(.004f, .5f, -.094f), Vector3.Down, .06f), (Of(10, 12, 27), 10, 8, new(.004f, .5f, .094f), Vector3.Down, .06f) };
+    static int Of(params int[] b) { int m = 0; foreach (int i in b) m |= 1 << i; return m; }
     public class Body
     {
+        // ---- moved by hand
+        internal People Of; int row = -1, wounds; Vector4 la, lb; readonly Vector4[] wound = new Vector4[4]; readonly float[] grow = new float[4]; static readonly StringName[] woundN = { "wound_a", "wound_b", "wound_c", "wound_d" }; static readonly StringName goneN = "gone", onlyN = "only"; readonly List<(MeshInstance3D m, int bone, Vector3 at, Vector3 way, float r)> caps = new(); public int Gone { get; private set; }
+        /// where every bone is now, measured from where he stands, the way the world lies
+        public Transform3D[] Take()
+        {
+            var o = new Transform3D[34]; int tw = Of.TW; var h = Of.half; float fa = la.Z * la.Y, fb = lb.Z * lb.Y; int na = Math.Max(1, (int)la.Y), nb = Math.Max(1, (int)lb.Y); Span<int> rows = stackalloc int[] { (int)la.X + (int)fa % na, (int)la.X + ((int)fa + 1) % na, (int)lb.X + (int)fb % nb, (int)lb.X + ((int)fb + 1) % nb }; float mb = lb.W, ta = fa - (int)fa, tb = fb - (int)fb; Span<float> w = stackalloc float[] { (1 - ta) * (1 - mb), ta * (1 - mb), (1 - tb) * mb, tb * mb }; var turn = Root.Transform.Basis; Span<float> v = stackalloc float[12];
+            for (int b = 0; b < 34; b++) { v.Clear(); for (int j = 0; j < 4; j++) if (w[j] > 0) { int at = (rows[j] * tw + b * 3) * 4; for (int k = 0; k < 12; k++) v[k] += (float)h[at + k] * w[j]; } o[b] = new Transform3D(turn * new Basis(new Vector3(v[0], v[4], v[8]), new Vector3(v[1], v[5], v[9]), new Vector3(v[2], v[6], v[10])), turn * new Vector3(v[3], v[7], v[11])); } return o;
+        }
+        /// his bones put where they are told, measured from at. False if there is no room for another
+        public bool Lay(Transform3D[] m, double x, double h, double y)
+        {
+            if (row < 0) { if (Of.free.Count == 0) return false; row = Of.free.Pop(); for (int k = 34 * 12; k < Of.TW * 4; k++) Of.hand[row * Of.TW * 4 + k] = (float)Of.half[K.Stand.Row * Of.TW * 4 + k]; var a = new Vector4(row, 0, 0, 0); foreach (var q in M) if (q != null) { q.SetInstanceShaderParameter(clipA, a); q.SetInstanceShaderParameter(clipB, a); } }
+            int o = row * Of.TW * 4; var f = Of.hand; for (int b = 0; b < 34; b++, o += 12) { var t = m[b]; var B = t.Basis; f[o] = B.Column0.X; f[o + 1] = B.Column1.X; f[o + 2] = B.Column2.X; f[o + 3] = t.Origin.X; f[o + 4] = B.Column0.Y; f[o + 5] = B.Column1.Y; f[o + 6] = B.Column2.Y; f[o + 7] = t.Origin.Y; f[o + 8] = B.Column0.Z; f[o + 9] = B.Column1.Z; f[o + 10] = B.Column2.Z; f[o + 11] = t.Origin.Z; } Of.changed = true;
+            Root.Transform = new Transform3D(Basis.Identity, new Vector3((float)x, (float)h, (float)y)); foreach (var c in caps) { var t = m[c.bone]; var up = (t.Basis * c.way).Normalized(); var side = (Math.Abs(up.Y) < .9f ? up.Cross(Vector3.Up) : up.Cross(Vector3.Right)).Normalized(); float s = t.Basis.Column1.Length() * c.r; c.m.Transform = new Transform3D(new Basis(side * s, up * s, side.Cross(up) * s), t * c.at); } return true;
+        }
+        void Drop() { if (row >= 0) { Of.free.Push(row); row = -1; } }
+        /// something has come off him: he goes without it. Or this is the something, and the rest of him goes
+        public void Lose(Part p, bool only = false)
+        {
+            var c = Cuts[(int)p]; if (only) foreach (var m in M) m?.SetInstanceShaderParameter(onlyN, c.bones); else { Gone |= c.bones; foreach (var m in M) m?.SetInstanceShaderParameter(goneN, Gone); }
+            var cap = new MeshInstance3D { Mesh = stump ??= Blood.Stump(), MaterialOverride = Of.meat }; Root.AddChild(cap); caps.Add((cap, only ? c.bone : c.stays, c.at, only ? -c.way : c.way, c.r));
+        }
+        /// a wound at a spot on a bone (as he was made), that soaks out to so wide
+        public void Wound(Vector3 at, float to) { int k = wounds++ % 4; wound[k] = new Vector4(at.X, at.Y, at.Z, .03f); grow[k] = to; }
+        public void Bleed(float dt) { for (int k = 0; k < 4; k++) if (wound[k].W < grow[k]) { wound[k].W = Math.Min(grow[k], wound[k].W + dt * (grow[k] - wound[k].W + .02f) * .8f); foreach (var m in M) m?.SetInstanceShaderParameter(woundN[k], wound[k]); } }
+        /// good as new
+        public void Mend() { Drop(); Gone = 0; wounds = 0; foreach (var c in caps) c.m.QueueFree(); caps.Clear(); for (int k = 0; k < 4; k++) { wound[k] = default; grow[k] = 0; } foreach (var m in M) if (m != null) { m.SetInstanceShaderParameter(goneN, 0); m.SetInstanceShaderParameter(onlyN, 0); foreach (var n in woundN) m.SetInstanceShaderParameter(n, Vector4.Zero); } }
+        public void Free() { Drop(); Root.QueueFree(); } public int Kind; public string Name => K.Name;
         static readonly StringName clipA = "clip_a", clipB = "clip_b";   // (made once: a new one each time is something to tidy up, thousands a second)
         public Node3D Root = new(); internal Kind K; internal MeshInstance3D[] M = new MeshInstance3D[3]; double stand, step;
         /// how fast he's going says what his legs do
         public void Show(double x, double y, double z, double face, double speed, double dt, bool back = false)
         {
             Root.Transform = new Transform3D(new Basis(Vector3.Up, (float)-face), new Vector3((float)x, (float)z, (float)y)); stand = (stand + dt / K.Stand.Secs) % 1; double lw = K.Walk.V * K.Walk.Secs, lr = K.Run.V * K.Run.Secs, t = Math.Clamp((speed - K.Walk.V) / (K.Run.V - K.Walk.V), 0, 1); step = (step + (back ? -1 : 1) * dt * speed / (lw + (lr - lw) * t)) % 1; if (step < 0) step++; bool slow = speed < K.Walk.V;
-            var A = slow ? K.Stand : K.Walk; var B = slow ? K.Walk : K.Run; var a = new Vector4(A.Row, A.N, (float)(slow ? stand : step), 0); var b = new Vector4(B.Row, B.N, (float)step, (float)(slow ? Math.Clamp(speed / 24, 0, 1) : t)); foreach (var m in M) if (m != null) { m.SetInstanceShaderParameter(clipA, a); m.SetInstanceShaderParameter(clipB, b); }
+            var A = slow ? K.Stand : K.Walk; var B = slow ? K.Walk : K.Run; var a = new Vector4(A.Row, A.N, (float)(slow ? stand : step), 0); var b = new Vector4(B.Row, B.N, (float)step, (float)(slow ? Math.Clamp(speed / 24, 0, 1) : t)); Drop(); la = a; lb = b; foreach (var m in M) if (m != null) { m.SetInstanceShaderParameter(clipA, a); m.SetInstanceShaderParameter(clipB, b); }
         }
         /// how far through a step he is, how high his eyes are, and the head off him so he can see past it (his shadow keeps it)
         public double Step => step; public double Eye = 24.2; public void Cut(bool on) { foreach (var m in M) m?.SetInstanceShaderParameter("headless", on ? 1f : 0f); }
@@ -41,7 +79,7 @@ public class People
     }
     public Body Make(Node3D to, int kind, double start)
     {
-        var b = new Body { K = kinds[kind] }; b.Start(start); to.AddChild(b.Root); float[] at = { 0, 26, 80, 0 }; bool one = kind == 0;
+        var b = new Body { K = kinds[kind], Of = this, Kind = kind }; b.Start(start); to.AddChild(b.Root); float[] at = { 0, 26, 80, 0 }; bool one = kind == 0;
         for (int i = 0; i < (one ? 1 : 3); i++) { var m = new MeshInstance3D { Mesh = b.K.Lod[i], MaterialOverride = mat }; if (!one) { m.VisibilityRangeBegin = at[i]; m.VisibilityRangeEnd = at[i + 1]; } b.M[i] = m; b.Root.AddChild(m); } return b;
     }
 }
