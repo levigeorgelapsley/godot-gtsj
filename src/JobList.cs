@@ -55,7 +55,7 @@ public partial class Main
             L("nuala", "All signed for? Good man. If anybody asks, ye were never here.", "nuala", "Here. Yer man Tallow signs for a lot of heavy envelopes. I'm only sayin'."),
             r => { void Van() => JobMotor("van", "van", To("post"), "the post van"); return new() {
                 In("Get into the post van", "van", Van, check: true),
-                Go("Parcel 1 of 4: the bingo hall", "bingo", "van", 330, on: Van, late: "The parcels are late. That's the Royal Mail's job, not yours"),
+                Go("Parcel 1 of 4: the bingo hall", "bingo", "van", 300, on: Van, late: "The parcels are late. That's the Royal Mail's job, not yours"),
                 Go("Parcel 2 of 4: Big Packie's", "packie", "van", say: L("The caller at the bingo", "Is it me new balls? ...For the MACHINE, Dezzie.")),
                 Go("Parcel 3 of 4: the chipper in St Johnston", "chipper", "van", say: L("packie", "I never ordered a goat. ...I'll keep it.")),
                 Go("Parcel 4 of 4: the Garda station", "garda", "van", say: L("mairead", "About time. I was in short trousers when I sent for that.")),
@@ -65,7 +65,7 @@ public partial class Main
         Add("cake", "THREE TIERS", "mairead", 180, "pension",
             L("mairead", "Me sister's gettin' married in Killea and the cake's in the back of me van.", "dezzie", "And what's wrong with yer own two hands?", "mairead", "I've forty fish suppers on. Three tiers, Dezzie. If it's two when it gets there I'll tier YOU."),
             L("The bride", "It's leanin'.", "dezzie", "It's Italian.", "mairead", "She cried! With joy, I think. Here's yer money."),
-            r => { void Van() => r.Frail = JobMotor("cake", "van", To("chipper"), "the chip van"); Step Drive() => new() { Kind = Do.Go, Text = "Bring the weddin' cake to the hall in Killea. Don't bump it!", To = P("hall_killea"), Ride = "cake", On = Van, Time = 400, Check = true, Late = "They cut a sausage roll instead", Tick = dt => { r.BarName = "THE CAKE"; r.Bar = 1 - r.V; r.BarGood = true; if (r.V >= 1) Fail("That's not a cake now, Dezzie. That's a trifle"); return false; }, Say = L("dezzie", "Nice and easy. Like carryin' a sleepin' bishop.") }; return new() { In("Get into the chip van", "cake", Van), Drive() }; });
+            r => { void Van() => r.Frail = JobMotor("cake", "van", To("chipper"), "the chip van"); Step Drive() => new() { Kind = Do.Go, Text = "Bring the weddin' cake to the hall in Killea. Don't bump it!", To = P("hall_killea"), Ride = "cake", On = Van, Time = 330, Check = true, Late = "They cut a sausage roll instead", Tick = dt => { r.BarName = "THE CAKE"; r.Bar = 1 - r.V; r.BarGood = true; if (r.V >= 1) Fail("That's not a cake now, Dezzie. That's a trifle"); return false; }, Say = L("dezzie", "Nice and easy. Like carryin' a sleepin' bishop.") }; return new() { In("Get into the chip van", "cake", Van), Drive() }; });
 
         // ---- 4. A theft and a getaway
         Add("tractor", "A LOAN OF A TRACTOR", "packie", 220, "pension",
@@ -141,7 +141,7 @@ public partial class Main
             r => { return new() {
                 Go("Go to the front of the council offices in Lifford", "liffordgarda", "foot", check: true, r: 60, slow: false, on: () => Armed(8)),
                 new() { Kind = Do.Stay, Text = "Hold him up till the bag's full. Keep the gun out, and keep near", To = P("liffordgarda"), R = 75, Secs = 14, Armed = true, Ride = "foot", On = () => { Armed(6); hush = true; r.BarName = "THE BAG"; Actor("clerk", "liffordgarda"); }, Say = L("dezzie", "This is a HOLD-UP! ...Sorry. Are ye on yer lunch?", "clerk", "I'm on flexitime. Is it coins or notes ye want?", "clerk", "Ye'll have to sign for it.") },
-                new() { Kind = Do.Lose, Text = "LOSE THE GUARDS! Get out of their sight, and stay out", Say = L("The radio", "All units! ALL UNITS! He's got the BISCUITS!"), On = () => { Wanted(3); r.Count = ""; }, Check = true },
+                new() { Kind = Do.Lose, Text = "LOSE THE GUARDS! Get out of their sight, and stay out", Say = L("The radio", "All units! ALL UNITS! He's got the BISCUITS!"), On = () => { Wanted(2); copT = 11; }, Tick = Shaking, Check = true },
                 Go("Bring the bag over the bridge to Dolores in Strabane", "pub_strabane", check: true) }; });
 
         // ---- 12. A rescue
@@ -176,7 +176,7 @@ public partial class Main
                 new() { Kind = Do.Ride, Ride = "any", Text = "Tallow's away with the tins! Get into a car!", Check = true, On = () => { Tal(); }, Say = L("duchess", "Take it, then! It was only a HOBBY!", "tallow", "I'm a COUNCILLOR! I've IMMUNITY! ...Drive! Where's me driver? ...I'll drive meself!") },
                 new() { Kind = Do.Stop, Text = "Stop Tallow before he gets over the border!", Ride = "any", Check = true, Slow = false, On = () => { var q = Tal(); q.Hp = 100; if (!Sent(q, To("killea"), To("post"), To("start"))) GD.Print("jobs: no way for Tallow"); var h = Him(); int i = 0; while (i < q.Way.Count - 3 && Far(traffic.ND[q.Way[i]].X, traffic.ND[q.Way[i]].Y, h.x, h.y) < 380) i++; q.Way = q.Way.GetRange(i, q.Way.Count - i); Line(q); q.Mode = Main.Drive.Dash; }, Say = L("ciaran", "He's in a SUBARU, Dezzie! Put the FOOT down!"), End = Bail },
                 new() { Kind = Do.Use, Text = "Take the biscuit tins out of his boot", Ask = "Lift the tins", Check = true, On = () => Wreck(r), To = () => { var c = Wreck(r).C.Sim; return (c.X - Math.Sin(c.Angle) * 27, c.Y + Math.Cos(c.Angle) * 27); }, Say = L("tallow", "Ye'll never work in this county again!", "dezzie", "I'm RETIRED."), End = () => Wanted(2) },
-                new() { Kind = Do.Lose, Text = "Somebody rang the guards. Lose them!", Check = true, On = () => { if (stars == 0) Wanted(2); } },
+                new() { Kind = Do.Lose, Text = "Somebody rang the guards. Lose them!", Check = true, On = () => { if (stars == 0) Wanted(2); copT = 11; }, Tick = Shaking },
                 Go("Bring it all home to Nuala, at the post office", "post", check: true, say: L("dezzie", "Fig rolls. He was keepin' it in the FIG ROLL tins. The man's an animal.")) }; });
 
         // ---------------------------------------------------------------- and the ones that can be done over and over
@@ -196,6 +196,9 @@ public partial class Main
         Add("circuit", "THE KILLEA GRAND PRIX", "jimmy", 0, "race", L("jimmy", "Twenty-five in, and the winner takes the lot. Round by Carrigans and home. Ye in, granda?"), L("jimmy", "Me ma says I've to stop racin' ye. She says it's cruel. To ME."), r => new() {
             In("Get into something quick", "any", check: true), Go("Pull up at the line", "racers", "any", r: 140),
             new() { Kind = Do.Race, Text = "Down to Carrigans and back up the hill!", Ride = "any", Check = true, Slow = false, On = () => { if (!r.Again) { money -= Math.Min(money, 25); moneyLast = -25; moneyT = t; } r.Gates = new[] { To("monreagh"), To("bingo"), To("killea") }; double hard = Math.Min(60, done.GetValueOrDefault("circuit") * 8); int n = 0; foreach (var (id, kind, who, name, quick, paint) in new[] { ("rival1", "subaru", "jimmy", "Jimmy", 495 + hard, 0u), ("rival2", "micra", "shane", "Shane", 475 + hard, 0xb3202cu) }) { var q = JobMotor(id, kind, To("racers"), name, who, paint, 90 + n * 60); q.Quick = q.V = quick; Sent(q, r.Gates); Line(q, -40 - n * 85, (n % 2 == 0 ? 1 : -1) * 20); n++; } }, End = () => r.Pay = 125 } }, true);
+
+        // out of their sight they give up on him sooner than they would another day: there's a job to be got on with
+        bool Shaking(double dt) { if (stars > 0 && !hunted && unseen > 2) coolK += dt / Cools[stars] * .6; return false; }
 
         // the driver out on the road with his hands up, and the car left where it stopped
         void Bail() { var q = run.Cars["run"]; q.Mode = Main.Drive.Parked; var c = q.C.Sim; string who = q.Who; q.Who = null; TakeOut(q.C, KindOf(who)); var w = Actor(who, c.X - Math.Sin(c.Angle) * 34, c.Y + Math.Cos(c.Angle) * 34, c.Angle); w.Go(c.X - Math.Sin(c.Angle) * 260, c.Y + Math.Cos(c.Angle) * 260, 80); At("bump", c.X, c.Y, .8f, .8f); }
