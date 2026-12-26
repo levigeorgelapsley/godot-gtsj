@@ -82,7 +82,7 @@ public partial class Main
         if (inRoom != null) { Lit(); double d = Far(px, py, inRoom.X + inRoom.DoorX, inRoom.Y + inRoom.D / 2 - 6); if (d < 17 && dimT < 0 && play == null) Offer("Out intil the street", d, () => GoOut()); InThere(dt); Raid(dt); return; }
         if (car == null && !IsIndoors(px, py)) foreach (var s in spots) { if (!s.Inside || Math.Abs(s.X - px) > 24 || Math.Abs(s.Y - py) > 24) continue; double d = Far(s.X, s.Y, px, py); if (d < 21 && dimT < 0) Offer(s.Kind == "home" ? "Go on in home" : "Go intil " + Called(s), d, () => GoIn(s.Id)); }
     }
-    static string Called(Spot s) => s.Kind switch { "garda" => "the barracks", "post" => "the post office", "bingo" => "the bingo", "chipper" => "the chipper", "bookies" => "the bookie's", "guns" => "the gun shop", "shop" => "the shop", _ => s.Name[..1] + s.Name[1..].ToLowerInvariant() };
+    static string Called(Spot s) => s.Kind switch { "garda" => "the barracks", "post" => "the post office", "bingo" => "the bingo", "chipper" => "the chipper", "bookies" => "the bookie's", "guns" => "the gun shop", "shop" => "the shop", _ => Title(s.Name) };
     /// true while the screen is going black over him: he stands where he is
     bool RoomHold(double dt) { if (RoomEye(dt)) return true; if (dimT < 0 || dimSwap && dimHold == 0 && dimT > .1) return false; pvx = pvy = 0; me.Show(px, py, feel.Ground(px, py), pface, 0, dt); if (first) Eyes(dt); else Behind(dt); gun.Visible = false; return true; }
 
