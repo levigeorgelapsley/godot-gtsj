@@ -95,12 +95,12 @@ public partial class Main
     {
         if (w.Ga == w.A && w.Gb == w.To && w.Gs == (int)w.Side) return (w.Gx, w.Gy); w.Ga = w.A; w.Gb = w.To; w.Gs = (int)w.Side; w.Best = 1e9; w.Since = 0; (w.Gx, w.Gy) = Beside(w, traffic.ND[w.To]); if (feel.OnTar(w.Gx, w.Gy, -8)) { var was = (w.Gx, w.Gy); w.Side = -w.Side; w.Gs = (int)w.Side; (w.Gx, w.Gy) = Beside(w, traffic.ND[w.To]); if (feel.OnTar(w.Gx, w.Gy, -8)) { (w.Gx, w.Gy) = was; w.Side = -w.Side; w.Gs = (int)w.Side; } } return (w.Gx, w.Gy);
     }
-    static readonly double[] Out = { 0, 0, 0, 8, 14, 20, 27, 35, -4, 45, 58, -11, 75, 95, 120, 150 };
+    static readonly double[] Outs = { 0, 0, 0, 8, 14, 20, 27, 35, -4, 45, 58, -11, 75, 95, 120, 150 };
     (double x, double y) Beside(Walker w, in Traffic.Node at)
     {
         var n = traffic.ND[w.A]; var m = traffic.ND[w.To]; double a = Math.Atan2(m.Y - n.Y, m.X - n.X), sa = Math.Sin(a), ca = Math.Cos(a), was = w.Off; (double, double) best = Path(w, at); double bd = 1e9;
         // out from the kerb and back along the way he came, a bit at a time: the first that's clear, and not on another road, does
-        for (int j = 0; j < 7; j++) for (int i = 0; i < Out.Length; i++) { double o = (at.Hw + (i == 0 ? was : i < 3 ? was - i * 3 : Out[i])) * w.Side, back = j * 14, x = at.X + sa * o - ca * back, y = at.Y - ca * o - sa * back; if (!Clear(x, y, 8) || feel.Wet(x, y, 0)) continue; double d = (i < 3 ? i * 2 : Math.Abs(Out[i])) + back + (feel.OnTar(x, y, -12) ? 200 : feel.OnTar(x, y, 0) ? 40 : 0); if (d < bd) { bd = d; best = (x, y); } if (bd < 1) return best; } return best;
+        for (int j = 0; j < 7; j++) for (int i = 0; i < Outs.Length; i++) { double o = (at.Hw + (i == 0 ? was : i < 3 ? was - i * 3 : Outs[i])) * w.Side, back = j * 14, x = at.X + sa * o - ca * back, y = at.Y - ca * o - sa * back; if (!Clear(x, y, 8) || feel.Wet(x, y, 0)) continue; double d = (i < 3 ? i * 2 : Math.Abs(Outs[i])) + back + (feel.OnTar(x, y, -12) ? 200 : feel.OnTar(x, y, 0) ? 40 : 0); if (d < bd) { bd = d; best = (x, y); } if (bd < 1) return best; } return best;
     }
     // everybody keeps a bit of room round him. How far he's shoved, and (turn) which way he leans to get by somebody in front
     void Room(Walker w, double dt, out double turn)
@@ -108,13 +108,13 @@ public partial class Main
         turn = 0; double fx = Math.Cos(w.Face), fy = Math.Sin(w.Face), sx = 0, sy = 0; foreach (var o in folk) { double dx = o.X - w.X, dy = o.Y - w.Y; if (dx > 34 || dx < -34 || dy > 34 || dy < -34 || o == w || o.Rag != null || !o.B.Root.Visible) continue; double d = Math.Sqrt(dx * dx + dy * dy), on = dx * fx + dy * fy, side = -dx * fy + dy * fx; if (d < 12) { if (d < .1) { dx = o.GetHashCode() > w.GetHashCode() ? 1 : -1; dy = .3; d = 1; } double k = (12 - d) * .5; sx -= dx / d * k; sy -= dy / d * k; } if (on > 0 && Math.Abs(side) < 11) turn += (side > 0 ? -1 : side < 0 ? 1 : 1) * (1 - on / 34) * .8; } double l = Math.Sqrt(sx * sx + sy * sy), most = 40 * dt; if (l > most) { sx *= most / l; sy *= most / l; } w.X += sx; w.Y += sy; turn = Math.Clamp(turn, -.8, .8);
     }
     // he's run off somewhere: it's from here that he goes on
-    void Home(Walker w) { int b = -1; double bd = 1e18; for (int a = -1; a <= 1; a++) for (int c = -1; c <= 1; c++) foreach (int i in traffic.By.At(w.X + a * 1000, w.Y + c * 1000)) { var n = traffic.ND[i]; double d = (n.X - w.X) * (n.X - w.X) + (n.Y - w.Y) * (n.Y - w.Y); if (d < bd && n.To.Length > 0 && n.Code <= 2) { bd = d; b = i; } } w.Ga = -1; if (b < 0) return; var q = traffic.ND[b]; w.To = b; w.A = q.To[rnd.Next(q.To.Length)]; var m = traffic.ND[w.A]; w.Side = (w.X - q.X) * (q.Y - m.Y) - (w.Y - q.Y) * (q.X - m.X) > 0 ? 1 : -1; }
+    void Settle(Walker w) { int b = -1; double bd = 1e18; for (int a = -1; a <= 1; a++) for (int c = -1; c <= 1; c++) foreach (int i in traffic.By.At(w.X + a * 1000, w.Y + c * 1000)) { var n = traffic.ND[i]; double d = (n.X - w.X) * (n.X - w.X) + (n.Y - w.Y) * (n.Y - w.Y); if (d < bd && n.To.Length > 0 && n.Code <= 2) { bd = d; b = i; } } w.Ga = -1; if (b < 0) return; var q = traffic.ND[b]; w.To = b; w.A = q.To[rnd.Next(q.To.Length)]; var m = traffic.ND[w.A]; w.Side = (w.X - q.X) * (q.Y - m.Y) - (w.Y - q.Y) * (q.X - m.X) > 0 ? 1 : -1; }
     /// one frame of somebody out for a walk
     void Stroll(Walker w, double dt)
     {
         double speed = 0; if (w.Wait > 0) w.Wait -= dt; else
         {
-            if (w.Ga == -2) Home(w);
+            if (w.Ga == -2) Settle(w);
             var (tx, ty) = Aim(w); double dx = tx - w.X, dy = ty - w.Y, d = Math.Sqrt(dx * dx + dy * dy); w.Legs.Kerb = true; if (d < w.Best - 6) { if (!w.Legs.Lost) w.Lost = 0; w.Best = d; w.Since = 0; } else w.Since += dt;
             if (d < 14 || d < 40 && w.Since > .8 && !Clear(tx, ty, 6)) { int o = w.A; w.A = w.To; w.To = traffic.Onward(o, w.A); if (!InTown(w.To)) { w.To = o; w.Side = -w.Side; } if (rnd.NextDouble() < 0.05) w.Wait = 2 + rnd.NextDouble() * 6; }
             else if (w.Since > (w.Legs.Lost ? 2 : d > 250 ? 9 : 5)) { if (w.Legs.Lost && ++w.Lost > 4 && !Seen(w.X, w.Y)) { w.Lost = 0; w.X = 1e7; return; } int o = w.A; w.A = w.To; w.To = o; w.Side = -w.Side; w.Ga = -1; if (w.Legs.Lost && rnd.Next(2) == 0) w.Side = -w.Side; Aim(w); }   // (no nearer for five seconds: back the way he came)

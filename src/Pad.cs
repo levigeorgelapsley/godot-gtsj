@@ -16,16 +16,13 @@ public partial class Main
     {
         if (e is InputEventKey or InputEventMouseButton) { byPad = false; return; } bool hit = e is InputEventJoypadButton { Pressed: true } || e is InputEventJoypadMotion m && Math.Abs(m.AxisValue) > .4; if (!hit) return; byPad = true; if (e.Device == pad) return; pad = e.Device;
         string n = Input.GetJoyName(pad).ToLowerInvariant(); bool nin = n.Contains("nintendo") || n.Contains("switch") || n.Contains("pro controller") || n.Contains("joy-con"), ps = n.Contains("ps4") || n.Contains("ps5") || n.Contains("dualsense") || n.Contains("dualshock") || n.Contains("playstation");
-        (top, left, bottom, right, view, start, rt, lt, rb) = nin ? ("X", "Y", "B", "A", "Minus", "Plus", "ZR", "ZL", "R") : ps ? ("Triangle", "Square", "Cross", "Circle", "Share", "Options", "R2", "L2", "R1") : ("Y", "X", "A", "B", "Back", "Start", "RT", "LT", "RB"); GD.Print($"playing with controller {pad}: {n}");
+        (top, left, bottom, right, view, start, rt, lt, rb, lb) = nin ? ("X", "Y", "B", "A", "Minus", "Plus", "ZR", "ZL", "R", "L") : ps ? ("Triangle", "Square", "Cross", "Circle", "Share", "Options", "R2", "L2", "R1", "L1") : ("Y", "X", "A", "B", "Back", "Start", "RT", "LT", "RB", "LB"); GD.Print($"playing with controller {pad}: {n}");
     }
     void PadDown(JoyButton b)
     {
-        if (b == JoyButton.Start) { paused = !paused; return; } if (paused) { if (b == JoyButton.Back) GetTree().Quit(); return; }
+        if (BigPad(b)) return; if (b == JoyButton.Start) { paused = !paused; return; } if (paused) { if (b == JoyButton.Back) GetTree().Quit(); return; }
         if (b == JoyButton.Y) InOut(); if (b == JoyButton.RightShoulder && car == null) Change(); if (b == JoyButton.X) { if (car == null) lmb = true; else Horn(car); } if (b == JoyButton.B && car == null && weapon == 1 && shells < 2 && loadT <= 0) loadT = 1.5; if (b == JoyButton.RightStick) FirstOn(!first); if (b == JoyButton.Back) hour = nightTo > 0.5 ? 13 : 23; if (b == JoyButton.DpadUp) Tier((tier + 1) % 4); if (b == JoyButton.DpadDown) Mute();
     }
-    string Hint() => !byPad ? car != null ? "W A S D: drive     Space: handbrake     Shift: boost     F: get out     H: horn     V: view     N: day / night     G: graphics     M: sound" : "F: get in a car     Shift: run     Click: hit     Q: the gun     Right click: aim     V: view     G: graphics"
-        : car != null ? $"{rt}: go     {lt}: brake, back     {bottom}: handbrake     {right}: boost     {left}: horn     {top}: get out     {start}: stop, controls" : $"{top}: get in a car     {bottom}: run     {rt} or {left}: hit, fire     {rb}: the gun     {lt}: aim     {start}: stop, controls";
-    string Stopped() => $"STOPPED\n\n{start}: carry on\n{view}: quit the game\n\nLeft stick: walk, steer\nRight stick: look about; press it for his own eyes\n{top}: in and out of a car (slow down first)\n{rt}: drive; on foot, hit or fire\n{lt}: brake and reverse; on foot, aim\n{bottom}: handbrake; on foot, run\n{right}: boost; on foot, load the gun\n{rb}: fists or shotgun\n{view}: day or night\n{left}: horn; on foot, hit or fire\nUp on the cross: graphics, {Tiers[tier]} now\nDown on the cross: sound, {(soundOff ? "off" : "on")} now";
 
     // --pad: every stick and button, sent the way the engine sends them, from a second controller so that finding the right one is tried too
     int padN, padBad; double padA, padB; void PadTest()
@@ -52,8 +49,12 @@ public partial class Main
             case 374: Is("back is day or night", nightTo != padA); Tap(JoyButton.Start); break;
             case 380: Is("start stops the game", paused); padA = t; break;
             case 400: if (args.TryGetValue("card", out var f)) GetViewport().GetTexture().GetImage().SavePng(f); Is("and nothing moves", t == padA); Tap(JoyButton.Start); break;
-            case 404: Is("start again carries on", !paused && t > padA); px = mine.Sim.X + Math.Sin(mine.Sim.Angle) * 30; py = mine.Sim.Y - Math.Cos(mine.Sim.Angle) * 30; Tap(JoyButton.Y); break;
-            case 408: Is("top button gets in", car != null); A(JoyAxis.TriggerRight, .5f); break;
+            case 402: Is("start again carries on", !paused); Tap(JoyButton.LeftShoulder); padA = t; padB = bigMap.Px; A(JoyAxis.LeftX, 1); break;
+            case 412: Is("left shoulder opens the big map, and the game waits", bigOpen && t - padA < .04); Is("left stick moves it", bigMap.Px > padB + 100); A(JoyAxis.LeftX, 0); Tap(JoyButton.A); break;
+            case 414: Is("bottom button puts a pin in it", wayOn); Tap(JoyButton.X); break;
+            case 416: Is("left button takes it out", !wayOn); Tap(JoyButton.LeftShoulder); break;
+            case 420: Is("left shoulder folds it up", !bigOpen && t > padA); px = mine.Sim.X + Math.Sin(mine.Sim.Angle) * 30; py = mine.Sim.Y - Math.Cos(mine.Sim.Angle) * 30; Tap(JoyButton.Y); break;
+            case 424: Is("top button gets in", car != null); A(JoyAxis.TriggerRight, .5f); break;
             case 438: padA = car?.Sim.Speed ?? 0; Is("right trigger half way drives", padA > 10); A(JoyAxis.TriggerRight, 1); D(JoyButton.B, true); break;
             case 444: Is("right button boosts", car?.Sim.Boosting ?? false); D(JoyButton.B, false); padB = car?.Sim.Angle ?? 0; A(JoyAxis.LeftX, .9f); break;
             case 474: Is("left stick steers right", CarSim.WrapA((car?.Sim.Angle ?? 0) - padB) > .05); A(JoyAxis.LeftX, 0); A(JoyAxis.TriggerRight, 0); padA = Math.Abs(car?.Sim.Speed ?? 0); D(JoyButton.A, true); break;

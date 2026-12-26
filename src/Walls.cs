@@ -15,13 +15,13 @@ public partial class Main
 
     // ---------------------------------------------------------------- --folk: walkers and cars in five towns, then a fright, then thirty people after him, some of them starting behind buildings
     static readonly string[] FolkTowns = { "carrigans", "stjohnston", "lifford", "strabane", "derry" }; int folkAt = -1, folkN, chaseN, chaseGot; readonly Dictionary<Walker, (double x, double y)> wasW = new(); readonly Dictionary<Car, (double x, double y)> wasC = new(); readonly double[] sumW = new double[16], allW = new double[16]; readonly List<double> chaseT = new(); readonly HashSet<Walker> chasers = new(); (double x, double y) heGoes; readonly Dictionary<Walker, int> halted = new(); readonly Foot heFoot = new(); double folkMs, folkWorst; readonly Dictionary<string, int> stuckAt = new();
-    const int Calm = 45, Fled = 15, After = 25;
+    const int Calm = 45, Fled = 15, FolkAfter = 25;
     // where somebody can get to from there, by plain filling: a check on Way() that shares nothing with it
     HashSet<(int, int)> Reach(double x, double y, double r, double far) { const double c = 6; var had = new HashSet<(int, int)>(); var q = new Queue<(int, int)>(); var s = ((int)Math.Round(x / c), (int)Math.Round(y / c)); q.Enqueue(s); had.Add(s); while (q.TryDequeue(out var k)) foreach (var (a, b) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) }) { var o = (k.Item1 + a, k.Item2 + b); double X = o.Item1 * c, Y = o.Item2 * c; if (Math.Abs(X - x) > far || Math.Abs(Y - y) > far || had.Contains(o) || feel.Inside(X, Y, r) || feel.Wet(X, Y, 0)) continue; had.Add(o); q.Enqueue(o); } return had; }
     void FolkTest(double dt)
     {
         if (args.TryGetValue("map", out var ma)) { MapAt(ma); return; }
-        int f = folkN++, sec = f / 60; if (folkAt < 0 || sec >= Calm + Fled + After)
+        int f = folkN++, sec = f / 60; if (folkAt < 0 || sec >= Calm + Fled + FolkAfter)
         {
             if (folkAt >= 0) FolkSay(FolkTowns[folkAt]); if (++folkAt >= FolkTowns.Length || args["folk"] != "" && folkAt > 0) { Array.Copy(allW, sumW, 16); FolkSay("ALL"); var l = new List<KeyValuePair<string, int>>(stuckAt); l.Sort((a, b) => b.Value.CompareTo(a.Value)); foreach (var (k, v) in l.GetRange(0, Math.Min(14, l.Count))) GD.Print($"    {v / 60.0:0.0} s {k}"); GetTree().Quit(); return; }
             folkN = 1; f = sec = 0; Array.Clear(sumW); wasW.Clear(); halted.Clear(); wasC.Clear(); chasers.Clear(); chaseN = chaseGot = 0; chaseT.Clear(); string name = args["folk"] != "" ? args["folk"] : FolkTowns[folkAt]; var q = feel.Towns.Find(v => v.Name.Replace(" ", "").Equals(name, StringComparison.OrdinalIgnoreCase)); StandBy(q.X, q.Y); foreach (var w in folk) { w.X = 1e7; w.B.Root.Visible = true; } mine.Sim.X = px + 5000;
@@ -45,7 +45,7 @@ public partial class Main
             // half way through he starts walking
             double at = f / 60.0 - Calm - Fled; if (at > 10) { if (Math.Abs(heGoes.x - px) + Math.Abs(heGoes.y - py) < 20) { var l = traffic.ND[Near(px, py)]; heGoes = (l.X + rnd.Next(-200, 200), l.Y + rnd.Next(-200, 200)); } double a = Way(heFoot, px, py, heGoes.x, heGoes.y, 7, dt); px += Math.Cos(a) * 40 * dt; py += Math.Sin(a) * 40 * dt; } Push(ref px, ref py, 7, false);
             foreach (var w in folk) if (chasers.Contains(w)) { w.T = 99; if (w.Mood != Mood.Fight && w.Rag == null) w.Mood = Mood.Fight; if (Math.Abs(w.X - px) < 24 && Math.Abs(w.Y - py) < 24 && (w.X - px) * (w.X - px) + (w.Y - py) * (w.Y - py) < 24 * 24) { chasers.Remove(w); chaseGot++; chaseT.Add(at); Mended(w); w.Wait = 99; int j = traffic.Some(px, py, 600, 1500, InTown); if (j >= 0) { w.A = j; w.To = traffic.ND[j].To[0]; (w.X, w.Y) = Beside(w, traffic.ND[j]); } } } if (meRag != null) meRag = null;
-            if (f == (Calm + Fled + After) * 60 - 2) foreach (var w in chasers) GD.Print($"    never got to him ({px:0},{py:0}): {w.X:0},{w.Y:0} corner {w.Legs.At} of {w.Legs.By.Count} lost {w.Legs.Lost} still {w.Legs.Still:0.0} speed {w.Speed:0} mood {w.Mood} straight {Straight(w.X, w.Y, px, py, 6)}");
+            if (f == (Calm + Fled + FolkAfter) * 60 - 2) foreach (var w in chasers) GD.Print($"    never got to him ({px:0},{py:0}): {w.X:0},{w.Y:0} corner {w.Legs.At} of {w.Legs.By.Count} lost {w.Legs.Lost} still {w.Legs.Still:0.0} speed {w.Speed:0} mood {w.Mood} straight {Straight(w.X, w.Y, px, py, 6)}");
         }
     }
     /// --folk --map=x:y,x:y : a plan of what's in the way there. # solid, + no room for a person, - none for a car, o a bit of road's end, : on a road
