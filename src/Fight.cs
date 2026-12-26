@@ -68,7 +68,7 @@ public partial class Main
     }
 
     // ---------------------------------------------------------------- everybody else
-    void Fright(double x, double y, double reach, double odds) { if (goreN is > 0 and < 480) return; foreach (var w in folk) if (w.Mood == Mood.Calm && Math.Abs(w.X - x) < reach && Math.Abs(w.Y - y) < reach && rnd.NextDouble() < odds) { w.Mood = Mood.Flee; w.T = 7 + rnd.NextDouble() * 8; w.FromX = x; w.FromY = y; Cry(w.X, w.Y, .5f, .12, .35); } }
+    void Fright(double x, double y, double reach, double odds) { if (goreN is > 0 and < 480) return; SeatsFright(x, y, reach, odds); foreach (var w in folk) if (w.Mood == Mood.Calm && Math.Abs(w.X - x) < reach && Math.Abs(w.Y - y) < reach && rnd.NextDouble() < odds) { w.Mood = Mood.Flee; w.T = 7 + rnd.NextDouble() * 8; w.FromX = x; w.FromY = y; Cry(w.X, w.Y, .5f, .12, .35); } }
     // a car into somebody. True if it did
     bool RunOver(Walker w)
     {
@@ -112,7 +112,7 @@ public partial class Main
         me.Bleed((float)dt); if (meRag == null) { foreach (var c in sims) { double v = Math.Sqrt(c.Vx * c.Vx + c.Vy * c.Vy), x = px, y = py; if (v > 90 && Feel.PushOut(ref x, ref y, c.X, c.Y, c.Len / 2, c.Wid / 2, c.Angle, 3)) { life -= (v - 60) * .3; hurtT = t; var way = new Vector3((float)(c.Vx / v), 0, (float)(c.Vy / v)); blood.Burst(px, feel.Ground(px, py) + 15, py, way, 14, (float)v * .6f, 50); Floor(way * (float)(v * .8) + Vector3.Up * 60); At("thud", px, py, .9f, .7f); Grunt(); if (life > 0) Say("Mind the road!"); break; } } if (meRag == null) return false; }
         meRag.Update((float)dt, sims); var m = meRag.Mid; px = meRag.Ax + m.X; py = meRag.Ay + m.Z; pvx = pvy = 0; me.Lay(meRag.M, meRag.Ax, meRag.Ah, meRag.Ay); if (t - meDownT < (life > 0 ? 2.6 : 5)) return true; meRag = null; cinit = false; if (life <= 0) { StandBy(px, py); life = 100; me.Mend(); Say("Patched up, and thrown back out on the road"); foreach (var w in folk) if (w.Mood == Mood.Fight) w.Mood = Mood.Calm; } Push(ref px, ref py, 7, true); me.Cut(first); return false;
     }
-    void Fights(double dt) { foreach (var w in folk) if (w.Law == null && w.Mood == Mood.Dead && w.T > 45 && (w.T > 240 || alive() < 14) && !Seen(w.X, w.Y)) { Mended(w); w.X = 1e7; } long b0 = System.Diagnostics.Stopwatch.GetTimestamp(); Bits((float)dt); blood.Tick((float)dt); bloodMs += (System.Diagnostics.Stopwatch.GetTimestamp() - b0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency; int alive() { int n = 0; foreach (var w in folk) if (w.Law == null && w.Mood != Mood.Dead) n++; return n; } }
+    void Fights(double dt) { foreach (var w in folk) if (w.Law == null && w.Ex == null && w.Mood == Mood.Dead && w.T > 45 && (w.T > 240 || alive() < 14) && !Seen(w.X, w.Y)) { Mended(w); w.X = 1e7; } long b0 = System.Diagnostics.Stopwatch.GetTimestamp(); Bits((float)dt); blood.Tick((float)dt); bloodMs += (System.Diagnostics.Stopwatch.GetTimestamp() - b0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency; int alive() { int n = 0; foreach (var w in folk) if (w.Law == null && w.Ex == null && w.Mood != Mood.Dead) n++; return n; } }
 
     // --brawl: he stands there and three of them go at him, till he is beaten, and is he all right after it?
     int brawlN, blows; double lowest = 100, before = 100; bool wasDown, wasUp;
@@ -137,7 +137,7 @@ public partial class Main
 
     // ---------------------------------------------------------------- --gore: a set piece, the same every time with --fixed-fps 60
     /// --near=2: a look at one of them from close by
-    void Near() { GardaLook(); GunLook(); if (cast == null || !args.TryGetValue("near", out var v)) return; var w = cast[int.Parse(v)]; var at = Base(w) + (w.Rag?.Mid ?? Vector3.Up * 20); double a = args.TryGetValue("round", out var q) ? double.Parse(q) : 2.2, far = args.TryGetValue("far", out var z) ? double.Parse(z) : 34; var from = at + new Vector3((float)(Math.Cos(a) * far), (float)(far * .75), (float)(Math.Sin(a) * far)); cam.LookAtFromPosition(from / U, at / U, Vector3.Up); }
+    void Near() { GardaLook(); GunLook(); SeatsLook(); if (cast == null || !args.TryGetValue("near", out var v)) return; var w = cast[int.Parse(v)]; var at = Base(w) + (w.Rag?.Mid ?? Vector3.Up * 20); double a = args.TryGetValue("round", out var q) ? double.Parse(q) : 2.2, far = args.TryGetValue("far", out var z) ? double.Parse(z) : 34; var from = at + new Vector3((float)(Math.Cos(a) * far), (float)(far * .75), (float)(Math.Sin(a) * far)); cam.LookAtFromPosition(from / U, at / U, Vector3.Up); }
     int goreN; double goreT; Walker[] cast; float worst; int stuck, lost, stray;
     void Gore(double dt)
     {

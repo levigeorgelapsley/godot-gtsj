@@ -74,7 +74,7 @@ public partial class Main
             }
         }
         else { hunted = false; heat = Math.Max(0, heat - dt * .05); }
-        Fleet(h, dt); Men(h, dt); Holding(h, dt); Orphans();
+        Fleet(h, dt); Men(h, dt); Holding(h, dt);
     }
     void Sight((double x, double y, double vx, double vy, double v) h, double dt)
     {
@@ -118,13 +118,11 @@ public partial class Main
     }
 
     // a car out of the traffic that he took and left: once it's well out of sight somebody has come for it
-    int orphanI; void Orphans() { if (cars.Count == 0) return; var c = cars[orphanI++ % cars.Count]; if (c == car || c == mine || CopOf(c) != null || drivers.Exists(d => d.C == c)) return; var h = Him(); if (Far(c.Sim.X, c.Sim.Y, h.x, h.y) < 2600 || Seen(c.Sim.X, c.Sim.Y)) return; int i = Ahead(h.x, h.y, 2000); if (i < 0) return; c.Sim.Player = false; var n = new Traffic.Driver { C = c, V0 = c.Kind.Name == "tractor" ? 110 : Dice(165, 245) }; traffic.Put(n, i); drivers.Add(n); }
+    int orphanI; void Orphans() { if (cars.Count == 0) return; var c = cars[orphanI++ % cars.Count]; if (c == car || c == mine || c.Kept || c.In.Exists(r => r.Put) || CopOf(c) != null || drivers.Exists(d => d.C == c)) return; var h = Him(); if (Far(c.Sim.X, c.Sim.Y, h.x, h.y) < 2600 || Seen(c.Sim.X, c.Sim.Y)) return; int i = Ahead(h.x, h.y, 2000); if (i < 0) return; c.Sim.Player = false; Clear(c, true); var n = new Traffic.Driver { C = c, V0 = c.Kind.Name == "tractor" ? 110 : Dice(165, 245) }; traffic.Put(n, i); drivers.Add(n); }
     /// he's about to get into a car. Whose is it?
     void Nick(Car c)
     {
         if (gardaOff || c == mine) return; if (CopOf(c) is { } q) { if (q.Do == Beat.Taken) return; Out(q, 2, true); q.Do = Beat.Taken; q.In = 0; Say("That's a GARDA car, ye madman"); Crime(c.Sim.X, c.Sim.Y, 4); return; }
-        if (!drivers.Exists(d => d.C == c)) return; double s = Math.Sin(c.Sim.Angle), k = Math.Cos(c.Sim.Angle); c.Sim.Speed *= .3;
-        // whoever was driving it is put out on the road: somebody from out of sight does for him
-        Walker b = null; foreach (var w in folk) if (w.Law == null && w.Mood == Mood.Calm && !Seen(w.X, w.Y) && Far(w.X, w.Y, px, py) > 500) { b = w; break; } if (b != null) { Mended(b); b.B.Root.Visible = true; b.X = c.Sim.X - s * (c.Sim.Wid / 2 + 12); b.Y = c.Sim.Y + k * (c.Sim.Wid / 2 + 12); Push(ref b.X, ref b.Y, 6, true); b.Face = c.Sim.Angle + Math.PI / 2; b.FromX = px; b.FromY = py; b.Mood = Mood.Flee; b.T = 9; Cry(b.X, b.Y, .5f, .8); } Crime(c.Sim.X, c.Sim.Y, 2.3);
+        if (c.Held == null && !drivers.Exists(d => d.C == c)) return; c.Sim.Speed *= .3; Crime(c.Sim.X, c.Sim.Y, 2.3);   // (whoever was driving it has been put out on the road: Evict in SeatsOut.cs)
     }
 }

@@ -7,6 +7,8 @@ using System.Text.Json;
 public class CarKind
 {
     public string Name; public float Len, Wid; public double R, MaxSpeed, Accel, Turn, Mass, Off, Hold; readonly List<(Mesh m, Material mat, int lod, float far, int wheel, bool front, Vector3 at)> parts = new();
+    // the seats in these stood so high that nobody could be seen over them from behind: their backs are let down to his shoulders (they are the only dark things in there that aren't black)
+    static void LowSeats(string name, float[] P, float[] C) { if (C == null || name is not ("polo" or "micra" or "subaru")) return; float from = name == "subaru" ? 11.5f : 13.5f; for (int i = 0; i + 2 < P.Length; i += 3) { float top = Math.Max(C[i], Math.Max(C[i + 1], C[i + 2])); if (top > .025f && top < .3f && P[i] > -21.6f && P[i] < -5 && Math.Abs(P[i + 2]) < 11.2f && P[i + 1] > from && P[i + 1] < 23.5f) P[i + 1] = from + (P[i + 1] - from) * (name == "polo" ? .1f : .42f); } if (name == "polo" && P.Length == 14628 * 3) foreach (var (a, b) in new[] { (3620, 3728), (4864, 4876) }) for (int i = a * 9; i < b * 9; i += 3) { P[i] = -20; P[i + 1] = 9; P[i + 2] = 0; } }   // (and the lip over the back window, and the shelf under it, are gone from the polo)
     public static Dictionary<string, CarKind> Load(World w)
     {
         var p = Pack.Open("cars.gz"); var all = new Dictionary<string, CarKind>(); var mats = new List<Material>();
@@ -14,13 +16,14 @@ public class CarKind
         foreach (var c in p.J.GetProperty("cars").EnumerateArray())
         {
             double D(string k) => c.GetProperty(k).GetDouble(); var q = new CarKind { Name = Pack.S(c, "kind"), Len = Pack.F(c, "len"), Wid = Pack.F(c, "wid"), R = D("r"), MaxSpeed = D("maxSpeed"), Accel = D("accel"), Turn = D("turn"), Mass = D("mass"), Off = D("off"), Hold = D("hold") }; all[q.Name] = q;
+            if (q.Name is "polo" or "micra") foreach (var a in c.GetProperty("parts").EnumerateArray()) if (Pack.I(a, "wheel") < 0) foreach (var m in new[] { mats[Pack.I(a, "mat")], mats[Pack.I(a, "mat")].NextPass }) ((ShaderMaterial)m).SetShaderParameter("sunroof", q.Name == "polo" ? new Vector4(-12.3f, 12.6f, 8.6f, 22.2f) : new Vector4(-11, 11.8f, 7.8f, 22.6f));
             foreach (var a in c.GetProperty("parts").EnumerateArray())
             {
                 // turned (and mirrored, for the wheels of one side) here once, so all that's left is where it goes
                 var e = Pack.Fs(a.GetProperty("m")); var B = new Basis(new Vector3(e[0], e[1], e[2]), new Vector3(e[4], e[5], e[6]), new Vector3(e[8], e[9], e[10])); var BN = B.Inverse().Transposed(); bool flip = B.Determinant() < 0; float[] P = p.Floats(a.GetProperty("p")), N = p.Floats(a.GetProperty("n")); int n = P.Length / 3;
                 for (int i = 0; i < n; i++) { var v = B * new Vector3(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); var d = BN * new Vector3(N[i * 3], N[i * 3 + 1], N[i * 3 + 2]); (P[i * 3], P[i * 3 + 1], P[i * 3 + 2]) = (v.X, v.Y, v.Z); (N[i * 3], N[i * 3 + 1], N[i * 3 + 2]) = (d.X, d.Y, d.Z); }
                 int[] I; if (Pack.Has(a, "i")) I = p.Ints(a.GetProperty("i")); else { I = new int[n]; for (int i = 0; i < n; i++) I[i] = i; } if (flip) for (int i = 0; i + 2 < I.Length; i += 3) (I[i + 1], I[i + 2]) = (I[i + 2], I[i + 1]);
-                float[] F(string k) => Pack.Has(a, k) ? p.Floats(a.GetProperty(k)) : null; q.parts.Add((World.Lump(P, N, 3, F("uv"), F("c"), 3, I, F("aM") ?? new float[n * 3], 3), mats[Pack.I(a, "mat")], Pack.I(a, "lod"), Pack.F(a, "far"), Pack.I(a, "wheel"), Pack.B(a, "front"), new Vector3(e[12], e[13], e[14])));
+                float[] F(string k) => Pack.Has(a, k) ? p.Floats(a.GetProperty(k)) : null; var C = F("c"); LowSeats(q.Name, P, C); q.parts.Add((World.Lump(P, N, 3, F("uv"), C, 3, I, F("aM") ?? new float[n * 3], 3), mats[Pack.I(a, "mat")], Pack.I(a, "lod"), Pack.F(a, "far"), Pack.I(a, "wheel"), Pack.B(a, "front"), new Vector3(e[12], e[13], e[14])));
             }
         }
         return all;
@@ -39,7 +42,7 @@ public class CarKind
     }
 }
 
-public class Car
+public partial class Car
 {
     public CarKind Kind; public CarSim Sim; public Node3D Root = new(), Body = new(); public List<MeshInstance3D> Bits = new(); public List<(MeshInstance3D m, bool front)> Wheels = new();
     double pitch, roll, vf, acc, lr, lrV, lp, lpV; float spin; bool placed; public bool Parked; float lamp = -1, tail = -1;

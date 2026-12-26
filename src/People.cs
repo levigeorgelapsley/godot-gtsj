@@ -4,9 +4,9 @@ using System.Collections.Generic;
 using System.Text.Json;
 
 /// The people, out of data/people.gz. The bones of every step are in one picture, so a person is three shapes (near, middling, far) and a couple of numbers
-public class People
+public partial class People
 {
-    internal record struct Clip(int Row, int N, float Secs, float V); internal class Kind { public string Name; public Mesh[] Lod = new Mesh[3]; public Clip Stand, Walk, Run; } readonly List<Kind> kinds = new(); ShaderMaterial mat; public int Kinds => kinds.Count;
+    internal record struct Clip(int Row, int N, float Secs, float V); internal class Kind { public string Name; public Mesh[] Lod = new Mesh[3]; public Clip Stand, Walk, Run; public int Sit; } readonly List<Kind> kinds = new(); ShaderMaterial mat; public int Kinds => kinds.Count;
     static Mesh Shape(Pack p, JsonElement g)
     {
         float[] P = p.Floats(g.GetProperty("p")), Q = p.Floats(g.GetProperty("nor")), T = p.Floats(g.GetProperty("uv")), W = p.Floats(g.GetProperty("bw")); int n = P.Length / 3; var V = new Vector3[n]; var N = new Vector3[n]; var U = new Vector2[n]; var C = new Color[n]; for (int i = 0; i < n; i++) { V[i] = new(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); N[i] = new Vector3(Q[i * 4], Q[i * 4 + 1], Q[i * 4 + 2]).Normalized(); U[i] = new(T[i * 2], T[i * 2 + 1]); C[i] = new(W[i * 4] / 255, W[i * 4 + 1] / 255, W[i * 4 + 2] / 255, W[i * 4 + 3] / 255); }
@@ -24,6 +24,7 @@ public class People
             Clip One(string s) { var c = cl.GetProperty(s); int n = Pack.I(c, "n"); all.AddRange(p.Bytes(c.GetProperty("d"), 2)); var q = new Clip(row, n, Pack.F(c, "secs"), Pack.F(c, "v")); row += n; return q; } k.Stand = One("stand"); k.Walk = One("walk"); k.Run = One("run"); kinds.Add(k);
         }
         // the same bones where the processor can get at them; and rows of a second picture for whoever is moved by hand: fighting, falling, dead
+        Sits(all, ref row, tw);   // (sat in a car: Seats.cs)
         half = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, Half>(all.ToArray()).ToArray(); TW = tw; hand = new float[tw * 4 * Rows]; for (int i = Rows - 1; i >= 0; i--) free.Push(i); byHand = ImageTexture.CreateFromImage(Image.CreateFromData(tw, Rows, false, Image.Format.Rgbaf, new byte[hand.Length * 4]));
         mat = new ShaderMaterial { Shader = w.Sh("person") }; mat.SetShaderParameter("by_hand", byHand); meat = new ShaderMaterial { Shader = w.Sh("meat") }; mat.SetShaderParameter("bones", ImageTexture.CreateFromImage(Image.CreateFromData(tw, row, false, Image.Format.Rgbah, all.ToArray()))); mat.SetShaderParameter("map", p.Tex(Pack.I(p.J, "map"))); mat.SetShaderParameter("cloth", p.Tex(Pack.I(p.J, "cloth"))); mat.SetShaderParameter("face", p.Tex(Pack.I(p.J, "face")));
     }
@@ -35,7 +36,7 @@ public class People
     public enum Part { Head, ArmL, ArmR, ForeL, ForeR, ShinL, ShinR }
     internal static readonly (int bones, int bone, int stays, Vector3 at, Vector3 way, float r)[] Cuts = { (Of(2, 28, 29, 30, 31), 2, 15, new(-.018f, 1.51f, 0), Vector3.Up, .062f), (Of(3, 5, 18, 20, 22, 24), 3, 1, new(-.004f, 1.36f, -.2f), new(0, -1, -.35f), .066f), (Of(4, 6, 19, 21, 23, 25), 4, 1, new(-.004f, 1.36f, .2f), new(0, -1, .35f), .066f), (Of(5, 18, 20, 22, 24), 5, 3, new(0, 1.12f, -.19f), Vector3.Down, .046f), (Of(6, 19, 21, 23, 25), 6, 4, new(0, 1.12f, .19f), Vector3.Down, .046f), (Of(9, 11, 26), 9, 7, new(.004f, .5f, -.094f), Vector3.Down, .06f), (Of(10, 12, 27), 10, 8, new(.004f, .5f, .094f), Vector3.Down, .06f) };
     static int Of(params int[] b) { int m = 0; foreach (int i in b) m |= 1 << i; return m; }
-    public class Body
+    public partial class Body
     {
         // ---- moved by hand
         internal People Of; int row = -1, wounds; Vector4 la, lb; readonly Vector4[] wound = new Vector4[4]; readonly float[] grow = new float[4]; static readonly StringName[] woundN = { "wound_a", "wound_b", "wound_c", "wound_d" }; static readonly StringName goneN = "gone", onlyN = "only"; readonly List<(MeshInstance3D m, int bone, Vector3 at, Vector3 way, float r)> caps = new(); public int Gone { get; private set; }
@@ -79,7 +80,7 @@ public class People
     }
     public Body Make(Node3D to, int kind, double start)
     {
-        var b = new Body { K = kinds[kind], Of = this, Kind = kind }; b.Start(start); to.AddChild(b.Root); float[] at = { 0, 45, 150, 0 }; bool one = kind == 0;
+        var b = new Body { K = kinds[kind], Of = this, Kind = kind }; b.Start(start); to?.AddChild(b.Root); float[] at = { 0, 45, 150, 0 }; bool one = kind == 0;
         for (int i = 0; i < (one ? 1 : 3); i++) { var m = new MeshInstance3D { Mesh = b.K.Lod[i], MaterialOverride = mat }; if (!one) { m.VisibilityRangeBegin = at[i]; m.VisibilityRangeEnd = at[i + 1]; } b.M[i] = m; b.Root.AddChild(m); } return b;
     }
 }

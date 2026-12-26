@@ -97,7 +97,7 @@ public partial class Main
         float wide = a.Spread * (a.N > 1 ? 1 : (scopeK > .5 ? 1 : aiming ? 1.1f : weapon == Gid.Hunting ? 26 : 2) * (1 + (float)hot)); if (a.Auto) hot = Math.Min(1.6, hot + .16); var got = new Dictionary<Walker, (double n, int[] zones, List<(Vector3 at, int zone)> hits, double far)>();
         for (int i = 0; i < a.N; i++)
         {
-            var d = (way + new Vector3(Rn(-1, 1), Rn(-1, 1), Rn(-1, 1)) * wide).Normalized(); var h = Cast(from + d * skip, d, a.Reach, not); if (a.N > 1 ? i % 3 == 0 : !a.Auto || (fired & 1) == 0) reek.Streak(end, h.At, a.Dmg > 100 ? .5f : .3f, a.Auto ? cHot : new Color(2.6f, 1.8f, 1, .6f), a.Dmg > 100 ? .12f : .06f); if (h.Is == What.Car) { double q = Math.Clamp(1.25 - h.Far / a.Tires, .15, 1); CarShot(h.C, h.At, a.Car * q); hitT = t; hitDead = false; } if (h.Is != What.Body) { Lands(h, d, a, i); continue; }
+            var d = (way + new Vector3(Rn(-1, 1), Rn(-1, 1), Rn(-1, 1)) * wide).Normalized(); var h = Cast(from + d * skip, d, a.Reach, not); if (a.N > 1 ? i % 3 == 0 : !a.Auto || (fired & 1) == 0) reek.Streak(end, h.At, a.Dmg > 100 ? .5f : .3f, a.Auto ? cHot : new Color(2.6f, 1.8f, 1, .6f), a.Dmg > 100 ? .12f : .06f); if (h.Is == What.Car) { double q = Math.Clamp(1.25 - h.Far / a.Tires, .15, 1); int was = killed; HitRider(h.C, from + d * skip, d, a.Dmg * Math.Clamp(1.25 - h.Far / a.Tires, .12, 1)); CarShot(h.C, h.At, a.Car * q); hitT = t; hitDead = killed > was; } if (h.Is != What.Body) { Lands(h, d, a, i); continue; }
             if (!got.TryGetValue(h.Who, out var g)) got[h.Who] = g = (0, new int[9], new(), h.Far); double fall = Math.Clamp(1.25 - h.Far / a.Tires, .12, 1); g.n += a.Dmg * fall * (h.Zone == 0 ? 3.2 : h.Zone == 1 ? 1 : .6); g.zones[h.Zone]++; g.hits.Add((h.At, h.Zone)); got[h.Who] = g;
         }
         foreach (var (w, g) in got)
@@ -238,6 +238,6 @@ public partial class Main
     /// one of theirs goes off: the noise, the flash and the streak, and where it lands
     void TheirShot(int which, Vector3 end, Vector3 to, bool lands)
     {
-        var a = arms[which]; Report(a, end.X, end.Z); var way = (to - end).Normalized(); Flash(end, way, .8f); var h = lands ? default : Cast(end + way * 6, way, 1400); if (!lands) { if (h.Is == What.Car) CarShot(h.C, h.At, a.Car * .5, false); if (h.Is != What.Body) Lands(h, way, a, 0); to = h.At; } reek.Streak(end, to, .3f, cHot, .06f);
+        var a = arms[which]; Report(a, end.X, end.Z); var way = (to - end).Normalized(); Flash(end, way, .8f); var h = lands ? default : Cast(end + way * 6, way, 1400); if (!lands) { if (h.Is == What.Car) { HitRider(h.C, end + way * 6, way, a.Dmg * .5, false); CarShot(h.C, h.At, a.Car * .5, false); } if (h.Is != What.Body) Lands(h, way, a, 0); to = h.At; } reek.Streak(end, to, .3f, cHot, .06f);
     }
 }

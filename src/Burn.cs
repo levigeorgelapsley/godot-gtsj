@@ -60,7 +60,7 @@ public partial class Main
 
     // ---------------------------------------------------------------- cars
     /// how a car is that's been knocked about. Lit: how long it has been on fire; Dead: how long since it went up (both under 0 till they are)
-    class Wreck { public double Hp = 100, Lit = -1, Dead = -1, Puff, Spook, V0, Told = -9, Hop, HopV, Tip, TipV, Unseen; public bool His; }
+    class Wreck { public double Hp = 100, Lit = -1, Dead = -1, Puff, Told = -9, Hop, HopV, Tip, TipV, Unseen; public bool His; }
     readonly Dictionary<Car, Wreck> wrecks = new(); readonly List<Car> wreckL = new(); static readonly StringName gBurnt = "burnt";
     /// a car was hit there, that hard; one is on fire (whoever is in it had better get out); one has gone up with whoever is still in it
     event Action<Car, Vector3, double> CarHit; event Action<Car> CarLit, CarBlown;
@@ -69,15 +69,13 @@ public partial class Main
     void CarShot(Car c, Vector3 at, double hurt) => CarShot(c, at, hurt, true);
     void CarShot(Car c, Vector3 at, double hurt, bool his)
     {
-        if (!wrecks.TryGetValue(c, out var w)) { wrecks[c] = w = new Wreck(); wreckL.Add(c); } CarHit?.Invoke(c, at, hurt); if (w.Dead >= 0) return; w.Hp -= hurt; w.His |= his; if (drivers.Find(q => q.C == c) is { } d) { if (w.Spook <= 0) w.V0 = d.V0; w.Spook = 14; d.V0 = Math.Max(d.V0, c.Kind.Name == "tractor" ? 150 : 430); }
+        if (!wrecks.TryGetValue(c, out var w)) { wrecks[c] = w = new Wreck(); wreckL.Add(c); } CarHit?.Invoke(c, at, hurt); if (w.Dead >= 0) return; w.Hp -= hurt; w.His |= his; // (frightening whoever is driving is Panic's work, in SeatsOut.cs)
         if (his && c != mine && c != car && t - w.Told > 3) { w.Told = t; Crime(c.Sim.X, c.Sim.Y, CopOf(c) != null ? 1.6 : .7); } if (w.Hp <= 0 && w.Lit < 0) Alight(c, w);
     }
     void Alight(Car c, Wreck w)
     {
-        w.Lit = 0; Synth(Sound.Wave.Hiss, 500, 1800, .5f, .5f, c.Sim.X, c.Sim.Y); if (c == car) Say("She's on fire! GET OUT!"); if (CopOf(c) is { } q) { Out(q, q.In, true); if (c != car) q.Do = Beat.Taken; } else if (c != car) { if (CarLit == null && drivers.Exists(d => d.C == c)) Bail(c); } drivers.RemoveAll(d => d.C == c); CarLit?.Invoke(c);
+        w.Lit = 0; Synth(Sound.Wave.Hiss, 500, 1800, .5f, .5f, c.Sim.X, c.Sim.Y); if (c == car) Say("She's on fire! GET OUT!"); if (CopOf(c) is { } q) { Out(q, q.In, true); if (c != car) q.Do = Beat.Taken; } CarLit?.Invoke(c); drivers.RemoveAll(d => d.C == c);
     }
-    // whoever is driving is out of it and away. (Somebody from out of sight does for him.) True if there was anybody to be had
-    bool Bail(Car c) { Walker b = null; foreach (var w in folk) if (w.Law == null && !w.Stays && w.Mood == Mood.Calm && !Seen(w.X, w.Y) && Far(w.X, w.Y, px, py) > 500) { b = w; break; } if (b == null) return false; double s = Math.Sin(c.Sim.Angle), k = Math.Cos(c.Sim.Angle); Mended(b); b.B.Root.Visible = true; b.X = c.Sim.X - s * (c.Sim.Wid / 2 + 12); b.Y = c.Sim.Y + k * (c.Sim.Wid / 2 + 12); Push(ref b.X, ref b.Y, 6, true); b.Face = c.Sim.Angle + Math.PI / 2; b.FromX = c.Sim.X; b.FromY = c.Sim.Y; b.Mood = Mood.Flee; b.T = 11; Cry(b.X, b.Y, .5f, .8); return true; }
     /// up she goes
     void Blow(Car c, Wreck w)
     {
@@ -98,12 +96,12 @@ public partial class Main
     }
     double quake; bool blamed = true; Vector3 Rise(double x, double y) { const double e = 6; return new Vector3((float)(feel.Ground(x - e, y) - feel.Ground(x + e, y)), (float)(2 * e), (float)(feel.Ground(x, y - e) - feel.Ground(x, y + e))).Normalized(); }
     /// good as new
-    void Mend(Car c) { if (!wrecks.Remove(c, out var w)) return; if (w.Spook > 0 && w.V0 > 0) foreach (var d in drivers) if (d.C == c) d.V0 = w.V0; wreckL.Remove(c); foreach (var b in c.Bits) b.SetInstanceShaderParameter(gBurnt, 0f); reek.Clean(c); }
+    void Mend(Car c) { if (!wrecks.Remove(c)) return; c.Ablaze = false; for (int i = c.In.Count - 1; i >= 0; i--) if (c.In[i].Dead) Leave(c, c.In[i]); wreckL.Remove(c); foreach (var b in c.Bits) b.SetInstanceShaderParameter(gBurnt, 0f); reek.Clean(c); }
     void Wrecked(float dt)
     {
         for (int i = wreckL.Count - 1; i >= 0; i--)
         {
-            var c = wreckL[i]; var w = wrecks[c]; var s = c.Sim; bool there = c.Root.Visible && Math.Abs(s.X) < 1e6, seen = there && (Seen(s.X, s.Y) || Far(s.X, s.Y, px, py) < 300 || c == car); w.Unseen = seen ? 0 : w.Unseen + dt; if (w.Spook > 0 && (w.Spook -= dt) <= 0 && w.V0 > 0 && drivers.Find(q => q.C == c) is { } d) d.V0 = w.V0;
+            var c = wreckL[i]; var w = wrecks[c]; var s = c.Sim; bool there = c.Root.Visible && Math.Abs(s.X) < 1e6, seen = there && (Seen(s.X, s.Y) || Far(s.X, s.Y, px, py) < 300 || c == car); w.Unseen = seen ? 0 : w.Unseen + dt;
             // whatever is out of sight long enough is mended, and back on the road if that's where it came from
             if (w.Dead < 0 && w.Lit < 0) { if (w.Unseen > 25 || !there) { Mend(c); continue; } } else if (!there || w.Dead > 20 && w.Unseen > 12 || drivers.Exists(q => q.C == c)) { Mend(c); if (there && c != mine && CopOf(c) == null && !drivers.Exists(q => q.C == c)) { var h = Him(); int n = Ahead(h.x, h.y, 1500); if (n >= 0) { var v = new Traffic.Driver { C = c, V0 = c.Kind.Name == "tractor" ? 110 : 165 + rnd2.NextDouble() * 80 }; s.Player = false; traffic.Put(v, n); drivers.Add(v); } } continue; }
             if (!there) continue; var T = c.Root.Transform * c.Body.Transform; float L = (float)s.Len; var nose = T * new Vector3(L * .30f, c.Kind.Len > 78 ? 20 : 16.5f, 0); var going = new Vector3((float)s.Vx, 0, (float)s.Vy); w.Puff -= dt; bool close = (nose - cam.GlobalPosition * U).Length() < 3500;
