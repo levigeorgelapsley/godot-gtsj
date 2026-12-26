@@ -74,7 +74,8 @@ public partial class Main
 
     // ---------------------------------------------------------------- every frame
     double openT; bool wasLifted;
-    void JobsOn(double dt)
+    long jobTicks, jobTicksMost; int jobFrames; void JobsOn(double dt) { long a = System.Diagnostics.Stopwatch.GetTimestamp(); JobsOn2(dt); a = System.Diagnostics.Stopwatch.GetTimestamp() - a; if (run != null) { jobTicks += a; jobFrames++; if (a > jobTicksMost) jobTicksMost = a; } }
+    void JobsOn2(double dt)
     {
         if (!ready) return; KeepOn(dt); if (jobsOff) return; if (args.ContainsKey("jobs")) JobsTest(dt); if (args.ContainsKey("job")) JobLook(); if (veilT > 0) { veilT -= dt; if (veilT < .4 && !valley.Has(Him().x, Him().y) && veilT > -9) veilT = .4; veil.Visible = veilT > 0; veil.Color = new Color(0, 0, 0, (float)Math.Clamp(veilT / .4, 0, 1)); }
         CastOn(dt); JobCarsOn(dt); FoesOn(dt); if (again != null) { againT += dt; if (meRag == null && liftT < 0 && againT > .8) Offer("Try it again", -1, Retry); if (againT > 45) again = null; } if (run == null) { Marking(); return; }

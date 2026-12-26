@@ -26,6 +26,7 @@ public partial class Main
         foreach (var p in feel.Base.J.GetProperty("places").EnumerateArray()) spotAt[p[0].GetString()] = (p[1].GetDouble(), p[2].GetDouble()); spotAt["start"] = (feel.At[0] + Math.Cos(feel.At[2]) * 130, feel.At[1] + Math.Sin(feel.At[2]) * 130);
         foreach (var (to, from) in new[] { ("pub_stjohnston", "pub"), ("garda", "station"), ("pub_lifford", "lifford"), ("pub_strabane", "strabane") }) if (spotAt.TryGetValue(from, out var q)) spotAt[to] = q;
         foreach (var (k, x, y) in Spots) spotAt[k] = (x, y); { double a = feel.At[2]; foreach (var (on, side) in new[] { (72.0, 0.0), (72, -5), (90, 0), (60, 0), (90, -8), (110, 0), (110, -8) }) { double x = feel.At[0] + Math.Cos(a) * on - Math.Sin(a) * side, y = feel.At[1] + Math.Sin(a) * on + Math.Cos(a) * side; if (!Bare(x, y, 8) || feel.OnTar(x, y, 0)) continue; kerbs["start"] = (x, y, a + Math.PI); break; } }   // (Bridie: the first thing he sees)
+        kerbs["packie"] = (-1662, -11650, .1);   // (before his own front door, not in the field across the road from it)
     }
     /// where a job wants him: in the street before the door, and the way he'd look coming out of it. Rooms.cs's own spots come first, and where there is none (or Rooms.cs isn't in yet) a clear bit of footpath in the right town.
     /// AT THE JOIN: nothing to change if the rooms use the ids in JobList.cs (pub_carrigans, post ...). Anything they call otherwise wants a line in JobPlaces
@@ -80,7 +81,7 @@ public partial class Main
             if (!w.B.Root.Visible || w.X > 1e6) { if (Seen(w.StayX, w.StayY) && Far(w.StayX, w.StayY, h.x, h.y) < 900 && run != null) continue; Mended(w); w.B.Root.Visible = true; w.X = w.StayX; w.Y = w.StayY; w.Face = w.StayFace; w.Tv = 0; foreach (var o in leaving) if (o.Who == id && o.Mood == Mood.Calm) { w.X = o.X; w.Y = o.Y; w.Face = o.Face; Leave(o, true); break; } continue; }   // (the one from the job is the same one)
             if (w.Mood == Mood.Dead) { if (w.T > 20 && !Seen(w.X, w.Y)) w.X = 1e7; continue; } if (w.Mood != Mood.Calm) continue; double home = Far(w.X, w.Y, w.StayX, w.StayY); if (home > 14 && w.Tv <= 0) { if (!Seen(w.X, w.Y) && !Seen(w.StayX, w.StayY)) { w.X = w.StayX; w.Y = w.StayY; } else w.Go(w.StayX, w.StayY, 60); } if (w.Tv > 0) continue;
             double d = Far(w.X, w.Y, h.x, h.y); w.Face += CarSim.WrapA((d < 170 ? Math.Atan2(h.y - w.Y, h.x - w.X) : w.StayFace) - w.Face) * Math.Min(1, dt * 5);
-            if (run == null && car == null && d < 46 && meRag == null) { var j = Has(id); string who = Called(id); if (j != null) Offer(j.Side ? $"{who}: {j.Name.ToLowerInvariant()}" : $"Talk to {who}", d, () => { if (stars > 0) Speak(who, Pick(Hunted_)); else Begin(j); }); else Offer($"Talk to {who}", d + 10, () => Speak(who, Chat(id))); }
+            if (run == null && car == null && d < 46 && meRag == null) { var j = Has(id); string who = Called(id); if (j != null) Offer(j.Side ? $"Ask {who} about the wee job" : $"Talk to {who}", d, () => { if (stars > 0) Speak(who, Pick(Hunted_)); else Begin(j); }); else Offer($"Talk to {who}", d + 10, () => Speak(who, Chat(id))); }
         }
     }
     readonly Dictionary<string, int> chatN = new(); string Chat(string id) { if (!Chats_.TryGetValue(id, out var l)) return "Aye."; int n = chatN.GetValueOrDefault(id); chatN[id] = n + 1; return l[n % l.Length]; }
