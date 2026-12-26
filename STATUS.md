@@ -11,11 +11,14 @@ The owner asked for these next (26 December 2026), **one at a time, each finishe
 4. ~~More gruesome violence~~ (done, with the fighting it needed)
 5. ~~Derry, the middle of the city~~ (done. The outer estates are not begun)
 6. ~~No invisible walls, nobody stuck on a house, Garda and stars, a map on the screen, a better display, plants seen from further off~~ (done, 26 December 2026)
+7. Guns, people in the cars, buildings to walk into, jobs, Letterkenny: written on five branches and joined on `gd-join`. **Not in `main` yet: the owner to say**
+
+What's wanted after that is in [IDEAS.md](IDEAS.md).
 
 ## To run it
 Double-click `play.bat`. It wants Godot 4.8 (.NET) in `../godot-tools/godot/` and the .NET 10 SDK in `../godot-tools/dotnet/` (unzipped there, nothing installed). `env.sh` in that folder sets the same up for a Git Bash window: `export DOTNET_ROOT=(that dotnet folder)`, put it on PATH, `GODOT=(the _console.exe)`.
 
-Keys: W A S D, shift to run or boost, space for the handbrake, F in and out of a car, V his own eyes or behind him, left click to hit or fire, right click to aim, Q fists or shotgun, R to load, N day or night, G graphics (low, medium, high, ultra), F11 window, Tab the big map, F1 the keys, Esc stops the game and lets the mouse go (Esc again quits, a click carries on). Controller (`src/Pad.cs`): whichever was touched last; the help on screen changes to its names. Top button in and out, bottom to run or handbrake, RT or left button to hit or fire, LT to aim, right button to boost or load, RB fists or shotgun, LB the big map, right stick pressed for the view, Back for day or night, up on the cross for graphics, Start stops the game and shows all this (Back then quits).
+Keys: W A S D, shift to run or boost, space for the handbrake, F in and out of a car, V his own eyes or behind him, left click to hit or fire, right click to aim, Q the next gun, R to load, N day or night, G graphics (low, medium, high, ultra), F11 window, Tab the big map, F1 the keys, Esc stops the game and lets the mouse go (Esc again quits, a click carries on). E talks, buys and goes through doors; Q held is the wheel of guns, and 1 to 9 or the mouse wheel pick one; J with the game stopped is the jobs done. Controller (`src/Pad.cs`): whichever was touched last; the help on screen changes to its names. Top button in and out, bottom to run or handbrake, RT or left button to hit or fire, LT to aim, right button to boost or load, RB the next gun (held, the wheel), LB the big map, right stick pressed for the view, Back for day or night, up on the cross for graphics, right on the cross is E, Start stops the game and shows all this (Back then quits).
 
 Tests, after `dotnet build`:
 - `$GODOT --path . --headless -- --check`: the map's counts, and the car against the browser game's recorded drive
@@ -109,6 +112,77 @@ Tests: `--check` also says whether every gate, every street by the walls and the
 Known: he can't get up on top of the walls; the Guildhall is a plain block behind its tower, and the cathedral has no spire; houses on steep hills stand on tall black plinths; grass strips at some road edges; one car in one drive got stuck after hitting somebody and was put back on the road (not seen again in two more). Not checked: walking over the Peace Bridge by the keys (only by the sums), the tops of the walls close up, night away from the Guildhall, low and ultra settings.
 
 Next: the outer estates (Creggan, Shantallow, the rest of the Waterside), if the owner wants them.
+
+## Letterkenny
+The town, Manorcunningham, and the roads out to them from Lifford and St Johnston, on the end of the valley. The map now goes about 12 km further west.
+- `src/PackWest.cs` joins the west map on to the valley (`--headless -- --pack=FOLDER --old=FOLDER`); 58 of the 64 old data files are the same inside as they were. `src/Letterkenny.cs` is what the map can't say: the cathedral with its spire, and the ring of poles at the roundabout.
+- The houses stand level with the street in front of them, and run back into the hill.
+- Past the end of the map he is put back on the road (`OffTheMap`, in `Wet`). The rooms are past the end of it too, and are let off.
+- Two pubs, a chipper, a shop, a bookies and a Garda station there have doors. They are where `--fronts` found a wall that would take one, 100 to 240 m from the main street.
+
+Tests: `--drive=letterkenny,stjohnston`, `--drive=letterkenny,lifford`, `--folk=letterkenny`, `--chase --town=letterkenny`.
+
+## Guns
+
+Eleven things to carry besides his fists: the good hurl, the slash hook, the wee pistol, Granda's revolver, the sawn-off, the auld shotgun, the pump-action, the rattler (SMG), the assault rifle, the deer rifle with a scope, and petrol bombs. He starts with his fists and the auld shotgun.
+
+**Using them.** Q or RB for the next one; hold it for the wheel, and the world slows down. The mouse wheel and 1 to 9 pick too. R loads (B on the controller). In a car, what fits goes out the window: Q changes it and the right stick looks round. The sign at the bottom right shows what's in his hand, what's in it and what's in his pocket.
+
+**How it works.** `Armoury.cs` has the numbers and makes every model in code. `Guns.cs` is carrying, picking, firing, loading, the poses, the scope and the car window. `Burn.cs` is where a shot lands, cars (smoke, then fire, then up she goes, then a burnt-out car nobody can drive), petrol and explosions. `GunWheel.cs` is the wheel, sign, cross and scope. `Lying.cs` is what lies about (105 things, all 12 towns, back after three minutes) and what guards drop. `Reek.cs` draws smoke, sparks, flames, marks and bits, each kind in one go. Guards fire the same SMG through `TheirShot`. What he carries is saved as `keeps["guns"]`.
+
+Smoke is drawn twice: the second pass (`smokehaze`) writes how much shows through into the picture's alpha, and `look.glsl` thins the haze by that. Without it smoke in front of a far hill gets the hill's haze.
+
+**Tests.** `--guns` (headless, fixed fps, about a minute): all as it should be. Pictures: `--gunpic=ID,TURN,UP,FAR,HOW` (add `--first=0,0` for his own eyes), `--gunscene=fire|cars|boom|lying|wheel|scope|window|marks`, `--gunsheet=FILE,HOW,TURN,UP,FAR,WIDE`.
+
+**Known.** `--chase` now and then says "lifted when he stops: NO". Run at 11 different frame rates, the game with the guns and the game before them each failed 2, so it isn't the guns. One picture run crashed once (exit 139) and never again in 15 tries. Aiming the assault rifle in first person, his sleeve covers a lot of the lower left.
+
+**Not checked.** Played by hand, a real controller, how it sounds, frame time in a window while things burn, start-up time, a release build.
+
+## People in the cars
+Everybody driving is really there: hands on a wheel that turns, a look about now and then, and somebody with them in about four cars in ten. Guards in the Garda cars, a farmer in the tractor, him in his own. Parked cars are empty.
+- `src/Seats.cs`: who is in what (`Car.In`), and the bodies. A pool of 26, more made if wanted, is shared by the cars within 118 m; the car carries them. Where they sit and how big they are under each roof is the table `Seating`.
+- `src/SeatPose.cs`: 15 ways of sitting, worked out once at load and put on the end of the bones picture. Somebody sat costs what a walker does and uses none of the 48 hand-moved rows.
+- `src/SeatsOut.cs`: out of the car, and why. F drags the driver out and the rest run. A shot can kill whoever is behind the glass; with the driver dead the car rolls to a stop. Shooting makes them speed off, or get out and run, and they walk back if the car is untouched. Crashes stun them or put them through the windscreen. After a bump he may get out and look for EUR 20 (the use key; with a controller, get out of the car to him first). An abandoned car goes back into the traffic once it is out of sight (`Orphans`).
+- For the rest of the game: `PutIn(car, kind)`, `TakeOut`, `HitRider(car, from, way, hurt, his)`, `OnFire(car)`, `Blown(car)`, `Evict`, `Bail`, `Empty(car)`. In a car that is neither his nor anybody's, the first one put in drives it. `Car.Kept` keeps a job's car from being tidied away.
+- To see them from behind, most of the roof of the polo and micra is glass (`sunroof` in `car.gdshader`, set in `CarModel.cs`), and seat backs in the polo, micra and subaru are let down (`LowSeats`). Car glass is clearer from the front and more of a mirror from the side.
+- `Offer()` only works from inside `PartsOn`. Made any earlier in the frame (from `Folk`, say) it is wiped before anybody sees it.
+
+Tests: `--seats` with `--headless --fixed-fps 60`, about a minute; try it with `--town=derry --cars=40` too. `--seatpic=SORT,TURN,UP,FAR` with `--shot` is a picture of one from close by; put `;` between several for one sheet (sorts: polo, micra, subaru, van, tractor, garda, his). `--noseats` leaves them all out, to time it without.
+
+Timed 26 December 2026 in Derry with 40 cars, other copies running: no difference to be seen with and without. Not timed again since the roof glass was made bigger.
+
+Known: nobody can be seen from behind in the van; only its front two seats are drawn; guards from behind are mostly dark backs; people blown up in a car look unburnt. Not checked: the .exe with this in, a clean timing, a real controller, Low, Medium and Ultra by picture.
+
+## Buildings he can walk into
+Twenty-three: seven pubs, three chippers, three shops, three bookies, three Garda stations, the post office, the bingo, the gun shop and his own house. E or right on the cross at the door, in and out.
+- The insides stand by themselves far north of the map and high above it (`Feel.RoomY`, `RoomZ`), with a floor and walls of their own, so walking, fighting, blood and shooting go in there as they do in the street. `Street()` is where he is as far as the town is concerned: before the door. The town stays loaded round that.
+- `src/RoomSets.cs` has the table of places (`Places`: id, kind, name, town, near where, style, colours) and what's in each. **To add one, add a line.** The game finds a wall for it, or `--headless -- --fronts` prints the best walls to paste into `RoomFound.cs`, having looked at what's really drawn.
+- `Rooms.cs` is the door, the light and the camera in there. `RoomFit.cs` furniture, `RoomKit.cs` shapes, `RoomStuff.cs` wood, tiles and carpet, `RoomArt.cs` every sign and picture (one sheet, drawn once), `RoomFront.cs` the fronts in the street, `RoomFolk.cs` who's in and what they say, `RoomLaw.cs` the guards, `RoomPlay.cs` prices, drink, tills, darts, race, bingo, bed, `RoomMenu.cs` the list. `shaders/room`, `roomglass`.
+- For other parts: `Menu(title, list)` (the picking does the `Spend`), `StandIn(id, kind, place)` and `Unstand`, `RoomSpot(id, place)`, `IsIndoors`, `RoomFloor`, `GoIn`, `GoOut`, `Chat(who, words, seconds)`, the event `Slept`.
+- Guards: one star, they wait at the door. Two or more, and if they saw him go in or he does more in there, up to four come in, and when those are dead another lot, till there's nobody left to send. He isn't let off while they know which door it is. If nobody saw, it blows over. A till is empty for five hours of the game after.
+
+Tests: `--rooms` with `--headless --fixed-fps 60` (a minute or two). Pictures: `--in=pub_derry --shot=... [--act=bar|darts|arrows|race|book|bandit|rob|raid|panic] [--eye=x,h,z,tx,th,tz,fov]`, `--front=pub_derry` (add `--walk` for his own camera), and all of it in one go: `--roomtour=FOLDER --shot=no --after=99999999 [--only=home,guns] [--hours=13,23] [--what=in,front]`.
+
+**Timed** 26 December 2026, GTX 1650, 1920x1080, High, in the Strabane pub of an evening, others perhaps running: 9.6 ms a frame, worst 1 in 100 13.0, longest 16.3. It adds about 0.2 s to the loading.
+
+Known: the lamps' shadows of a full pub are the dear part; every front is a shop front, his own house too; a lamp post before the gun shop; whoever serves is alive again if he goes out and back in; the pool table is only to look at. Not checked: nobody has played it by hand or listened to it; a real controller; the .exe; Low, Medium and Ultra; armed guards shooting indoors.
+
+## Jobs
+Fourteen jobs that tell a story, from the cut pension to the fight on the Derry quays, and three on the side that can be done over and over (taxi, dinners, a race). Whoever has work stands in the street with a light over them and a yellow mark on both maps (blue: a job on the side). E, or right on the cross, to talk. One to four are open at a time.
+
+`src/Jobs.cs` is how a job goes: a list of steps, each a kind of thing to do (go, ride, use, beat, tail, race, stop, lose, catch, fetch, stay). `JobList.cs` has every job, person, place and word; `JobFolk.cs` the people, foes and cars made for them; `JobHud.cs` what's shown; `JobSave.cs` the save; `JobTest.cs` the test. A new job is one `Add(...)` in `JobList.cs`.
+
+- Said things come one after another at the foot of the screen; Enter, or the left stick pushed in, skips on. What's to be done is a green road sign, top left, with a clock, a count or a bar under it.
+- The way there is by road, with the map's own pin. His own pin is put by while a job's on, and put back.
+- Botched: a card says why, and E (right on the cross, or the left stick pushed in) goes again from the last step marked `Check`, with 20 seconds more if the clock was already running there. Backspace, or Back on a controller, leaves it.
+- Foes are ordinary folk with a `Foe` on them, so fists, shots and cars work. They have fists, hurl, pistol or shotgun, and give up when they've had enough. Fighting them brings no stars while the step has `hush` on.
+- A job's cars are in `jcars`; the traffic and the guards leave them alone, and he can't get into one with its driver in it (`JobDriven`). They and its people go when nobody's looking, or at once when it's tried again.
+- J (left button) with the game stopped: what ye've done so far. Delete (top button) there starts it all over, and asks twice.
+- The save is everything in `keeps`, in `user://gtsj.json`, with the one before it as `.old`. Written after each job, every minute between jobs if anything changed, and on closing. With any test or picture switch nothing is read or written, but for `--save=NAME`.
+
+Tests: `--jobs` with `--headless --fixed-fps 60` plays every job, makes a hames of it once at every place to go again from, and tries the save. `--jobs=1/2` and `--jobs=2/2` can go side by side (two to four minutes each); `--jobs=race,tail` only those; `--jobs=save` the save and the story. `--real` drives every yard of it, `--say` tells where he is, `--slow` tells of slow frames. To look at one: `--job=ID,STEP --shot=... --hud`, or `--job=who:nuala`, `--job=book`, `--job=ID,STEP,fail` or `won`.
+
+Known: 10 to 40 ms in one frame as some steps start; losing the guards after the hold-up can take a few goes; a botched taxi run or round of dinners starts again from the first; no van beside Oonagh; `--chase` missed its patrol car once in three runs. Not checked: a person playing it, a real controller, the .exe, the frame rate in a window with a job going.
 
 ## The .exe
 `bash export.sh` makes `build/Gtsj` (530 MB, not committed): the whole folder is the game, and it runs with neither Godot nor .NET on the PC. It wants, in `../godot-tools`:
@@ -248,7 +322,7 @@ Still different from the browser game: the white lines are not worn, the low wal
 - `shaders/` are the browser game's own, turned into Godot's.
 
 ## Missing, on purpose, or known
-- No weather, nobody talks.
+- No weather, no voices. No border: the Garda chase him in the North too.
 
 ## Done
 - 25 December 2026: the plan, then stage 1, then the looks and the settings.
