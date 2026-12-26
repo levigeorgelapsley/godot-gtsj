@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json;
 
-/// The street, out of data/scene.gz and data/grass.gz. All of it is in the browser game's units, under a node that's scaled to metres
+/// Materials, shaders and shapes, out of data/mats.gz. All of it is in the browser game's units, under a node that's scaled to metres
 public class World
 {
     public const float U = 7.5f; public JsonElement Light; public ShaderMaterial Sky; readonly System.Collections.Concurrent.ConcurrentDictionary<string, Shader> shaders = new();

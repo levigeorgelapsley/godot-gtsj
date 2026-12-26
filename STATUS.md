@@ -25,6 +25,31 @@ Tests, after `dotnet build`:
 
 **With the PC's screen asleep, Godot stops at the first frame unless it's given `--disable-vsync`** (an empty project does too). On battery, NVIDIA holds it to 30 frames a second: time it plugged in.
 
+## Stage 2: the whole valley
+All of it is there and loads as he goes: 2109 squares of 341 m, Killea to Lifford and Strabane. It starts in about 4 seconds.
+
+- [x] Every road, building, field, hedge, tree, wall and river, and the baked light, near him; hills, far houses and 70,000 far trees beyond, always up
+- [x] Grass and flowers underfoot, the same plants in the same places as the browser game
+- [x] The Foyle: waves, reflections, foam at the edge. Into it, and he's fished out onto the nearest road
+- [x] Traffic and walkers go with him, a town's name comes up as he enters it
+- [x] The drive: LEGS
+
+**Timed** 26 December 2026, GTX 1650, 1920x1080, High, nothing else running, along the road from Killea to Lifford at about 860 km/h, which is far harder on the loading than any car (`--fly=1800`):
+
+| | |
+|---|---|
+| Whole frame | 6.0 ms, worst 1 in 100 7.8 ms, longest 26 ms, none over 50 |
+| Processor | 2.0 ms (loading included) |
+| Graphics card | 5.3 ms |
+| Memory | 1.75 GB, and 0.78 GB on the card |
+| Ground missing under him | never; the nearest unloaded square was 515 m off |
+
+Tests: `--drive=killea,lifford` drives it for real (any two towns, or `x:y` for a place; `--fly=1800` glides instead; it says if there was ever nothing under him, and how often he had to be put back on the road). `--town=strabane` starts him in a town. `--above` makes the heights in `--cam` count from the ground.
+
+How it works: `src/Packer.cs` squeezes what the browser game's `tools/export/valley.sh` wrote (750 MB) into `data/valley` (303 MB, a file for each column of squares), `data/mats.gz` and `data/base.gz`. `src/Valley.cs` reads squares back on two threads, handing the graphics card so much a frame and no more. `src/Feel.cs` has the browser game's exact sums for ground, roads, walls and water. `src/Grass.cs` is `growth.js`.
+
+Known: the van still parts from the browser game's recorded drive after a few walls (5 m at worst; the polo 0.6 m). No sound, map on the screen or weather.
+
 ## Stage 1, step by step
 - [ ] **1. Set up.** Opens and runs. **Not done: exporting a Windows .exe.** That needs Godot's export templates, a 1.2 GB download the owner hasn't been asked about yet.
 - [x] **2. Export the map.** 3958 roads and 10242 buildings, the same as the browser game.
@@ -69,14 +94,14 @@ Settings (`Tier` in `Main.cs`), 1920x1080, 22 seconds each:
 Still different from the browser game: the white lines are not worn, the low wall by the phone box comes out lighter, there is no wear in the slates and road up close as on its Ultra, and walkers can go through doorsteps.
 
 ## How it's made
-- `data/*.gz` come from the browser game's `tools/export/` (branch `export-godot`, `bash tools/export/export.sh`, about two minutes). Our own packed format, read by `src/Pack.cs`, and not .glb as first planned: .glb can't say which layer of ground lies on which, or which windows are lit.
+- `data/air.gz`, `cars.gz`, `feel.gz`, `map.gz` and `people.gz` come from the browser game's `tools/export/` (branch `export-godot`, `bash tools/export/export.sh`, about two minutes). Our own packed format, read by `src/Pack.cs`, and not .glb as first planned: .glb can't say which layer of ground lies on which, or which windows are lit.
 - The world is in the browser game's units under one node scaled to metres, so numbers can be copied over as they are.
-- `src/World.cs` builds the street, `Feel.cs` is ground, road edge and walls, `CarSim.cs` is `updateCar`, `Traffic.cs` how traffic drives, `People.cs` the walkers (the graphics card moves their bones), `Main.cs` the loop, cameras and keys, `Watch.cs` says where it's stuck if a frame takes over two seconds.
+- `src/World.cs` makes the materials, `Feel.cs` is ground, road edge and walls, `CarSim.cs` is `updateCar`, `Traffic.cs` how traffic drives, `People.cs` the walkers (the graphics card moves their bones), `Main.cs` the loop, cameras and keys, `Watch.cs` says where it's stuck if a frame takes over two seconds.
 - `shaders/` are the browser game's own, turned into Godot's.
 
 ## Missing, on purpose, or known
-- No sound, no map on the screen, no weather. Past 600 m there are hills and far houses but no hedges or near detail. Traffic can drive out past the end of it.
-- The parish past the street, and loading it as he goes, is stage 2.
+- No sound, no map on the screen, no weather.
 
 ## Done
 - 25 December 2026: the plan, then stage 1, then the looks and the settings.
+- 26 December 2026: stage 2, the whole valley.
