@@ -45,7 +45,7 @@ public partial class Main
             // half way through he starts walking
             double at = f / 60.0 - Calm - Fled; if (at > 10) { if (Math.Abs(heGoes.x - px) + Math.Abs(heGoes.y - py) < 20) { var l = traffic.ND[Near(px, py)]; heGoes = (l.X + rnd.Next(-200, 200), l.Y + rnd.Next(-200, 200)); } double a = Way(heFoot, px, py, heGoes.x, heGoes.y, 7, dt); px += Math.Cos(a) * 40 * dt; py += Math.Sin(a) * 40 * dt; } Push(ref px, ref py, 7, false);
             foreach (var w in folk) if (chasers.Contains(w)) { w.T = 99; if (w.Mood != Mood.Fight && w.Rag == null) w.Mood = Mood.Fight; if (Math.Abs(w.X - px) < 24 && Math.Abs(w.Y - py) < 24 && (w.X - px) * (w.X - px) + (w.Y - py) * (w.Y - py) < 24 * 24) { chasers.Remove(w); chaseGot++; chaseT.Add(at); Mended(w); w.Wait = 99; int j = traffic.Some(px, py, 600, 1500, InTown); if (j >= 0) { w.A = j; w.To = traffic.ND[j].To[0]; (w.X, w.Y) = Beside(w, traffic.ND[j]); } } } if (meRag != null) meRag = null;
-            if (f == (Calm + Fled + After) * 60 - 2) foreach (var w in chasers) GD.Print($"    never got to him ({px:0},{py:0}): {w.X:0},{w.Y:0}");
+            if (f == (Calm + Fled + After) * 60 - 2) foreach (var w in chasers) GD.Print($"    never got to him ({px:0},{py:0}): {w.X:0},{w.Y:0} corner {w.Legs.At} of {w.Legs.By.Count} lost {w.Legs.Lost} still {w.Legs.Still:0.0} speed {w.Speed:0} mood {w.Mood} straight {Straight(w.X, w.Y, px, py, 6)}");
         }
     }
     /// --folk --map=x:y,x:y : a plan of what's in the way there. # solid, + no room for a person, - none for a car, o a bit of road's end, : on a road
@@ -54,7 +54,7 @@ public partial class Main
     void FolkSay(string where)
     {
         double P(int a, int b) => sumW[a] * 100 / Math.Max(1, sumW[b]); chaseT.Sort(); if (where != "ALL") { sumW[13] = chaseN; sumW[14] = chaseGot; for (int i = 0; i < 16; i++) allW[i] += sumW[i]; }
-        GD.Print($"{where}: walking {sumW[0]:0} person-seconds: getting nowhere {P(1, 0):0.00} in 100, rubbing along a wall {P(2, 0):0.00}, well out on the road {P(3, 0):0.0}, through each other {P(4, 0):0.00}, inside something {P(5, 0):0.00}; running away {sumW[6]:0}: nowhere {P(7, 6):0.00}, rubbing {P(8, 6):0.00}; cars {sumW[9]:0} car-seconds: stopped with nothing in front {P(10, 9):0.00}, waiting for somebody {P(11, 9):0.0}, against a wall {P(12, 9):0.00}; after him {sumW[14]:0} of {sumW[13]:0} got to him{(chaseT.Count > 0 ? $", half of them in {chaseT[chaseT.Count / 2]:0.0} s, the last in {chaseT[^1]:0.0}" : "")}; people {folkMs / Math.Max(1, folkFrames):0.000} ms a frame, most {folkWorst:0.0}");
+        GD.Print($"{where}: walking {sumW[0]:0} person-seconds: getting nowhere {P(1, 0):0.00} in 100, rubbing along a wall {P(2, 0):0.00}, well out on the road {P(3, 0):0.0}, through each other {P(4, 0):0.00}, inside something {P(5, 0):0.00}; running away {sumW[6]:0}: nowhere {P(7, 6):0.00}, rubbing {P(8, 6):0.00}; cars {sumW[9]:0} car-seconds: stopped with nothing in front {P(10, 9):0.00}, waiting for somebody {P(11, 9):0.0}, against a wall {P(12, 9):0.00}; after him {sumW[14]:0} of {sumW[13]:0} got to him{(chaseT.Count > 0 ? $", half of them in {chaseT[chaseT.Count / 2]:0.0} s, the last in {chaseT[^1]:0.0}" : "")}; people {folkMs / Math.Max(1, folkFrames):0.000} ms a frame, most {folkWorst:0.0}; ways worked out {searchN}, {searchAll / Math.Max(1, searchN):0.00} ms each, most {searchMost:0.0}, over 4 ms {searchLong}");
     }
     int folkFrames;
 }

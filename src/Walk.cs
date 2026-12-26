@@ -11,13 +11,13 @@ public partial class Main
         /// Side: which way he's sidling to get off a corner he's caught on
         public double Side, T, Still, X, Y; /// keeps off the road where he can (somebody out for a walk; not somebody running)
         public bool Kerb; /// nobody could find a way: he's as near as he can get
-        public bool Lost;
+        public bool Lost; internal bool Half;
         // the corners still to go round, where that way was meant to end, when he looks again, how old the way is
         internal readonly List<(double x, double y)> By = new(); internal int At; internal double Gx = 1e9, Gy, Look, Age;
     }
     partial class Walker { public readonly Foot Legs = new(); public double Gx, Gy, Best, Since; public int Lost, Ga = -1, Gb = -1, Gs; }
 
-    const double Cell = 7; const int Grid = 151; readonly byte[] land = new byte[Grid * Grid]; readonly int[] came = new int[Grid * Grid]; readonly float[] cost = new float[Grid * Grid]; readonly PriorityQueue<int, float> open = new(); readonly List<int> back = new(); int gridI, gridJ; double gridX, gridY; bool gridKerb; int searches; double searchT = -1;
+    const double Cell = 7; const int Grid = 151; readonly byte[] land = new byte[Grid * Grid]; readonly int[] came = new int[Grid * Grid]; readonly float[] cost = new float[Grid * Grid]; readonly PriorityQueue<int, float> open = new(); readonly List<int> back = new(); int gridI, gridJ; double gridX, gridY; bool gridKerb; int searches; double searchT = -1, searchAll, searchMost; int searchN, searchLong;
 
     // what stands still never changes, so each square of ground is looked at once and written down: 1 room anywhere in it, 2 none at its middle, 4 road, 8 looked at. In tiles of 64 by 64, the oldest thrown away
     sealed class Tile { public readonly byte[] G = new byte[4096]; public double Used; } readonly Dictionary<long, Tile> tiles = new(); long tileK = long.MinValue; Tile tile; const double Body = 7.4;
@@ -52,7 +52,7 @@ public partial class Main
             double k = Math.Min(1, 450 / far), gx = x + dx * k, gy = y + dy * k; bool there = f.By.Count > 0; if (f.Still < 1 && Straight(x, y, x + dx * Math.Min(1, 200 / far), y + dy * Math.Min(1, 200 / far), r + .4) && (far < 200 || !there || Straight(x, y, gx, gy, r + .4))) { f.By.Clear(); f.At = 0; f.Lost = false; f.Look = .2 + .1 * rnd.NextDouble(); }
             else if (f.By.Count == 0 || moved > Math.Max(20, far * .2) || f.Age > 4 || f.At >= f.By.Count)
             {
-                if (searches >= 2) f.Look = 0; else { searches++; Search(f, x, y, gx, gy, r); f.Gx = tx; f.Gy = ty; f.Age = 0; f.Look = (f.Lost ? 2 : .25) + .1 * rnd.NextDouble(); }
+                if (searches >= 2) f.Look = 0; else { searches++; long s0 = System.Diagnostics.Stopwatch.GetTimestamp(); Search(f, x, y, gx, gy, r); double ms = (System.Diagnostics.Stopwatch.GetTimestamp() - s0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency; searchAll += ms; searchMost = Math.Max(searchMost, ms); searchN++; if (ms > 4) searchLong++; f.Gx = tx; f.Gy = ty; f.Age = 0; f.Look = f.Half ? 0 : (f.Lost ? 2 : .25) + .1 * rnd.NextDouble(); if (f.Half) f.Age = 9; }
             }
             else { while (f.At + 1 < f.By.Count && Straight(x, y, f.By[f.At + 1].x, f.By[f.At + 1].y, r + .4)) f.At++; f.Look = .25 + .1 * rnd.NextDouble(); }
         }
@@ -74,16 +74,17 @@ public partial class Main
         gridI = (int)Math.Round((x + tx) / 2 / Cell) - mid; gridJ = (int)Math.Round((y + ty) / 2 / Cell) - mid; gridX = gridI * Cell; gridY = gridJ * Cell; int Of(double a, double b) => (int)Math.Clamp(Math.Round((b - gridY) / Cell), 0, Grid - 1) * Grid + (int)Math.Clamp(Math.Round((a - gridX) / Cell), 0, Grid - 1); int s = Of(x, y), g = Of(tx, ty);
         foreach (var c in stood) { if (Math.Abs(c.X - gridX - mid * Cell) > mid * Cell + 50 || Math.Abs(c.Y - gridY - mid * Cell) > mid * Cell + 50) continue; double ca = Math.Cos(c.Angle), sa = Math.Sin(c.Angle); for (double u = -c.Len / 2 - 4; u <= c.Len / 2 + 4; u += 5) for (double v = -c.Wid / 2 - 4; v <= c.Wid / 2 + 4; v += 5) { int i = (int)Math.Round((c.X + u * ca - v * sa - gridX) / Cell), j = (int)Math.Round((c.Y + u * sa + v * ca - gridY) / Cell); if (i >= 0 && j >= 0 && i < Grid && j < Grid) land[j * Grid + i] = 2; } }
         int Free(int k, bool from) { if ((GridAt(k) & 2) == 0) return k; int b = k; double bd = 1e9; for (int j = -5; j <= 5; j++) for (int i = -5; i <= 5; i++) { int X = k % Grid + i, Y = k / Grid + j; if (X < 0 || Y < 0 || X >= Grid || Y >= Grid || i * i + j * j >= bd || (GridAt(Y * Grid + X) & 2) != 0 || from && !Through(x, y, gridX + X * Cell, gridY + Y * Cell)) continue; bd = i * i + j * j; b = Y * Grid + X; } return b; }
-        endA = s; endB = g; s = Free(s, true); g = Free(g, false); int gx = g % Grid, gy = g / Grid; float H(int k) { int a = Math.Abs(k % Grid - gx), b = Math.Abs(k / Grid - gy); return Math.Max(a, b) + .414f * Math.Min(a, b); } cost[s] = 1; came[s] = s; open.Enqueue(s, H(s)); int best = s, n = 0; float bh = H(s);
+        endA = s; endB = g; s = Free(s, true); g = Free(g, false); int gx = g % Grid, gy = g / Grid; float H(int k) { int a = Math.Abs(k % Grid - gx), b = Math.Abs(k / Grid - gy); return Math.Max(a, b) + .414f * Math.Min(a, b); } cost[s] = 1; came[s] = s; open.Enqueue(s, H(s)); int best = s, n = 0; float bh = H(s); bool half = false; long s0 = System.Diagnostics.Stopwatch.GetTimestamp(), most = System.Diagnostics.Stopwatch.Frequency / 400;
         while (open.TryDequeue(out int k, out _) && n++ < 6000)
         {
+            if ((n & 63) == 0 && System.Diagnostics.Stopwatch.GetTimestamp() - s0 > most) { half = true; break; }   // (new ground takes longest, and what's been looked at is kept: leave it there and go on with it next frame)
             float h = H(k); if (h < bh) { bh = h; best = k; } if (k == g) break; int X = k % Grid, Y = k / Grid; for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++)
             {
                 if (i == 0 && j == 0 || X + i < 0 || Y + j < 0 || X + i >= Grid || Y + j >= Grid) continue; int o = (Y + j) * Grid + X + i, v = GridAt(o); if ((v & 2) != 0) continue; if (i != 0 && j != 0 && ((GridAt(Y * Grid + X + i) & 2) != 0 || (GridAt((Y + j) * Grid + X) & 2) != 0)) continue;
                 float c = cost[k] + (i != 0 && j != 0 ? 1.414f : 1) * ((v & 4) != 0 ? 2.5f : 1); if (cost[o] != 0 && c >= cost[o] - .001f) continue; cost[o] = c; came[o] = k; open.Enqueue(o, c + H(o));
             }
         }
-        f.Lost = best != g; for (int k = best; k != s; k = came[k]) back.Add(k); back.Add(s); back.Reverse();
+        f.Half = half; f.Lost = best != g && !half; for (int k = best; k != s; k = came[k]) back.Add(k); back.Add(s); back.Reverse();
         // only the corners of it: as far along as can be seen from the last one, each time
         (double, double) P(int k) => (gridX + k % Grid * Cell, gridY + k / Grid * Cell); f.By.Add(P(s)); for (int i = 0; i < back.Count - 1;) { int j = i + 1; while (j + 1 < back.Count && GridLine(back[i], back[j + 1])) j++; f.By.Add(P(back[j])); i = j; } if (f.By.Count > 1 && Straight(x, y, f.By[1].x, f.By[1].y, r + .2)) f.At = 1;
     }
