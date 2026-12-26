@@ -43,7 +43,7 @@ public partial class Main
         Part(new TorusMesh { InnerRadius = R - .28f, OuterRadius = R + .28f, Rings = 26, RingSegments = 7 }, default); Part(new CylinderMesh { TopRadius = .9f, BottomRadius = 1.1f, Height = .7f, RadialSegments = 10, Rings = 1 }, default); foreach (float a in new[] { 1.45f, -1.45f, Mathf.Pi }) Part(new BoxMesh { Size = new(R, .25f, .7f) }, new(MathF.Cos(a) * R / 2, -.1f, MathF.Sin(a) * R / 2), new(0, -a, 0)); Part(new CylinderMesh { TopRadius = .5f, BottomRadius = .5f, Height = 5, RadialSegments = 7, Rings = 1 }, new(0, -2.8f, 0)); wheelMesh = st.Commit();
         for (int i = 0; i < 26; i++) satFree.Push(NewSat()); for (int i = 0; i < MostExes; i++) NewEx(); SeatsPicMake();
     }
-    public override void _Notification(int what) { if (what == NotificationPredelete) foreach (var s in satAll) if (GodotObject.IsInstanceValid(s.At) && s.At.GetParent() == null) s.At.Free(); }
+    public override void _Notification(int what) { if (what == NotificationPredelete) foreach (var s in satAll) if (GodotObject.IsInstanceValid(s.At) && s.At.GetParent() == null) s.At.Free(); if (what == NotificationPredelete) foreach (var c in cabins.Values) if (GodotObject.IsInstanceValid(c) && c.GetParent() == null) c.Free(); }
 
     // ---------------------------------------------------------------- who is in which
     static readonly string[] AnyDriver = { "man", "woman", "granny", "man", "woman", "lad", "farmer", "man", "priest", "woman" }, VanDriver = { "man", "lad", "man", "woman", "farmer" }, AnyPassenger = { "woman", "granny", "man", "lad", "woman", "farmer", "man" };
@@ -57,8 +57,8 @@ public partial class Main
         Clear(c); c.Crew++; c.Held = null; c.Ablaze = false; c.Stun = 0; c.Lone = 0; c.SlowT = 0; if (c.FastT > -1) { c.FastT = -9; if (d != null) d.V0 = c.V0; } string n = c.Kind.Name; if (c.SeatOf(0) == null) Seat(c, 0, n == "tractor" ? NamedKind("farmer") : Other(n == "van" ? VanDriver : AnyDriver)); int room = Room(c).Shown; if (room < 2 || seatDice.NextDouble() > (n == "van" ? .35 : .45)) return;
         double q = seatDice.NextDouble(); int more = q < .66 ? 1 : q < .88 ? 2 : 3; for (int i = 1; i <= more && i < room; i++) if (c.SeatOf(i) == null) Seat(c, i, Other(AnyPassenger));
     }
-    /// somebody gets into a car as a passenger (kind: which of the people), and out again. False if there is no room
-    bool PutIn(Car c, int kind) { if (c == null) return false; int n = Room(c).Seats; for (int i = 1; i < n; i++) if (c.SeatOf(i) == null) { Seat(c, i, kind).Put = true; At("bump", c.Sim.X, c.Sim.Y, .35f, 1.4f); return true; } return false; }
+    /// somebody gets into a car as a passenger (kind: which of the people), and out again. False if there is no room. In a car that is neither his nor anybody's (a job's own), the first of them drives it
+    bool PutIn(Car c, int kind) { if (c == null) return false; int n = Room(c).Seats; for (int i = c != car && c != mine && c.Has == null && c.Held == null && CopOf(c) == null ? 0 : 1; i < n; i++) if (c.SeatOf(i) == null) { Seat(c, i, kind).Put = true; At("bump", c.Sim.X, c.Sim.Y, .35f, 1.4f); return true; } return false; }
     void TakeOut(Car c, int kind) { if (c == null) return; for (int i = c.In.Count - 1; i >= 0; i--) if (c.In[i].Put && c.In[i].Kind == kind) { Leave(c, c.In[i]); At("bump", c.Sim.X, c.Sim.Y, .35f, 1.4f); return; } }
     int Aboard(Car c) { int n = 0; foreach (var r in c.In) if (!r.Dead && !r.Put && !r.Me) n++; return n; }
 
@@ -70,7 +70,7 @@ public partial class Main
         if (c.SeatOf(0) is { Me: true } was) Leave(c, was);
         if (q != null)
         {
-            if (moved || q.Do == Beat.Off) Clear(c, true); int want = q.Do is Beat.Taken or Beat.Off ? 0 : q.In, n = Aboard(c); while (n > want) { Rider last = null; foreach (var r in c.In) if (!r.Dead && !r.Put && (last == null || r.Seat > last.Seat)) last = r; Leave(c, last); n--; }
+            if (moved || q.Do == Beat.Off) { Clear(c, true); c.Ablaze = false; } int want = q.Do is Beat.Taken or Beat.Off ? 0 : q.In, n = Aboard(c); while (n > want) { Rider last = null; foreach (var r in c.In) if (!r.Dead && !r.Put && (last == null || r.Seat > last.Seat)) last = r; Leave(c, last); n--; }
             while (n < want) { int i = 0; while (i < 3 && c.SeatOf(i) is { Dead: false }) i++; if (c.SeatOf(i) is { } dead) { Leave(c, dead); Tip(c, dead); } Seat(c, i, gardaKind); n++; }   // (one of them got in where the other was shot: he's left on the road)
         }
         else if (c.Has != null) { if (c.Driver == null || moved && c.HadOne) { Fresh(c, c.Has); c.HadOne = true; c.WasVx = s.Vx; c.WasVy = s.Vy; } }
