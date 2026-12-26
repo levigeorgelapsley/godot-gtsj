@@ -1,0 +1,21 @@
+GRAND THEFT ST JOHNSTON
+
+Double-click Gtsj.exe. Nothing to install. Keep everything in this folder together.
+Windows may say it doesn't know who made it, because it isn't signed.
+
+W A S D          walk or drive          Left click    hit or fire
+Shift            run or boost           Right click   aim
+Space            handbrake              Q             fists or shotgun
+F                in and out of a car    R             load
+V                view                   N             day or night
+G                graphics               F11           window
+Esc              lets the mouse go, and again to quit
+
+If it runs slowly, press G for lower graphics.
+
+Everybody and every business in it is made up.
+
+Map data (c) OpenStreetMap contributors, under the Open Database License: https://www.openstreetmap.org/copyright
+Heights: Copernicus WorldDEM-30 (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018,
+provided under COPERNICUS by the European Union and ESA; all rights reserved.
+Made with Godot Engine, https://godotengine.org/license, and .NET, https://github.com/dotnet/runtime/blob/main/LICENSE.TXT

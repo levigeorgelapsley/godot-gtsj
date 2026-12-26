@@ -4,5 +4,7 @@
     <EnableDynamicLoading>true</EnableDynamicLoading>
     <Nullable>disable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- the .NET that goes inside the .exe is laid out in godot-tools/dotnet/packs: nothing is fetched -->
+    <EnableRuntimePackDownload>false</EnableRuntimePackDownload>
   </PropertyGroup>
 </Project>

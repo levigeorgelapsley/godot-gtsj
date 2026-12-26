@@ -9,7 +9,7 @@ The owner asked for these next (26 December 2026), **one at a time, each finishe
 2. ~~A first-person view~~ (done)
 3. ~~Better textures, more realism~~ (done)
 4. ~~More gruesome violence~~ (done, with the fighting it needed. The rest of stage 4, Garda, stars and being lifted, is not begun)
-5. Derry/Londonderry. Its middle is outside the map data we have, so it needs a new download from OpenStreetMap: **ask the owner first**
+5. Derry/Londonderry. Its middle is outside the map data we have, so it needs a new download from OpenStreetMap: **ask the owner first**. Sized up on 26 December 2026 (54.955 to 55.055 north, 7.42 to 7.23 west): 47,122 buildings against the 10,374 we have, 11,798 roads, a guess of 40 to 60 MB to download, and 7.8 MB for Copernicus N55W008
 
 ## To run it
 Double-click `play.bat`. It wants Godot 4.8 (.NET) in `../godot-tools/godot/` and the .NET 10 SDK in `../godot-tools/dotnet/` (unzipped there, nothing installed). `env.sh` in that folder sets the same up for a Git Bash window: `export DOTNET_ROOT=(that dotnet folder)`, put it on PATH, `GODOT=(the _console.exe)`.
@@ -31,6 +31,15 @@ Tests, after `dotnet build`:
 Tests: `--first=TURN,DOWN` (radians) starts him in it, and works with `--play`, `--drive`, `--shot`. `--mine=van` (micra, subaru, tractor) changes the car he has.
 
 Known: the mirrors are plain glass with nothing in them; window edges are ragged close up (the car's picture is too small); his hands are simple shapes. Not checked: a controller.
+
+## The .exe
+`bash export.sh` makes `build/Gtsj` (530 MB, not committed): the whole folder is the game, and it runs with neither Godot nor .NET on the PC. It wants, in `../godot-tools`:
+- `templates/windows_release_x86_64.exe` and the debug one, out of Godot's own `Godot_v4.8-stable_mono_export_templates.tpz` (1.2 GB, from the godotengine/godot-builds releases on GitHub).
+- `dotnet/packs/Microsoft.NETCore.App.Runtime.win-x64/10.0.16`, the .NET that goes inside. Here it was laid out from `dotnet/shared` so as to download nothing; elsewhere, take `EnableRuntimePackDownload` out of `Gtsj.csproj` and the build fetches it.
+
+**A release build throws lists away early.** Anything made for the engine to read (a Godot `Array`, `Dictionary`, `RD...` thing) must be held till the call is over: use `Give`, `Hold.Texture` and `Hold.Set` in `World.cs`, or `GC.KeepAlive`. Without that the .exe crashed on 4 starts in 24, and the game run from Godot never did. After: none in 60 starts, and 15 whole test runs without an error. **So try the .exe itself, many times over, before giving it to anybody.** It takes the same tests, as `Gtsj.exe --headless -- --play`, with `--log-file FILE` before the `--` to see what it says.
+
+Not checked: another PC. It isn't signed, so Windows may warn about it.
 
 ## Fighting
 Fists and a two-barrelled shotgun. People run, or (four in ten) hit back; they go down, get up again, or don't. A close shot takes off a head, an arm or a lower leg. A car at speed knocks people down, kills them, and carries them along. He has life too: beaten, he lies there and gets up five seconds later on the nearest road. The dead go when nobody is looking, after 45 seconds at the soonest.
@@ -92,7 +101,7 @@ Known: the van still parts from the browser game's recorded drive after a few wa
 Not checked: a controller, `valley.sh` run from start to finish (its parts were), a PC other than this one.
 
 ## Stage 1, step by step
-- [ ] **1. Set up.** Opens and runs. **Not done: exporting a Windows .exe.** That needs Godot's export templates, a 1.2 GB download the owner hasn't been asked about yet.
+- [x] **1. Set up.** Opens and runs, and there is an .exe (above).
 - [x] **2. Export the map.** 3958 roads and 10242 buildings, the same as the browser game.
 - [x] **3. Export the models.** Five cars, him, nine other people, everything standing within 600 m. Not as .glb: see below.
 - [x] **4. The street.** Compared by eye from the same spot, noon and eleven at night.
@@ -145,4 +154,4 @@ Still different from the browser game: the white lines are not worn, the low wal
 
 ## Done
 - 25 December 2026: the plan, then stage 1, then the looks and the settings.
-- 26 December 2026: stage 2, the whole valley; the first-person view; grass, wear, shade and trees; fighting and gore.
+- 26 December 2026: stage 2, the whole valley; the first-person view; grass, wear, shade and trees; fighting and gore; the .exe.

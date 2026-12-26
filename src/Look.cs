@@ -21,7 +21,7 @@ public partial class Look : CompositorEffect
     void Half(Rid to, Rid from, Rid s, Vector2I z, Vector4 lens, float what, float x = 0, float y = 0)
     {
         void V(int o, Vector4 v) { for (int i = 0; i < 4; i++) BitConverter.TryWriteBytes(h.AsSpan(o * 16 + i * 4), v[i]); } V(0, new(z.X, z.Y, 1f / z.X, 1f / z.Y)); V(1, lens); V(2, new(what, x, y, 0));
-        var set = UniformSetCacheRD.GetCache(shH, 0, new Godot.Collections.Array<RDUniform> { Im(0, to), Tx(1, s, from) }); long l = rd.ComputeListBegin(); rd.ComputeListBindComputePipeline(l, pipeH); rd.ComputeListBindUniformSet(l, set, 0); rd.ComputeListSetPushConstant(l, h, 48); rd.ComputeListDispatch(l, (uint)(z.X + 7) / 8, (uint)(z.Y + 7) / 8, 1); rd.ComputeListEnd();
+        var set = Hold.Set(shH, Im(0, to), Tx(1, s, from)); long l = rd.ComputeListBegin(); rd.ComputeListBindComputePipeline(l, pipeH); rd.ComputeListBindUniformSet(l, set, 0); rd.ComputeListSetPushConstant(l, h, 48); rd.ComputeListDispatch(l, (uint)(z.X + 7) / 8, (uint)(z.Y + 7) / 8, 1); rd.ComputeListEnd();
     }
     public override void _RenderCallback(int type, RenderData data)
     {
@@ -35,6 +35,6 @@ public partial class Look : CompositorEffect
         void V(int o, Vector4 v) { for (int i = 0; i < 4; i++) BitConverter.TryWriteBytes(b.AsSpan(o * 16 + i * 4), v[i]); } Vector4 W(Vector3 v, float w = 0) => new(v.X, v.Y, v.Z, w);
         V(0, new(z.X, z.Y, 1f / z.X, 1f / z.Y)); V(1, lens); V(2, W(X.Basis.X.Normalized())); V(3, W(X.Basis.Y.Normalized())); V(4, W(X.Basis.Z.Normalized(), X.Origin.Y * U)); V(5, n.Fog); V(6, n.FogAt); V(7, n.Sun); V(8, n.Haze); V(9, n.Darks); V(10, n.Lights); V(11, new(n.Exposure, Corners ? 1 : 0, Glow ? (0.5f + n.Night * 0.12f) * 0.3f : 0, Glow ? 0.2f : 0));
         rd.BufferUpdate(ubo, 0, (uint)b.Length, b); var ub = new RDUniform { UniformType = RenderingDevice.UniformType.UniformBuffer, Binding = 4 }; ub.AddId(ubo);
-        var set = UniformSetCacheRD.GetCache(sh, 0, new Godot.Collections.Array<RDUniform> { Im(0, pic), Tx(1, near, dep), Tx(2, near, ao), Tx(3, soft, g0), ub }); long c = rd.ComputeListBegin(); rd.ComputeListBindComputePipeline(c, pipe); rd.ComputeListBindUniformSet(c, set, 0); rd.ComputeListDispatch(c, (uint)(z.X + 7) / 8, (uint)(z.Y + 7) / 8, 1); rd.ComputeListEnd();
+        var set = Hold.Set(sh, Im(0, pic), Tx(1, near, dep), Tx(2, near, ao), Tx(3, soft, g0), ub); long c = rd.ComputeListBegin(); rd.ComputeListBindComputePipeline(c, pipe); rd.ComputeListBindUniformSet(c, set, 0); rd.ComputeListDispatch(c, (uint)(z.X + 7) / 8, (uint)(z.Y + 7) / 8, 1); rd.ComputeListEnd();
     }
 }

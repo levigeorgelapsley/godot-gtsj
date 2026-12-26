@@ -49,6 +49,6 @@ public class Pack
         int ch = I(e, "ch", 4); var fmt = S(e, "t") == "f32" ? ch == 4 ? Image.Format.Rgbaf : ch == 2 ? Image.Format.Rgf : Image.Format.Rf : ch == 4 ? Image.Format.Rgba8 : ch == 2 ? Image.Format.Rg8 : ch == 3 ? Image.Format.Rgb8 : Image.Format.R8;
         if (d == 1) { var im = Image.CreateFromData(w, h, false, fmt, b); if (mips) im.GenerateMipmaps(); return ImageTexture.CreateFromImage(im); }
         var l = new Godot.Collections.Array<Image>(); int one = b.Length / d; for (int k = 0; k < d; k++) { var im = Image.CreateFromData(w, h, false, fmt, b.AsSpan(k * one, one).ToArray()); if (mips) im.GenerateMipmaps(); l.Add(im); }
-        var a = new Texture2DArray(); a.CreateFromImages(l); return a;
+        var a = new Texture2DArray(); a.CreateFromImages(l); System.GC.KeepAlive(l); return a;
     }
 }

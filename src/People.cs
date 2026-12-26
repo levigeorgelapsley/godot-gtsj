@@ -13,7 +13,7 @@ public class People
         var I = p.Ints(g.GetProperty("i")); for (int i = 0; i + 2 < I.Length; i += 3) (I[i + 1], I[i + 2]) = (I[i + 2], I[i + 1]); var a = new Godot.Collections.Array(); a.Resize((int)Mesh.ArrayType.Max); a[(int)Mesh.ArrayType.Vertex] = V; a[(int)Mesh.ArrayType.Normal] = N; a[(int)Mesh.ArrayType.TexUV] = U; a[(int)Mesh.ArrayType.Color] = C; a[(int)Mesh.ArrayType.Index] = I;
         a[(int)Mesh.ArrayType.Custom0] = p.Bytes(g.GetProperty("col")); a[(int)Mesh.ArrayType.Custom1] = p.Floats(g.GetProperty("det")); a[(int)Mesh.ArrayType.Custom2] = p.Bytes(g.GetProperty("mt")); a[(int)Mesh.ArrayType.Custom3] = p.Bytes(g.GetProperty("bi"));
         long f = (long)Mesh.ArrayCustomFormat.Rgba8Unorm << (int)Mesh.ArrayFormat.FormatCustom0Shift | (long)Mesh.ArrayCustomFormat.RgFloat << (int)Mesh.ArrayFormat.FormatCustom1Shift | (long)Mesh.ArrayCustomFormat.Rgba8Unorm << (int)Mesh.ArrayFormat.FormatCustom2Shift | (long)Mesh.ArrayCustomFormat.Rgba8Unorm << (int)Mesh.ArrayFormat.FormatCustom3Shift;
-        var m = new ArrayMesh { CustomAabb = new Aabb(new Vector3(-45, -45, -45), new Vector3(90, 95, 90)) }; m.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, a, null, null, (Mesh.ArrayFormat)f); return m;
+        var m = new ArrayMesh { CustomAabb = new Aabb(new Vector3(-45, -45, -45), new Vector3(90, 95, 90)) }; m.Give(Mesh.PrimitiveType.Triangles, a, null, null, (Mesh.ArrayFormat)f); return m;
     }
     public People(World w)
     {

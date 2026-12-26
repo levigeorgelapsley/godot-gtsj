@@ -22,7 +22,7 @@ public class World
         if (uv != null) { var T = new Vector2[N]; for (int i = 0; i < N; i++) T[i] = new(uv[i * 2], uv[i * 2 + 1]); a[(int)Mesh.ArrayType.TexUV] = T; }
         var b = new byte[N * 8]; for (int i = 0; i < N; i++) for (int k = 0; k < 4; k++) BitConverter.TryWriteBytes(b.AsSpan(i * 8 + k * 2), (Half)(c == null ? k < 3 ? 1f : 0f : k < cs ? c[i * cs + k] : 0f)); a[(int)Mesh.ArrayType.Custom0] = b; f |= (long)Mesh.ArrayCustomFormat.RgbaHalf << (int)Mesh.ArrayFormat.FormatCustom0Shift;
         if (c1 != null) { var d = new float[N * 4]; for (int i = 0; i < N; i++) for (int k = 0; k < c1s; k++) d[i * 4 + k] = c1[i * c1s + k]; a[(int)Mesh.ArrayType.Custom1] = d; f |= (long)Mesh.ArrayCustomFormat.RgbaFloat << (int)Mesh.ArrayFormat.FormatCustom1Shift; }
-        var m = new ArrayMesh(); m.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, a, null, null, (Mesh.ArrayFormat)f); return m;
+        var m = new ArrayMesh(); m.Give(Mesh.PrimitiveType.Triangles, a, null, null, (Mesh.ArrayFormat)f); return m;
     }
 
     public ShaderMaterial Mat(JsonElement m, Func<string, bool, Texture> T)
@@ -47,7 +47,7 @@ public class World
     public void Load(Pack b)
     {
         mp = Pack.Open("mats.gz"); MatJ = mp.J.GetProperty("mats"); texNo = mp.J.GetProperty("texNo"); Light = b.J.GetProperty("light"); foreach (var m in MatJ.EnumerateArray()) { if (Pack.B(m, "once") && !order.Contains(Pack.F(m, "ro"))) order.Add(Pack.F(m, "ro")); if (noise == "" && Pack.S(m, "noise").Length > 1) noise = Pack.S(m, "noise"); } order.Sort();
-        var sky = b.J.GetProperty("sky"); Sky = new ShaderMaterial { Shader = Sh("sky") }; int q = 0; foreach (var (k, n) in new[] { ("13", "day"), ("23", "night") }) { var s = sky.GetProperty(k); int N = s.GetProperty("N").GetInt32(); var d = b.Bytes(s, 2); var l = new Godot.Collections.Array<Image>(); int one = N * N * 8; for (int f = 0; f < 6; f++) l.Add(Image.CreateFromData(N, N, false, Image.Format.Rgbah, d.AsSpan(f * one, one).ToArray())); var c = new Cubemap(); c.CreateFromImages(l); Sky.SetShaderParameter(n, c); skies[q++] = c; }
+        var sky = b.J.GetProperty("sky"); Sky = new ShaderMaterial { Shader = Sh("sky") }; int q = 0; foreach (var (k, n) in new[] { ("13", "day"), ("23", "night") }) { var s = sky.GetProperty(k); int N = s.GetProperty("N").GetInt32(); var d = b.Bytes(s, 2); var l = new Godot.Collections.Array<Image>(); int one = N * N * 8; for (int f = 0; f < 6; f++) l.Add(Image.CreateFromData(N, N, false, Image.Format.Rgbah, d.AsSpan(f * one, one).ToArray())); var c = new Cubemap(); c.CreateFromImages(l); GC.KeepAlive(l); Sky.SetShaderParameter(n, c); skies[q++] = c; }
         foreach (var m in MatJ.EnumerateArray()) Mats.Add(Mat(m, Tex));
     }
     // a tile of open water: slope x, slope z and height, a sum of waves that each fit the tile a whole number of times
@@ -56,4 +56,16 @@ public class World
         if (waves != null) return waves; const int N = 256; var r = new Random(5); var h = new float[N * N * 3]; for (int w = 0; w < 28; w++) { int kx = r.Next(-9, 10), kz = r.Next(1, 12); double l = Math.Sqrt(kx * kx + kz * kz), a = 1 / Math.Pow(l, 1.15), p = r.NextDouble() * 6.283; for (int j = 0; j < N; j++) for (int i = 0; i < N; i++) { double t = (kx * i + kz * j) * 6.28318 / N + p, c = Math.Cos(t) * a * l * 0.25; int o = (j * N + i) * 3; h[o] += (float)(c * kx / l); h[o + 1] += (float)(c * kz / l); h[o + 2] += (float)(Math.Sin(t) * a); } }
         var most = new float[3]; for (int i = 0; i < h.Length; i++) most[i % 3] = Math.Max(most[i % 3], Math.Abs(h[i])); most[0] = most[1] = Math.Max(most[0], most[1]); var b = new byte[h.Length]; for (int i = 0; i < b.Length; i++) b[i] = (byte)(127.5f + 127 * h[i] / most[i % 3]); var im = Image.CreateFromData(N, N, false, Image.Format.Rgb8, b); im.GenerateMipmaps(); return waves = ImageTexture.CreateFromImage(im);
     }
+}
+
+/// Lists handed to the engine, held till it has read them. In a release build .NET may throw a list away once our own code has said its last word about it,
+/// though the engine is still reading: the .exe fell over one start in six that way, and the game run from Godot never did
+public static class Hold
+{
+    public static void Give(this ArrayMesh m, Mesh.PrimitiveType kind, Godot.Collections.Array a, Godot.Collections.Array<Godot.Collections.Array> none = null, Godot.Collections.Dictionary lods = null, Mesh.ArrayFormat f = 0)
+    {
+        none ??= new(); lods ??= new(); m.AddSurfaceFromArrays(kind, a, none, lods, f); GC.KeepAlive(a); GC.KeepAlive(none); GC.KeepAlive(lods); GC.KeepAlive(m);
+    }
+    public static Rid Texture(RenderingDevice rd, RDTextureFormat f, byte[] d) { var v = new RDTextureView(); var l = new Godot.Collections.Array<byte[]> { d }; var t = rd.TextureCreate(f, v, l); GC.KeepAlive(f); GC.KeepAlive(v); GC.KeepAlive(l); return t; }
+    public static Rid Set(Rid shader, params RDUniform[] u) { var l = new Godot.Collections.Array<RDUniform>(u); var s = UniformSetCacheRD.GetCache(shader, 0, l); GC.KeepAlive(l); GC.KeepAlive(u); return s; }
 }
