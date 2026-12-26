@@ -29,7 +29,7 @@ public class People
     }
     const int Rows = 48; readonly Half[] half; readonly int TW; readonly float[] hand; readonly Stack<int> free = new(); readonly ImageTexture byHand; bool changed; readonly Material meat; static ArrayMesh stump;
     /// once a frame, after everybody has moved
-    public void Send() { if (!changed) return; changed = false; var b = new byte[hand.Length * 4]; Buffer.BlockCopy(hand, 0, b, 0, b.Length); byHand.Update(Image.CreateFromData(TW, Rows, false, Image.Format.Rgbaf, b)); }
+    public void Send() { if (!changed) return; changed = false; var b = sent ??= new byte[hand.Length * 4]; Buffer.BlockCopy(hand, 0, b, 0, b.Length); using var i = Image.CreateFromData(TW, Rows, false, Image.Format.Rgbaf, b); byHand.Update(i); } byte[] sent;
     public int Free => free.Count;
     // which bones go with a limb that comes off, where it comes off (as he was made: metres, standing), which way that end looks, how thick, and what it was joined to
     public enum Part { Head, ArmL, ArmR, ForeL, ForeR, ShinL, ShinR }

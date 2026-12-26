@@ -43,7 +43,7 @@ public partial class Main
     // off home, all of them; but whoever was put there by a job stays as he was, and the guards come out after him
     void FolkAway(Room r)
     {
-        foreach (var w in crowd) if (folk.Remove(w)) w.B.Free(); crowd.Clear(); barman = null; foreach (var w in folk) if (w.In == r.Id && w.Law == null) { Mended(w); w.Pose = null; w.X = w.StayX; w.Y = w.StayY; w.Face = w.StayFace; w.B.Root.Visible = true; } LawOut(r); chats.Clear();
+        foreach (var w in crowd) if (folk.Remove(w)) w.B.Free(); crowd.Clear(); folkGone.Clear(); barman = null; foreach (var w in folk) if (w.In == r.Id && w.Law == null && w.Mood != Mood.Dead) { Mended(w); w.Pose = null; w.X = w.StayX; w.Y = w.StayY; w.Face = w.StayFace; w.B.Root.Visible = true; } LawOut(r); chats.Clear();
     }
 
     // ---- how they sit, stand and sup: bones put where they're wanted. All of it measured from where he stands, floor at 0
@@ -89,7 +89,7 @@ public partial class Main
         if (w.Mood == Mood.Flee)
         {
             // out, by the door, the whole lot of them
-            if (w.Held != null) { At("tick", w.X, w.Y, .8f, .6f); w.Held.QueueFree(); w.Held = null; } w.Pose = null; w.T = 9; var q = inRoom.Spots["door"]; double tx = inRoom.X + q.X, ty = inRoom.Y + q.Y; if (Far(w.X, w.Y, tx, ty) < 15) { w.B.Root.Visible = false; w.Stays = true; folkGone.Add(w); return true; } Run(w, Way(w.Legs, w.X, w.Y, tx, ty, 6, dt), w.Hit > 0 ? 40 : 98 + w.Off * 2, dt); w.B.Show(w.X, w.Y, Feel.RoomZ, w.Face, w.Speed, dt); return true;
+            if (w.Held != null) { At("tick", w.X, w.Y, .8f, .6f); w.Held.QueueFree(); w.Held = null; } w.Pose = null; w.T = 9; var q = inRoom.Spots["door"]; double tx = inRoom.X + q.X, ty = inRoom.Y + q.Y; if (Far(w.X, w.Y, tx, ty) < 15) { w.B.Root.Visible = false; w.Stays = true; if (crowd.Contains(w)) folkGone.Add(w); return true; } Run(w, Way(w.Legs, w.X, w.Y, tx, ty, 6, dt), w.Hit > 0 ? 40 : 98 + w.Off * 2, dt); w.B.Show(w.X, w.Y, Feel.RoomZ, w.Face, w.Speed, dt); return true;
         }
         w.Speed = 0; if (Far(w.X, w.Y, w.StayX, w.StayY) > 5) { if (crowd.Contains(w)) { w.Mood = Mood.Flee; return true; } Run(w, Way(w.Legs, w.X, w.Y, w.StayX, w.StayY, 6, dt), 50, dt); w.B.Show(w.X, w.Y, Feel.RoomZ, w.Face, w.Speed, dt); return true; }
         double to = w.StayFace; if (w.Do != Inn.How.Sit && d < 46) to = Math.Atan2(py - w.Y, px - w.X); w.X = w.StayX; w.Y = w.StayY; w.Face += CarSim.WrapA(to - w.Face) * Math.Min(1, dt * 3); w.B.Show(w.X, w.Y, Feel.RoomZ, w.Face, 0, dt); Stance(w, dt); return true;
@@ -124,9 +124,11 @@ public partial class Main
         // somebody dead or a gun going off, and there's no more talk
         bool quiet = false; foreach (var w in crowd) if (w.Mood != Mood.Calm) quiet = true; var r = inRoom; if (!quiet && crowd.Count > 0 && (lineT -= dt) < 0) { lineT = 5 + rnd2.NextDouble() * 7; Walker best = null; for (int i = 0; i < 6; i++) { var w = crowd[rnd2.Next(crowd.Count)]; if (!w.Staff && Far(w.X, w.Y, px, py) < 105) { best = w; break; } } if (best != null) { best.LineT = 3; Chat(best, Gossip(r), 3.6); } }
         if ((murmurT -= dt) < 0 && sound != null) { murmurT = .16 + rnd2.NextDouble() * .5; Mutter(r, quiet); }
-        foreach (var o in r.Things) { double d = Far(r.X + o.X, r.Y + o.Z, px, py); if (d > o.Near || play != null || dimT >= 0) continue; if (Needs(o.Do) && NoStaff) { if (o.Do != "garda" && d < o.Near * .8) Offer(TillLeft(r) ? "Empty the till" : "Ye've cleaned it out", d, () => Grab(r)); continue; } if (o.Do == "darts" && !crowd.Exists(w => w.Mood == Mood.Calm)) continue; if (Aimed() != null) continue; Offer(char.ToUpperInvariant(o.Words[0]) + o.Words[1..], d, () => Does(o.Do)); }
+        foreach (var o in r.Things) { double d = Far(r.X + o.X, r.Y + o.Z, px, py); if (d > o.Near || play != null || dimT >= 0) continue; if (Needs(o.Do) && NoStaff) { if (o.Do != "garda" && d < o.Near * .8) OfferTill(r, d); continue; } if (o.Do == "darts" && !crowd.Exists(w => w.Mood == Mood.Calm)) continue; if (Aimed() != null) continue; OfferDo(o.Words, o.Do, d); }
         Threat(dt);
     }
+    // (by themselves, so that a thing he's nowhere near costs nothing)
+    void OfferDo(string words, string act, double d) => Offer(char.ToUpperInvariant(words[0]) + words[1..], d, () => Does(act)); void OfferTill(Room r, double d) => Offer(TillLeft(r) ? "Empty the till" : "Ye've cleaned it out", d, () => Grab(r));
     static bool Needs(string act) => act is "bar" or "chips" or "shop" or "post" or "bets" or "guns" or "garda" or "bingo";
     // voices in the next booth, glasses, the fire, the fryer: made up as they go
     void Mutter(Room r, bool quiet)

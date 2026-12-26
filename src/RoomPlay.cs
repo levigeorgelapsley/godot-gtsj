@@ -11,8 +11,8 @@ public partial class Main
     event Action Slept;
 
     void PlayMake() { keeps["flask"] = (() => flask.ToString(), s => flask = int.Parse(s)); keeps["days"] = (() => $"{days},{pensionDay},{stashDay}", s => { var f = s.Split(','); days = int.Parse(f[0]); pensionDay = int.Parse(f[1]); stashDay = int.Parse(f[2]); }); }
-    bool RoomsKey(Key k) { if (play == null) return false; if (k is Key.E or Key.Enter or Key.KpEnter or Key.Space) { play.Press(); return true; } if (k is Key.Escape or Key.Backspace) { PlayStop(); return true; } return false; }
-    bool RoomsPad(JoyButton b) { if (play == null) return false; if (b is JoyButton.A or JoyButton.X or JoyButton.DpadRight) { play.Press(); return true; } if (b is JoyButton.B or JoyButton.Start) { PlayStop(); return true; } return false; }
+    bool RoomsKey(Key k) { if (play == null) return false; if (k is Key.E or Key.Enter or Key.KpEnter or Key.Space) { play.Press(); return true; } if (k is Key.Escape or Key.Backspace && play.Leave) { PlayStop(); return true; } return false; }
+    bool RoomsPad(JoyButton b) { if (play == null) return false; if (b is JoyButton.A or JoyButton.X or JoyButton.DpadRight) { play.Press(); return true; } if (b == JoyButton.B && play.Leave) { PlayStop(); return true; } return false; }
     void PlayStop() { if (play == null) return; var p = play; play = null; p.Over(); cinit = false; eyeZ = double.NaN; robT = 0; }
     void PlayStart(Pastime p) { PlayStop(); p.M = this; play = p; p.Begin(); playP?.QueueRedraw(); }
     void PlayOn2(double dt) { if (hour < hourSeen - 12) days++; hourSeen = hour; if (play != null && (meRag != null || liftT >= 0 || inRoom == null)) PlayStop(); if (play != null && !play.Step(dt)) PlayStop(); }
@@ -25,7 +25,7 @@ public partial class Main
         if (drunk > .7 && (sipT -= dt) < 0) { sipT = 9 + rnd2.NextDouble() * 12; Say(One(new[] { "I love ye all. Not you", "The floor's movin'. Stop it", "I could fight a tractor", "*hic*", "Who put that wall there?" }, rnd2)); }
     }
     // the drink in him: the picture leans and wanders, and so does he
-    void Sway(double dt) { if (drunk < .02 || args.ContainsKey("cam")) return; double k = Math.Min(1, drunk); cam.RotateObjectLocal(Vector3.Back, (float)(Math.Sin(t * 1.1) * .055 * k + Math.Sin(t * .43) * .04 * k)); cam.RotateObjectLocal(Vector3.Right, (float)(Math.Sin(t * .83 + 1) * .02 * k)); cam.Fov += (float)(Math.Sin(t * .71) * 4 * k); double v = Math.Sqrt(pvx * pvx + pvy * pvy); if (car == null && v > 10) yaw += Math.Sin(t * .9) * .55 * k * dt; }
+    void Sway(double dt) { if (inRoom != null) { if (first) me.Root.Visible = true; else if (!me.Root.Visible) gun.Visible = false; } if (drunk < .02 || args.ContainsKey("cam")) return; double k = Math.Min(1, drunk); cam.RotateObjectLocal(Vector3.Back, (float)(Math.Sin(t * 1.1) * .055 * k + Math.Sin(t * .43) * .04 * k)); cam.RotateObjectLocal(Vector3.Right, (float)(Math.Sin(t * .83 + 1) * .02 * k)); cam.Fov += (float)(Math.Sin(t * .71) * 4 * k); double v = Math.Sqrt(pvx * pvx + pvy * pvy); if (car == null && v > 10) yaw += Math.Sin(t * .9) * .55 * k * dt; }
     void Sup(double l, double d, string say) { life = Math.Min(100, life + l); drunk = Math.Clamp(drunk + d, 0, 1.25); Say(say); Synth(Sound.Wave.Sine, 220, 90, .16f, .12f, px, py); Synth(Sound.Wave.Sine, 200, 80, .16f, .12f, px, py, .3); }
 
     // ---- what each thing to do does
@@ -61,7 +61,7 @@ public partial class Main
     }
     void Sleep()
     {
-        if (dimT >= 0) return; dimTo = null; dimT = 0; dimSwap = false; dimRest = () => { double from = hour; hour = hour is > 5 and < 17 ? 21 : 8; if (hour == 8 && from >= 17) days++; hourSeen = hour; life = 100; wind = 1; drunk = 0; me.Mend(); var b = inRoom.Spots["bed"]; pvx = pvy = 0; SetNight(true); roomHour = null; Banner(hour == 8 ? "MORNIN'" : "EVENIN'", hour == 8 ? "Ye slept like a man wi' nothin' on his conscience" : "Ye slept through the whole day. Again"); Slept?.Invoke(); };
+        if (dimT >= 0) return; dimTo = null; dimT = 0; dimSwap = false; dimRest = () => { double from = hour; hour = hour is > 5 and < 17 ? 21 : 8; if (hour == 8 && from >= 17) days++; hourSeen = hour; life = 100; wind = 1; drunk = 0; me.Mend(); pvx = pvy = 0; SetNight(true); roomHour = null; Banner(hour == 8 ? "MORNIN'" : "EVENIN'", hour == 8 ? "Ye slept like a man wi' nothin' on his conscience" : "Ye slept through the whole day. Again"); Slept?.Invoke(); };
     }
     Action dimRest;
 
@@ -86,13 +86,13 @@ public partial class Main
     }
 
     // ---------------------------------------------------------------- things that take a while: darts, a race, the bingo, the fruit machine
-    abstract class Pastime { public Main M; public virtual void Begin() { } public abstract bool Step(double dt); public virtual void Press() { } public virtual bool Camera(double dt) => false; public abstract void Draw(Piece p); public abstract long Seen(); public virtual void Over() { } protected static float Gauss(Random r) => (float)(Math.Sqrt(-2 * Math.Log(1 - r.NextDouble())) * Math.Cos(Math.Tau * r.NextDouble())); }
+    abstract class Pastime { public Main M; public virtual void Begin() { } public abstract bool Step(double dt); public virtual void Press() { } public virtual bool Camera(double dt) => false; public abstract void Draw(Piece p); public abstract long Seen(); public virtual void Over() { } /* can he walk away from it? Not from a race: his money's on it */ public virtual bool Leave => true; protected static float Gauss(Random r) => (float)(Math.Sqrt(-2 * Math.Log(1 - r.NextDouble())) * Math.Cos(Math.Tau * r.NextDouble())); }
     static readonly int[] Odds = { 2, 8, 3, 12, 5, 33, 20, 100 };
     void Stake(int horse) { var l = new List<(string words, int price, Action pick)>(); foreach (int n in new[] { 5, 20, 50, 100 }) { int s = n; l.Add(Buy($"€{n} on the nose, to win €{n * Odds[horse]}", n, () => PlayStart(new Gallop { Horse = horse, Bet = s }))); } l.Add(("I'm only lookin'", 0, null)); Menu(Inn.Nags[horse], l); }
 
     sealed class Gallop : Pastime
     {
-        public int Horse, Bet; double at, say; int won = -1, line; readonly double[] go = new double[8], pace = new double[8], wave = new double[8]; const double Long = 11; static readonly string[] Coat = { "8a4a20", "2a2422", "b8864a", "6a6a70", "c8a070", "4a2c1a", "e0dcd0", "9a5a30" };
+        public override bool Leave => false; public int Horse, Bet; double at, say; int won = -1, line; readonly double[] go = new double[8], pace = new double[8], wave = new double[8]; const double Long = 11; static readonly string[] Coat = { "8a4a20", "2a2422", "b8864a", "6a6a70", "c8a070", "4a2c1a", "e0dcd0", "9a5a30" };
         public override void Begin() { double sum = 0; foreach (int o in Odds) sum += 1.0 / (o + 1); double q = M.rnd2.NextDouble() * sum; for (int i = 0; i < 8 && won < 0; i++) if ((q -= 1.0 / (Odds[i] + 1)) <= 0) won = i; if (won < 0) won = 0; for (int i = 0; i < 8; i++) { pace[i] = i == won ? 1 : .86 + .12 * M.rnd2.NextDouble(); wave[i] = M.rnd2.NextDouble() * 6; } M.Say("They're off! Most o' them"); M.At("horn_van", M.px, M.py, .3f, 1.5f); }
         public override bool Step(double dt)
         {

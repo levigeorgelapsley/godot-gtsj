@@ -18,10 +18,10 @@ public partial class Main
     /// where he is as far as the town is concerned: before the door, if he's inside of one
     (double x, double y) Street() { if (car != null) return (car.Sim.X, car.Sim.Y); if (indoors != null && SpotOf(indoors) is { } s) return (s.X, s.Y); return (px, py); }
     /// a place in there to stand: 0 is beside the bar or the counter, then one or two about the floor
-    (double x, double y) RoomSpot(string id, int place) { var r = roomBy[id]; var m = r.Marks[place % r.Marks.Count]; return (r.X + m.x, r.Y + m.z); }
+    (double x, double y) RoomSpot(string id, int place) { if (!roomBy.TryGetValue(id, out var r)) return SpotOf(id) is { } s ? (s.X, s.Y) : (px, py); var m = r.Marks[place % r.Marks.Count]; return (r.X + m.x, r.Y + m.z); }
     /// somebody who stays at that place in there, whether he's in or not, till Unstand
-    Walker StandIn(string id, int kind, int place) { var r = roomBy[id]; var m = r.Marks[place % r.Marks.Count]; var w = Stand(kind, r.X + m.x, r.Y + m.z, m.face); w.In = id; w.Do = Inn.How.Stand; return w; }
-    void Unstand(Walker w) { folk.Remove(w); w.B.Free(); }
+    Walker StandIn(string id, int kind, int place) { if (!roomBy.TryGetValue(id, out var r)) { var (x, y) = RoomSpot(id, place); return Stand(kind, x, y, 0); } var m = r.Marks[place % r.Marks.Count]; var w = Stand(kind, r.X + m.x, r.Y + m.z, m.face); w.In = id; w.Do = Inn.How.Stand; return w; }
+    void Unstand(Walker w) { if (folk.Remove(w)) w.B.Free(); }
     /// in through the door of there, wherever he is, or out of where he is: the way the use key does it. now: no fade
     void GoIn(string id, bool now = false) { if (!roomBy.ContainsKey(id)) return; if (now) { Swap(id); return; } if (dimT >= 0) return; dimTo = id; dimT = 0; dimSwap = false; At("bump", px, py, .35f, 1.5f); }
     void GoOut(bool now = false) { if (indoors == null) return; if (now) { Swap(null); return; } if (dimT >= 0) return; dimTo = null; dimT = 0; dimSwap = false; At("bump", px, py, .35f, 1.5f); }
@@ -75,13 +75,14 @@ public partial class Main
         RoomPics(dt); if (args.ContainsKey("rooms")) RoomsTest(dt); Fronts(dt); Drink(dt); PlayOn2(dt);
         if (dimT >= 0)
         {
-            dimT += dt; if (!dimSwap) { dim.Visible = true; dim.Color = new Color(0, 0, 0, (float)Math.Min(1, dimT / DimOut)); if (dimT >= DimOut + .02) { if (dimRest != null) { dimRest(); dimRest = null; } else Swap(dimTo); dimSwap = true; dimHold = 3; dimT = 0; } }
+            dimT += dt; if (!dimSwap) { dim.Visible = true; dim.Color = new Color(0, 0, 0, (float)Math.Min(1, dimT / DimOut)); if (dimT >= DimOut + .02) { var rest = dimRest; dimRest = null; if (car != null || meRag != null || liftT >= 0) { } else if (rest != null) rest(); else Swap(dimTo); dimSwap = true; dimHold = 3; dimT = 0; } }
             else if (dimHold > 0) { dimHold--; dimT = 0; } else { dim.Color = new Color(0, 0, 0, (float)Math.Max(0, 1 - dimT / DimIn)); if (dimT >= DimIn) { dimT = -1; dim.Visible = false; } }
         }
         if (inRoom != null && !IsIndoors(px, py)) { Shut(); Inside(null); eyeZ = double.NaN; }
         if (inRoom != null) { Lit(); double d = Far(px, py, inRoom.X + inRoom.DoorX, inRoom.Y + inRoom.D / 2 - 6); if (d < 17 && dimT < 0 && play == null) Offer("Out intil the street", d, () => GoOut()); InThere(dt); Raid(dt); return; }
-        if (car == null && !IsIndoors(px, py)) foreach (var s in spots) { if (!s.Inside || Math.Abs(s.X - px) > 24 || Math.Abs(s.Y - py) > 24) continue; double d = Far(s.X, s.Y, px, py); if (d < 21 && dimT < 0) Offer(s.Kind == "home" ? "Go on in home" : "Go intil " + Called(s), d, () => GoIn(s.Id)); }
+        if (car == null && !IsIndoors(px, py)) foreach (var s in spots) { if (!s.Inside || Math.Abs(s.X - px) > 24 || Math.Abs(s.Y - py) > 24) continue; double d = Far(s.X, s.Y, px, py); OfferDoor(s, d); }
     }
+    void OfferDoor(Spot s, double d) { if (d < 21 && dimT < 0) Offer(s.Kind == "home" ? "Go on in home" : "Go intil " + Called(s), d, () => GoIn(s.Id)); }
     static string Called(Spot s) => s.Kind switch { "garda" => "the barracks", "post" => "the post office", "bingo" => "the bingo", "chipper" => "the chipper", "bookies" => "the bookie's", "guns" => "the gun shop", "shop" => "the shop", _ => Title(s.Name) };
     /// true while the screen is going black over him: he stands where he is
     bool RoomHold(double dt) { if (RoomEye(dt)) return true; if (dimT < 0 || dimSwap && dimHold == 0 && dimT > .1) return false; pvx = pvy = 0; me.Show(px, py, feel.Ground(px, py), pface, 0, dt); if (first) Eyes(dt); else Behind(dt); gun.Visible = false; return true; }

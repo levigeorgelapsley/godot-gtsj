@@ -39,7 +39,7 @@ public partial class Main
         batT -= dt; if (trace != null && trace.Visible && (traceT -= dt) < 0) trace.Visible = false;
         foreach (var w in law)
         {
-            if (!w.B.Root.Visible || w.In != null) continue; var g = w.Law; if (w.Mood is Mood.Calm or Mood.Flee or Mood.Fight) { w.Mood = Mood.Duty; w.Wits = 45; } double d = Far(w.X, w.Y, h.x, h.y); if (w.Rag != null) { g.Reach = false; g.Stick.Visible = g.Gun.Visible = g.Flash.Visible = false; }
+            if (!w.B.Root.Visible) continue; var g = w.Law; if (w.Mood is Mood.Calm or Mood.Flee or Mood.Fight) { w.Mood = Mood.Duty; w.Wits = 45; } double d = Far(w.X, w.Y, h.x, h.y); if (w.Rag != null) { g.Reach = false; g.Stick.Visible = g.Gun.Visible = g.Flash.Visible = false; } if (w.In != null) continue;
             // gone, when nobody's looking: the dead after a while, and those left behind
             g.Idle = w.Mood == Mood.Dead || stars == 0 || g.Of == null && d > 700 ? g.Idle + dt : 0; if ((g.Idle > (w.Mood == Mood.Dead ? 25 : 12) || d > (g.Post ? 4300 : 2300)) && (d > 3200 || !Seen(w.X, w.Y))) { var q = g.Of; bool alive = w.Mood != Mood.Dead; Home(w); if (alive && q != null && q.Do is Beat.Chase or Beat.Block or Beat.Leave && q.In < 2) { q.In++; Aboard(q); } }
         }
