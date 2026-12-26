@@ -25,7 +25,7 @@ public partial class Main
     {
         foreach (var p in feel.Base.J.GetProperty("places").EnumerateArray()) spotAt[p[0].GetString()] = (p[1].GetDouble(), p[2].GetDouble()); spotAt["start"] = (feel.At[0] + Math.Cos(feel.At[2]) * 130, feel.At[1] + Math.Sin(feel.At[2]) * 130);
         foreach (var (to, from) in new[] { ("pub_stjohnston", "pub"), ("garda", "station"), ("pub_lifford", "lifford"), ("pub_strabane", "strabane") }) if (spotAt.TryGetValue(from, out var q)) spotAt[to] = q;
-        foreach (var (k, x, y) in Spots) spotAt[k] = (x, y);
+        foreach (var (k, x, y) in Spots) spotAt[k] = (x, y); { double a = feel.At[2]; foreach (var (on, side) in new[] { (72.0, 0.0), (72, -5), (90, 0), (60, 0), (90, -8), (110, 0), (110, -8) }) { double x = feel.At[0] + Math.Cos(a) * on - Math.Sin(a) * side, y = feel.At[1] + Math.Sin(a) * on + Math.Cos(a) * side; if (!Bare(x, y, 8) || feel.OnTar(x, y, 0)) continue; kerbs["start"] = (x, y, a + Math.PI); break; } }   // (Bridie: the first thing he sees)
     }
     /// where a job wants him: in the street before the door, and the way he'd look coming out of it. Rooms.cs's own spots come first, and where there is none (or Rooms.cs isn't in yet) a clear bit of footpath in the right town.
     /// AT THE JOIN: nothing to change if the rooms use the ids in JobList.cs (pub_carrigans, post ...). Anything they call otherwise wants a line in JobPlaces
@@ -44,7 +44,7 @@ public partial class Main
     (double x, double y, double face) Kerb(double x, double y)
     {
         double bd = 1e18; (double, double, double) best = (x, y, 0); Standing(); for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) foreach (int i in traffic.By.At(x + a * 1000, y + b * 1000))
-                { var n = traffic.ND[i]; if (n.Code > 3 || n.To.Length == 0 || Far(n.X, n.Y, x, y) > Math.Sqrt(bd) + 200) continue; var m = traffic.ND[n.To[0]]; double h = Math.Atan2(m.Y - n.Y, m.X - n.X); foreach (int s in new[] { -1, 1 }) foreach (double o in new[] { 13.0, 19, 27, 8 }) { double X = n.X + Math.Sin(h) * s * (n.Hw + o), Y = n.Y - Math.Cos(h) * s * (n.Hw + o), d = (X - x) * (X - x) + (Y - y) * (Y - y) + (o == 8 ? 400 : 0) + (n.Code == 3 ? 90000 : 0); if (d >= bd || !Bare(X, Y, 11) || feel.Wet(X, Y, 20) || feel.OnTar(X, Y, 2) || feel.Under(X, Y, 0)) continue; bd = d; best = (X, Y, Math.Atan2(n.Y - Y, n.X - X)); } }
+                { var n = traffic.ND[i]; if (n.Code > 3 || n.To.Length == 0 || Far(n.X, n.Y, x, y) > Math.Sqrt(bd) + 200) continue; var m = traffic.ND[n.To[0]]; double h = Math.Atan2(m.Y - n.Y, m.X - n.X); foreach (int s in new[] { -1, 1 }) foreach (double o in new[] { 13.0, 19, 27, 8, 5 }) { double X = n.X + Math.Sin(h) * s * (n.Hw + o), Y = n.Y - Math.Cos(h) * s * (n.Hw + o), d = (X - x) * (X - x) + (Y - y) * (Y - y) + (o < 9 ? 900 : 0) + (n.Code == 3 ? 90000 : 0); if (d >= bd || !Bare(X, Y, o < 9 ? 7.5 : 11) || feel.Wet(X, Y, 20) || feel.OnTar(X, Y, o < 9 ? 0 : 2) || feel.Under(X, Y, 0)) continue; bd = d; best = (X, Y, Math.Atan2(n.Y - Y, n.X - X)); } }
         if (bd > 1e17) { var n = traffic.ND[Near(x, y, 2)]; best = (n.X, n.Y, 0); } return best;
     }
     /// room for a car at the side of the road near there, facing the way that side of the road goes. least: no nearer than that
@@ -69,7 +69,7 @@ public partial class Main
         foreach (int k in new[] { 4, 5, 8, 2, 5, 4 }) { var w = Stand(k, 1e7, 1e7, 0); actors.Add(w); Leave(w, true); }
     }
     /// a bit to the side of the door, so as not to be in the way of it
-    (double x, double y, double face) CastAt(string id) { var p = JobPlace(id == "bridie" && homeB ? "bridie" : People_[id].at); foreach (double o in new[] { 26.0, -26, 40, -40, 0 }) { double x = p.x - Math.Sin(p.face) * o, y = p.y + Math.Cos(p.face) * o; if (o == 0 || Bare(x, y, 9) && !feel.OnTar(x, y, 0) && !feel.Wet(x, y, 0)) return (x, y, p.face); } return p; }
+    (double x, double y, double face) CastAt(string id) { if (id == "bridie" && !homeB) return JobPlace("start"); var p = JobPlace(id == "bridie" && homeB ? "bridie" : People_[id].at); foreach (double o in new[] { 26.0, -26, 40, -40, 0 }) { double x = p.x - Math.Sin(p.face) * o, y = p.y + Math.Cos(p.face) * o; if (o == 0 || Bare(x, y, 9) && !feel.OnTar(x, y, 0) && !feel.Wet(x, y, 0)) return (x, y, p.face); } return p; }
     string Called(string id) => id != null && People_.TryGetValue(id, out var q) ? q.name : "They"; int KindOf(string id) => id != null && People_.TryGetValue(id, out var q) ? q.kind : 4;
     bool homeB; void CastOn(double dt)
     {
