@@ -10,7 +10,7 @@ public partial class Main
     /// what's in the one in his hands
     int shells { get => loaded[weapon]; set { if (weapon != 0) loaded[weapon] = value; } }
     Tool Now => arms[weapon]; bool Ranged => Now.Grip is Grip.Long or Grip.Short or Grip.Throw;
-    double hot, throwT = -1, hitT = -9, rackT = -9, scopeK, zoom = 9; bool hitDead, threw, trigOn, wasOne; int shownArm = -1; Vector3 throwTo;
+    double hot, clickT, throwT = -1, hitT = -9, rackT = -9, scopeK, zoom = 9; bool hitDead, threw, trigOn, wasOne; int shownArm = -1; Vector3 throwTo;
     /// how many he has fired, for whoever wants to know
     int fired; event Action<string> GotGun;
 
@@ -32,7 +32,7 @@ public partial class Main
         has[0] = has[Gid.Shotgun] = true; loaded[Gid.Shotgun] = 2; spare[Gid.Shotgun] = 22;
         keeps["guns"] = (() => { var l = new List<string> { arms[weapon].Id }; for (int i = 1; i < Gid.All; i++) if (has[i]) l.Add($"{arms[i].Id}:{loaded[i]}:{spare[i]}"); return string.Join(" ", l); }, s => { var l = s.Split(' ', StringSplitOptions.RemoveEmptyEntries); if (l.Length == 0) return; for (int i = 1; i < Gid.All; i++) { has[i] = false; loaded[i] = spare[i] = 0; } for (int k = 1; k < l.Length; k++) { var q = l[k].Split(':'); int i = GunNo(q[0]); if (i < 1 || q.Length < 3) continue; has[i] = true; loaded[i] = Math.Clamp(int.Parse(q[1]), 0, arms[i].Clip); spare[i] = Math.Clamp(int.Parse(q[2]), 0, arms[i].Most); } int w = GunNo(l[0]); weapon = w >= 0 && has[w] ? w : 0; loadT = 0; }); LyingMake(); GunArgs();
     }
-    void GunsOn(double dt) { hot = Math.Max(0, hot - dt * 1.7); if (scopeK > 0 && (car != null || meRag != null || liftT >= 0)) { scopeK = 0; me.Root.Visible = car == null; } if (car == null && outK > 0) { outK = outT = 0; if (sleeve != null) sleeve.Visible = false; } Loadin(dt); Posed(); Flying((float)dt); LyingOn(dt); BurnOn((float)dt); if (args.ContainsKey("guns")) GunTest(dt); }
+    void GunsOn(double dt) { hot = Math.Max(0, hot - dt * 1.7); if (scopeK > 0 && (car != null || meRag != null || liftT >= 0)) { scopeK = 0; me.Root.Visible = car == null; } if (throwT >= 0 && (car != null || meRag != null || liftT >= 0)) throwT = -1; if (car == null && outK > 0) { outK = outT = 0; if (sleeve != null) sleeve.Visible = false; } Loadin(dt); Posed(); Flying((float)dt); LyingOn(dt); BurnOn((float)dt); if (args.ContainsKey("guns")) GunTest(dt); }
 
     // ---------------------------------------------------------------- picking one
     void Take(int i) { if (!has[i] || i == weapon) return; weapon = i; loadT = 0; throwT = -1; aimK = 0; hot = 0; fireT = Math.Min(fireT, t - .25); At("tick", px, py, 1); if (Now.Grip is Grip.Long or Grip.Short) Click(700, .03, .1f); Say(Now.Name); if (shells == 0 && Now.Clip > 0) Load(); }
@@ -42,13 +42,15 @@ public partial class Main
     {
         if (meRag != null || liftT >= 0) return k == Key.Q; if (k == Key.Q) { qHeld = true; qPad = false; qFor = 0; return true; } if (k is >= Key.Key1 and <= Key.Key9) { PickKey((int)(k - Key.Key0)); return true; } if (k == Key.R) { Load(true); return true; } return false;
     }
-    bool GunsPad(JoyButton b) { if (meRag != null || liftT >= 0) return false; if (b == JoyButton.RightShoulder && car == null) { qHeld = qPad = true; qFor = 0; return true; } if (b == JoyButton.RightShoulder) { lmb = true; return true; } if (car != null && outT > 0 && b is JoyButton.DpadUp or JoyButton.DpadDown) { Change(b == JoyButton.DpadUp ? 1 : -1); outT = 2.5; return true; } if (b == JoyButton.B && car == null) { Load(true); return true; } return false; }
+    bool GunsPad(JoyButton b) { if (meRag != null || liftT >= 0) return false; if (b == JoyButton.RightShoulder && car == null) { qHeld = qPad = true; qFor = 0; return true; } if (b == JoyButton.RightShoulder) { lmb = true; return true; } if (car != null && outT > 0 && b is JoyButton.DpadUp or JoyButton.DpadDown) { Change(b == JoyButton.DpadUp ? 1 : -1); outT = 2.5; return true; } if (scopeK > .5 && b is JoyButton.DpadUp or JoyButton.DpadDown) { Zoom(b == JoyButton.DpadUp); return true; } if (b == JoyButton.B && car == null) { Load(true); return true; } return false; }
     /// the mouse, before anybody else has it. True: it's been used up
     bool GunsMouse(InputEvent e)
     {
         if (e is InputEventMouseMotion m) { if (wheelOpen) { WheelMove(m.Relative); return true; } if (car != null && !first && Input.MouseMode == Input.MouseModeEnum.Captured) { LookRound(m.Relative.X * .0026, m.Relative.Y * .002); return true; } return false; }
-        if (e is not InputEventMouseButton { Pressed: true } b) return false; if (b.ButtonIndex is not (MouseButton.WheelUp or MouseButton.WheelDown)) return wheelOpen; int by = b.ButtonIndex == MouseButton.WheelUp ? -1 : 1; if (meRag != null || liftT >= 0) return true; if (wheelOpen) WheelStep(by); else if (scopeK > .5) zoom = Math.Clamp(zoom * (by < 0 ? .72 : 1.39), 4.2, 14); else Change(by); return true;
+        if (e is not InputEventMouseButton { Pressed: true } b) return false; if (b.ButtonIndex is not (MouseButton.WheelUp or MouseButton.WheelDown)) return wheelOpen; int by = b.ButtonIndex == MouseButton.WheelUp ? -1 : 1; if (meRag != null || liftT >= 0) return true; if (wheelOpen) WheelStep(by); else if (scopeK > .5) Zoom(by < 0); else Change(by); return true;
     }
+    /// the scope, nearer or further: the mouse wheel, or up and down on the cross
+    void Zoom(bool near) { zoom = Math.Clamp(zoom * (near ? .72 : 1.39), 4.2, 14); Click(1900, 0, .04f); }
 
     // ---------------------------------------------------------------- loading
     void Load(bool asked = false)
@@ -86,7 +88,7 @@ public partial class Main
     // is it ready to go off? If it's empty, he sets about loading it
     bool Ready(Tool a)
     {
-        if (loadT > 0) { if (!a.Single || shells == 0) return false; loadT = 0; wasOne = false; } if (t - fireT < a.Rate - 1e-4 || throwT >= 0) return false; if (shells > 0) return true; fireT = t - a.Rate + .3; Click(1500, 0, .16f); if (spare[weapon] > 0) Load(); else if (a.Clip > 0) Say(a.Grip == Grip.Throw ? "Ye've no more bottles" : "Not a round left"); return false;
+        if (loadT > 0) { if (!a.Single || shells == 0) return false; loadT = 0; wasOne = false; } if (t - fireT < a.Rate - 1e-4 || throwT >= 0) return false; if (shells > 0) return true; if (t < clickT) return false; clickT = t + .3; Click(1500, 0, .16f); if (spare[weapon] > 0) Load(); else if (a.Clip > 0) Say(a.Grip == Grip.Throw ? "Ye've no more bottles" : "Not a round left"); return false;
     }
     /// off it goes. from, way: the line it's aimed along; end: where the end of the barrel is seen to be; not: a car to fire over
     void Shoot(Tool a, Vector3 from, Vector3 way, float skip, Vector3 end, Car not)

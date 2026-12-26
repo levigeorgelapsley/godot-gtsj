@@ -15,7 +15,7 @@ public partial class Main
         if (qHeld)
         {
             bool down = qPad ? Btn(JoyButton.RightShoulder) : K(Key.Q); qFor += raw; if (meRag != null || liftT >= 0 || menuOpen) { qHeld = false; WheelShut(false); }
-            else if (!down) { qHeld = false; if (wheelOpen) WheelShut(true); else Change(); } else if (!wheelOpen && qFor > .22) { wheelOpen = true; wheelPick = Array.IndexOf(RoundThem, weapon); wheelAt = Vector2.Zero; At("tick", car?.Sim.X ?? px, car?.Sim.Y ?? py, .7f, .8f); }
+            else if (!down) { qHeld = false; if (wheelOpen) WheelShut(true); else Change(); } else if (!wheelOpen && qFor > .22) { wheelOpen = true; wheelPick = Array.IndexOf(RoundThem, weapon); wheelAt = Vector2.Zero; wheelP?.QueueRedraw(); At("tick", car?.Sim.X ?? px, car?.Sim.Y ?? py, .7f, .8f); }
         }
         if (wheelOpen) { var s = new Vector2((float)Axis(JoyAxis.RightX), (float)Axis(JoyAxis.RightY)); if (qPad && s.Length() > .5f) WheelPoint(s); } slowK += ((wheelOpen ? .13 : 1) - slowK) * Math.Min(1, raw * 14); if (!wheelOpen && slowK > .99) slowK = 1; return slowK;
     }
