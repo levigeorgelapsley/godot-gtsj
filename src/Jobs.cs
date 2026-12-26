@@ -19,7 +19,7 @@ public partial class Main
     /// a job being done
     class JobRun
     {
-        public Job J; public List<Step> S; public int K, From; public double Clock, Since, Bar = -1, V, Lost; public string BarName = "", Count = ""; public bool Again, BarGood = true; public int N, Pay; public readonly Dictionary<string, JobCar> Cars = new(); public readonly Dictionary<string, Walker> Men = new(); public readonly List<Walker> Foes = new(); public readonly List<string> Aboard = new(); /// what mustn't be bumped
+        public Job J; public List<Step> S; public int K, From; public double Clock, Since, Bar = -1, V, Lost; public string BarName = "", Count = ""; public bool Again, Off, BarGood = true; public int N, Pay; public readonly Dictionary<string, JobCar> Cars = new(); public readonly Dictionary<string, Walker> Men = new(); public readonly List<Walker> Foes = new(); public readonly List<string> Aboard = new(); /// what mustn't be bumped
         public JobCar Frail; public (double x, double y)[] Gates; public string Rode; public Step Now => K >= 0 && K < S.Count ? S[K] : null; public Snap At;
     }
     /// how things stood when he came to a place to try again from
@@ -50,7 +50,7 @@ public partial class Main
     }
     void StepStart(bool over)
     {
-        var r = run; var s = r.Now; if (!over && (s.Check || r.K == 0)) { r.From = r.K; r.At = Stood(); } r.Since = r.V = r.Lost = 0; r.Bar = -1; r.Count = ""; r.N = 0; r.Rode = null; if (s.Kind != Do.Beat) hush = false; if (s.Time > 0) r.Clock = s.Time; if (s.Time < 0) r.Clock = 0; s.On?.Invoke(); if (run != r) return; if (!over) Speaks(s.Say); wordsT = 0;
+        var r = run; var s = r.Now; if (!over && (s.Check || r.K == 0)) { r.From = r.K; r.At = Stood(); } r.Since = r.V = r.Lost = 0; r.Bar = -1; r.Count = ""; r.N = 0; r.Off = false; r.Rode = null; hush = s.Kind is Do.Beat or Do.Race or Do.Stop or Do.Catch; if (s.Time > 0) r.Clock = s.Time; if (s.Time < 0) r.Clock = 0; s.On?.Invoke(); if (run != r) return; if (!over) Speaks(s.Say); wordsT = 0;
     }
     Snap Stood() { var h = Him(); string c = null; if (car != null) { c = car == mine ? "mine" : "any"; foreach (var (k, q) in run.Cars) if (q.C == car) c = k; } return new Snap(h.x, h.y, car?.Sim.Angle ?? pface, c, run.Clock, run.Pay); }
     void Win()
@@ -130,7 +130,7 @@ public partial class Main
     {
         var r = run; var q = r.Cars["tail"]; var c = q.C.Sim; double d = Far(c.X, c.Y, h.x, h.y); goal = null; if (q.There) return true; if (q.Hp < 92) { Fail("Ye ran into the very man ye were followin'"); return false; }
         // in his mirror: right up behind him, or near and in plain sight. The horn and the gun are no help
-        double ahead = (h.x - c.X) * Math.Cos(c.Angle) + (h.y - c.Y) * Math.Sin(c.Angle), up = d < 190 ? .34 : d < 330 ? .10 : ahead > 60 && d < 700 ? .12 : -.075; if (t - hornAtT < .3 && d < 700) up += 1.4; r.V = Math.Clamp(r.V + up * dt, 0, 1); r.Bar = r.V; r.BarName = "HE SMELLS A RAT"; r.BarGood = false; bid = d < 330 ? "Ye're too close! Drop back" : d > 1150 ? "Ye're losin' him" : ""; if (r.V >= 1) { Fail("He's copped ye. He gave ye a wave and all"); return false; }
+        double ahead = (h.x - c.X) * Math.Cos(c.Angle) + (h.y - c.Y) * Math.Sin(c.Angle), up = d < 190 ? .34 : d < 330 ? .10 : ahead > 60 && d < 700 ? .12 : -.075; if ((t - hornAtT < .3 || t - fireT < .3) && d < 700) up += 1.4; r.V = Math.Clamp(r.V + up * dt, 0, 1); r.Bar = r.V; r.BarName = "HE SMELLS A RAT"; r.BarGood = false; bid = d < 330 ? "Ye're too close! Drop back" : d > 1150 ? "Ye're losin' him" : ""; if (r.V >= 1) { Fail("He's copped ye. He gave ye a wave and all"); return false; }
         r.Lost = d > 1600 ? r.Lost + dt : Math.Max(0, r.Lost - dt); if (r.Lost > 9 || d > 4200) { Fail("Ye lost him. A man in a Micra"); return false; } return false;
     }
     double hornAtT = -9;
@@ -138,7 +138,7 @@ public partial class Main
     // ---- the gates in order. The others are in Run.Cars under any name with "rival" in it
     bool Racing(Step s, (double x, double y, double vx, double vy, double v) h, double dt)
     {
-        var r = run; if (r.Since < 3.2) { int n = (int)Math.Ceiling(3.2 - r.Since); if (n != (int)Math.Ceiling(3.2 - r.Since + dt) && n <= 3) At("tick", h.x, h.y, 1, .8f); bid = n <= 3 && n > 0 ? $"{n}..." : ""; if (h.v > 120 && r.Since < 2.4) { r.Since = 3.2; Speak("Everybody", "FALSE START! ...Ach, go on then!"); } } else if (r.Since - dt < 3.2) { foreach (var (k, q) in r.Cars) if (k.StartsWith("rival")) q.Mode = Drive.Dash; At("horn_polo", h.x, h.y, .8f, 1.4f); }
+        var r = run; if (r.Since < 3.2) { int n = (int)Math.Ceiling(3.2 - r.Since); if (n != (int)Math.Ceiling(3.2 - r.Since + dt) && n <= 3) At("tick", h.x, h.y, 1, .8f); bid = n <= 3 && n > 0 ? $"{n}..." : ""; if (h.v > 120 && r.Since < 2.4) { r.Since = 3.2; Speak("Everybody", "FALSE START! ...Ach, go on then!"); } } else if (!r.Off) { r.Off = true; foreach (var (k, q) in r.Cars) if (k.StartsWith("rival")) q.Mode = Drive.Dash; At("horn_polo", h.x, h.y, .8f, 1.4f); }
         var g = r.Gates[r.N]; goal = g; double left = Left(r, r.N, h.x, h.y); int place = 1; foreach (var (k, q) in r.Cars) if (k.StartsWith("rival"))
             {
                 double his = Left(r, q.Gate, q.C.Sim.X, q.C.Sim.Y), gap = his - left; if (his < left) place++; if (q.Gate < r.Gates.Length - 1 && Far(q.C.Sim.X, q.C.Sim.Y, r.Gates[q.Gate].x, r.Gates[q.Gate].y) < 260) q.Gate++; q.V = Math.Clamp(q.Quick + gap * .055, q.Quick * .74, q.Quick * 1.18);   // (well in front he eases off, and well behind he finds something)

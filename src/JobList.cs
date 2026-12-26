@@ -16,7 +16,7 @@ public partial class Main
         ["granny1"] = ("Attracta", 1, null), ["granny2"] = ("Dympna", 1, null), ["granny3"] = ("Assumpta", 1, null), ["fare"] = ("The fare", 4, null), ["shane"] = ("Shane", 5, null), ["neily"] = ("Neily", 2, null), ["goon"] = ("One of the Bokes' men", 4, null), ["man"] = ("Your man", 4, null), ["woman"] = ("A wee woman", 1, null),
     };
     /// places the map has no name for. AT THE JOIN: Rooms.cs's own come before these
-    static readonly (string id, double x, double y)[] Spots = { ("pub_carrigans", 7900, -9080), ("hall_killea", 16500, -31900), ("racers", 17600, -31000), ("bapvan", 59000, -45700), ("pub_derry", 58500, -46300), ("quay", 60900, -47200), ("shed", 61300, -46700), ("bookies", -8300, 94500), ("tinnie", -10200, 95300), ("diamond", 58750, -46000), ("home2", 7000, -8800) };
+    static readonly (string id, double x, double y)[] Spots = { ("pub_carrigans", 7900, -9080), ("hall_killea", 16500, -31900), ("racers", 17600, -31000), ("bapvan", 59000, -45700), ("pub_derry", 58500, -46300), ("quay", 60900, -47200), ("shed", 61300, -46700), ("bookies", -8300, 94500), ("tinnie", -10200, 95300), ("diamond", 58750, -46000), ("airstrip2", -7000, -1500), ("pier2", -25000, 82000) };
     static (string, string)[] L(params string[] s) { var o = new (string, string)[s.Length / 2]; for (int i = 0; i < o.Length; i++) o[i] = (s[i * 2], s[i * 2 + 1]); return o; }
     static readonly string[] Hunted_ = { "Are ye MAD? Lose the guards first!", "Not with half of Lifford behind ye. Shake them off and come back.", "I never saw ye. Come back when there's no sirens." };
     static readonly Dictionary<string, string[]> Chats_ = new()
@@ -42,14 +42,12 @@ public partial class Main
 
         // ---- 1. The start of it
         Add("pension", "THE PENSION RUN", "bridie", 60, "",
-            L("bridie", "Dezzie! It's pension day and the bus is broke. Bring me to Carrigans, would ye?", "dezzie", "I'm goin' meself. They cut it. AGAIN.", "bridie", "Then the two of us'll have it out with Nuala."),
-            L("bridie", "Twelve euro. TWELVE. I've biscuits cost more than that.", "dezzie", "Right. If the government won't pay me, St Johnston will.", "bridie", "Go and see Nuala, Big Packie, and Mairead in the chipper. There's not one of them isn't owed."),
+            L("bridie", "Dezzie! I'm in for me pension and there's hardly any of it in it!", "dezzie", "There's never much of it in it, Bridie.", "bridie", "Go you in and ask Nuala. She's afraid of you. It's the slippers."),
+            L("bridie", "Twelve euro. TWELVE. I've biscuits cost more than that.", "dezzie", "Right. If the government won't pay me, this parish will.", "bridie", "Go and see Nuala, and Big Packie, and Mairead in the chipper. There's not one of them isn't owed."),
             r => new() {
-                In("Get into yer Polo", "any"), Get("Pull up beside Bridie and let her in", "bridie", "start", say: L("bridie", "Mind the bumps. This hip's only new.")),
-                Go("Drive Bridie to the post office in Carrigans", "post", "any", say: L("bridie", "Ye drive like yer father, and he's dead."), on: () => r.Aboard.Add("bridie"), end: () => { var p = JobPlace("post"); Ashore("bridie", (p.x + Math.Sin(p.face) * 30, p.y - Math.Cos(p.face) * 30)); }),
-                Use("Have it out with Nuala in the post office", "Ask Nuala where yer pension is", "post", "post", on: () => Actor("bridie", "post"), check: true, end: () => Speaks(L("nuala", "Twelve euro each, Dezzie. That's all that's in it.", "dezzie", "TWELVE? It was two hundred and forty!", "nuala", "It's been 'reviewed'. By Councillor Tallow. He has a new boat, did ye hear?", "bridie", "I'll review HIM."))),
-                Get("Get the car and let Bridie back in", "bridie", "post"),
-                Go("Bring Bridie home to St Johnston", "start", "any", on: () => { if (!r.Aboard.Contains("bridie")) r.Aboard.Add("bridie"); }, end: () => Ashore("bridie", To("start"))) });
+                Use("Ask Nuala at the post office where yer pension is", "Ask Nuala where yer pension is", "post", "post", on: () => Actor("bridie", "start"), end: () => Speaks(L("nuala", "Twelve euro each, Dezzie. That's all that's in it.", "dezzie", "TWELVE? It was two hundred and forty!", "nuala", "It's been 'reviewed'. By Councillor Tallow. He has a new boat, did ye hear?", "bridie", "I'll review HIM. Bring us home, Dezzie, before I say a word."))),
+                In("Get into yer Polo", "any", on: () => Actor("bridie", "start")), Get("Pull up beside Bridie and let her in", "bridie", "start", say: L("bridie", "Mind the bumps. This hip's only new.")),
+                Go("Bring Bridie home to St Johnston", "bridie", "any", say: L("bridie", "Ye drive like yer father, and he's dead.", "bridie", "That Tallow. I knew his granny. She'd steal the milk out of yer tea."), check: true, on: () => { if (!r.Aboard.Contains("bridie")) r.Aboard.Add("bridie"); }, end: () => Ashore("bridie", To("bridie"))) });
 
         // ---- 2. Against the clock
         Add("parcels", "SIGNED FOR", "nuala", 150, "pension",

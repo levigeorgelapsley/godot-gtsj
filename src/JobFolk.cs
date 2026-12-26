@@ -23,7 +23,7 @@ public partial class Main
     readonly Dictionary<string, (double x, double y)> spotAt = new(); readonly Dictionary<string, (double x, double y, double face)> kerbs = new();
     void JobPlaces()
     {
-        foreach (var p in feel.Base.J.GetProperty("places").EnumerateArray()) spotAt[p[0].GetString()] = (p[1].GetDouble(), p[2].GetDouble()); spotAt["start"] = (feel.At[0], feel.At[1]);
+        foreach (var p in feel.Base.J.GetProperty("places").EnumerateArray()) spotAt[p[0].GetString()] = (p[1].GetDouble(), p[2].GetDouble()); spotAt["start"] = (feel.At[0] + Math.Cos(feel.At[2]) * 130, feel.At[1] + Math.Sin(feel.At[2]) * 130);
         foreach (var (to, from) in new[] { ("pub_stjohnston", "pub"), ("garda", "station"), ("pub_lifford", "lifford"), ("pub_strabane", "strabane") }) if (spotAt.TryGetValue(from, out var q)) spotAt[to] = q;
         foreach (var (k, x, y) in Spots) spotAt[k] = (x, y);
     }
@@ -44,7 +44,7 @@ public partial class Main
     (double x, double y, double face) Kerb(double x, double y)
     {
         double bd = 1e18; (double, double, double) best = (x, y, 0); Standing(); for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) foreach (int i in traffic.By.At(x + a * 1000, y + b * 1000))
-                { var n = traffic.ND[i]; if (n.Code > 2 || n.To.Length == 0 || Far(n.X, n.Y, x, y) > Math.Sqrt(bd) + 200) continue; var m = traffic.ND[n.To[0]]; double h = Math.Atan2(m.Y - n.Y, m.X - n.X); foreach (int s in new[] { -1, 1 }) foreach (double o in new[] { 13.0, 19, 27, 8 }) { double X = n.X + Math.Sin(h) * s * (n.Hw + o), Y = n.Y - Math.Cos(h) * s * (n.Hw + o), d = (X - x) * (X - x) + (Y - y) * (Y - y) + (o == 8 ? 400 : 0); if (d >= bd || !Bare(X, Y, 11) || feel.Wet(X, Y, 20) || feel.OnTar(X, Y, 2) || feel.Under(X, Y, 0)) continue; bd = d; best = (X, Y, Math.Atan2(n.Y - Y, n.X - X)); } }
+                { var n = traffic.ND[i]; if (n.Code > 3 || n.To.Length == 0 || Far(n.X, n.Y, x, y) > Math.Sqrt(bd) + 200) continue; var m = traffic.ND[n.To[0]]; double h = Math.Atan2(m.Y - n.Y, m.X - n.X); foreach (int s in new[] { -1, 1 }) foreach (double o in new[] { 13.0, 19, 27, 8 }) { double X = n.X + Math.Sin(h) * s * (n.Hw + o), Y = n.Y - Math.Cos(h) * s * (n.Hw + o), d = (X - x) * (X - x) + (Y - y) * (Y - y) + (o == 8 ? 400 : 0) + (n.Code == 3 ? 90000 : 0); if (d >= bd || !Bare(X, Y, 11) || feel.Wet(X, Y, 20) || feel.OnTar(X, Y, 2) || feel.Under(X, Y, 0)) continue; bd = d; best = (X, Y, Math.Atan2(n.Y - Y, n.X - X)); } }
         if (bd > 1e17) { var n = traffic.ND[Near(x, y, 2)]; best = (n.X, n.Y, 0); } return best;
     }
     /// room for a car at the side of the road near there, facing the way that side of the road goes. least: no nearer than that
@@ -69,14 +69,15 @@ public partial class Main
         foreach (int k in new[] { 4, 5, 8, 2, 5, 4 }) { var w = Stand(k, 1e7, 1e7, 0); actors.Add(w); Leave(w, true); }
     }
     /// a bit to the side of the door, so as not to be in the way of it
-    (double x, double y, double face) CastAt(string id) { var p = JobPlace(People_[id].at); foreach (double o in new[] { 26.0, -26, 40, -40, 0 }) { double x = p.x - Math.Sin(p.face) * o, y = p.y + Math.Cos(p.face) * o; if (o == 0 || Bare(x, y, 9) && !feel.OnTar(x, y, 0) && !feel.Wet(x, y, 0)) return (x, y, p.face); } return p; }
+    (double x, double y, double face) CastAt(string id) { var p = JobPlace(id == "bridie" && homeB ? "bridie" : People_[id].at); foreach (double o in new[] { 26.0, -26, 40, -40, 0 }) { double x = p.x - Math.Sin(p.face) * o, y = p.y + Math.Cos(p.face) * o; if (o == 0 || Bare(x, y, 9) && !feel.OnTar(x, y, 0) && !feel.Wet(x, y, 0)) return (x, y, p.face); } return p; }
     string Called(string id) => id != null && People_.TryGetValue(id, out var q) ? q.name : "They"; int KindOf(string id) => id != null && People_.TryGetValue(id, out var q) ? q.kind : 4;
-    int castI; void CastOn(double dt)
+    bool homeB; void CastOn(double dt)
     {
-        var h = Him(); foreach (var (id, w) in givers)
+        var h = Him(); if (homeB != Did("pension")) { homeB = !homeB; var b = givers["bridie"]; (b.StayX, b.StayY, b.StayFace) = CastAt("bridie"); b.X = 1e7; b.B.Root.Visible = false; }   // (she's at home once she has been brought there)
+        foreach (var (id, w) in givers)
         {
             bool off = run != null && (run.Men.ContainsKey(id) || run.Aboard.Contains(id) || run.J.Who == id && (run.J.Id == "pension")); if (off) { if (w.B.Root.Visible) { w.B.Root.Visible = false; w.X = w.Y = 1e7; } continue; }
-            if (!w.B.Root.Visible || w.X > 1e6) { if (Seen(w.StayX, w.StayY) && Far(w.StayX, w.StayY, h.x, h.y) < 900 && run != null) continue; Mended(w); w.B.Root.Visible = true; w.X = w.StayX; w.Y = w.StayY; w.Face = w.StayFace; w.Tv = 0; continue; }
+            if (!w.B.Root.Visible || w.X > 1e6) { if (Seen(w.StayX, w.StayY) && Far(w.StayX, w.StayY, h.x, h.y) < 900 && run != null) continue; Mended(w); w.B.Root.Visible = true; w.X = w.StayX; w.Y = w.StayY; w.Face = w.StayFace; w.Tv = 0; foreach (var o in leaving) if (o.Who == id && o.Mood == Mood.Calm) { w.X = o.X; w.Y = o.Y; w.Face = o.Face; Leave(o, true); break; } continue; }   // (the one from the job is the same one)
             if (w.Mood == Mood.Dead) { if (w.T > 20 && !Seen(w.X, w.Y)) w.X = 1e7; continue; } if (w.Mood != Mood.Calm) continue; double home = Far(w.X, w.Y, w.StayX, w.StayY); if (home > 14 && w.Tv <= 0) { if (!Seen(w.X, w.Y) && !Seen(w.StayX, w.StayY)) { w.X = w.StayX; w.Y = w.StayY; } else w.Go(w.StayX, w.StayY, 60); } if (w.Tv > 0) continue;
             double d = Far(w.X, w.Y, h.x, h.y); w.Face += CarSim.WrapA((d < 170 ? Math.Atan2(h.y - w.Y, h.x - w.X) : w.StayFace) - w.Face) * Math.Min(1, dt * 5);
             if (run == null && car == null && d < 46 && meRag == null) { var j = Has(id); string who = Called(id); if (j != null) Offer(j.Side ? $"{who}: {j.Name.ToLowerInvariant()}" : $"Talk to {who}", d, () => { if (stars > 0) Speak(who, Pick(Hunted_)); else Begin(j); }); else Offer($"Talk to {who}", d + 10, () => Speak(who, Chat(id))); }
@@ -98,7 +99,7 @@ public partial class Main
         if (arm != "fists") { MeshInstance3D Held(Mesh m, Material a) { var o = new MeshInstance3D { Mesh = m, MaterialOverride = a, Visible = false, VisibilityRangeEnd = 110 }; w.B.Root.AddChild(o); return o; } if (arm == "hurl") f.Stick = Held(hurlMesh, hurlM); else { f.Gun = Held(pistolMesh, pistolM); if (arm == "shotgun") f.Gun.Scale = new Vector3(2, 1, 1); f.Flash = Held(flashMesh, flashM); f.Flash.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; } } run.Foes.Add(w); return w;
     }
     /// not wanted any more. Gone at once if now, else when nobody's looking
-    void Leave(Walker w, bool now = false) { if (w.Foe is { } f) { f.Out = true; f.Stick?.QueueFree(); f.Gun?.QueueFree(); f.Flash?.QueueFree(); f.Stick = f.Gun = f.Flash = null; w.Foe = null; } w.Who = null; if (!now && w.B.Root.Visible && Seen(w.X, w.Y) && !(run != null && w.Tv > 0 && car != null && Far(w.X, w.Y, car.Sim.X, car.Sim.Y) < 60)) { if (!leaving.Contains(w)) leaving.Add(w); return; } leaving.Remove(w); Mended(w); w.B.Root.Visible = false; w.Tv = 0; w.X = w.Y = 1e7; }
+    void Leave(Walker w, bool now = false) { if (w.Foe is { } f) { f.Out = true; f.Stick?.QueueFree(); f.Gun?.QueueFree(); f.Flash?.QueueFree(); f.Stick = f.Gun = f.Flash = null; w.Foe = null; } if (!now && w.B.Root.Visible && Seen(w.X, w.Y) && !(run != null && w.Tv > 0 && car != null && Far(w.X, w.Y, car.Sim.X, car.Sim.Y) < 60)) { if (!leaving.Contains(w)) leaving.Add(w); return; } leaving.Remove(w); w.Who = null; Mended(w); w.B.Root.Visible = false; w.Tv = 0; w.X = w.Y = 1e7; }
     readonly List<Walker> leaving = new();
     /// one frame of somebody on an errand, called among the folk. False if he has nowhere to go
     bool Errand(Walker w, double dt)
