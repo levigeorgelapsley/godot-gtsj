@@ -14,7 +14,7 @@ vec3 enc(vec3 c) { return mix(c * 12.92, 1.055 * pow(max(c, 0.0), vec3(1.0 / 2.4
 vec3 dec(vec3 c) { return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }
 float ign(vec2 q) { return fract(52.9829189 * fract(dot(q, vec2(0.06711056, 0.00583715)))); }
 void main() {
-	ivec2 i = ivec2(gl_GlobalInvocationID.xy); if (i.x >= int(p.size.x) || i.y >= int(p.size.y)) return; vec2 uv = (vec2(i) + 0.5) * p.size.zw; vec3 c = max(imageLoad(pic, i).rgb, 0.0); float d = texelFetch(depth, i, 0).r, z = p.lens.z * p.lens.w / (d * (p.lens.w - p.lens.z) + p.lens.z);
+	ivec2 i = ivec2(gl_GlobalInvocationID.xy); if (i.x >= int(p.size.x) || i.y >= int(p.size.y)) return; vec2 uv = (vec2(i) + 0.5) * p.size.zw; vec4 pc = imageLoad(pic, i); vec3 c = max(pc.rgb, 0.0); float d = texelFetch(depth, i, 0).r, z = p.lens.z * p.lens.w / (d * (p.lens.w - p.lens.z) + p.lens.z);
 	if (p.more.y > 0.5 && d > 0.0) { vec2 o = p.size.zw, best = textureLod(corners, uv, 0.0).xy; float bd = abs(best.y - z); if (bd > z * 0.02) for (int k = 0; k < 4; k++) { vec2 q = textureLod(corners, uv + vec2(k % 2 == 0 ? -o.x : o.x, k < 2 ? -o.y : o.y) * 1.6, 0.0).xy; float e = abs(q.y - z); if (e < bd) { bd = e; best = q; } }
 		c *= mix(vec3(1.0), pow(vec3(best.x), vec3(1.0, 1.04, 1.1)), 1.0 - 0.45 * smoothstep(0.3, 1.6, dot(c, Y))); }
 	if (p.more.z > 0.0) c += textureLod(glow, uv, 0.0).rgb * p.more.z;
@@ -23,7 +23,7 @@ void main() {
 	if (d > 0.0) { vec3 v = vec3((uv.x * 2.0 - 1.0) * p.lens.x, (1.0 - uv.y * 2.0) * p.lens.y, -1.0), w = p.right.xyz * v.x + p.up.xyz * v.y - p.back.xyz; float f = smoothstep(p.fogAt.x, p.fogAt.y, z), far = p.fogAt.y;
 		f *= 1.0 - 0.3 * smoothstep(2800.0, 4100.0, far) * (1.0 - smoothstep(far * 1.5, far * 9.0, z));
 		if (p.fogAt.z > 0.0) { float y0 = p.back.w * p.fogAt.w, y1 = (p.back.w + w.y * z) * p.fogAt.w, dy = y1 - y0, k = abs(dy) < 0.02 ? exp(-y0) : (exp(-y0) - exp(-y1)) / dy; f = 1.0 - (1.0 - f) * exp(-min(k, 3.0) * z * p.fogAt.z); }
-		c = mix(c, mix(p.fog.rgb, p.haze.rgb, pow(max(dot(normalize(w), p.sunAt.xyz), 0.0), 3.0) * 0.75), f); }
+		c = mix(c, mix(p.fog.rgb, p.haze.rgb, pow(max(dot(normalize(w), p.sunAt.xyz), 0.0), 3.0) * 0.75), f * clamp(pc.a, 0.0, 1.0)); }   // (smoke says in the fourth part how much is seen through it: shaders/smokehaze)
 	c = clamp(c, 0.0, 1.0); c = mix(c, c * c * (3.0 - 2.0 * c), p.darks.w); float l = dot(c, Y); c = max(mix(vec3(l), c, 1.0 + p.lights.w), 0.0) * (1.0 + mix(p.darks.rgb, p.lights.rgb, smoothstep(0.02, 0.7, l)));
 	c += (ign(vec2(i)) + ign(vec2(i.yx) + 37.0) - 1.0) / 255.0; imageStore(pic, i, vec4(dec(clamp(c, 0.0, 1.0)), 1.0));
 }
