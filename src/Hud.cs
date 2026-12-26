@@ -135,8 +135,9 @@ public partial class Main
     /// what's pressed, before the game itself is asked. True: it's been dealt with
     bool HudKey(InputEvent e)
     {
+        if (e is InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: false }) rmb = false;   // (let go of while the game waits: he still lowers it)
         if (bigOpen) { BigKey(e); return e is not InputEventKey { PhysicalKeycode: Key.F11 }; } var k = e as InputEventKey; bool down = k is { Pressed: true, Echo: false }; bool held = hkHeld ?? Input.MouseMode == Input.MouseModeEnum.Captured;
         if (paused) { if (e is InputEventMouseButton { Pressed: true }) { paused = false; Input.MouseMode = Input.MouseModeEnum.Captured; return true; } if (down && k.PhysicalKeycode == Key.Escape) { if (held) { Input.MouseMode = Input.MouseModeEnum.Visible; return true; } GetTree().Quit(); return true; } if (down && k.PhysicalKeycode == Key.G) { Tier((tier + 1) % 4); return true; } if (down && k.PhysicalKeycode == Key.M) { Mute(); return true; } return e is InputEventKey { PhysicalKeycode: not Key.F11 } or InputEventMouse; }
-        if (!down || !ready) return false; if (k.PhysicalKeycode == Key.Escape && held) { Input.MouseMode = Input.MouseModeEnum.Visible; paused = true; return true; } if (k.PhysicalKeycode == Key.Tab) { BigOpen(true); return true; } if (k.PhysicalKeycode == Key.F1) { bool shown = keyCard.Visible; keysOn = !shown; keysTill = 0; return true; } return false;
+        if (!down || !ready) return false; if (k.PhysicalKeycode == Key.Escape) { Input.MouseMode = Input.MouseModeEnum.Visible; paused = true; return true; } if (k.PhysicalKeycode == Key.Tab) { BigOpen(true); return true; } if (k.PhysicalKeycode == Key.F1) { bool shown = keyCard.Visible; keysOn = !shown; keysTill = 0; return true; } return false;
     }
 }

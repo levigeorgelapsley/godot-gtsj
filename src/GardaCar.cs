@@ -72,7 +72,7 @@ public partial class Main
     }
     void Marks() { if (skBy == null) { int n = traffic.ND.Count; skBy = new int[n]; skMark = new int[n]; skD = new double[n]; } }
     // back to being like anybody else on the road, and gone when nobody's looking
-    void Away(Cop q) { q.Sees = false; q.Do = Beat.Leave; q.T = 0; q.C.Sim.MaxSpeed = 560; q.D.V0 = 210; q.D.Jam = q.D.Stuck = q.D.Back = q.D.PassT = q.D.ShoveT = q.D.Dodge = 0; int i = Road(q.C.Sim.X, q.C.Sim.Y); if (i < 0) { Off(q); return; } var n = traffic.ND[i]; int j = n.To[0]; double best = -9; foreach (int k in n.To) { double u = Math.Cos(Math.Atan2(traffic.ND[k].Y - n.Y, traffic.ND[k].X - n.X) - q.C.Sim.Angle); if (u > best) { best = u; j = k; } } q.D.Way = new List<int> { i, j }; }
+    void Away(Cop q) { q.Sees = false; q.Do = Beat.Leave; q.T = 0; q.C.Sim.MaxSpeed = 560; q.D.V0 = 210; q.D.Jam = q.D.Stuck = q.D.Back = q.D.PassT = q.D.ShoveT = q.D.Dodge = q.D.Veer = 0; q.D.To = -1; q.D.Bad = 0; q.D.What = null; q.D.Gap = 1e9; int i = Road(q.C.Sim.X, q.C.Sim.Y); if (i < 0) { Off(q); return; } var n = traffic.ND[i]; int j = n.To[0]; double best = -9; foreach (int k in n.To) { double u = Math.Cos(Math.Atan2(traffic.ND[k].Y - n.Y, traffic.ND[k].X - n.X) - q.C.Sim.Angle); if (u > best) { best = u; j = k; } } q.D.Way = new List<int> { i, j }; }
     /// the crew's back in (or what's left of it)
     void Again(Cop q) { if (stars > 0) { q.Do = Beat.Chase; q.WayT = q.Still = q.Stuck = 0; q.Near = 1e9; q.OutT = 0; } else Away(q); }
 
@@ -86,7 +86,7 @@ public partial class Main
             blockT -= dt; if (stars >= 3 && blockT <= 0 && car != null && hunted && h.v > 170) { blockT = 1.2; if (Block(h)) blockT = stars == 3 ? 24 : 15; }
         }
         // one out for a dander when all's quiet
-        else if (liftT < 0 && (patrolT -= dt) < 0) { patrolT = Dice(70, 150); int n = 0; foreach (var q in cops) if (q.Do == Beat.Patrol) n++; if (n < 2) foreach (var q in cops) if (q.Do == Beat.Off) { int i = Ahead(h.x, h.y, 1600); if (i >= 0) { q.C.Sim.MaxSpeed = 560; q.D.V0 = 190; Stand(q, 0, 0, 0, 0); traffic.Put(q.D, i); q.In = 2; q.Do = Beat.Patrol; Show(q, true); } break; } }
+        else if (liftT < 0 && (patrolT -= dt) < 0) { patrolT = Dice(70, 150); int n = 0; foreach (var q in cops) if (q.Do == Beat.Patrol) n++; if (n < 2) foreach (var q in cops) if (q.Do == Beat.Off) { int i = Ahead(h.x, h.y, 1600); if (i >= 0) { q.C.Sim.MaxSpeed = 560; q.D.V0 = 190; Stand(q, 0, 0, 0, 0); traffic.Put(q.D, i); q.In = 2; q.Do = Beat.Patrol; Show(q, true); } else patrolT = 1; break; } }
         foreach (var q in cops)
         {
             if (q.Do == Beat.Off) continue; var c = q.C.Sim; double d = Far(c.X, c.Y, h.x, h.y); q.T += dt; Bumped(q, h, d); q.PVx = c.Vx; q.PVy = c.Vy;

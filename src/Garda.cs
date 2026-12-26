@@ -97,7 +97,7 @@ public partial class Main
         holdT = holders > 0 ? holdT + dt * (.75 + .25 * holders) : Math.Max(0, holdT - dt * 1.5); if (holders > 0 && car == null && holdT > .25) { double k = 1 - Math.Min(1, dt * 6); pvx *= k; pvy *= k; }   // (with a guard hanging out of him he can't run as he would)
         if (holdT > (car != null ? 2.4 : 2)) { if (chStage == 1) { grabs++; holdT = 0; } else Lift(); }
     }
-    void Lift() { if (car != null) { car.Sim.Speed = car.Sim.Vx = car.Sim.Vy = 0; InOut(); } liftT = 0; liftMoved = false; timesLifted++; Banner("LIFTED", Pick(LiftSay)); hunted = false; pvx = pvy = 0; aiming = false; gun.Visible = dot.Visible = false; At("bump", px, py, .5f, 1.3f); }
+    void Lift() { if (car != null) { car.Sim.Speed = car.Sim.Vx = car.Sim.Vy = 0; InOut(); } me.Cut(false); cinit = false; liftT = 0; liftMoved = false; timesLifted++; Banner("LIFTED", Pick(LiftSay)); hunted = false; pvx = pvy = 0; aiming = false; gun.Visible = dot.Visible = false; At("bump", px, py, .5f, 1.3f); }
     static readonly string[] Stations = { "LIFFORD", "ST JOHNSTON", "CARRIGANS", "KILLEA", "PORTHALL", "BALLINDRAIT" };
     /// true while they have him: hands up, everything goes black, and he's out again at the nearest barracks
     bool Nicked(double dt)
@@ -110,11 +110,11 @@ public partial class Main
             black.Visible = true; black.Color = new Color(0, 0, 0, (float)Math.Clamp((liftT - 1.6) / .8, 0, 1));
             if (liftT > 2.5)
             {
-                liftMoved = true; meRag = null; me.Mend(); me.Cut(first); Feel.Town b = null; double bd = 1e18; foreach (var q in feel.Towns) if (Array.IndexOf(Stations, q.Name) >= 0) { double d = Far(q.X, q.Y, px, py); if (d < bd) { bd = d; b = q; } } if (b != null) { StandBy(b.X, b.Y); liftedAt = b.Name; } Push(ref px, ref py, 7, true); life = 100; wind = 1; weapon = 0; shells = 2; loadT = 0; hurtT = -99; cinit = false; Forgiven(null); foreach (var q in cops) if (q.Do != Beat.Taken) Off(q); foreach (var w in law) Home(w); foreach (var w in folk) if (w.Mood == Mood.Fight) w.Mood = Mood.Calm;
+                liftMoved = true; meRag = null; me.Mend(); Feel.Town b = null; double bd = 1e18; foreach (var q in feel.Towns) if (Array.IndexOf(Stations, q.Name) >= 0) { double d = Far(q.X, q.Y, px, py); if (d < bd) { bd = d; b = q; } } if (b != null) { StandBy(b.X, b.Y); liftedAt = b.Name; } Push(ref px, ref py, 7, true); life = 100; wind = 1; weapon = 0; shells = 2; loadT = 0; hurtT = -99; cinit = false; Forgiven(null); foreach (var q in cops) if (q.Do != Beat.Taken) Off(q); foreach (var w in law) Home(w); foreach (var w in folk) if (w.Mood == Mood.Fight) w.Mood = Mood.Calm;
             }
             return true;
         }
-        me.Show(px, py, feel.Ground(px, py), pface, 0, dt); if (black.Color.A >= 1 && liftT < 14 && !(liftT > 4 && valley.Has(px, py))) return true; black.Color = new Color(0, 0, 0, Math.Max(0, black.Color.A - (float)dt * 1.4f * .999f)); if (black.Color.A > 0) return true; black.Visible = false; liftT = -1; Say(Pick(OutSay)); return false;
+        me.Show(px, py, feel.Ground(px, py), pface, 0, dt); if (black.Color.A >= 1 && liftT < 14 && !(liftT > 4 && valley.Has(px, py))) return true; black.Color = new Color(0, 0, 0, Math.Max(0, black.Color.A - (float)dt * 1.4f * .999f)); if (black.Color.A > 0) return true; black.Visible = false; liftT = -1; me.Cut(first); cinit = false; Say(Pick(OutSay)); return false;
     }
 
     // a car out of the traffic that he took and left: once it's well out of sight somebody has come for it
@@ -125,6 +125,6 @@ public partial class Main
         if (gardaOff || c == mine) return; if (CopOf(c) is { } q) { if (q.Do == Beat.Taken) return; Out(q, 2, true); q.Do = Beat.Taken; q.In = 0; Say("That's a GARDA car, ye madman"); Crime(c.Sim.X, c.Sim.Y, 4); return; }
         if (!drivers.Exists(d => d.C == c)) return; double s = Math.Sin(c.Sim.Angle), k = Math.Cos(c.Sim.Angle); c.Sim.Speed *= .3;
         // whoever was driving it is put out on the road: somebody from out of sight does for him
-        Walker b = null; foreach (var w in folk) if (w.Law == null && w.Mood == Mood.Calm && !Seen(w.X, w.Y) && Far(w.X, w.Y, px, py) > 500) { b = w; break; } if (b != null) { Mended(b); b.B.Root.Visible = true; b.X = c.Sim.X - s * (c.Sim.Wid / 2 + 12); b.Y = c.Sim.Y + k * (c.Sim.Wid / 2 + 12); Push(ref b.X, ref b.Y, 6, true); b.Face = c.Sim.Angle + Math.PI / 2; b.FromX = px; b.FromY = py; b.Mood = b.Hard ? Mood.Fight : Mood.Flee; b.T = 9; Cry(b.X, b.Y, .5f, .8); } Crime(c.Sim.X, c.Sim.Y, 2.3);
+        Walker b = null; foreach (var w in folk) if (w.Law == null && w.Mood == Mood.Calm && !Seen(w.X, w.Y) && Far(w.X, w.Y, px, py) > 500) { b = w; break; } if (b != null) { Mended(b); b.B.Root.Visible = true; b.X = c.Sim.X - s * (c.Sim.Wid / 2 + 12); b.Y = c.Sim.Y + k * (c.Sim.Wid / 2 + 12); Push(ref b.X, ref b.Y, 6, true); b.Face = c.Sim.Angle + Math.PI / 2; b.FromX = px; b.FromY = py; b.Mood = Mood.Flee; b.T = 9; Cry(b.X, b.Y, .5f, .8); } Crime(c.Sim.X, c.Sim.Y, 2.3);
     }
 }
