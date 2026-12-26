@@ -67,6 +67,12 @@ Tests: `--ears` (with `--headless`) tries every recording, the pitch of every en
 
 Known: nobody speaks; no rain or thunder, as there's no weather. **Not checked: nobody has listened to it.** It was judged by numbers and pictures, so how loud one thing is against another wants a pair of ears.
 
+**The crash on closing (fixed 26 December 2026).** The .exe could crash as it closed, sound or no sound. The threads that make squares need the main thread to answer what they ask of the graphics side, and it was only waiting for them. `Valley._ExitTree` now goes on answering (`ForceSync`) until they stop, and prints how long that took (6 to 214 ms so far). After the fix: 49 runs of the .exe, 41 without a window and 8 drawing off the screen, and none crashed. "Handle is not initialized" is still logged now and then, and nothing seems to come of it.
+
+Not checked since that fix: `--clicks` and `--play` in a window (they take the mouse, and the PC was in use). Give `--clicks` `--fixed-fps 60`, as it counts frames. Even so it once said "let go, and he lowers it: NO", with the PC in use; not explained.
+
+`export.sh build/Test` makes a second copy, for trying things without touching the one that's played.
+
 ## Fighting
 Fists and a two-barrelled shotgun. People run, or (four in ten) hit back; they go down, get up again, or don't. A close shot takes off a head, an arm or a lower leg. A car at speed knocks people down, kills them, and carries them along. He has life too: beaten, he lies there and gets up five seconds later on the nearest road. The dead go when nobody is looking, after 45 seconds at the soonest.
 - `src/Rag.cs` is the falling (the browser game's `gore-rag.js`: 13 points and 16 sticks). A body starts from the exact pose he was in. It also has the arms: `Reach`, `Fist`.
