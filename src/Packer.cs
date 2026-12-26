@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 
 /// Makes data/ out of what the browser game's tools/export/valley.js saved: godot --headless -- --pack=FOLDER. Squares go in data/valley/<column>.bin, one brotli lump each, with where they are in data/valley/index.bin;
 /// what more than one square uses (materials, textures) goes in data/mats.gz. Points are kept as the difference from the one before, bytes of a kind together, which halves the size
-public static class Packer
+public static partial class Packer
 {
     /// the lumps of a square, each sort of number in its own heap
     public static readonly string[] Heaps = { "pl", "ph", "n", "ul", "uh", "c", "il", "ih", "f", "b" };
@@ -29,10 +29,12 @@ public static class Packer
         return (o.ToJsonString(), o, used); static IEnumerable<string> Keys(JsonObject o) { foreach (var p in o) yield return p.Key; }
     }
 
-    public static void Run(string from, string to, Action<string> say)
+    /// old: the valley as it was packed before (its valley folder, mats.gz and base.gz), if what's in `from` is the west map, to be joined to it (src/PackWest.cs)
+    public static void Run(string from, string to, Action<string> say, string old = null)
     {
-        var clock = System.Diagnostics.Stopwatch.StartNew(); Directory.CreateDirectory(to + "/valley"); foreach (var f in Directory.GetFiles(to + "/valley")) File.Delete(f); var files = Directory.GetFiles(from, "sq-*.gz"); var S = new Shared(); var many = new Dictionary<string, int>(); var gate = new object();
-        var baseR = Open(from + "/base.gz"); int NY = baseR.J.GetProperty("box")[3].GetInt32(), NX = baseR.J.GetProperty("box")[2].GetInt32(); var extra = new Dictionary<int, JsonElement>(); foreach (var q in baseR.J.GetProperty("squares").EnumerateArray()) extra[q.GetProperty("k").GetInt32()] = q;
+        string pre = old == null ? "" : "w-"; var clock = System.Diagnostics.Stopwatch.StartNew(); Directory.CreateDirectory(to + "/valley"); foreach (var f in Directory.GetFiles(to + "/valley")) File.Delete(f); var files = Directory.GetFiles(from, pre + "sq-*.gz"); var S = new Shared(); if (old != null) Had(S, old); var many = new Dictionary<string, int>(); var gate = new object();
+        foreach (var k in S.Mat.Keys) many[k] = 9;
+        var baseR = Open(from + "/" + pre + "base.gz"); int NY = baseR.J.GetProperty("box")[3].GetInt32(), NX = baseR.J.GetProperty("box")[2].GetInt32(); var extra = new Dictionary<int, JsonElement>(); foreach (var q in baseR.J.GetProperty("squares").EnumerateArray()) extra[q.GetProperty("k").GetInt32()] = q;
         var two = new ParallelOptions { MaxDegreeOfParallelism = 3 };
         // first: which materials turn up in more than one square
         Parallel.ForEach(files, two, f => { var r = Open(f); var names = new Dictionary<int, string>(); var ks = new List<string>(); foreach (var m in r.J.GetProperty("mats").EnumerateArray()) ks.Add(Known(r, m, names).key); lock (gate) foreach (var q in r.J.GetProperty("squares").EnumerateArray()) { var had = new HashSet<string>(); foreach (var what in new[] { "meshes", "many" }) foreach (var g in q.GetProperty(what).EnumerateArray()) had.Add(ks[g.GetProperty("mat").GetInt32()]); foreach (var k in had) many[k] = many.GetValueOrDefault(k) + 1; } });
@@ -70,6 +72,7 @@ public static class Packer
             using var all = new MemoryStream(); all.Write(BitConverter.GetBytes(js.Length)); all.Write(js); foreach (var h in H) h.WriteTo(all); int len = (int)all.Length; var outB = new byte[BrotliEncoder.GetMaxCompressedLength(len) + 4]; BitConverter.TryWriteBytes(outB, len); if (!BrotliEncoder.TryCompress(all.GetBuffer().AsSpan(0, len), outB.AsSpan(4), out int w0, 9, 22)) throw new Exception("brotli"); return outB.AsSpan(0, w0 + 4).ToArray();
         }
         Parallel.ForEach(files, two, f => { var r = Open(f); var names = new Dictionary<int, string>(); var ms = new List<(string, JsonObject, Dictionary<string, (JsonObject, byte[])>)>(); foreach (var m in r.J.GetProperty("mats").EnumerateArray()) ms.Add(Known(r, m, names)); foreach (var q in r.J.GetProperty("squares").EnumerateArray()) { int k = q.GetProperty("k").GetInt32(); var l = new List<(Raw, JsonElement, Func<int, (string, JsonObject, Dictionary<string, (JsonObject, byte[])>)>)> { (r, q, i => ms[i]) }; if (extra.TryGetValue(k, out var e)) l.Add((baseR, e, i => baseMats[i])); var b = Square(k, l); lock (gate) done[k] = b; } });
+        if (old != null) { Save(to + "/mats.gz", new JsonObject { ["mats"] = Arr(S.MatL) }, S.TexL, S.Tex); JoinWest(old, to, done, baseR, i => S.Mat[baseMats[i].key], say); long all = 0; foreach (var b in done.Values) all += b.Length; say($"{done.Count} squares in the west, {all / 1048576.0:0.0} MB; {S.MatL.Count} materials, {S.TexL.Count} textures; {clock.Elapsed.TotalSeconds:0} s"); return; }
         // the index: for each square, where in its column's file, and how long
         using (var ix = new BinaryWriter(File.Create(to + "/valley/index.bin"))) { ix.Write(NX); ix.Write(NY); for (int i = 0; i < NX; i++) { using var c = File.Create($"{to}/valley/{i:00}.bin"); for (int j = 0; j < NY; j++) { if (!done.TryGetValue(i * 256 + j, out var b)) { ix.Write(0); ix.Write(0); continue; } ix.Write((int)c.Position); ix.Write(b.Length); c.Write(b); } } }
         // the rest: the materials, and base.gz less the squares that have been put with the others

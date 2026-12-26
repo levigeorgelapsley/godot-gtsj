@@ -8,16 +8,19 @@ using System.Threading.Tasks;
 public partial class Grass : Node3D
 {
     const int Clump = 0, Long = 1, Seed = 2, Rush = 3, Heather = 4, Barley = 5, Stub = 6, Spud = 7, Butter = 8, Clover = 9, Ragwort = 10, Nettle = 11, Fern = 12, Gorse = 13, Corn = 14, Parsley = 15; 
-    static readonly double[] Dull = { 0.7, 0.7, 0.45, 0.8, 0.75, 0.42, 0.42, 0.8, 0.75, 0.75, 0.7, 0.8, 0.75, 0.5, 0.7, 0.6 }; readonly Feel feel; readonly byte[] lab, near, book, nz; readonly int W, H; readonly float[] lin = new float[256]; readonly ShaderMaterial mat; readonly Mesh mesh, tuft, broad; readonly ShaderMaterial blades; readonly (ShaderMaterial a, ShaderMaterial b)[] mats; Ring[] rings = Array.Empty<Ring>(); int turn; Task busy; readonly ConcurrentQueue<(Ring r, int s, int i, int j, float[] b, int c, float[] b2, int c2)> done = new(); double lx = 1e9, lz = 1e9;
+    static readonly double[] Dull = { 0.7, 0.7, 0.45, 0.8, 0.75, 0.42, 0.42, 0.8, 0.75, 0.75, 0.7, 0.8, 0.75, 0.5, 0.7, 0.6 }; readonly Feel feel; readonly byte[] lab, near, book, nz; readonly int W, H; readonly double fx, fy; readonly float[] lin = new float[256]; readonly ShaderMaterial mat; readonly Mesh mesh, tuft, broad; readonly ShaderMaterial blades; readonly (ShaderMaterial a, ShaderMaterial b)[] mats; Ring[] rings = Array.Empty<Ring>(); int turn; Task busy; readonly ConcurrentQueue<(Ring r, int s, int i, int j, float[] b, int c, float[] b2, int c2)> done = new(); double lx = 1e9, lz = 1e9;
     /// patches round him, N by N of them, each so wide. Near him small ones, thick with plants; past those a wider ring of big ones with fewer, broader tufts, each starting where the one inside gives out
     sealed class Ring { public double Wide; public int N, K, K2; public float From; public MultiMeshInstance3D[] At, Low; public (int, int)[] Slot, Shown; public int[] Has, Drawn; public float Reach => (float)((N - 1) * Wide / 2 - (From > 0 ? 90 : 0)); }
     readonly ConcurrentDictionary<int, ConcurrentBag<float[]>> spare = new(); float[] Room(int n) => spare.TryGetValue(n, out var l) && l.TryTake(out var b) ? b : new float[n]; void Back(float[] b) => spare.GetOrAdd(b.Length, _ => new()).Add(b);
     /// how near him a patch has come up, of how far its ring reaches: under about 0.8 he could have seen it come
     public readonly double[] Late = { 9, 9, 9 }; public override void _ExitTree() { if (Patches > 400) GD.Print($"grass: {Patches} patches, {WorkMs / Patches:0.00} ms each on its own thread; nearest one came up at {Late[0]:0.00} of the inner ring's reach, {Late[1]:0.00} of the outer's"); }
     public double WorkMs; public int Patches; public int Waiting => done.Count;
-    public Grass(World w, Feel f)
+    // the fields west of the seam, if the map has any, are another picture: looked up by where a patch is
+    readonly Grass west; readonly double seam = -1e9;
+    public Grass(World w, Feel f) : this(w, f, "fields") { if (!Pack.Has(f.Base.J, "fields2")) return; west = new Grass(w, f, "fields2"); seam = Pack.F(f.Base.J, "seam"); }
+    Grass(World w, Feel f, string which)
     {
-        feel = f; var m = w.MatJ[Pack.I(f.Base.J, "fields")].GetProperty("f"); string N(string k) => m.GetProperty(k).GetString(); lab = w.TexBytes(N("uFLab")); near = w.TexBytes(N("uFNear")); book = w.TexBytes(N("uFBook")); nz = w.TexBytes(N("uFNz")); var z = Pack.Fs(m.GetProperty("uFSize")); W = (int)z[0]; H = (int)z[1]; for (int i = 0; i < 256; i++) { float s = i / 255f; lin[i] = s <= 0.04045f ? s / 12.92f : MathF.Pow((s + 0.055f) / 1.055f, 2.4f); }
+        feel = f; var m = w.MatJ[Pack.I(f.Base.J, which)].GetProperty("f"); var fb = Pack.Fs(m.GetProperty("uFBox")); fx = fb[0]; fy = fb[1]; string N(string k) => m.GetProperty(k).GetString(); lab = w.TexBytes(N("uFLab")); near = w.TexBytes(N("uFNear")); book = w.TexBytes(N("uFBook")); nz = w.TexBytes(N("uFNz")); var z = Pack.Fs(m.GetProperty("uFSize")); W = (int)z[0]; H = (int)z[1]; for (int i = 0; i < 256; i++) { float s = i / 255f; lin[i] = s <= 0.04045f ? s / 12.92f : MathF.Pow((s + 0.055f) / 1.055f, 2.4f); } if (which != "fields") return;
         var P = new List<float>(); var Q = new List<float>(); var T = new List<float>(); var I = new List<int>(); foreach (int a in new[] { 0, 1 }) { int b = P.Count / 3; foreach (var (x, y) in new[] { (-0.5f, 0f), (0.5f, 0f), (0.5f, 1f), (-0.5f, 1f) }) { P.AddRange(new[] { x, y, a }); Q.AddRange(new[] { 0f, 1, 0 }); T.AddRange(new[] { x + 0.5f, y }); } I.AddRange(new[] { b, b + 1, b + 2, b, b + 2, b + 3 }); } mesh = World.Lump(P.ToArray(), Q.ToArray(), 3, T.ToArray(), null, 0, I.ToArray());
         // a tuft: two dozen blades, a triangle each
         tuft = Tuft(26, 4.6, 0.13, 0.22); broad = Tuft(15, 9, 0.28, 0.5); blades = new ShaderMaterial { Shader = w.Sh("sward") };
@@ -65,13 +68,13 @@ public partial class Grass : Node3D
     }
     static int I32(double v) => (int)(long)v; static double Hash(double a, double b) { unchecked { int h = I32(a) * 374761393 + I32(b) * 668265263; h = (h ^ (int)((uint)h >> 13)) * 1274126177; return (uint)(h ^ (int)((uint)h >> 16)) / 4294967296.0; } }
     /// how far from the edge of its field a place is
-    public double Open(double x, double y) { int c = Cell(x, y); return c < 0 || near[c * 2 + 1] > 0 ? 0 : near[c * 2] / 2.3; }
-    int Cell(double x, double y) { int i = (int)Math.Floor((x - Feel.X0) / 40), j = (int)Math.Floor((y - Feel.Y0) / 40); return i < 0 || j < 0 || i >= W || j >= H ? -1 : j * W + i; }
+    public double Open(double x, double y) { if (x < seam) return west.Open(x, y); int c = Cell(x, y); return c < 0 || near[c * 2 + 1] > 0 ? 0 : near[c * 2] / 2.3; }
+    int Cell(double x, double y) { int i = (int)Math.Floor((x - fx) / 40), j = (int)Math.Floor((y - fy) / 40); return i < 0 || j < 0 || i >= W || j >= H ? -1 : j * W + i; }
     static double Mix(double a, double b, double t) => a + (b - a) * t;
     double NzG(double x, double y) { x = ((x / 5200) % 1 + 1) % 1 * 256 - 0.5; y = ((y / 5200) % 1 + 1) % 1 * 256 - 0.5; int i = (int)Math.Floor(x), j = (int)Math.Floor(y); double f = x - i, g = y - j; double h(int a, int b) => nz[((b & 255) * 256 + (a & 255)) * 4 + 1]; return Mix(Mix(h(i, j), h(i + 1, j), f), Mix(h(i, j + 1), h(i + 1, j + 1), f), g) / 255; }
     int Fill(int tx, int tz, double TS, int K, float[] B)
     {
-        double X0 = tx * TS, Z0 = tz * TS; if (X0 < Feel.X0 || Z0 < Feel.Y0 || X0 > Feel.X0 + (feel.NX - 1) * 80 || Z0 > Feel.Y0 + (feel.NY - 1) * 80 || feel.Water(X0, Z0, out _) < -150) return 0; int c = 0; bool town = false, asked = false, wide = TS > 100;
+        double X0 = tx * TS, Z0 = tz * TS; if (X0 + TS / 2 < seam) return west.Fill(tx, tz, TS, K, B); if (X0 < Feel.X0 || Z0 < Feel.Y0 || X0 > Feel.X0 + (feel.NX - 1) * 80 || Z0 > Feel.Y0 + (feel.NY - 1) * 80 || feel.Water(X0, Z0, out _) < -150) return 0; int c = 0; bool town = false, asked = false, wide = TS > 100;
         for (int k = 0; k < K; k++)
         {
             double h1 = Hash(tx * 31 + k * 7.7, tz * 17 - k * 3.1), h2 = Hash(tz * 29 + k * 5.3, tx * 13 + k * 9.1), h3 = Hash(tx * 7 + k * 1.9, tz * 5 + k * 11.3), h4 = Hash(tx * 3 - k * 6.1, tz * 11 + k * 2.3), x = (tx + h1) * TS, z = (tz + h2) * TS; int cell = Cell(x, z), id = cell < 0 ? 0 : lab[cell * 2] | lab[cell * 2 + 1] << 8, t = book[id * 4] >> 4; if (t is 13 or 14) continue;
@@ -94,7 +97,7 @@ public partial class Grass : Node3D
     // short grass between the plants, thick, wherever it is grass that grows. (Not in the browser game. The shader thins it out as it gets further off)
     int Sward(int tx, int tz, double TS, int K, float[] B)
     {
-        if (feel.Water(tx * TS, tz * TS, out _) < -150) return 0; int c = 0; bool town = false, asked = false; int m = (int)Math.Round(Math.Sqrt(K)); double step = TS / m; foreach (int p in Mixed(m * m))
+        if ((tx + 0.5) * TS < seam) return west.Sward(tx, tz, TS, K, B); if (feel.Water(tx * TS, tz * TS, out _) < -150) return 0; int c = 0; bool town = false, asked = false; int m = (int)Math.Round(Math.Sqrt(K)); double step = TS / m; foreach (int p in Mixed(m * m))
         {
             int i = p % m, j = p / m;
             double h1 = Hash(tx * 131 + i * 7, tz * 117 + j * 3), h2 = Hash(tz * 129 + j * 5, tx * 113 + i * 9), h3 = Hash(tx * 107 + i, tz * 105 - j * 11), x = tx * TS + (i + h1) * step, z = tz * TS + (j + h2) * step; int cell = Cell(x, z), id = cell < 0 ? 0 : lab[cell * 2] | lab[cell * 2 + 1] << 8, t = book[id * 4] >> 4; if (t is 13 or 14) continue;
