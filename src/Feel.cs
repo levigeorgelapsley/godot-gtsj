@@ -69,6 +69,8 @@ public class Feel
         int i = (int)Math.Round((x - X0) / WC), j = (int)Math.Round((y - Y0) / WC); return i >= 0 && j >= 0 && i < wx && j < wy && wetAt[j * wx + i] ? -999 : 999;
     }
     public bool Wet(double x, double y, double m) => Water(x, y, out _) < m && Deck(x, y) < -1e8 && (m > 0 || !OnSide(x, y, 0));
+    /// ground (or a bridge) that is that far below the water: some small roads run out into the river
+    public bool Under(double x, double y, double m) => Water(x, y, out double z) < -5 && Ground(x, y) < z - m;
     public int LandAt(double x, double y) { var g = land.At(x, y); for (int i = g.Count - 1; i >= 0; i--) { var l = g[i]; if (x > l.B[0] && x < l.B[2] && y > l.B[1] && y < l.B[3] && In(x, y, l.P)) return l.Kind; } return 0; }
     public bool InTown(double x, double y) { int l = LandAt(x, y); if (l == 1 || l == 15) return true; for (int i = 0; i < Towns.Count; i++) { var v = Towns[i]; double d = Math.Sqrt((v.X - x) * (v.X - x) + (v.Y - y) * (v.Y - y)); if (d < (i < 2 ? 2600 : v.R * 0.8)) return true; } return false; }
     /// where nothing grows: paths, burns, gardens, and what the circuit keeps clear

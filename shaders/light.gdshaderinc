@@ -11,7 +11,7 @@ vec3 from_sky(vec3 nv, mat4 iv) { float y = (iv * vec4(nv, 0.0)).y; return mix(g
 float dither(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
 // all the light but the sun's. w: how much of the sun gets here
 vec4 light_at(vec3 nv, vec3 v, mat4 iv) {
-	vec3 P = (iv * vec4(v, 1.0)).xyz * U, N = (iv * vec4(nv, 0.0)).xyz; vec2 far = abs(P.xz - g_land_box.zw); float near = 1.0 - smoothstep(3500.0, 4200.0, max(far.x, far.y)), h0 = P.y - textureLod(g_land, (P.xz - g_land_box.xy) * g_k.w, 0.0).r;
+	vec3 P = (iv * vec4(v, 1.0)).xyz * U, N = (iv * vec4(nv, 0.0)).xyz; vec2 far = abs(P.xz - g_land_box.zw); float near = 1.0 - smoothstep(3100.0, 3800.0, max(far.x, far.y)), h0 = P.y - textureLod(g_land, (P.xz - g_land_box.xy) * g_k.w, 0.0).r;
 	vec4 m = textureLod(g_map, (P.xz + N.xz * 24.0) * 9.765625e-5, 0.0) * near; float up = max(N.y, 0.0), wl = 1.0 - up, h = max(h0, 0.0);
 	float ao = min((m.a * 0.8 * exp(-h / 38.0) + wl * 0.34 * exp(-h / 8.0) + max(-N.y, 0.0) * 0.34) * g_k.x, 0.78), sh = 1.0 - ao * 0.4;
 	if (g_k.z > 0.0) { vec2 c = (P.xz + g_cloud.xy) / 7200.0; sh *= 1.0 - g_k.z * smoothstep(g_cloud.z, g_cloud.w, textureLod(g_noise, c, 0.0).r * 0.75 + textureLod(g_noise, c * 3.7, 0.0).r * 0.25); }
