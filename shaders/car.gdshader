@@ -20,7 +20,7 @@ void fragment() {
 	gloss *= mix(0.3, 1.0, smoothstep(0.004, 0.03, max(c.r, max(c.g, c.b)))); vec3 toc = paint.r < 0.0 ? to_c : paint; float fl = from_c.r + from_c.g + from_c.b;
 	
 #ifdef GLASS
-	if (glassk < 0.5 || vm.z >= 0.5 || !FRONT_FACING) discard; ALPHA = 0.72 + 0.28 * min(vm.z * 2.0, 1.0);
+	if (glassk < 0.5 || vm.z >= 0.5 || !FRONT_FACING) discard; float dim = min(vm.z * 2.0, 1.0);
 #else
 	if (glassk > 0.5 && vm.z < 0.5) discard;
 #endif
@@ -39,6 +39,9 @@ void fragment() {
 		lampc = (white > 0.5 ? mix(lc, vec3(1.0, 0.95, 0.85), 0.5 * min(on, 1.0)) : amber > 0.5 ? lc : vec3(0.32, 0.007, 0.004) * lc.r * (0.4 + 0.8 * lc.r) * 3.0) * lampk * on; gloss = mix(gloss, 1.7, lampk); }
 	float low = wheelk < 0.5 ? mix(0.62, 1.0, smoothstep(1.5, 9.0, vp.y)) : 1.0; vec3 v = normalize(-VERTEX), r = (INV_VIEW_MATRIX * vec4(reflect(-v, NORMAL), 0.0)).xyz; float nv = clamp(dot(NORMAL, v), 0.0, 1.0), fr = min(1.0, (0.05 + 0.95 * pow(1.0 - nv, 4.0)) * gloss), chrome = smoothstep(0.92, 1.0, metalk);
 	float keep = low * (1.0 - 0.7 * fr) * (1.0 - 0.6 * chrome) * (paintk > 0.5 ? 1.0 + metalk * (0.55 * nv * nv - 0.28) : 1.0); ALBEDO = c * keep; EMISSION = lampc; LIT if (gloss > 0.01) EMISSION += car_sky(r) * (fr * 0.95 + c * metalk * 0.8 + 0.62 * chrome);
+#ifdef GLASS
+	ALPHA = max(clamp(0.3 + fr * 0.7, 0.0, 0.94), dim);   // (seen through from the front, and more of a mirror from the side)
+#endif
 	v_gloss = gloss; v_r = r;
 }
 void light() {

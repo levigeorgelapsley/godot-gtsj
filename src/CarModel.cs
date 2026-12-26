@@ -39,7 +39,7 @@ public class CarKind
     }
 }
 
-public class Car
+public partial class Car
 {
     public CarKind Kind; public CarSim Sim; public Node3D Root = new(), Body = new(); public List<MeshInstance3D> Bits = new(); public List<(MeshInstance3D m, bool front)> Wheels = new();
     double pitch, roll, vf, acc, lr, lrV, lp, lpV; float spin; bool placed; public bool Parked; float lamp = -1, tail = -1;

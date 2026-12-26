@@ -5,6 +5,7 @@ render_mode ambient_light_disabled, cull_disabled, skip_vertex_transform;
 // real/people.js of the browser game. The walk, the run and the stand are rows of a picture, 34 bones to a row, so moving somebody costs the processor nothing.
 // COLOR: how much of each bone; CUSTOM0: colour and the dark of corners; CUSTOM1: cloth uv; CUSTOM2: which cloth, what sort of thing it is, how rough, a fourth; CUSTOM3: which bones
 uniform sampler2D bones : filter_nearest, repeat_disable; uniform sampler2D map : source_color, filter_linear_mipmap_anisotropic; uniform sampler2DArray cloth : filter_linear_mipmap, repeat_enable; uniform sampler2DArray face : filter_linear_mipmap;
+instance uniform float sat = 0.0;   // (sat in a car: the light off the dash, by night)
 instance uniform float headless = 0.0; varying vec4 v_few; varying vec4 k_few;   // (packed four to a slot: there are only 32)
 #define v_up v_few.x
 #define v_cut v_few.y
@@ -44,7 +45,7 @@ void fragment() {
 	if (wound_a.w + wound_b.w + wound_c.w + wound_d.w > 0.0) { float sn = texture(g_noise, v_made.zy * 1.9 + v_made.x).r * 0.65 + ct.b * 0.35, wet = clamp(max(max(soaked(v_made, wound_a, sn), soaked(v_made, wound_b, sn)), max(soaked(v_made, wound_c, sn), soaked(v_made, wound_d, sn))), 0.0, 1.0); base = mix(base, vec3(0.06, 0.001, 0.0008) * (0.5 + ct.b), wet * 0.93); red = wet; }
 	if (v_raw > 0.0 && (!FRONT_FACING || v_cut > 0.36)) { base = vec3(0.09, 0.003, 0.003); red = 1.0; }
 	float ao = vcol.a, nv = clamp(dot(n, normalize(-VERTEX)), 0.0, 1.0), rim = pow(1.0 - nv, 3.0); ALBEDO = base; k_ao = ao; k_rough = clamp(vmt.z * gl + (kind == 0 ? 0.0 : (0.5 - ct.b) * 0.2), 0.06, 1.0); k_rough = mix(k_rough, 0.3, red); ROUGHNESS = k_rough; SPECULAR = 0.0;
-	vec4 q_ = light_at(n, VERTEX, INV_VIEW_MATRIX); v_sun = q_.w; vec3 ind = q_.rgb * ao * 1.12; if (k_skin > 0.5) ind *= vec3(1.06, 0.98, 0.95); EMISSION = base * ind * (1.0 + rim * clothk * 0.35 * ao);
+	vec4 q_ = light_at(n, VERTEX, INV_VIEW_MATRIX); v_sun = q_.w; vec3 ind = q_.rgb * ao * (1.12 + 0.6 * sat); if (k_skin > 0.5) ind *= vec3(1.06, 0.98, 0.95); EMISSION = base * ind * (1.0 + rim * clothk * 0.35 * ao); EMISSION += base * vec3(0.10, 0.115, 0.13) * (sat * g_night * ao);
 }
 void light() {
 	float nl = dot(NORMAL, LIGHT); vec3 sl = LIGHT_IS_DIRECTIONAL ? LIGHT_COLOR / PI * v_sun : LIGHT_COLOR / PI / (1.0 + max(LIGHT_COLOR.r, max(LIGHT_COLOR.g, LIGHT_COLOR.b)) / PI * ATTENUATION * 1.4); DIFFUSE_LIGHT += clamp(nl, 0.0, 1.0) * ATTENUATION * sl * (0.45 + 0.55 * k_ao); vec3 h = normalize(VIEW + LIGHT);
