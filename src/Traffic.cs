@@ -1,12 +1,17 @@
 using System;
 using System.Collections.Generic;
 
-/// The roads as the game joined them up (data/roads.gz), and how the traffic follows them: follow, ahead and drive of game/roam.js and game/worldcars.js, less the bus stops and the rows
+/// The roads as the game joined them up (data/base.gz), and how the traffic follows them: follow, ahead and drive of game/roam.js and game/worldcars.js, less the bus stops and the rows
 public class Traffic
 {
     public record struct Node(double X, double Y, double Hw, int Code, int[] To); public readonly List<Node> ND = new(); readonly Random rnd = new(7);
     public class Driver { public Car C; public List<int> Way = new(); public double V0, SeeT, Gap = 1e9, Ov, Stuck, Back, Dodge, Jam; public bool Person; }
-    public Traffic() { foreach (var n in Pack.Open("roads.gz").J.GetProperty("nodes").EnumerateArray()) { var t = new List<int>(); foreach (var j in n[4].EnumerateArray()) t.Add(j.GetInt32()); ND.Add(new Node(n[0].GetDouble(), n[1].GetDouble(), n[2].GetDouble(), n[3].GetInt32(), t.ToArray())); } }
+    public readonly Feel.Grid<int> By = new(1000);
+    public Traffic(Feel f) { foreach (var n in f.Base.J.GetProperty("nodes").EnumerateArray()) { var t = new List<int>(); foreach (var j in n[4].EnumerateArray()) t.Add(j.GetInt32()); ND.Add(new Node(n[0].GetDouble(), n[1].GetDouble(), n[2].GetDouble(), n[3].GetInt32(), t.ToArray())); } for (int i = 0; i < ND.Count; i++) By.Put(i, ND[i].X, ND[i].Y, ND[i].X, ND[i].Y); }
+    /// a bit of road between so near and so far from him, or -1
+    public int Some(double x, double y, double from, double to, Func<int, bool> ok) { for (int n = 0; n < 24; n++) { double a = rnd.NextDouble() * 6.2832, d = from + (to - from) * rnd.NextDouble(); var l = By.At(x + Math.Cos(a) * d, y + Math.Sin(a) * d); if (l.Count == 0) continue; int i = l[rnd.Next(l.Count)]; var q = ND[i]; double r = Math.Sqrt((q.X - x) * (q.X - x) + (q.Y - y) * (q.Y - y)); if (r >= from && r <= to && q.Code <= 2 && q.To.Length > 1 && ok(i)) return i; } return -1; }
+    /// the shortest way by road (the big ones for choice)
+    public List<int> Route(int from, int to) { var best = new Dictionary<int, (double d, int by)> { [from] = (0, -1) }; var q = new PriorityQueue<int, double>(); q.Enqueue(from, 0); while (q.TryDequeue(out int i, out double d)) { if (i == to) break; if (d > best[i].d) continue; foreach (int j in ND[i].To) { double dx = ND[j].X - ND[i].X, dy = ND[j].Y - ND[i].Y, e = d + Math.Sqrt(dx * dx + dy * dy) * (ND[j].Code == 0 ? 1 : ND[j].Code <= 2 ? 1.25 : 2); if (!best.TryGetValue(j, out var b) || e < b.d) { best[j] = (e, i); q.Enqueue(j, e); } } } var w = new List<int>(); if (best.ContainsKey(to)) for (int i = to; i >= 0; i = best[i].by) w.Insert(0, i); return w; }
     public static double Lane(double hw) => Math.Clamp(hw * 0.48, 13, 42);
     public int Onward(int from, int at)
     {

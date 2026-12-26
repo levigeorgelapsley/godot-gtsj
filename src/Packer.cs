@@ -42,7 +42,7 @@ public static class Packer
         var done = new Dictionary<int, byte[]>(); var sizes = new long[Heaps.Length];
         byte[] Square(int k, List<(Raw r, JsonElement q, Func<int, (string key, JsonObject o, Dictionary<string, (JsonObject o, byte[] d)> tex)> mat)> from)
         {
-            var H = new MemoryStream[Heaps.Length]; for (int i = 0; i < H.Length; i++) H[i] = new MemoryStream(); var J = new JsonObject { ["k"] = k }; var meshes = new JsonArray(); var copies = new JsonArray(); var own = new JsonArray(); var ownAt = new Dictionary<string, int>(); var lines = new JsonArray(); void Fl(float v) => H[8].Write(BitConverter.GetBytes(v));
+            var H = new MemoryStream[Heaps.Length]; for (int i = 0; i < H.Length; i++) H[i] = new MemoryStream(); var J = new JsonObject { ["k"] = k }; var meshes = new JsonArray(); var copies = new JsonArray(); var own = new JsonArray(); var ownAt = new Dictionary<string, int>(); var lines = new JsonArray();
             int M((string key, JsonObject o, Dictionary<string, (JsonObject o, byte[] d)> tex) m) { if (many[m.key] > 1) return Mat(m); if (ownAt.TryGetValue(m.key, out int i)) return i; var o = JsonNode.Parse(m.key).AsObject(); if (m.tex.Count > 0) { var tl = new JsonObject(); foreach (var (h, t) in m.tex) { var e = JsonNode.Parse(t.o.ToJsonString()).AsObject(); e["at"] = H[9].Length; e["n"] = t.d.Length; H[9].Write(t.d); tl[h] = e; } o["tex"] = tl; } own.Add(o); return ownAt[m.key] = -own.Count; }
             JsonObject Shape(Raw r, JsonElement g, bool soft)
             {
@@ -55,11 +55,14 @@ public static class Packer
                 return o;
             }
             foreach (var (r, q, mat) in from)
-            {
                 foreach (var g in q.GetProperty("meshes").EnumerateArray()) { var m = mat(g.GetProperty("mat").GetInt32()); string kind = (string)m.o["kind"] ?? ""; bool det = g.TryGetProperty("det", out var de) && de.GetInt32() == 1; var o = Shape(r, g, det || kind is "hedge" or "detail"); o["m"] = M(m); if (g.TryGetProperty("door", out var dd) && dd.GetInt32() == 1) o["door"] = 1; meshes.Add(o); }
+            foreach (var (r, q, mat) in from)
                 foreach (var g in q.GetProperty("many").EnumerateArray()) { var m = mat(g.GetProperty("mat").GetInt32()); var o = Shape(r, g.GetProperty("g"), false); o["m"] = M(m); o["count"] = g.GetProperty("n").GetInt32(); H[8].Write(r.At(g.GetProperty("m"), 4)); if (g.TryGetProperty("col", out var ce) && ce.ValueKind == JsonValueKind.Object) { o["col"] = 1; H[8].Write(r.At(ce, 4)); } copies.Add(o); }
+            foreach (var (r, q, mat) in from)
                 foreach (var l in q.GetProperty("lines").EnumerateArray()) { lines.Add(l.GetProperty("n").GetInt32()); H[8].Write(r.At(l, 4)); }
-                if (q.TryGetProperty("map", out var mp)) foreach (var (nm, e) in new[] { ("map", mp), ("top", q.GetProperty("top")) }) { var has = new JsonArray(); foreach (var c in e.EnumerateArray()) { bool y = c.ValueKind == JsonValueKind.Object; has.Add(y ? 1 : 0); if (y) H[9].Write(r.At(c, 1)); } J[nm] = has; J[nm + "At"] = 0; }
+            foreach (var (r, q, mat) in from)
+            {
+                if (q.TryGetProperty("map", out var mp)) foreach (var (nm, e) in new[] { ("map", mp), ("top", q.GetProperty("top")) }) { var has = new JsonArray(); foreach (var c in e.EnumerateArray()) { bool y = c.ValueKind == JsonValueKind.Object; has.Add(y ? 1 : 0); if (y) H[9].Write(r.At(c, 1)); } J[nm] = has; }
                 if (q.TryGetProperty("lamps", out var la)) J["lamps"] = JsonNode.Parse(la.GetRawText());
             }
             // (pictures are read from the end of their heap: signs first, light last)

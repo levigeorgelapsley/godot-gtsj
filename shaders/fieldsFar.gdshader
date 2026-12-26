@@ -40,11 +40,11 @@ vec2 fLab(ivec2 i) { return texelFetch(uFLab, clamp(i, ivec2(0), ivec2(uFSize) -
       float hw = 11.0 + px * 0.55; vec3 rank = vec3(0.075, 0.098, 0.028) * mix(vec3(1.0), gr, 0.8) * (0.8 + 0.5 * n2.g); col = mix(col, rank, 0.72 * (1.0 - smoothstep(16.0, 32.0 + 14.0 * n2.r, e)) * (ty == 13 ? 0.2 : 1.0));
       col = mix(col, vec3(0.022, 0.032, 0.011), (1.0 - smoothstep(hw * 0.55, hw * 1.15, e)) * 0.9 * min(1.0, 26.0 / hw));
       return col;
-    }void vertex() { wp = VERTEX.xz;
+    }void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz * U;
 	VERTEX = lifted((MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, lift); NORMAL = normalize((MODELVIEW_MATRIX * vec4(NORMAL, 0.0)).xyz); }
 void fragment() {
-	vec2 bu = (wp - uBox.xy) * uBox.zw; if (texture(uMask, bu).r > 0.02 && distance(wp, g_land_box.zw) < 4540.0) discard;   // (past that the near fields were not brought across)
-	vec2 push; float px = max(length(dFdx(wp)), length(dFdy(wp))); ALBEDO = fields(wp, px, push); NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(push.x, 0.0, push.y, 0.0)).xyz);
-	{ vec4 o = texture(uOver, bu); ALBEDO = mix(ALBEDO, vec3(0.17, 0.17, 0.175), texture(uFNear, (wp - uFBox.xy) * uFBox.z / uFSize).g); ALBEDO = mix(ALBEDO, o.rgb, smoothstep(45.0, 130.0, px)); }
+	vec2 bu = (wp - uBox.xy) * uBox.zw, wq = wp; bool in_ = bu.x > 0.0 && bu.y > 0.0 && bu.x < 1.0 && bu.y < 1.0; if (in_ && texture(uMask, bu).r > dither(FRAGCOORD.xy) + 0.002) discard; if (!in_) { bu = abs(mod(bu + 1.0, 2.0) - 1.0); wq = uBox.xy + bu / uBox.zw; }   // (past the edge of the map: the same again, backwards)
+	vec2 push; float px = max(length(dFdx(wp)), length(dFdy(wp))); ALBEDO = fields(wq, px, push); NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(push.x, 0.0, push.y, 0.0)).xyz);
+	{ vec4 o = texture(uOver, bu); ALBEDO = mix(ALBEDO, vec3(0.17, 0.17, 0.175), texture(uFNear, (wq - uFBox.xy) * uFBox.z / uFSize).g); ALBEDO = mix(ALBEDO, o.rgb, smoothstep(45.0, 130.0, px)); }
 	EMISSION = vec3(0.0); LIT
 }

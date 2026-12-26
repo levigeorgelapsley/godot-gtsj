@@ -29,21 +29,24 @@ public class Pack
             case "f32": Buffer.BlockCopy(all, o, r, 0, n * 4); break;
             case "f16": for (int i = 0; i < n; i++) r[i] = (float)BitConverter.ToHalf(all, o + i * 2); break;
             case "u8": for (int i = 0; i < n; i++) r[i] = all[o + i]; break;
+            case "i16": for (int i = 0; i < n; i++) r[i] = BitConverter.ToInt16(all, o + i * 2); break;
+            case "u16": for (int i = 0; i < n; i++) r[i] = BitConverter.ToUInt16(all, o + i * 2); break;
             case "i8": for (int i = 0; i < n; i++) r[i] = (sbyte)all[o + i]; break;
         }
         return r;
     }
-    public int[] Ints(JsonElement e) { int n = e.GetProperty("n").GetInt32(); var r = new int[n]; Buffer.BlockCopy(all, At(e), r, 0, n * 4); return r; }
+    public int[] Ints(JsonElement e) { int n = e.GetProperty("n").GetInt32(); var r = new int[n]; if (S(e, "t") == "u16") { int o = At(e); for (int i = 0; i < n; i++) r[i] = BitConverter.ToUInt16(all, o + i * 2); return r; } Buffer.BlockCopy(all, At(e), r, 0, n * 4); return r; }
     public byte[] Bytes(JsonElement e, int size = 1) { var r = new byte[e.GetProperty("n").GetInt32() * size]; Buffer.BlockCopy(all, At(e), r, 0, r.Length); return r; }
 
     /// Picture number i. mips: false for ones that are read dot by dot
-    public Texture Tex(int i, bool mips = true)
+    public Texture Tex(int i, bool mips = true) { if (i < 0) return null; if (made.TryGetValue(i, out var t)) return t; var e = J.GetProperty("tex")[i]; return made[i] = Make(e, Bytes(e, S(e, "t") == "f32" ? 4 : 1), mips); }
+    public static Texture Make(JsonElement e, byte[] b, bool mips)
     {
-        if (i < 0) return null; if (made.TryGetValue(i, out var t)) return t; var e = J.GetProperty("tex")[i]; int w = I(e, "w"), h = I(e, "h"), d = I(e, "d", 1);
-        if (S(e, "t") == "webp") { var im = new Image(); im.LoadWebpFromBuffer(Bytes(e)); if (mips) im.GenerateMipmaps(); return made[i] = ImageTexture.CreateFromImage(im); }
-        int ch = I(e, "ch", 4); var fmt = S(e, "t") == "f32" ? ch == 4 ? Image.Format.Rgbaf : ch == 2 ? Image.Format.Rgf : Image.Format.Rf : ch == 4 ? Image.Format.Rgba8 : ch == 2 ? Image.Format.Rg8 : ch == 3 ? Image.Format.Rgb8 : Image.Format.R8; var b = Bytes(e, S(e, "t") == "f32" ? 4 : 1);
-        if (d == 1) { var im = Image.CreateFromData(w, h, false, fmt, b); if (mips) im.GenerateMipmaps(); return made[i] = ImageTexture.CreateFromImage(im); }
+        int w = I(e, "w"), h = I(e, "h"), d = I(e, "d", 1);
+        if (S(e, "t") == "webp") { var im = new Image(); im.LoadWebpFromBuffer(b); if (mips) im.GenerateMipmaps(); return ImageTexture.CreateFromImage(im); }
+        int ch = I(e, "ch", 4); var fmt = S(e, "t") == "f32" ? ch == 4 ? Image.Format.Rgbaf : ch == 2 ? Image.Format.Rgf : Image.Format.Rf : ch == 4 ? Image.Format.Rgba8 : ch == 2 ? Image.Format.Rg8 : ch == 3 ? Image.Format.Rgb8 : Image.Format.R8;
+        if (d == 1) { var im = Image.CreateFromData(w, h, false, fmt, b); if (mips) im.GenerateMipmaps(); return ImageTexture.CreateFromImage(im); }
         var l = new Godot.Collections.Array<Image>(); int one = b.Length / d; for (int k = 0; k < d; k++) { var im = Image.CreateFromData(w, h, false, fmt, b.AsSpan(k * one, one).ToArray()); if (mips) im.GenerateMipmaps(); l.Add(im); }
-        var a = new Texture2DArray(); a.CreateFromImages(l); return made[i] = a;
+        var a = new Texture2DArray(); a.CreateFromImages(l); return a;
     }
 }

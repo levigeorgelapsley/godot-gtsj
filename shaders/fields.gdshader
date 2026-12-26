@@ -39,7 +39,7 @@ vec2 fLab(ivec2 i) { return texelFetch(uFLab, clamp(i, ivec2(0), ivec2(uFSize) -
       float hw = 11.0 + px * 0.55; vec3 rank = vec3(0.075, 0.098, 0.028) * mix(vec3(1.0), gr, 0.8) * (0.8 + 0.5 * n2.g); col = mix(col, rank, 0.72 * (1.0 - smoothstep(16.0, 32.0 + 14.0 * n2.r, e)) * (ty == 13 ? 0.2 : 1.0));
       col = mix(col, vec3(0.022, 0.032, 0.011), (1.0 - smoothstep(hw * 0.55, hw * 1.15, e)) * 0.9 * min(1.0, 26.0 / hw));
       return col;
-    }void vertex() { wp = VERTEX.xz;
+    }void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz * U;
 	VERTEX = lifted((MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, lift); NORMAL = normalize((MODELVIEW_MATRIX * vec4(NORMAL, 0.0)).xyz); }
 void fragment() {
 	vec2 push; float px = max(length(dFdx(wp)), length(dFdy(wp))); ALBEDO = fields(wp, px, push); NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(push.x, 0.0, push.y, 0.0)).xyz);

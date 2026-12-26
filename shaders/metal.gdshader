@@ -5,7 +5,7 @@ uniform vec4 col = vec4(1.0); uniform sampler2D map : source_color, filter_linea
 varying vec4 vcol;
 void vertex() {
 	vcol = CUSTOM0;
-	dp = VERTEX; dn = NORMAL;
+	dp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz * U; dn = NORMAL;
 	VERTEX = lifted((MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, lift); NORMAL = normalize((MODELVIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
 void fragment() {
