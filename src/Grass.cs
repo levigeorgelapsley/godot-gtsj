@@ -12,6 +12,8 @@ public partial class Grass : Node3D
     /// patches round him, N by N of them, each so wide. Near him small ones, thick with plants; past those a wider ring of big ones with fewer, broader tufts, each starting where the one inside gives out
     sealed class Ring { public double Wide; public int N, K, K2; public float From; public MultiMeshInstance3D[] At, Low; public (int, int)[] Slot, Shown; public int[] Has, Drawn; public float Reach => (float)((N - 1) * Wide / 2 - (From > 0 ? 90 : 0)); }
     readonly ConcurrentDictionary<int, ConcurrentBag<float[]>> spare = new(); float[] Room(int n) => spare.TryGetValue(n, out var l) && l.TryTake(out var b) ? b : new float[n]; void Back(float[] b) => spare.GetOrAdd(b.Length, _ => new()).Add(b);
+    /// how near him a patch has come up, of how far its ring reaches: under about 0.8 he could have seen it come
+    public readonly double[] Late = { 9, 9, 9 }; public override void _ExitTree() { if (Patches > 400) GD.Print($"grass: {Patches} patches, {WorkMs / Patches:0.00} ms each on its own thread; nearest one came up at {Late[0]:0.00} of the inner ring's reach, {Late[1]:0.00} of the outer's"); }
     public double WorkMs; public int Patches; public int Waiting => done.Count;
     public Grass(World w, Feel f)
     {
@@ -53,7 +55,7 @@ public partial class Grass : Node3D
     public void Follow(double x, double z)
     {
         // what the other thread has finished goes to the card, for half a millisecond a frame and no more
-        spent.Restart(); while (spent.Elapsed.TotalMilliseconds < 0.5 && done.TryDequeue(out var q)) { if (told == turn && Array.IndexOf(rings, q.r) >= 0) { Give(q.r.At[q.s], q.b, q.c); if (q.b2 != null) { Give(q.r.Low[q.s], q.b2, q.c2); q.r.Has[q.s] = q.r.Drawn[q.s] = q.c2; q.r.Shown[q.s] = (q.i, q.j); Thin(q.r, q.s, x, z); } } Back(q.b); if (q.b2 != null) Back(q.b2); }
+        spent.Restart(); while (spent.Elapsed.TotalMilliseconds < 0.5 && done.TryDequeue(out var q)) { if (told == turn && Array.IndexOf(rings, q.r) is var ri && ri >= 0) { if (Patches > 1000) { double ax = Math.Max(0, Math.Abs((q.i + 0.5) * q.r.Wide - x) - q.r.Wide / 2), az = Math.Max(0, Math.Abs((q.j + 0.5) * q.r.Wide - z) - q.r.Wide / 2); Late[ri] = Math.Min(Late[ri], Math.Sqrt(ax * ax + az * az) / q.r.Reach); } Give(q.r.At[q.s], q.b, q.c); if (q.b2 != null) { Give(q.r.Low[q.s], q.b2, q.c2); q.r.Has[q.s] = q.r.Drawn[q.s] = q.c2; q.r.Shown[q.s] = (q.i, q.j); Thin(q.r, q.s, x, z); } } Back(q.b); if (q.b2 != null) Back(q.b2); }
         if (rings.Length == 0 || told == turn && Math.Abs(x - lx) < 24 && Math.Abs(z - lz) < 24 || busy is { IsCompleted: false }) return; told = turn; lx = x; lz = z; todo.Clear(); foreach (var r in rings) for (int s = 0; s < r.Low.Length; s++) Thin(r, s, x, z);
         foreach (var r in rings) { int n = r.N, i0 = (int)Math.Round(x / r.Wide - n / 2.0), j0 = (int)Math.Round(z / r.Wide - n / 2.0); for (int j = j0; j < j0 + n; j++) for (int i = i0; i < i0 + n; i++) { int s = ((j % n + n) % n) * n + (i % n + n) % n; if (r.Slot[s] != (i, j)) { r.Slot[s] = (i, j); double dx = Math.Max(0, Math.Abs((i + 0.5) * r.Wide - x) - r.Wide / 2), dz = Math.Max(0, Math.Abs((j + 0.5) * r.Wide - z) - r.Wide / 2); todo.Add((Math.Sqrt(dx * dx + dz * dz) / r.Reach, r, s, i, j)); } } }
         if (todo.Count == 0) return; todo.Sort((a, b) => a.d.CompareTo(b.d)); int t = turn; busy = Task.Run(() =>
