@@ -65,7 +65,7 @@ public partial class Main
     /// --gunpic=ID,TURN,UP,FAR,HOW: him with that in his hands, from close by. HOW: rest, aim, fire, load, swing (and swing.4, that far through one), hold (up to throw). --gunscene=fire, cars, boom, lying, wheel, scope, window, marks: a set piece to take a picture of
     void GunArgs()
     {
-        if (args.TryGetValue("gunpic", out var s)) { var f = s.Split(','); picGun = f[0]; GiveGun(picGun, 60); weapon = Math.Max(0, GunNo(picGun)); picAt = f.Length > 3 ? new[] { float.Parse(f[1], Inv), float.Parse(f[2], Inv), float.Parse(f[3], Inv) } : null; picHow = f.Length > 4 ? f[4] : "rest"; } args.TryGetValue("gunscene", out scene); if (scene != null) foreach (var a in arms) if (a.Id != "fists") GiveGun(a.Id, 60);
+        if (args.TryGetValue("gunpic", out var s)) { var f = s.Split(','); picGun = f[0]; GiveGun(picGun, 60); weapon = Math.Max(0, GunNo(picGun)); picAt = f.Length > 3 && f[3] != "0" ? new[] { float.Parse(f[1], Inv), float.Parse(f[2], Inv), float.Parse(f[3], Inv) } : null; picHow = f.Length > 4 ? f[4] : "rest"; } args.TryGetValue("gunscene", out scene); if (scene != null) foreach (var a in arms) if (a.Id != "fists") GiveGun(a.Id, 60);
     }
     static readonly System.Globalization.CultureInfo Inv = System.Globalization.CultureInfo.InvariantCulture; int sceneN; Car sceneCar; Vector3 SceneAt(double on, double side) { double x = px + Math.Cos(pface) * on - Math.Sin(pface) * side, y = py + Math.Sin(pface) * on + Math.Cos(pface) * side; return new((float)x, (float)feel.Ground(x, y), (float)y); }
     void Posed()
