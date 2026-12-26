@@ -14,11 +14,12 @@ The owner asked for these next (26 December 2026), **one at a time, each finishe
 ## To run it
 Double-click `play.bat`. It wants Godot 4.8 (.NET) in `../godot-tools/godot/` and the .NET 10 SDK in `../godot-tools/dotnet/` (unzipped there, nothing installed). `env.sh` in that folder sets the same up for a Git Bash window: `export DOTNET_ROOT=(that dotnet folder)`, put it on PATH, `GODOT=(the _console.exe)`.
 
-Keys: W A S D, shift to run or boost, space for the handbrake, F in and out of a car, V his own eyes or behind him, left click to hit or fire, right click to aim, Q fists or shotgun, R to load, N day or night, G graphics (low, medium, high, ultra), F11 window, Esc lets the mouse go, Esc again quits. Controller: as the browser game, Y in and out, A to run, RT or X to hit or fire, LT to aim, RB fists or shotgun, right stick pressed for the view, Back for day or night.
+Keys: W A S D, shift to run or boost, space for the handbrake, F in and out of a car, V his own eyes or behind him, left click to hit or fire, right click to aim, Q fists or shotgun, R to load, N day or night, G graphics (low, medium, high, ultra), F11 window, Esc lets the mouse go, Esc again quits. Controller (`src/Pad.cs`): whichever was touched last; the help on screen changes to its names. Top button in and out, bottom to run or handbrake, RT or left button to hit or fire, LT to aim, right button to boost or load, RB fists or shotgun, right stick pressed for the view, Back for day or night, up on the cross for graphics, Start stops the game and shows all this (Back then quits).
 
 Tests, after `dotnet build`:
 - `$GODOT --path . --headless -- --check`: the map's counts, and the car against the browser game's recorded drive
 - `$GODOT --path . --disable-vsync -- --play`: presses the keys itself: walks at a wall, gets in, drives, gets out
+- `$GODOT --path . --headless --fixed-fps 60 -- --pad`: every stick and button of a controller, pretended. Tried 26 December 2026 with a PDP Faceoff (Switch) pad plugged in: Godot knows it and its map is by position, but nobody has yet played with it
 - `$GODOT --path . --disable-vsync -- --shot=FILE.png --hour=23 [--auto --after=600] [--cam=x,y,z,tx,ty,tz,fov]`: a picture. Also `--q=low|medium|high|ultra`, `--at=x,y,face` (where he stands), `--empty` (his parked car out of the way)
 - `$GODOT --path . --disable-vsync --fullscreen -- --bench=300 [--cars=70 --people=87]`: the timing
 - The browser game's half (its `export-godot` branch): `SIZE=1920,1080 LONG=340 bash tools/test/t.sh dr "q=high" "return await W.DRIVE(W, 300, 13)"`
