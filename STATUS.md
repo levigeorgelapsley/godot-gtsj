@@ -1,13 +1,13 @@
 # Where things are
 
 ## Being worked on
-Levi's Claude, from 25 December 2026: **better textures and more realism**, on the branch `looks`. Stage 2 and the first-person view are done and on `main`.
+Levi's Claude, from 25 December 2026: **fighting, then gore**, on the branch `fight`. Stage 2, the first-person view and the better looks are done and on `main`.
 
 The owner asked for these next (26 December 2026), **one at a time, each finished, merged and pushed before the next is begun**:
 
 1. ~~Finish stage 2~~ (done)
 2. ~~A first-person view~~ (done)
-3. Better textures, more realism
+3. ~~Better textures, more realism~~ (done)
 4. More gruesome violence (there is no fighting here yet: it needs stage 4 first)
 5. Derry/Londonderry. Its middle is outside the map data we have, so it needs a new download from OpenStreetMap: **ask the owner first**
 
@@ -31,6 +31,24 @@ Tests, after `dotnet build`:
 Tests: `--first=TURN,DOWN` (radians) starts him in it, and works with `--play`, `--drive`, `--shot`. `--mine=van` (micra, subaru, tractor) changes the car he has.
 
 Known: the mirrors are plain glass with nothing in them; window edges are ragged close up (the car's picture is too small); his hands are simple shapes. Not checked: a controller.
+
+## Closer to real
+Done in the shaders, with nothing downloaded. None of it is in the browser game, so the two no longer match close up, on purpose.
+- Short grass is real blades (`Sward` in `src/Grass.cs`, `shaders/sward.gdshader`), on High and Ultra, up to about 80 m on Ultra and 50 m on High. The taller plants are still the browser game's.
+- `light.gdshaderinc`: `worn` puts grain, bumps and dirt on plain painted things (kerbs, posts, benches) and on roads and paths; `moss` takes the neon out of greens; `SHINE` is the low-angle shine on hard ground. Shade is less blue by day. `grain` 0 on a material turns the wear off (the inside of the car).
+- Trees have light and dark sprays of leaves; fields have patches of colour.
+- Headlights are eased on people as they already were on everything else.
+
+**Timed** 26 December 2026, GTX 1650, 1920x1080, alone, `--bench=14` (short: a guide only):
+
+| | Low | Medium | High | Ultra |
+|---|---|---|---|---|
+| Whole frame | 4.3 ms | 4.5 ms | 6.3 ms | 13.5 ms |
+| Graphics card | 3.2 ms | 3.9 ms | 5.8 ms | 12.9 ms |
+
+No frame over 50 ms in any. Low, Medium and Ultra are slower than in the older table further down, which was timed on the stage 1 street. How much of that is the looks and how much the bigger map was not measured.
+
+Known: a tuft or two still comes up at the edge of a path where a lane meets a road; past the blades a field is plain again; bales and lamp posts still have few sides. Not checked: a person close up in headlights, by picture.
 
 ## Stage 2: the whole valley
 All of it is there and loads as he goes: 2109 squares of 341 m, Killea to Lifford and Strabane. It starts in about 4 seconds.
@@ -57,7 +75,7 @@ How it works: `src/Packer.cs` squeezes what the browser game's `tools/export/val
 
 Known: the van still parts from the browser game's recorded drive after a few walls (5 m at worst; the polo 0.6 m). From high up, the far river has a pale patch with a hard edge about 600 m off. No sound, map on the screen or weather.
 
-Not checked: a controller, `valley.sh` run from start to finish (its parts were), Low and Medium timed again, a PC other than this one.
+Not checked: a controller, `valley.sh` run from start to finish (its parts were), a PC other than this one.
 
 ## Stage 1, step by step
 - [ ] **1. Set up.** Opens and runs. **Not done: exporting a Windows .exe.** That needs Godot's export templates, a 1.2 GB download the owner hasn't been asked about yet.
@@ -113,4 +131,4 @@ Still different from the browser game: the white lines are not worn, the low wal
 
 ## Done
 - 25 December 2026: the plan, then stage 1, then the looks and the settings.
-- 26 December 2026: stage 2, the whole valley; the first-person view.
+- 26 December 2026: stage 2, the whole valley; the first-person view; grass, wear, shade and trees.

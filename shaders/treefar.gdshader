@@ -10,7 +10,7 @@ void vertex() {
 	NORMAL = normalize((VIEW_MATRIX * vec4(vec3(d.x, 0.0, d.y) * 0.75 + r * q.x * 1.5 + vec3(0.0, q.y * 1.1 - 0.2, 0.0), 0.0)).xyz); VERTEX = (VIEW_MATRIX * vec4(o + r * q.x * length(MODEL_MATRIX[0].xyz) + vec3(0.0, q.y * length(MODEL_MATRIX[1].xyz), 0.0), 1.0)).xyz;
 }
 void fragment() {
-	if (fade > dither(FRAGCOORD.xy)) discard; vec4 m = texture(map, UV, -0.4); if (m.a < 0.5) discard; ALBEDO = m.rgb * vcol.rgb * tc * shade;
+	if (fade > dither(FRAGCOORD.xy)) discard; vec4 m = texture(map, UV, -0.4); if (m.a < 0.5) discard; ALBEDO = moss(m.rgb * vcol.rgb * tc * shade) * 0.94;
 	LIT
 	
 }
