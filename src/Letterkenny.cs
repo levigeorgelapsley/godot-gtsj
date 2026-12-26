@@ -16,7 +16,7 @@ public partial class Letterkenny : Node3D
     // ---- the cathedral. u: how far to the side of its middle line, v: how far in from the front door, h: how high over the floor
     void Cathedral()
     {
-        var In = new Vector2(-.647f, .761f).Normalized(); var S = new Vector2(In.Y, -In.X); City.Heap wall = new(), trim = new(), roof = new(), glass = new(), door = new(); float floor = -1e9f, low = 1e9f;
+        var In = new Vector2(-.647f, .761f).Normalized(); var S = new Vector2(In.Y, -In.X); City.Heap wall = new() { Size = 52 }, trim = new(), roof = new(), glass = new(), door = new(); float floor = -1e9f, low = 1e9f;
         Vector2 G(float u, float v) => Front + S * u + In * v; for (float v = -10; v <= 400; v += 20) for (float u = -165; u <= 165; u += 30) if (Math.Abs(u) < 100 || v > 215 && v < 340) { float g = Land(G(u, v)); floor = Math.Max(floor, g); low = Math.Min(low, g); } floor += 6; low -= 30;
         Vector3 P(float u, float v, float h) { var p = G(u, v); return new Vector3(p.X, floor + h, p.Y) - mid; } float F = low - floor; var up = Vector3.Up; Vector3 s3 = Flat(S), i3 = Flat(In);
         // a wall from one corner to another, facing `o`, as high as h, down into the ground

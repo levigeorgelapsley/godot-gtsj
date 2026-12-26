@@ -13,7 +13,8 @@ public partial class City : Node3D
     {
         readonly List<float> p = new(), n = new(), t = new(), c = new(); public bool Any => p.Count > 0;
         void Pt(Vector3 a, Vector3 q, float u, float v, float k) { p.Add(a.X); p.Add(a.Y); p.Add(a.Z); n.Add(q.X); n.Add(q.Y); n.Add(q.Z); t.Add(u); t.Add(v); c.Add(k); c.Add(k); c.Add(k); }
-        static (float, float) Lay(Vector3 a, Vector3 q) => Math.Abs(q.Y) > .7f ? (a.X / 96, a.Z / 96) : ((a.X * q.Z - a.Z * q.X) / new Vector2(q.X, q.Z).Length() / 96, a.Y / 96);
+        public float Size = 96;   // (how much wall one picture of stone covers)
+        (float, float) Lay(Vector3 a, Vector3 q) => Math.Abs(q.Y) > .7f ? (a.X / Size, a.Z / Size) : ((a.X * q.Z - a.Z * q.X) / new Vector2(q.X, q.Z).Length() / Size, a.Y / Size);
         /// out: roughly which way it faces
         public void Tri(Vector3 a, Vector3 b, Vector3 d, Vector3 outw, float k = 1) { var q = (b - a).Cross(d - a); if (q.LengthSquared() < 1e-6f) return; if (q.Dot(outw) < 0) { (b, d) = (d, b); q = -q; } q = q.Normalized(); foreach (var v in new[] { a, b, d }) { var (x, y) = Lay(v, q); Pt(v, q, x, y, k); } }
         public void Quad(Vector3 a, Vector3 b, Vector3 d, Vector3 e, Vector3 outw, float k = 1) { Tri(a, b, d, outw, k); Tri(a, d, e, outw, k); }
