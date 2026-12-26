@@ -1,7 +1,7 @@
 # Where things are
 
 ## Being worked on
-Levi's Claude, from 26 December 2026: **Derry**, on the branch `derry`: the middle of the city first (the walls, the quays, the bridges, the Waterside, the road in from Killea). The owner has said yes to the download. Everything before it is done and on `main`.
+Nobody. The middle of Derry is done and on `main`.
 
 The owner asked for these next (26 December 2026), **one at a time, each finished, merged and pushed before the next is begun**:
 
@@ -9,7 +9,7 @@ The owner asked for these next (26 December 2026), **one at a time, each finishe
 2. ~~A first-person view~~ (done)
 3. ~~Better textures, more realism~~ (done)
 4. ~~More gruesome violence~~ (done, with the fighting it needed. The rest of stage 4, Garda, stars and being lifted, is not begun)
-5. Derry/Londonderry. Its middle is outside the map data we have, so it needs a new download from OpenStreetMap: **ask the owner first**. Sized up on 26 December 2026 (54.955 to 55.055 north, 7.42 to 7.23 west): 47,122 buildings against the 10,374 we have, 11,798 roads, a guess of 40 to 60 MB to download, and 7.8 MB for Copernicus N55W008
+5. ~~Derry, the middle of the city~~ (done. The outer estates are not begun)
 
 ## To run it
 Double-click `play.bat`. It wants Godot 4.8 (.NET) in `../godot-tools/godot/` and the .NET 10 SDK in `../godot-tools/dotnet/` (unzipped there, nothing installed). `env.sh` in that folder sets the same up for a Git Bash window: `export DOTNET_ROOT=(that dotnet folder)`, put it on PATH, `GODOT=(the _console.exe)`.
@@ -31,6 +31,19 @@ Tests, after `dotnet build`:
 Tests: `--first=TURN,DOWN` (radians) starts him in it, and works with `--play`, `--drive`, `--shot`. `--mine=van` (micra, subaru, tractor) changes the car he has.
 
 Known: the mirrors are plain glass with nothing in them; window edges are ragged close up (the car's picture is too small); his hands are simple shapes. Not checked: a controller.
+
+## Derry
+The middle of the city, joined to the valley by the roads from Killea, Carrigans and Newbuildings: the walled city, the quays, both sides of the river, Craigavon Bridge. Names of shops and people are made up. 7549 roads and 26,202 pieces of building in the whole map now, `data/valley` 554 MB.
+- `src/City.cs` builds what the map can't say, from the outlines in `data/city.json`: the city walls (1335 m round) and seven gates, the Peace Bridge, the Guildhall's clock tower. Streets are wider here than the real ones, so the walls stop short of them, and a gate on a footpath slides along to where no house blocks it.
+- The map itself comes from the browser game's map-maker, its branch `export-derry` (never to be merged there): `tools/bake-map.js`, then `tools/export/valley.sh`, then `--pack=THE .test/out FOLDER` here. The raw downloads (OpenStreetMap, Copernicus) aren't in either repo.
+
+Tests: `--check` also says whether every gate, every street by the walls and the Peace Bridge can be got through. `--drive=derry,57200:-43700`, `--drive=killea,derry`. **`--clicks` needs a window**: with `--headless` there's no mouse to take hold of, and it says 4 WRONG anywhere.
+
+**Timed** 26 December 2026, GTX 1650, 1920x1080, High, alone, gliding: Killea to Derry 8.1 ms a frame, worst 1 in 100 12.6, longest 23.0 (before the walls and bridge were built); through the walled city with them 9.7 ms, worst 1 in 100 12.4, longest 25.5. None over 50 in either. 1.5 GB of memory and 1.3 to 1.4 GB on the card.
+
+Known: he can't get up on top of the walls; the Guildhall is a plain block behind its tower, and the cathedral has no spire; houses on steep hills stand on tall black plinths; grass strips at some road edges; one car in one drive got stuck after hitting somebody and was put back on the road (not seen again in two more). Not checked: walking over the Peace Bridge by the keys (only by the sums), the tops of the walls close up, night away from the Guildhall, low and ultra settings.
+
+Next: the outer estates (Creggan, Shantallow, the rest of the Waterside), if the owner wants them.
 
 ## The .exe
 `bash export.sh` makes `build/Gtsj` (530 MB, not committed): the whole folder is the game, and it runs with neither Godot nor .NET on the PC. It wants, in `../godot-tools`:
@@ -94,9 +107,9 @@ All of it is there and loads as he goes: 2109 squares of 341 m, Killea to Liffor
 
 Tests: `--drive=killea,lifford` drives it for real (any two towns, or `x:y` for a place; `--fly=1800` glides instead; it says if there was ever nothing under him, and how often he had to be put back on the road). `--town=strabane` starts him in a town. `--above` makes the heights in `--cam` count from the ground.
 
-How it works: `src/Packer.cs` squeezes what the browser game's `tools/export/valley.sh` wrote (750 MB) into `data/valley` (303 MB, a file for each column of squares), `data/mats.gz` and `data/base.gz`. `src/Valley.cs` reads squares back on two threads, handing the graphics card so much a frame and no more. `src/Feel.cs` has the browser game's exact sums for ground, roads, walls and water. `src/Grass.cs` is `growth.js`.
+How it works: `src/Packer.cs` squeezes what the browser game's `tools/export/valley.sh` wrote (750 MB) into `data/valley` (554 MB with Derry, a file for each column of squares), `data/mats.gz` and `data/base.gz`. `src/Valley.cs` reads squares back on two threads, handing the graphics card so much a frame and no more. `src/Feel.cs` has the browser game's exact sums for ground, roads, walls and water. `src/Grass.cs` is `growth.js`.
 
-Known: the van still parts from the browser game's recorded drive after a few walls (5 m at worst; the polo 0.6 m). From high up, the far river has a pale patch with a hard edge about 600 m off. No sound, map on the screen or weather.
+Known: the van still parts from the browser game's recorded drive after a few walls (5 m at worst; the polo 0.6 m). No sound, map on the screen or weather.
 
 Not checked: a controller, `valley.sh` run from start to finish (its parts were), a PC other than this one.
 
@@ -154,4 +167,4 @@ Still different from the browser game: the white lines are not worn, the low wal
 
 ## Done
 - 25 December 2026: the plan, then stage 1, then the looks and the settings.
-- 26 December 2026: stage 2, the whole valley; the first-person view; grass, wear, shade and trees; fighting and gore; the .exe.
+- 26 December 2026: stage 2, the whole valley; the first-person view; grass, wear, shade and trees; fighting and gore; the .exe; the middle of Derry.
