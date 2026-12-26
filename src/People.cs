@@ -79,7 +79,7 @@ public class People
     }
     public Body Make(Node3D to, int kind, double start)
     {
-        var b = new Body { K = kinds[kind], Of = this, Kind = kind }; b.Start(start); to.AddChild(b.Root); float[] at = { 0, 26, 80, 0 }; bool one = kind == 0;
+        var b = new Body { K = kinds[kind], Of = this, Kind = kind }; b.Start(start); to.AddChild(b.Root); float[] at = { 0, 45, 150, 0 }; bool one = kind == 0;
         for (int i = 0; i < (one ? 1 : 3); i++) { var m = new MeshInstance3D { Mesh = b.K.Lod[i], MaterialOverride = mat }; if (!one) { m.VisibilityRangeBegin = at[i]; m.VisibilityRangeEnd = at[i + 1]; } b.M[i] = m; b.Root.AddChild(m); } return b;
     }
 }
