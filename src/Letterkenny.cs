@@ -79,3 +79,9 @@ public partial class Letterkenny : Node3D
         Put(pole, Plain(.15f, .105f, .07f)); Put(hoop, Plain(.30f, .31f, .33f)); Put(ball, Plain(.8f, .7f, .5f, .5f)); for (int i = 0; i < 4; i++) feel.Add(new Feel.Box(Poles.X, Poles.Y, 122, 50, Math.PI * i / 4));
     }
 }
+
+public partial class Main
+{
+    /// at the end of all that's drawn, past the last field: he goes back to the nearest road, the same as out of the river (Wet in Main.cs)
+    bool OffTheMap(double x, double y) { const double m = 1200; if (x > Feel.X0 + m && y > Feel.Y0 + m && x < Feel.X0 + valley.NX * Valley.Sq - m && y < Feel.Y0 + valley.NY * Valley.Sq - m) return false; Say("Nothing past there but sheep. Back ye go"); return true; }
+}
