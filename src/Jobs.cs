@@ -139,7 +139,7 @@ public partial class Main
     // ---- the gates in order. The others are in Run.Cars under any name with "rival" in it
     bool Racing(Step s, (double x, double y, double vx, double vy, double v) h, double dt)
     {
-        var r = run; if (r.Since < 3.2) { int n = (int)Math.Ceiling(3.2 - r.Since); if (n != (int)Math.Ceiling(3.2 - r.Since + dt) && n <= 3) At("tick", h.x, h.y, 1, .8f); bid = n <= 3 && n > 0 ? $"{n}..." : ""; if (h.v > 120 && r.Since < 2.4) { r.Since = 3.2; Speak("Everybody", "FALSE START! ...Ach, go on then!"); } } else if (!r.Off) { r.Off = true; foreach (var (k, q) in r.Cars) if (k.StartsWith("rival")) q.Mode = Drive.Dash; At("horn_polo", h.x, h.y, .8f, 1.4f); }
+        var r = run; if (r.Since < 3.2) { int n = (int)Math.Ceiling(3.2 - r.Since); if (n != (int)Math.Ceiling(3.2 - r.Since + dt) && n <= 3) { At("tick", h.x, h.y, 1, .8f); Title(n.ToString(), "", false); } if (h.v > 120 && r.Since < 2.4) { r.Since = 3.2; title = null; Speak("Everybody", "FALSE START! ...Ach, go on then!"); } } else if (!r.Off) { r.Off = true; Title("GO!", "", true); foreach (var (k, q) in r.Cars) if (k.StartsWith("rival")) q.Mode = Drive.Dash; At("horn_polo", h.x, h.y, .8f, 1.4f); }
         var g = r.Gates[r.N]; goal = g; double left = Left(r, r.N, h.x, h.y); int place = 1; foreach (var (k, q) in r.Cars) if (k.StartsWith("rival"))
             {
                 double his = Left(r, q.Gate, q.C.Sim.X, q.C.Sim.Y), gap = his - left; if (his < left) place++; if (q.Gate < r.Gates.Length - 1 && Far(q.C.Sim.X, q.C.Sim.Y, r.Gates[q.Gate].x, r.Gates[q.Gate].y) < 260) q.Gate++; q.V = Math.Clamp(q.Quick + gap * .055, q.Quick * .74, q.Quick * 1.18);   // (well in front he eases off, and well behind he finds something)

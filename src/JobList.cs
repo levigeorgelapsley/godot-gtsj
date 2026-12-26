@@ -136,7 +136,7 @@ public partial class Main
 
         // ---- 11. A hold-up
         Add("holdup", "THE BISCUIT FUND", "concepta", 900, "courier",
-            L("concepta", "I clean the council offices. There's a safe behind his portrait, Dezzie. A PORTRAIT.", "dezzie", "What's in it?", "concepta", "Every fine in Donegal for forty year. It's down in the books as 'biscuits'. Put on a bad face and go in the front door."),
+            L("concepta", "I clean the council offices. There's a safe behind his portrait, Dezzie. A PORTRAIT.", "dezzie", "What's in it?", "concepta", "Every fine in Donegal for forty year. It's down in the books as 'biscuits'. It's only next door to the guards. Put on a bad face and don't dander."),
             L("dolores", "Is that the council's money? In a BISCUIT TIN?", "dezzie", "Nine hundred for me, and the rest goes back in people's letterboxes.", "dolores", "There's biscuits in here as well. ...Were."),
             r => { return new() {
                 Go("Go to the front of the council offices in Lifford", "liffordgarda", "foot", check: true, r: 60, slow: false, on: () => Armed(8)),

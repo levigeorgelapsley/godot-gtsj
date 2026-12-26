@@ -7,7 +7,8 @@ using System.Collections.Generic;
 public partial class Main
 {
     Pedals? jobHands; List<Job> jtDo; int jtI, jtS = -1, jtBad, jtK = -9, jtHow, jtFails, jtMoney, jtLifts, jtWant; double jtClock, jtLast, jtT, jtAll, jtE, jtHurt, jtLife, jtGunT, jtStuck, jtSX, jtSY, jtRamT; readonly HashSet<int> jtFailed = new(); Cop jtMind; readonly Foot jtFoot = new(); string jtWhy = "", jtReal = ""; bool jtPlaced;
-    void Jt(string what, bool ok) { GD.Print($"  {what}: {(ok ? "yes" : "NO")}"); if (!ok) jtBad++; } void JtPress(Key k) { foreach (bool on in new[] { true, false }) Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = k, Keycode = k, Pressed = on }); }
+    void Jt(string what, bool ok) { GD.Print($"  {what}: {(ok ? "yes" : "NO")}"); if (!ok) jtBad++; } void JtPress(Key k) { if (jtI % 2 == 1 && k == Key.E) { foreach (bool on in new[] { true, false }) Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = run == null && again != null && car != null ? JoyButton.LeftStick : JoyButton.DpadRight, Pressed = on }); return; }   // (every other job with a controller)
+        foreach (bool on in new[] { true, false }) Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = k, Keycode = k, Pressed = on }); }
     void JobsTest(double dt)
     {
         bool real = args.ContainsKey("real"); jtT += dt; jtAll += dt; jobHands = car != null ? Whoa(car.Sim) : null; var h = Him(); if (jtS == 1 && life < jtLife) jtHurt += jtLife - life; jtLife = life;
