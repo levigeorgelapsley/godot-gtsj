@@ -1,7 +1,7 @@
 # Where things are
 
 ## Being worked on
-Nobody. (27 December 2026: guns, rooms, jobs, people in cars, Letterkenny, sounds, vehicles, money, smuggling, businesses, the border, taking a car, street talk and tempers all went into `main` as v0.2.0. `IDEAS.md` has what is wanted next.)
+Nobody. **Half done: branch `first-hands`, see "Handover" under "His hands and guns, through his own eyes".** (27 December 2026: guns, rooms, jobs, people in cars, Letterkenny, sounds, vehicles, money, smuggling, businesses, the border, taking a car, street talk and tempers all went into `main` as v0.2.0. `IDEAS.md` has what is wanted next.)
 
 The owner asked for these next (26 December 2026), **one at a time, each finished, merged and pushed before the next is begun**:
 
@@ -108,6 +108,13 @@ Known: the mirrors are plain glass with nothing in them; window edges are ragged
 - `--firstsheet=FILE,rest,aim,fire,load,swing,run,down,up`: a sheet of all twelve for each of those. Start Godot with `--disable-vsync` for pictures over a remote screen: without it, it draws about 3 a second.
 - A bottle leaves his hand short of whatever he is up against (`LetGo`), and a gun carried across him comes up before it goes off (`UpNow`).
 - Known: he sees no hands when there's nothing in them and he's standing or walking; a gun can go through a wall he's right up against.
+- In his own hands the guns are their right size (`trueSize`: they are made up to twice too big, to be seen from behind). Each grip is a `Hold` in `grips` and `others`, its numbers worked out by `--handfit=solve:pistol,shotgun` (all of them takes 3 to 4 minutes) and put in by hand. `--handfit=pistol,shotgun` measures how much of each hand is inside the gun; its `load .65` is 35% of the way through, and a big depth beside 0% to 2% is a miscount. When loading, his left hand brings the cartridge, round or magazine (`Feed`, `Pinch`).
+
+**Handover, 27 December 2026: branch `first-hands`, NOT merged.** Levi looked at the first pictures and said there was bad clipping on the pistols and when reloading the shotgun. Merge only when Levi has seen new pictures and says so.
+- Done: every grip done over; the pistol hand went from 76% inside the gun to about 1%. `--hands` passed after that, and `--aim` and `--guns` passed before it.
+- Not checked: the very last change (his fingers stop short and the shell slides home by itself, in `Feed`) had not been measured when this was written. Before it, 5% of his left hand (the fingertips) was in the shotgun at the first shell, 10% in the sawn-off.
+- Not run on this version: `--aim --guns --pad --jack --seats --hudkeys --rooms --nature --talk --brawl`. Nobody has played it with these grips either.
+- Next: measure the shotgun and sawn-off, run all those tests, `--headless --import` once for `src/HandFit.cs.uid` (commit it, and put `textures` back if they change), then before and after pictures for Levi, numbered, and ask about merging. No new release till Levi says.
 
 ## Derry
 The middle of the city, joined to the valley by the roads from Killea, Carrigans and Newbuildings: the walled city, the quays, both sides of the river, Craigavon Bridge. Names of shops and people are made up. 7549 roads and 26,202 pieces of building in the whole map now, `data/valley` 554 MB.

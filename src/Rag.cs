@@ -154,6 +154,11 @@ public class Rag
         int r = right ? 1 : 0; float s = right ? 1 : -1, w = .2f * s; Transform3D Turn(Vector3 at, Vector3 axis, float a) { var b = new Basis(axis, a); return new Transform3D(b, at - b * at); }
         m[20 + r] = m[HaL + r] * Turn(new(.012f, .793f, w), Vector3.Right, s * 1.45f * k); m[22 + r] = m[20 + r] * Turn(new(.016f, .755f, w), Vector3.Right, s * 1.6f * k); { var at = new Vector3(.026f, .862f, w); var b = new Basis(Vector3.Back, -.85f * k) * new Basis(Vector3.Right, s * .62f * k); m[24 + r] = m[HaL + r] * new Transform3D(b, at - b * at); }   // (the thumb: out from the palm a bit, and over across the fingers)
     }
+    /// a hand put just so (hand: from where it was made, in metres, to where it's wanted), its fingers bent this far at the knuckle and in the middle, its thumb out and over. Radians
+    public static void Hand(Transform3D[] m, bool right, Transform3D hand, float knuckle, float middle, float thumb, float over)
+    {
+        int r = right ? 1 : 0; float s = right ? 1 : -1, w = .2f * s; Transform3D Turn(Vector3 at, Basis b) => new(b, at - b * at); m[HaL + r] = hand; m[20 + r] = hand * Turn(new(.012f, .793f, w), new Basis(Vector3.Right, s * knuckle)); m[22 + r] = m[20 + r] * Turn(new(.016f, .755f, w), new Basis(Vector3.Right, s * middle)); m[24 + r] = hand * Turn(new(.026f, .862f, w), new Basis(Vector3.Back, -thumb) * new Basis(Vector3.Right, s * over));
+    }
     /// a leg put where it's wanted: the ankle to a spot, the knee out that way, the foot as flat as it was
     public static void Leg(Transform3D[] m, bool right, Vector3 to, Vector3 pole)
     {
