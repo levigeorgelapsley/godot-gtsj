@@ -28,19 +28,27 @@ public partial class Main
 
     Task<Room[]> roomsJob;
     /// the furniture, the stuff it is made of and the shapes of it all are begun on other threads as soon as the game is, and are there when RoomsMake wants them
-    void RoomsSoon() { if (roomsJob != null) return; Stuff.Begin(); roomsJob = Task.Run(() => { var made = new Room[Inn.Places.Length]; Parallel.For(0, made.Length, new ParallelOptions { MaxDegreeOfParallelism = 3 }, i => { var r = made[i] = Inn.Make(i); r.K.Ready(); r.G.Ready(); r.Foot = FootBytes(r); }); return made; }); }
+    void RoomsSoon() { if (roomsJob != null) return; Stuff.Begin(); roomsJob = Task.Run(() => { var made = new Room[Inn.Places.Length]; Parallel.For(0, made.Length, new ParallelOptions { MaxDegreeOfParallelism = 3 }, i => { var r = made[i] = Inn.Make(i); r.K.Ready(); r.G.Ready(); r.Stock(); r.Foot = FootBytes(r); }); return made; }); }
     void RoomsMake()
     {
         var w = System.Diagnostics.Stopwatch.StartNew(); RoomsSoon(); FrontsFind(); roomsJob.Wait(); var made = roomsJob.Result; long put = w.ElapsedMilliseconds; bool look = DisplayServer.GetName() != "headless"; var glass = new ShaderMaterial { Shader = world.Sh("roomglass"), RenderPriority = 2 }; paneMat = glass; int most = 0, tris = 0; var sheet = Stuff.Sheet(); 
         foreach (var r in made)
         {
-            r.X = 2000 + r.No * 640; r.Y = Feel.RoomY - 6000; rooms.Add(r); roomBy[r.Id] = r; foreach (var b in r.Blocks) feel.Indoor(new Feel.Box(r.X + b.X, r.Y + b.Z, b.W, b.D, b.A) { Top = b.Top, Low = b.Top < 18 }); var n = new Node3D { Position = new((float)r.X, (float)Feel.RoomZ, (float)r.Y), Visible = false }; root.AddChild(n); var m = new ShaderMaterial { Shader = world.Sh("room") }; m.SetShaderParameter("stuff", sheet); m.SetShaderParameter("box", new Vector4(r.W / 2, r.D / 2, r.H, 1)); m.SetShaderParameter("foot", FootOf(r)); var pane = glass; if (r.K.Photo && look) { Photo.Give(m); Photo.Give(pane = new ShaderMaterial { Shader = glass.Shader, RenderPriority = 2 }); } insideOf[r.Id] = (n, m); most = Math.Max(most, r.Lamps.Count); tris += r.K.Tris;
+            r.X = 2000 + r.No * 640; r.Y = Feel.RoomY - 6000; rooms.Add(r); roomBy[r.Id] = r; foreach (var b in r.Blocks) feel.Indoor(new Feel.Box(r.X + b.X, r.Y + b.Z, b.W, b.D, b.A) { Top = b.Top, Low = b.Top < 18 }); var n = new Node3D { Position = new((float)r.X, (float)Feel.RoomZ, (float)r.Y), Visible = false }; root.AddChild(n); var m = new ShaderMaterial { Shader = world.Sh("room") }; m.SetShaderParameter("stuff", sheet); m.SetShaderParameter("box", new Vector4(r.W / 2, r.D / 2, r.H, 1)); m.SetShaderParameter("foot", FootOf(r)); var pane = glass; if (r.K.Photo) { if (look) Photo.Give(m); pane = Tumblers(); Shelves(r, n, m); } insideOf[r.Id] = (n, m); most = Math.Max(most, r.Lamps.Count); tris += r.K.Tris;
             n.AddChild(new MeshInstance3D { Mesh = r.K.Mesh(), MaterialOverride = m }); if (r.G.Any) n.AddChild(new MeshInstance3D { Mesh = r.G.Mesh(), MaterialOverride = pane, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off }); r.K.Drop(); r.G.Drop();
         }
         for (int i = 0; i < most; i++) { var l = new OmniLight3D { Visible = false, ShadowBias = .06f, ShadowNormalBias = 1.2f, OmniShadowMode = OmniLight3D.ShadowMode.DualParaboloid, OmniAttenuation = 1.1f }; AddChild(l); lamps.Add(l); }
         var c = new CanvasLayer { Layer = -9 }; AddChild(c); dim = new ColorRect { Color = new Color(0, 0, 0, 0), Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore }; dim.SetAnchorsPreset(Control.LayoutPreset.FullRect); c.AddChild(dim); FrontsMake(sheet); SignsMake(); MenuMake(); PlayMake(); long all = w.ElapsedMilliseconds;
         Art.Draw(this, s => { foreach (var (_, m) in insideOf.Values) m.SetShaderParameter("art", s); frontMat.SetShaderParameter("art", s); }); GD.Print($"rooms: {rooms.Count} places, {tris} triangles, put together in {put} ms and made in {all}");
     }
+    // bottles and glasses: every lot of them near to and far off, and all of them once more, roughly, for their shadows
+    void Shelves(Room r, Node3D n, ShaderMaterial m)
+    {
+        const float U = World.U; void Add(Kit k, Material a, int part) { if (!k.Any) return; var i = new MeshInstance3D { Mesh = k.Mesh(), MaterialOverride = a, CastShadow = part == 2 ? GeometryInstance3D.ShadowCastingSetting.ShadowsOnly : GeometryInstance3D.ShadowCastingSetting.Off }; if (part == 0) i.VisibilityRangeEnd = global::Room.Close / U; else if (part == 1) i.VisibilityRangeBegin = global::Room.Close / U; n.AddChild(i); k.Drop(); }
+        foreach (var (fine, far) in r.Lots) { Add(fine.K, m, 0); Add(far.K, m, 1); Add(fine.G, Tumblers(), 0); Add(far.G, Tumblers(false), 1); Add(fine.Ale, Drink(), 0); Add(far.Ale, Drink(), 1); } if (r.Shades != null) Add(r.Shades.K, m, 2); r.Lots.Clear(); r.Shades = null;
+    }
+    // glass: what's behind it bent (close to), then what's in it, then its colour, then the light on it
+    ShaderMaterial tumblers, tinted, drink; ShaderMaterial Tumblers(bool near = true) { tinted ??= new ShaderMaterial { Shader = world.Sh("pubtint"), RenderPriority = 3, NextPass = new ShaderMaterial { Shader = world.Sh("pubshine"), RenderPriority = 4 } }; return near ? tumblers ??= new ShaderMaterial { Shader = world.Sh("pubglass"), RenderPriority = 1, NextPass = tinted } : tinted; } ShaderMaterial Drink() => drink ??= new ShaderMaterial { Shader = world.Sh("pubdrink"), RenderPriority = 2 };
     // the dark at the foot of things: how near each bit of floor is to something standing on it
     const int FootN = 160; static ImageTexture FootOf(Room r) { var b = r.Foot; var t = ImageTexture.CreateFromImage(Image.CreateFromData(FootN, FootN, false, Image.Format.R8, b)); GC.KeepAlive(b); r.Foot = null; return t; }
     static byte[] FootBytes(Room r)
