@@ -93,7 +93,7 @@ public partial class Main
     double openedT; readonly List<(Walker w, bool side, string name)> openNow = new();
     void Marking()
     {
-        postN = arrowN = 0; jobMarks.Clear(); PinOn(1 / 60.0); if (run is not { } r)
+        postN = arrowN = 0; jobMarks.Clear(); if (check is { Done: false } ck && car?.Hold != null) jobMarks.Add((ck.X, ck.Y, 3, true, "CUSTOMS")); PinOn(1 / 60.0); if (run is not { } r)
         {
             if (t > openedT || openedT > t + 2) { openedT = t + .5; openNow.Clear(); foreach (var (id, w) in givers) if (Has(id) is { } j) openNow.Add((w, j.Side, j.Name)); } var h = Him(); foreach (var (w, side, name) in openNow) { if (!w.B.Root.Visible || w.Mood == Mood.Dead) continue; bool near = Far(w.StayX, w.StayY, h.x, h.y) < (side ? 1700 : 1e9); jobMarks.Add((w.StayX, w.StayY, side ? 1 : 0, !side && near, name)); Post(w.StayX, w.StayY, 27, side ? 1 : 0); }
         }
