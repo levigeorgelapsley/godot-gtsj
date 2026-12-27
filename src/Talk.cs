@@ -12,7 +12,7 @@ public partial class Main
     partial class Walker { public double QuipT = -99, HelloT = -99, BumpT = -99, SawT = -99; public int Bumps; }
     /// one thing said. Rank 0: only passing the time; 1: about something that has just happened; 2: told to say it. Up: how far it's lifted clear of a nearer one
     class Chatter { public Walker W; public Car C; public string S; public double T, Age, LookT, Far; public int Rank; public bool Sees = true; public List<string> L; public float Wide, High, Up = -1; public Vector2 At; }
-    readonly List<Chatter> chats = new(), chatL = new(); readonly List<Piece> chatP = new(); readonly List<Rect2> chatR = new(); Piece subP; bool subtitles; readonly Random talkDice = new(103);
+    readonly List<Chatter> chats = new(), chatL = new(); readonly List<Piece> chatP = new(); readonly List<Rect2> chatR = new(); Piece subP; bool subtitles, chatUp; readonly Random talkDice = new(103);
     readonly Queue<string> spokenL = new(); readonly HashSet<string> spokenS = new(); readonly List<string> pool = new(); double idleAt = -99, quickAt = -99, idleT = 3, nearT, roadT, passT; Walker shoutBy; Car shoutCar; int idleSaid, quickSaid;
     class Yarn { public Walker A, B; public string[] L; public int I; public double T; } Yarn yarn;
 
@@ -67,7 +67,7 @@ public partial class Main
             double dx = w.X - h.x, dy = w.Y - h.y; if (Math.Abs(dx) > 150 || Math.Abs(dy) > 150 || !Plain(w) || !Upright(w) || w.Mood != Mood.Calm) continue; double d = Math.Sqrt(dx * dx + dy * dy);
             // walked into
             if (foot && d < 11.5 && t - w.BumpT > 2.5 && h.v > 25 && (dx * h.vx + dy * h.vy) > 0) { w.BumpT = t; w.Bumps++; Bumped(w, d); continue; } if (Busy(w)) continue;
-            if (!foot) { if (h.v > 330 && d < 90 && Quip(w, "fast", .3)) continue; } else if (h.v < 90 && d < 45 && t - w.HelloT > HelloWait && Math.Cos(Math.Atan2(-dy, -dx) - w.Face) > .3) { w.HelloT = t; if (life < 40 ? Quip(w, "hurt", .8) : Quip(w, "hello", .34)) { w.Wait = Math.Max(w.Wait, 1.6); continue; } }
+            if (!foot) { if (h.v > 330 && d < 90 && Quip(w, "fast", .3)) continue; } else if (h.v < 90 && d < 45 && t - w.HelloT > HelloWait && Math.Cos(Math.Atan2(-dy, -dx) - w.Face) > .3) { w.HelloT = t; if (life < 40 ? Quip(w, "hurt", .8) : Quip(w, "hello", .34)) { if (!feel.OnTar(w.X, w.Y, 0)) w.Wait = Math.Max(w.Wait, 1.6); continue; } }
             if (stars > 0 && d < 110 && t - w.HelloT > 14) { w.HelloT = t; Quip(w, "wanted", .3); }
         }
         // somebody held up behind him, with a horn and an opinion
@@ -75,7 +75,7 @@ public partial class Main
         // and nothing much happening: one of those that can be seen passes the time
         if ((idleT -= .12) > 0 || yarn != null || talk.Count > 0 || !foot && h.v > 90) return; idleT = 1.6 + talkDice.NextDouble() * 3.4; Walker best = null; int n = 0; foreach (var w in folk) if (Idling(w) && !Busy(w) && Far(w.X, w.Y, h.x, h.y) < 135 && Seen(w.X, w.Y) && talkDice.Next(++n) == 0) best = w; if (best == null) return;
         Walker other = null; double od = 48; foreach (var w in folk) if (w != best && Idling(w) && !Busy(w)) { double d = Far(w.X, w.Y, best.X, best.Y); if (d < od && d > 9) { od = d; other = w; } }
-        if (other != null && !best.Stays && !other.Stays && talkDice.NextDouble() < .7 && Shows(best.X, best.Y) && Shows(other.X, other.Y)) { for (int go = 0; go < 8; go++) { var l = Late && talkDice.NextDouble() < .5 ? AnyYarn(Nights) : AnyYarn(Yarns); if (spokenS.Contains(l[0])) continue; foreach (var s in l) Told(s); yarn = new Yarn { A = best, B = other, L = l, T = t + .7 }; return; } }
+        if (other != null && !best.Stays && !other.Stays && talkDice.NextDouble() < .7 && !feel.OnTar(best.X, best.Y, 0) && !feel.OnTar(other.X, other.Y, 0) && Shows(best.X, best.Y) && Shows(other.X, other.Y)) { for (int go = 0; go < 8; go++) { var l = Late && talkDice.NextDouble() < .5 ? AnyYarn(Nights) : AnyYarn(Yarns); if (spokenS.Contains(l[0])) continue; foreach (var s in l) Told(s); yarn = new Yarn { A = best, B = other, L = l, T = t + .7 }; return; } }
         Quip(best, Late && talkDice.NextDouble() < .35 ? "night" : talkDice.NextDouble() < .25 && BodyOf(best) != "priest" ? "phone" : "mutter", 1, 0, true);
     }
     string[] AnyYarn(string[][] l) => l[talkDice.Next(l.Length)];
@@ -88,25 +88,30 @@ public partial class Main
     string Called(Chatter c) => c.C != null ? "DRIVER" : c.W.Who != null ? c.W.Who.ToUpperInvariant() : (Plain(c.W) ? KinOf(c.W).Name : BodyOf(c.W)).ToUpperInvariant();
     void Chats(double dt)
     {
-        bool indoor = inRoom != null; var h = Him(); for (int i = chats.Count - 1; i >= 0; i--) { var c = chats[i]; c.Age += dt; if ((c.T -= dt) < 0 || (c.W != null ? c.W.Rag != null || !c.W.B.Root.Visible || !folk.Contains(c.W) || indoor != IsIndoors(c.W.X, c.W.Y) : indoor || c.C == car || !c.C.Root.Visible || c.C.SeatOf(0) is { Dead: true })) { chats.RemoveAt(i); continue; } double x = c.W?.X ?? c.C.Sim.X, y = c.W?.Y ?? c.C.Sim.Y; c.Far = indoor ? Far(x, y, px, py) : Far(x, y, h.x, h.y); if (!indoor && c.Far > Earshot + 5) { chats.RemoveAt(i); continue; } if ((c.LookT -= dt) < 0) { c.LookT = .25; c.Sees = indoor || Shows(x, y); } }
+        // (chatUp: something is still written up, so this has to be called again to take it down, even if nobody is talking any more)
+        bool indoor = inRoom != null; chatUp = false; var h = Him(); for (int i = chats.Count - 1; i >= 0; i--)
+        {
+            var c = chats[i]; c.Age += dt; if (!indoor && (talk.Count > 0 && c.Rank < 2 || c.Rank == 0 && c.W != null && c.W.Mood != Mood.Calm)) c.T = Math.Min(c.T, .25);   // (hushed for somebody with a job for him; and nobody goes on about the milk with a gun going off)
+            if ((c.T -= dt) < 0 || (c.W != null ? c.W.Rag != null || !c.W.B.Root.Visible || !folk.Contains(c.W) || indoor != IsIndoors(c.W.X, c.W.Y) : indoor || c.C == car || !c.C.Root.Visible || c.C.SeatOf(0) is { Dead: true } || c.Age > 1.5 && c.C.Driver == null)) { chats.RemoveAt(i); continue; } double x = c.W?.X ?? c.C.Sim.X, y = c.W?.Y ?? c.C.Sim.Y; c.Far = indoor ? Far(x, y, px, py) : Far(x, y, h.x, h.y); if (!indoor && c.Far > Earshot + 5) { chats.RemoveAt(i); continue; } if ((c.LookT -= dt) < 0) { c.LookT = .25; c.Sees = indoor || Shows(x, y); }
+        }
         chatL.Clear(); chatL.AddRange(chats); chatL.Sort(static (a, b) => a.Far.CompareTo(b.Far)); int z = indoor ? 23 : 20; float row = z + 6;
         while (chatP.Count < MostOut) { int k = chatP.Count; var p = new Piece { Visible = false }; p.On = q => ChatDraw(q, k); face.AddChild(p); face.MoveChild(p, 0); chatP.Add(p); }
         if (subP == null) { subP = new Piece { Visible = false, On = SubDraw }; face.AddChild(subP); face.MoveChild(subP, chatP.Count); }
-        subP.Visible = subtitles && chats.Count > 0 && hud.Visible; if (subP.Visible) { subP.Position = new Vector2(page.X / 2, prompt.Position.Y - (prompt.Visible || talkWas ? 52 : 0)); long say = 7; foreach (var c in chats) say = say * 31 + c.S.GetHashCode() + (c.Far < Earshot - 25 || indoor ? 1 : 0); subP.Say(say + (long)page.X); }
+        subP.Visible = subtitles && chats.Count > 0 && hud.Visible; if (subP.Visible) { chatUp = true; subP.Position = new Vector2(page.X / 2, prompt.Position.Y - (prompt.Visible || talkWas ? 52 : 0)); long say = 7; foreach (var c in chats) say = say * 31 + c.S.GetHashCode() + (c.Far < Earshot - 25 || indoor ? 1 : 0); subP.Say(say + (long)page.X); }
         // the nearest is drawn where it belongs, and on top; whoever is farther off has his lifted clear of it
         chatR.Clear(); for (int i = 0; i < chatP.Count; i++)
         {
             var p = chatP[i]; if (i >= chatL.Count || subtitles || !hud.Visible || !chatL[i].Sees) { p.Visible = false; if (i < chatL.Count) chatL[i].Up = -1; continue; } var c = chatL[i]; double x = c.W?.X ?? c.C.Sim.X, y = c.W?.Y ?? c.C.Sim.Y; var at = P(x, feel.Ground(x, y) + (c.C != null ? c.C.Kind.Name is "van" or "tractor" ? 39 : 29 : HeadOf(c.W)), y); if (cam.IsPositionBehind(at)) { p.Visible = false; c.Up = -1; continue; }
             if (c.L == null) { c.L = Evenly(c.S, z, indoor ? 380 : 330); foreach (var o in c.L) c.Wide = Math.Max(c.Wide, Piece.Wide(Piece.Bold, o, z)); c.Wide += 32; c.High = c.L.Count * row + 16; }
             var q = cam.UnprojectPosition(at) / scale; if (!indoor && (q.X < -60 || q.X > page.X + 60 || q.Y > page.Y + 60)) { p.Visible = false; c.Up = -1; continue; } c.At = new Vector2(Math.Clamp(q.X, c.Wide / 2 + 12, page.X - c.Wide / 2 - 12), Math.Clamp(q.Y, c.High + 26, page.Y - 90)); float up = 0; Rect2 R() => new(c.At.X - c.Wide / 2 - 3, c.At.Y - up - c.High - 18, c.Wide + 6, c.High + 6); for (int go = 0; go < 4; go++) foreach (var r in chatR) if (R().Intersects(r)) up += R().End.Y - r.Position.Y + 2; if (c.At.Y - up - c.High < 14) { p.Visible = false; continue; } chatR.Add(R());
-            c.Up = c.Up < 0 ? up : Mathf.MoveToward(c.Up, up, (float)dt * 420); p.Visible = true; p.Position = (c.At - new Vector2(0, c.Up)).Round(); p.Modulate = new Color(1, 1, 1, (float)(Math.Clamp(c.T * 4, 0, 1) * Math.Clamp(c.Age * 9, 0, 1) * (indoor ? 1 : Math.Clamp((Earshot - c.Far) / 40, 0, 1)))); p.Say(c.S.GetHashCode() * 1000L + (int)(c.Up / 2));
+            c.Up = c.Up < 0 ? up : Mathf.MoveToward(c.Up, up, (float)dt * 420); p.Visible = chatUp = true; p.Position = (c.At - new Vector2(0, c.Up)).Round(); p.Modulate = new Color(1, 1, 1, (float)(Math.Clamp(c.T * 4, 0, 1) * Math.Clamp(c.Age * 9, 0, 1) * (indoor ? 1 : Math.Clamp((Earshot - c.Far) / 40, 0, 1)))); p.Say(c.S.GetHashCode() * 1000L + (int)(c.Up / 2));
         }
     }
     /// where the words go over him: lower if he's sat, or down on his hunkers
     double HeadOf(Walker w) => w.In != null && w.Pose != null && w.Do == Inn.How.Sit ? w.High + 19.5 : 33 - (w.PoseIs == Act.Cower ? 11 * w.PoseK : w.PoseIs == Act.Hands ? -4 * w.PoseK : 0);
     void ChatDraw(Piece q, int k)
     {
-        if (k >= chatL.Count || chatL[k].L == null) return; var c = chatL[k]; int z = inRoom != null ? 23 : 20; float row = z + 6, w = c.Wide, h = c.High; var line = c.Rank == 1 ? Stamp.Whin : Stamp.Cream; q.Plate(new Rect2(-w / 2 + 3, -h - 11, w, h), new Color(0, 0, 0, .3f), 9); if (c.Up > 4) { q.DrawColoredPolygon(new Vector2[] { new(-5, -17), new(5, -17), new(0, c.Up) }, new Color(Stamp.Ink, .8f)); } else q.DrawColoredPolygon(new Vector2[] { new(-9, -17), new(9, -17), new(0, 0) }, Stamp.Ink);
+        if (k >= chatL.Count || chatL[k].L == null) return; var c = chatL[k]; int z = inRoom != null ? 23 : 20; float row = z + 6, w = c.Wide, h = c.High; var line = c.Rank == 1 ? Stamp.Whin : Stamp.Cream; q.Plate(new Rect2(-w / 2 + 3, -h - 11, w, h), new Color(0, 0, 0, .3f), 9); if (c.Up > 4) { q.DrawLine(new(0, -17), new(0, c.Up), Stamp.Ink, 6); q.DrawCircle(new(0, c.Up), 6, Stamp.Ink); q.DrawLine(new(0, -17), new(0, c.Up), line, 2); q.DrawCircle(new(0, c.Up), 3.5f, line); }   // (lifted: a string down to whoever said it) else q.DrawColoredPolygon(new Vector2[] { new(-9, -17), new(9, -17), new(0, 0) }, Stamp.Ink);
         q.Plate(new Rect2(-w / 2, -h - 15, w, h), Stamp.Ink, 9, 2, line); for (int i = 0; i < c.L.Count; i++) q.Text(Piece.Bold, c.L[i], 0, -h - 15 + z + 7 + i * row, z, Stamp.Cream, .5f);
     }
     // along the bottom: who, and what, the newest lowest
