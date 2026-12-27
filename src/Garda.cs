@@ -57,7 +57,7 @@ public partial class Main
     void GardaMake()
     {
         // (the older tests are about other things, and the guards would only be in the way)
-        gardaOff = !args.ContainsKey("stars") && !args.ContainsKey("chase"); if (gardaOff) { gardaOff = false; foreach (string s in new[] { "gore", "brawl", "pile", "fall", "clicks", "pad", "play", "drive", "bench", "ears", "folk", "hudkeys", "gunpic", "gunscene" }) gardaOff |= args.ContainsKey(s); } CarsMake(); MenMake();
+        gardaOff = !args.ContainsKey("stars") && !args.ContainsKey("chase"); if (gardaOff) { gardaOff = false; foreach (string s in new[] { "gore", "brawl", "pile", "fall", "clicks", "pad", "play", "drive", "bench", "ears", "folk", "hudkeys", "gunpic", "gunscene", "bordersign" }) gardaOff |= args.ContainsKey(s); gardaOff |= args.TryGetValue("border", out var bo) && bo == ""; } CarsMake(); MenMake();
         var l = new CanvasLayer { Layer = -10 }; AddChild(l); black = new ColorRect { Color = new Color(0, 0, 0, 0), Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore }; black.SetAnchorsPreset(Control.LayoutPreset.FullRect); l.AddChild(black);   // (under anything the display writes)
     }
     void GardaOn(double dt)

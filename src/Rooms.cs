@@ -38,7 +38,7 @@ public partial class Main
             n.AddChild(new MeshInstance3D { Mesh = r.K.Mesh(), MaterialOverride = m }); if (r.G.Any) n.AddChild(new MeshInstance3D { Mesh = r.G.Mesh(), MaterialOverride = glass, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off }); r.K.Drop(); r.G.Drop();
         }
         for (int i = 0; i < most; i++) { var l = new OmniLight3D { Visible = false, ShadowBias = .06f, ShadowNormalBias = 1.2f, OmniShadowMode = OmniLight3D.ShadowMode.DualParaboloid, OmniAttenuation = 1.1f }; AddChild(l); lamps.Add(l); }
-        var c = new CanvasLayer { Layer = -9 }; AddChild(c); dim = new ColorRect { Color = new Color(0, 0, 0, 0), Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore }; dim.SetAnchorsPreset(Control.LayoutPreset.FullRect); c.AddChild(dim); FrontsMake(sheet); MenuMake(); PlayMake(); long all = w.ElapsedMilliseconds;
+        var c = new CanvasLayer { Layer = -9 }; AddChild(c); dim = new ColorRect { Color = new Color(0, 0, 0, 0), Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore }; dim.SetAnchorsPreset(Control.LayoutPreset.FullRect); c.AddChild(dim); FrontsMake(sheet); SignsMake(); MenuMake(); PlayMake(); long all = w.ElapsedMilliseconds;
         Art.Draw(this, s => { foreach (var (_, m) in insideOf.Values) m.SetShaderParameter("art", s); frontMat.SetShaderParameter("art", s); }); GD.Print($"rooms: {rooms.Count} places, {tris} triangles, put together in {put} ms and made in {all}");
     }
     // the dark at the foot of things: how near each bit of floor is to something standing on it
