@@ -22,5 +22,14 @@ These recordings are used in Grand Theft St Johnston. Each was cut into short pi
 | Splash | [Bathtub water splashes](https://commons.wikimedia.org/wiki/File:Bathtub_water_splashes.ogg) | gradha | Public domain |
 | Water at the shore | [On a pebble beach](https://commons.wikimedia.org/wiki/File:On_a_pebble_beach.ogg) | earthcalling | Public domain |
 | Crowd at the finish | [Clapping hurray](https://commons.wikimedia.org/wiki/File:Clapping_hurray.ogg) | starlite | Public domain |
+| Men's grunts and roars (Dezzie's too) | [Male Grunt/Yelling sounds](https://opengameart.org/content/male-gruntyelling-sounds) | HaelDB | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Women: grunts | [Hurt Sound Effects](https://opengameart.org/content/hurt-sound-effects) | EZduzziteh | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Women: roars | [Female high-pitched scream SFX](https://opengameart.org/content/female-high-pitched-scream-sfx) | WuxiaScrub | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Women: roars | [freesound 241591](https://www.freesound.org/people/pushkin/sounds/241591/), out of [Female screams](https://opengameart.org/content/female-screams) | pushkin | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Women: roars | [freesound 261419](https://www.freesound.org/people/Archeos/sounds/261419/), out of [Female screams](https://opengameart.org/content/female-screams) | Archeos | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Gunshots, punches, explosions | [ImpactsGunSFX](https://opengameart.org/content/impactsgunsfx) | Eldritch Grim | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Doors, punches, slaps | [100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx) | rubberduck | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Bones, falls, doors, clangs | [100 CC0 metal and wood SFX](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) | rubberduck | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Glass, falls, punches | [75 CC0 breaking / falling / hit SFX](https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx) | rubberduck | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 
-The tyres, road, wind, steps, blows and the shotgun were made for the game.
+The tyres, road, wind and steps were made for the game, and what lies under the blows and the guns.

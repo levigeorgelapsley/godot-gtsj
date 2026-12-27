@@ -1,0 +1,103 @@
+# what goes in data/hits.gz: name | file | from | to | loudness. Made with --hits=THIS FILE. Where each is from: SOUND-CREDITS.md
+oofa0 | hael/yelling sounds/yell12.wav | |  | .3
+oofa1 | hael/yelling sounds/yell13.wav | |  | .3
+oofa2 | hael/yelling sounds/yell6.wav | |  | .3
+oofa3 | hael/yelling sounds/yell7.wav | |  | .3
+aaha0 | hael/yelling sounds/yell1.wav | |  | .32
+aaha1 | hael/yelling sounds/yell10.wav | |  | .32
+aaha2 | hael/yelling sounds/yell11.wav | |  | .32
+aaha3 | hael/yelling sounds/yell2.wav | |  | .32
+aaha4 | hael/yelling sounds/yell3.wav | |  | .32
+aaha5 | hael/yelling sounds/yell4.wav | |  | .32
+aaha6 | hael/yelling sounds/yell5.wav | |  | .32
+aaha7 | hael/yelling sounds/yell8.wav | |  | .32
+oofb0 | hael/yelling sounds/1yell1.wav | |  | .3
+oofb1 | hael/yelling sounds/1yell9.wav | |  | .3
+oofb2 | hael/yelling sounds/1yell15.wav | |  | .3
+oofb3 | hael/yelling sounds/1yell16.wav | |  | .3
+oofb4 | hael/yelling sounds/1yell14.wav | |  | .3
+oofb5 | hael/yelling sounds/1yell6.wav | |  | .3
+oofb6 | hael/yelling sounds/1yell7.wav | |  | .3
+aahb0 | hael/yelling sounds/1yell2.wav | |  | .32
+aahb1 | hael/yelling sounds/1yell3.wav | |  | .32
+aahb2 | hael/yelling sounds/1yell4.wav | |  | .32
+aahb3 | hael/yelling sounds/1yell5.wav | |  | .32
+aahb4 | hael/yelling sounds/1yell11.wav | |  | .32
+oofc0 | hael/yelling sounds/2yell1.wav | |  | .3
+oofc1 | hael/yelling sounds/2yell7.wav | |  | .3
+oofc2 | hael/yelling sounds/2yell10.wav | |  | .3
+oofc3 | hael/yelling sounds/2yell9.wav | |  | .3
+aahc0 | hael/yelling sounds/2yell11.wav | |  | .32
+aahc1 | hael/yelling sounds/2yell3.wav | |  | .32
+aahc2 | hael/yelling sounds/2yell4.wav | |  | .32
+aahc3 | hael/yelling sounds/2yell5.wav | |  | .32
+aahc4 | hael/yelling sounds/2yell8.wav | |  | .32
+oofd0 | hael/yelling sounds/3grunt1.wav | |  | .3
+oofd1 | hael/yelling sounds/3grunt2.wav | |  | .3
+oofd2 | hael/yelling sounds/3grunt3.wav | |  | .3
+oofd3 | hael/yelling sounds/3grunt4.wav | |  | .3
+oofd4 | hael/yelling sounds/3grunt5.wav | |  | .3
+oofd5 | hael/yelling sounds/3yell3.wav | |  | .3
+oofd6 | hael/yelling sounds/3yell4.wav | |  | .3
+aahd0 | hael/yelling sounds/3yell1.wav | |  | .32
+aahd1 | hael/yelling sounds/3yell10.wav | |  | .32
+aahd2 | hael/yelling sounds/3yell11.wav | |  | .32
+aahd3 | hael/yelling sounds/3yell12.wav | |  | .32
+aahd4 | hael/yelling sounds/3yell14.wav | |  | .32
+aahd5 | hael/yelling sounds/3yell15.wav | |  | .32
+aahd6 | hael/yelling sounds/3yell2.wav | |  | .32
+aahd7 | hael/yelling sounds/3yell6.wav | |  | .32
+oofw0 | hurt/hurt_01.mp3 | |  | .26
+oofw1 | hurt/hurt_02.mp3 | |  | .26
+oofw2 | hurt/hurt_03.mp3 | |  | .26
+oofw3 | hurt/hurt_05.mp3 | |  | .26
+aahw0 | fem/3.ogg | |  | .3
+aahw1 | fem/4.ogg | |  | .3
+aahw* | fem1/screams.ogg | | | .3
+glass0 | sfx_breaking_and_falling/bfh1_glass_breaking_01.ogg | |  | .3
+glass1 | sfx_breaking_and_falling/bfh1_glass_breaking_03.ogg | |  | .3
+glass2 | sfx_breaking_and_falling/bfh1_glass_breaking_04.ogg | |  | .3
+glass3 | sfx_breaking_and_falling/bfh1_glass_breaking_06.ogg | |  | .3
+tinkle0 | sfx_breaking_and_falling/bfh1_glass_falling_02.ogg | |  | .2
+tinkle1 | sfx_breaking_and_falling/bfh1_glass_falling_03.ogg | |  | .2
+tinkle2 | sfx_breaking_and_falling/bfh1_glass_falling_04.ogg | |  | .2
+flop0 | sfx_breaking_and_falling/bfh1_hit_02.ogg | | | .32
+flop1 | sfx_breaking_and_falling/bfh1_hit_07.ogg | | | .32
+flop2 | sfx_breaking_and_falling/bfh1_wood_hit_02.ogg | | | .32
+flop3 | 100-CC0-wood-metal-SFX/wood_misc_06.ogg | | | .3
+flop4 | 100-CC0-wood-metal-SFX/wood_hit_07.ogg | | | .3
+bone0 | 100-CC0-wood-metal-SFX/wood_cracking_01.ogg | |  | .28
+bone1 | 100-CC0-wood-metal-SFX/wood_cracking_02.ogg | |  | .28
+bone2 | 100-CC0-wood-metal-SFX/wood_cracking_03.ogg | |  | .28
+bone3 | 100-CC0-wood-metal-SFX/wood_cracking_04.ogg | |  | .28
+punch0 | 100-CC0-SFX_0/hit_03.ogg | | | .34
+punch1 | 100-CC0-SFX_0/hit_04.ogg | | | .34
+punch2 | sfx_breaking_and_falling/bfh1_hit_06.ogg | | | .34
+punch3 | impacts/Impact 8.wav | | .3 | .34
+slap0 | sfx_breaking_and_falling/bfh1_hit_08.ogg | | | .24
+slap1 | sfx_breaking_and_falling/bfh1_hit_04.ogg | | | .24
+slap2 | 100-CC0-SFX_0/hit_02.ogg | | | .24
+latch0 | 100-CC0-wood-metal-SFX/door_open_01.ogg | | | .24
+latch1 | 100-CC0-wood-metal-SFX/metal_open_01.ogg | | | .24
+door0 | 100-CC0-SFX_0/door_close_03.ogg | | | .3
+door1 | 100-CC0-SFX_0/door_close_04.ogg | | | .3
+door2 | 100-CC0-wood-metal-SFX/metal_slam_01.ogg | | | .3
+clang0 | 100-CC0-wood-metal-SFX/metal_hit_02.ogg | |  | .24
+clang1 | 100-CC0-wood-metal-SFX/metal_hit_04.ogg | |  | .24
+clang2 | 100-CC0-wood-metal-SFX/metal_hit_05.ogg | |  | .24
+pistol0 | impacts/Pistol 1.wav | | .6 | .36
+pistol1 | impacts/Pistol 2.wav | | .6 | .36
+pistol2 | impacts/Pistol 3.wav | | .6 | .36
+pistol3 | impacts/Pistol 4.wav | | .6 | .36
+shotgun0 | impacts/Shotgun 1.wav | |  | .4
+shotgun1 | impacts/Shotgun 2.wav | |  | .4
+shotgun2 | impacts/Shotgun 3.wav | |  | .4
+shotgun3 | impacts/Shotgun 4.wav | |  | .4
+rattle0 | impacts/Gunshot 14.wav | | .3 | .34
+rattle1 | impacts/Gunshot 19.wav | | .3 | .34
+rattle2 | impacts/Gunshot 12.wav | | .3 | .34
+rifle0 | impacts/Gunshot 1.wav | | .45 | .38
+rifle1 | impacts/Gunshot 2.wav | | .45 | .38
+rifle2 | impacts/Gunshot 3.wav | | .45 | .38
+blast0 | impacts/Impact Rash 1.wav | |  | .45
+blast1 | impacts/Impact Rash 2.wav | |  | .45

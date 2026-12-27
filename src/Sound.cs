@@ -27,11 +27,11 @@ public class Sound
 
     public Sound(Node on, bool alone)
     {
-        SR = AudioServer.GetMixRate(); var p = Pack.Open("sound.gz"); var th = new Thread(() => { try { Load(p); } catch (Exception e) { Trouble = e.ToString(); } }) { IsBackground = true, Name = "sound" };
+        SR = AudioServer.GetMixRate(); var p = Pack.Open("sound.gz"); extra = Godot.FileAccess.GetFileAsBytes("res://data/hits.gz"); if (extra.Length == 0) extra = null; var th = new Thread(() => { try { Load(p); } catch (Exception e) { Trouble = e.ToString(); } }) { IsBackground = true, Name = "sound" };
         if (!alone) { th.Start(); th.Join(); return; }
         gen = new AudioStreamGenerator { MixRateMode = AudioStreamGenerator.AudioStreamGeneratorMixRate.Custom, MixRate = SR, BufferLength = .09f }; player = new AudioStreamPlayer { Stream = gen }; on.AddChild(player); player.Play(); back = (AudioStreamGeneratorPlayback)player.GetStreamPlayback(); th.Start(); thread = new Thread(Run) { IsBackground = true, Name = "mixing", Priority = ThreadPriority.AboveNormal }; thread.Start();
     }
-    void Load(Pack p)
+    byte[] extra; void Load(Pack p)
     {
         var files = new Dictionary<string, (float[] d, float off)>(); float mark = Pack.F(p.J, "mark");
         foreach (var f in p.J.GetProperty("files").EnumerateObject())
@@ -40,6 +40,7 @@ public class Sound
             int top = 0; for (int i = 0; i < SR * .35f && i < n; i++) if (MathF.Abs(d[i]) > MathF.Abs(d[top])) top = i; files[f.Name] = (d, top / SR - mark);   // (each file starts with a click, which says how far the reading has shifted it)
         }
         foreach (var c in p.J.GetProperty("clips").EnumerateObject()) { var (d, off) = files[c.Value[0].GetString()]; int a = Math.Max(0, (int)((c.Value[1].GetSingle() + off) * SR)), n = (int)(c.Value[2].GetSingle() * SR); var q = new float[n]; Array.Copy(d, a, q, 0, Math.Min(n, d.Length - a)); if (c.Name.StartsWith("e_") || c.Name.StartsWith("L_")) Join(d, a, q); clips[c.Name] = new Clip { D = q }; string k = c.Name.TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9'); if (!k.StartsWith("e_")) { if (!kinds.TryGetValue(k, out var l)) kinds[k] = l = new(); l.Add(c.Name); } }
+        if (extra != null) foreach (var (name, d) in SoundPack.Open(extra, SR)) { clips[name] = new Clip { D = d, Rate = SR }; string k = name.TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9'); if (!kinds.TryGetValue(k, out var l)) kinds[k] = l = new(); l.Add(name); } extra = null;
         var b = new List<Bed>(); foreach (string s in new[] { "skid", "road", "grass", "air", "roar", "sea", "wind" }) { var q = new Bed { C = clips["L_" + s] }; Beds[s] = q; b.Add(q); } beds = b.ToArray(); p.Drop(); Ready = true;
     }
     // the end of a loop is run into what came just before its start, so there is no click where it goes round
@@ -48,7 +49,11 @@ public class Sound
 
     // ---------------------------------------------------------------- asked for by the game
     // how loud each one-off is, and how much its pitch may wander so no two are the same
-    static readonly Dictionary<string, (float g, float w)> Loud = new() { ["crash"] = (.95f, .12f), ["bump"] = (.6f, .14f), ["scrape"] = (.42f, .12f), ["pothole"] = (.8f, .1f), ["thud"] = (.8f, .12f), ["scream"] = (.62f, .04f), ["straw"] = (.7f, .1f), ["splash"] = (.95f, .06f), ["paper"] = (.5f, 0), ["valve"] = (.4f, .05f), ["tick"] = (.22f, 0), ["ok"] = (.3f, 0), ["sheep"] = (.5f, .1f), ["cow"] = (.85f, .08f), ["gull"] = (.4f, .05f), ["bird"] = (.3f, .04f), ["horn_polo"] = (.55f, 0), ["horn_van"] = (.5f, 0), ["horn_big"] = (.6f, 0) };
+    static readonly Dictionary<string, (float g, float w)> Loud = new() { ["crash"] = (.95f, .12f), ["bump"] = (.6f, .14f), ["scrape"] = (.42f, .12f), ["pothole"] = (.8f, .1f), ["thud"] = (.8f, .12f), ["scream"] = (.62f, .04f), ["straw"] = (.7f, .1f), ["splash"] = (.95f, .06f), ["paper"] = (.5f, 0), ["valve"] = (.4f, .05f), ["tick"] = (.22f, 0), ["ok"] = (.3f, 0), ["sheep"] = (.5f, .1f), ["cow"] = (.85f, .08f), ["gull"] = (.4f, .05f), ["bird"] = (.3f, .04f), ["horn_polo"] = (.55f, 0), ["horn_van"] = (.5f, 0), ["horn_big"] = (.6f, 0),
+        ["glass"] = (.6f, .1f), ["tinkle"] = (.4f, .12f), ["flop"] = (.8f, .12f), ["bone"] = (.55f, .15f), ["punch"] = (.8f, .12f), ["slap"] = (.55f, .15f), ["latch"] = (.4f, .06f), ["door"] = (.7f, .06f), ["clang"] = (.5f, .12f), ["pistol"] = (.8f, .05f), ["shotgun"] = (1, .05f), ["rattle"] = (.7f, .06f), ["rifle"] = (.85f, .05f), ["blast"] = (1, .08f),
+        ["oofa"] = (.6f, .03f), ["oofb"] = (.6f, .03f), ["oofc"] = (.6f, .03f), ["oofd"] = (.6f, .03f), ["oofw"] = (.5f, .03f), ["aaha"] = (.7f, .03f), ["aahb"] = (.7f, .03f), ["aahc"] = (.7f, .03f), ["aahd"] = (.7f, .03f), ["aahw"] = (.55f, .03f) };
+    /// the kinds that are asked for and aren't there (for the tests)
+    public List<string> Missing() { var l = new List<string>(); foreach (var k in Loud.Keys) if (!kinds.ContainsKey(k)) l.Add(k); return l; }
     public readonly Dictionary<string, int> Played = new(); void Tell(string k) { Played.TryGetValue(k, out int n); Played[k] = n + 1; }
     /// a recording, once: a random one of its kind, never the same twice running. gap: not if there was one that short a while ago (by `now`); far: 0 to 1, dulls it
     public void Play(string kind, double now, float g = 1, float rate = 1, float pan = 0, float far = 0, double wait = 0, double gap = 0)

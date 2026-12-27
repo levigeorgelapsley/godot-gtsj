@@ -1,7 +1,7 @@
 # Where things are
 
 ## Being worked on
-Nobody.
+The user's Claude, overnight into 27 December 2026, all from `gd-join`: **taking a car properly** (branch `jack`), **the border, Garda and PSNI** (branch `border`), **sounds** (branch `sounds`). Each goes into `gd-join` when it's finished; `main` is left alone till the two of ye have played it.
 
 The owner asked for these next (26 December 2026), **one at a time, each finished, merged and pushed before the next is begun**:
 
@@ -217,6 +217,10 @@ Tests: `--ears` (with `--headless`) tries every recording, the pitch of every en
 
 **Measured** 26 December 2026: 3 to 4 parts in a hundred of one core; never ran dry in four runs in a window, with 37 ms in hand at worst. The frame times weren't measured again: the PC was on battery.
 
+**Voices and hits** (27 December 2026): 105 more recordings in `data/hits.gz`, all CC0. Dezzie and three sorts of men each have a voice of their own, women another; the old film scream is kept for one big fright in fourteen. Glass, car doors, punches, bones, bodies landing (harder or softer by how fast, and whether it's on tar or grass), and a recording under each gun. Nobody cries out oftener than every 1.2 s, and four at once at most. Standing on the brakes squeals.
+- `tools/hits.txt` is the list of what goes in and how loud. `--hits=THE LIST,FOLDER OF DOWNLOADS` makes `hits.gz` again; `--hits=look:FOLDER` measures what is in a folder. `src/SoundPack.cs` does both.
+- They were picked by their length, loudness and pitch: **nobody has heard them.** `--gore --wav=fight.wav`, `--guns --wav=guns.wav` and `--brawl --wav=brawl.wav` (without `--mute`) write down three to listen to.
+
 Known: nobody speaks; no rain or thunder, as there's no weather. **Not checked: nobody has listened to it.** It was judged by numbers and pictures, so how loud one thing is against another wants a pair of ears.
 
 **The crash on closing (fixed 26 December 2026).** The .exe could crash as it closed, sound or no sound. The threads that make squares need the main thread to answer what they ask of the graphics side, and it was only waiting for them. `Valley._ExitTree` now goes on answering (`ForceSync`) until they stop, and prints how long that took (6 to 214 ms so far). After the fix: 49 runs of the .exe, 41 without a window and 8 drawing off the screen, and none crashed. "Handle is not initialized" is still logged now and then, and nothing seems to come of it.
@@ -227,7 +231,8 @@ Not checked since that fix: `--clicks` and `--play` in a window (they take the m
 
 ## Fighting
 Fists and a two-barrelled shotgun. People run, or (four in ten) hit back; they go down, get up again, or don't. A close shot takes off a head, an arm or a lower leg. A car at speed knocks people down, kills them, and carries them along. He has life too: beaten, he lies there and gets up five seconds later on the nearest road. The dead go when nobody is looking, after 45 seconds at the soonest.
-- `src/Rag.cs` is the falling (the browser game's `gore-rag.js`: 13 points and 16 sticks). A body starts from the exact pose he was in. It also has the arms: `Reach`, `Fist`.
+- `src/Rag.cs` is the falling (the browser game's `gore-rag.js`: 14 points and 16 sticks). A body starts from the exact pose he was in. It also has the arms: `Reach`, `Fist`.
+- **Falling, made better** (27 December 2026): bodies fall at about the speed they should (hips down in 0.6 to 0.8 s; it was 0.24), bend at the waist, and have some life in them (`Tone`): alive, he puts his hands out as he falls, flails in the air and curls up in a roll; dead, he does none of it. `--fall` measures all that in a few seconds; `--fall=trip`, `back`, `car`, `blast` or `dead` with `--shot` is a picture of one fall at eight moments.
 - `src/Blood.cs` is drops, stains, pools, footprints and lumps (`gore-blood.js`), with `shaders/stain.gdshader` and `meat.gdshader`.
 - `src/Fight.cs` is who hits whom, and the tests. Anybody moved by hand gets one of 48 rows in a second small picture of bones (`by_hand` in `person.gdshader`); with none left, he keeps his ordinary pose.
 - `person.gdshader` is at the limit of 32 values passed between its two halves. Pack anything new into `v_few` or `k_few`.

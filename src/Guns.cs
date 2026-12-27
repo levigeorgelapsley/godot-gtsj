@@ -72,7 +72,8 @@ public partial class Main
     /// the noise of it going off: a crack, a thump, and a tail off the houses or the hills
     void Report(Tool a, double x, double y)
     {
-        float g = a.Nl, w = Rn(.95, 1.05); Synth(Sound.Wave.Hiss, a.Nc * w, a.Nc * .06f, .06f + a.Ns * .06f, g, x, y); Synth(Sound.Wave.Hiss, a.Nc * .29f, 120, a.Ns, g * .74f, x, y); Synth(Sound.Wave.Sine, a.Nt * w, a.Nt * .25f, a.Ns * .84f, g * .82f, x, y); if (a.Auto && t - tailT < .3) return; tailT = t; Synth(Sound.Wave.Hiss, 700, 90, inTownNow ? 1.5f : .9f, g * (inTownNow ? .15f : .07f), x, y, .12); if (a.Dmg > 100) { Synth(Sound.Wave.Hiss, 520, 60, 2.8f, .13f, x, y, .35); Synth(Sound.Wave.Hiss, 380, 50, 2.6f, .07f, x, y, .9); }
+        // the recording of one like it, with the made-up crack and thump (half of what they were) under it to tell them apart
+        At(a.N > 1 ? "shotgun" : a.Id is "smg" ? "rattle" : a.Grip == Grip.Long ? "rifle" : "pistol", x, y, a.Nl * .9f, a.Id == "revolver" ? .86f : a.Id == "hunting" ? .8f : a.Id == "sawn" ? .92f : 1); float g = a.Nl * .5f, w = Rn(.95, 1.05); Synth(Sound.Wave.Hiss, a.Nc * w, a.Nc * .06f, .06f + a.Ns * .06f, g, x, y); Synth(Sound.Wave.Hiss, a.Nc * .29f, 120, a.Ns, g * .74f, x, y); Synth(Sound.Wave.Sine, a.Nt * w, a.Nt * .25f, a.Ns * .84f, g * .82f, x, y); if (a.Auto && t - tailT < .3) return; tailT = t; Synth(Sound.Wave.Hiss, 700, 90, inTownNow ? 1.5f : .9f, g * (inTownNow ? .15f : .07f), x, y, .12); if (a.Dmg > 100) { Synth(Sound.Wave.Hiss, 520, 60, 2.8f, .13f, x, y, .35); Synth(Sound.Wave.Hiss, 380, 50, 2.6f, .07f, x, y, .9); }
     }
     double tailT = -9;
 

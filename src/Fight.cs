@@ -49,7 +49,7 @@ public partial class Main
     static int Near(Rag r, Vector3 at) { var q = at - new Vector3((float)r.Ax, (float)r.Ah, (float)r.Ay); int k = 0; for (int i = 1; i < Rag.NP; i++) if (r.X[i].DistanceSquaredTo(q) < r.X[k].DistanceSquaredTo(q)) k = i; return k; }
     void Fell(Walker w, Vector3 v, float spin, float trip) { double g = feel.Ground(w.X, w.Y); w.Rag = new Rag(feel, Bones(w), w.X, g, w.Y, v, spin, trip) { Thump = Thumped }; w.Rag.Alive(w.Mood == Mood.Dead ? 0 : .55f); w.Speed = 0; w.B.Lay(w.Rag.M, w.X, g, w.Y); }
     void Die(Walker w) { if (w.Mood != Mood.Dead) { w.Rag?.Dying(false); if (w.Law is { Armed: true }) Dropped(w); w.Mood = Mood.Dead; w.T = 0; w.Pooled = false; } }
-    void Thumped(Rag r, int i, float v) { At("thud", r.Ax + r.X[i].X, r.Ay + r.X[i].Z, Math.Clamp(v / 450, .15f, .8f), 1, 0, .06); if (v > 150) blood.Burst(r.Ax + r.X[i].X, r.Ah + r.X[i].Y, r.Ay + r.X[i].Z, Vector3.Up, 3, 60, 40, .7f); }
+    void Thumped(Rag r, int i, float v) { Land(r, i, v); if (v > 150) blood.Burst(r.Ax + r.X[i].X, r.Ah + r.X[i].Y, r.Ay + r.X[i].Z, Vector3.Up, 3, 60, 40, .7f); }
     void Off(Walker w, int zone, Vector3 way)
     {
         People.Part? p = zone switch { 0 => People.Part.Head, 2 => People.Part.ArmL, 3 => People.Part.ArmR, 4 => People.Part.ForeL, 5 => People.Part.ForeR, 7 => People.Part.ShinL, 8 => People.Part.ShinR, _ => null }; if (p is not { } part || w.Rag == null) return; var c = People.Cuts[(int)part]; if ((w.B.Gone & c.bones) != 0) return; w.B.Lose(part); Gore(w.X, w.Y); var M = w.Rag.M; var at = M[c.stays] * c.at; double X = w.Rag.Ax + at.X, H = w.Rag.Ah + at.Y, Y = w.Rag.Ay + at.Z; blood.Burst(X, H, Y, Vector3.Up * .6f + way * .5f, 34, 190, 70, 1.4f);
