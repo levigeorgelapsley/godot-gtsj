@@ -37,7 +37,7 @@ public partial class Main
         Back = new[] { "Strabane: \"Him again. He's still on the board\"", "The peelers kept yer page open" }
     };
     /// the force on the side he's on, and the other
-    Force Here => up ? psni : garda; Force Yon => up ? garda : psni; Force Whose(double x, double y) => North(x, y) ? psni : garda;
+    Force Here => up ? psni : garda; Force Yon => up ? garda : psni; /* whose business a thing done there is. The rooms are far off the top of the map, on neither side of the line: what's done in one is for the side its door is on. And right beside the line it's whoever has him already */ Force Whose(double x, double y) { if (IsIndoors(x, y)) return Here; bool n = North(x, y); return n == up || ToLine(x, y) < 60 ? Here : Yon; }
     double[] Tops => Here.Tops; double[] Cools => Here.Cools; int[] Wants => Here.Wants; const double PutBy = 90, Fades = 40; int handed; double overT = -99;
 
     /// he has gone over the line. True: something was said about it

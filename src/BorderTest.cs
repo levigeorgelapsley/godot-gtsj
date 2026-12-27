@@ -44,6 +44,14 @@ public partial class Main
         Go(carr, false, 600); yield return .1; Clean(); Wanted(4); foreach (var w in OverIt(carr, true, 600, 300)) yield return w; int a1 = stars; foreach (var w in OverIt(carr, false, 300, 300)) yield return w; Bo($"four stars, over and back: {a1}, then {stars}", a1 == 3 && stars == 4);
         // done to a guard, from the other side of the line
         Go(carr, true, 120); yield return .1; Clean(); { var g = law.Find(w => w.Law.F == garda); var p = Along(carr, false, 90); Home(g); g.X = p.x; g.Y = p.y; g.B.Root.Visible = true; Blame(g, true, false); Bo($"a guard shot from over the line: {garda.Stars} kept in the South, {stars} here", garda.Stars is 1 or 2 && stars == 0); Home(g); }
+        // done in a room: the rooms are all off the one end of the map, so it goes by the door and not by where the room is
+        if (car != null) InOut(); foreach (var (id, f) in new[] { ("pub_derry", psni), ("pub_strabane", psni), ("pub_carrigans", garda) })
+        {
+            var s = SpotOf(id); px = s.X; py = s.Y; yield return .1; Clean(); GoIn(id, true); yield return .3; Crime(px, py, 2.6); int a = stars; string said = note; var o = f == psni ? garda : psni; Wanted(3); hunted = true; RaidThink(); raidT = 1; Walker came = null; for (int i = 0; i < 400 && came == null; i++) { Hale(); hunted = true; yield return .05; came = law.Find(w => w.In != null); } bool dressed = came != null && came.Law.F == f && came.B.Kind == (f == psni ? people.Psni : gardaKind);
+            Bo($"the till robbed in {id}: {a} from {f.Short}, {o.Stars} from {o.Short}, and it's {came?.Law.F.Short ?? "nobody"} that comes in after him", a > 0 && o.Stars == 0 && dressed); Hale(); GoOut(true); yield return .2; Clean(); yield return .1;
+        }
+        // a step over the line, but not far enough to count: it's still the lot he's among that want him for it
+        Go(carr, false, 30); yield return .1; Go(carr, true, 30); yield return .1; { Clean(); Crime(px, py, 5); Bo($"murder done a step over the line: {stars} here, {psni.Stars} kept over there", !up && stars > 0 && psni.Stars == 0); Clean(); }
         // lifted, on each side
         foreach (var (v, f) in new[] { (de, psni), (feel.Towns.Find(o => o.Name == "KILLEA"), garda) }) { if (car != null) InOut(); PutAt(v.X, v.Y); yield return .1; Clean(); garda.Stars = 2; garda.Left = 90; psni.Stars = 1; psni.Left = 90; Wanted(2); Lift(); for (int i = 0; i < 1200 && liftT >= 0; i++) yield return 0; Bo($"lifted in {v.Name}: out again at {liftedAt}, and it's all forgotten", liftT < 0 && Array.IndexOf(f.Stations, liftedAt) >= 0 && North(px, py) == f.North && stars == 0 && garda.Stars == 0 && psni.Stars == 0); }
         // where they are sent from
