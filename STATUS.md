@@ -295,6 +295,14 @@ Test: `--trade`; `--trade=look` for a picture. Not made: trouble at them (rent, 
 
 **Tried again** 26 December 2026 with the Garda and the rest in: 74 starts of the .exe, 28 of them drawing, none crashed. If `export.sh` hangs with nothing written, look for a faulty USB drive: Godot asks every drive its name first.
 
+**v0.3.0** (27 December 2026, from eb2b991: v0.2.0 with `better-boke`). Tried on the .exe itself, GTX 1650: 28 starts drawing, one more out of the zip, and about 50 without a window. None crashed. Two of the tests failed:
+- `--jobs=1/2`: "and that's written down: NO", every time on the .exe, and on v0.2.0's too. The likely reason is the test: `StartOver` saves on another thread and the test reads it back at once. Once in three goes it also said "his car can be stopped: NO"; not looked into.
+- `--rooms`: the 47 things, as on `main`.
+
+"Handle is not initialized" is logged after the closing now and then: 1 run in 16 of `--hudkeys`, the same in v0.2.0. High, 1920x1080, `--bench=14`: 8.2 ms a frame in the country and 10.1 in Derry, as in v0.2.0.
+
+**If `export.sh` seems to hang after `[ DONE ] savepack`,** it's waiting on the C# compiler it started (`VBCSCompiler`), which stays running. Stop that and it finishes. `UseSharedCompilation=false` in the environment ought to prevent it; not tried.
+
 Not checked: another PC. It isn't signed, so Windows may warn about it.
 
 ## Sound
