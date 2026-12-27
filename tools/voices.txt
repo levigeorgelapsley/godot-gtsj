@@ -1,0 +1,550 @@
+# Every line of street talk and its number, for tools/voices.py. Made by it: don't renumber. A number with - before it isn't in the game any more
+1|any|hello|Dezzie.
+2|any|hello|Yerself.
+3|any|hello|Ah, it's you. I'd me hopes up there.
+4|any|hello|Keep her lit, Dezzie.
+5|any|hello|Ye're lookin' shook.
+6|any|phone|No. NO. Put the cat ON.
+7|any|phone|Can ye hear me now?
+8|any|phone|I'm at the chipper. THE CHIPPER.
+9|any|phone|Press one, she says. I've no one.
+10|any|phone|I'll ring ye back when I've signal.
+11|any|phone|Aye. Aye. Aye. ...Aye.
+12|any|phone|It's goin' to me voicemail and I'm ON it.
+13|any|phone|Ye're breakin' up. No, I mean US.
+14|any|phone|Did ye turn off the immersion? DID YE?
+15|any|phone|What d'ye mean, he's in the hot press?
+16|any|phone|I'm lost. I'm at home, but I'm lost.
+17|any|mutter|Ach, sure.
+18|any|mutter|It'd be a grand country if ye could roof it.
+19|any|mutter|I mind when this was all fields. Last week.
+20|any|mutter|Smell that? That's either rain or the river.
+21|any|mutter|Best seat in Donegal, if there was a seat.
+22|any|mutter|Somebody should fix that. Not me.
+23|any|night|That's a dark dark.
+24|any|night|Is the chipper open? Tell me it's open.
+25|any|night|Who's that? ...Oh. It's a hedge.
+26|any|night|Home, and not a word to anybody.
+27|any|night|Stars out. That'll be frost.
+28|any|night|It's either very late or very early.
+29|any|bump|Mind yerself!
+30|any|bump|Oi! I'm walkin' here! Slowly!
+31|any|bump|Have ye no eyes in yer head?
+32|any|bump|That's me bad shoulder!
+33|any|bump|There's a whole footpath, hi!
+34|any|bump|I'd a full cup o' tea there!
+35|any|bump|Watch it, slippers!
+36|any|fast|SLOW DOWN!
+37|any|fast|Ye'll kill somebody! ...Me!
+38|any|fast|That's a thirty zone!
+39|any|fast|Eighty-four and drivin' like nineteen!
+40|any|fast|I'll get yer number!
+41|any|fast|The road's not a slide, Dezzie!
+42|any|fast|Where's the FIRE?
+43|any|fast|He'll be in a hedge by Tuesday!
+44|any|jump|JEEPERS!
+45|any|jump|Holy God!
+46|any|jump|Me LIFE!
+47|any|jump|Is there no BRAKE in that thing?
+48|any|jump|I felt the WIND of that!
+49|any|jump|That took the buttons off me!
+50|any|jump|MAMMY!
+51|any|jump|I seen me whole life! It was mostly rain!
+52|any|wanted|That's him! That's HIM!
+53|any|wanted|Here, this is goin' online.
+54|any|wanted|Smile, Dezzie!
+55|any|wanted|Me sister'll love this!
+56|any|wanted|Are ye gettin' this, Noreen?
+57|any|wanted|The guards are lookin' for ye! Hi! GUARDS!
+58|any|wanted|Go on, Dezzie! Through the fields!
+59|any|wanted|He went that way! ...He's still here!
+60|any|hurt|Ye look like death warmed up.
+61|any|hurt|Away to the health centre, Dezzie!
+62|any|hurt|Is that blood or curry sauce?
+63|any|hurt|Ye're leakin', hi.
+64|any|hurt|Did ye lose a fight wi' a combine?
+65|any|gun|Is that a GUN, Dezzie?
+66|any|gun|Put that away before ye hurt yerself!
+67|any|gun|What in God's name is THAT?
+68|any|gun|Mind where yer pointin' it!
+69|any|gun|Is it the crows again?
+70|any|gun|He's a gun! HE'S A GUN!
+71|any|gun|Tell me that's for ducks.
+72|any|aimed|Take it! TAKE me messages!
+73|any|aimed|Not the good coat!
+74|any|aimed|I've only a bus pass!
+75|any|aimed|Is it money ye want? In DONEGAL?
+76|any|aimed|Me hands are up! They'll not go higher!
+77|any|aimed|I've a wee cat, Dezzie! He's nobody else!
+78|any|aimed|Whatever I said, I didn't mean it!
+79|any|spared|I'm goin'. I'm goin' and I'm not lookin' back.
+80|any|spared|Thanks. I think. No, not thanks.
+81|any|spared|I'll be needin' a new pair o' trousers.
+82|any|spared|Ye've a cruel sense o' humour, Dezzie!
+83|any|robbed|That was for the ELECTRIC!
+84|any|robbed|Take it! It's mostly buttons!
+85|any|robbed|Yer mother'll hear about this!
+86|any|robbed|There's a loyalty card in there! NINE STAMPS!
+87|any|robbed|I'd have LENT it to ye!
+88|any|robbed|Robbed! In me good shoes!
+89|any|brave|Away on with ye, Dezzie.
+90|any|brave|Ye wouldn't dare. Yer mother'd hear.
+91|any|brave|I've been threatened by better.
+92|any|brave|Come on, then! I've me good shoes off!
+93|any|brave|Ye want a go? D'ye want a GO?
+94|any|shot|What was THAT?
+95|any|shot|Was that a car? Tell me that was a car!
+96|any|shot|They're shootin'! In BROAD daylight!
+97|any|shot|That's not fireworks!
+98|any|shot|Everybody DOWN!
+99|any|shot|Holy mother! Who's that at?
+100|any|punch|Dig him back! Go on!
+101|any|punch|Would yous give over!
+102|any|punch|That's assault, that is. Nice one, too.
+103|any|punch|Oh! That's his good teeth!
+104|any|punch|Somebody stop them! Not me!
+105|any|punch|Right in the gob! Did ye SEE that?
+106|any|hit|What was that FOR?
+107|any|hit|Me nose! Me GOOD side!
+108|any|hit|I've a photo taken on Friday!
+109|any|hit|Ye hit like a wet cardigan! ...Ow.
+110|any|hit|I'll have the LAW on ye!
+111|any|hit|That's me only tooth!
+112|any|body|He's not movin'. Is he movin'?
+113|any|body|God rest him. He owed me a tenner.
+114|any|body|Is he dead, or is he on his break?
+115|any|body|Somebody ring somebody!
+116|any|body|He was only just at the shop!
+117|any|body|Oh no. Oh NO. Who'll feed his dog?
+118|any|body|Don't look, Noreen. ...Look, Noreen!
+119|any|blast|Was that the CHIPPER?
+120|any|blast|Me ears! What? ME EARS!
+121|any|blast|There goes the no claims bonus!
+122|any|blast|The gas! I KNEW it was the gas!
+123|any|flee|I'm away!
+124|any|flee|RUN! Leave the messages!
+125|any|flee|Not the day! I've a cake in!
+126|any|flee|He's lost it! He's LOST it!
+127|any|flee|Every man for himself! And Bridie!
+128|any|flee|Me knees! ME KNEES!
+129|any|flee|HELP! Anybody! Even the guards!
+130|any|cower|Not the face!
+131|any|cower|I'm not here! I'm a bush!
+132|any|cower|Oh Lord oh Lord oh Lord oh Lord...
+133|any|cower|Is it over?
+134|any|cower|Me heart!
+135|any|cower|I'm lyin' down. I was goin' to anyway.
+136|any|cower|If I can't see him he can't see me.
+137|any|again|You stay AWAY from me!
+138|any|again|That's the one that hit me!
+139|any|again|I've not forgot, Dezzie!
+140|any|again|Not again. NOT AGAIN.
+141|any|again|I moved house because o' you!
+142|any|again|I'm still pickin' glass out o' me cardigan!
+143|any|gawk|What's goin' on? Is somebody dead?
+144|any|gawk|Let me see! I'm only four foot eleven!
+145|any|gawk|I'm not nosy. I'm concerned.
+146|any|gawk|Is it on the telly? Will it be on the telly?
+147|any|gawk|Somebody hold me chips.
+148|yarn|yarn|Did ye hear about Concepta's hip?
+149|yarn|yarn|The new one or the old one?
+150|yarn|yarn|The one she sold.
+151|yarn|yarn|That's a brave day.
+152|yarn|yarn|It'll rain.
+153|yarn|yarn|Ach it will surely.
+154|yarn|yarn|Seven euro for a sandwich.
+155|yarn|yarn|Was there gold in it?
+156|yarn|yarn|There was egg in it.
+157|yarn|yarn|He's away to Letterkenny.
+158|yarn|yarn|For good?
+159|yarn|yarn|For a kettle.
+160|yarn|yarn|Did ye see the guards were out?
+161|yarn|yarn|What for?
+162|yarn|yarn|Fresh air, I'd say.
+163|yarn|yarn|How's yer mother?
+164|yarn|yarn|Grand. How's yer own?
+165|yarn|yarn|Yours says she isn't grand at all.
+166|yarn|yarn|Dezzie's on the loose again.
+167|yarn|yarn|Lock the car.
+168|yarn|yarn|I haven't a car. Not since Tuesday.
+169|yarn|yarn|Yer man has a hot tub.
+170|yarn|yarn|In THIS country?
+171|yarn|yarn|He sits in it with a coat on.
+172|yarn|yarn|The bus was late.
+173|yarn|yarn|How late?
+174|yarn|yarn|It was yesterday's.
+175|yarn|yarn|I'm off the biscuits.
+176|yarn|yarn|Since when?
+177|yarn|yarn|Since there's none left.
+178|yarn|yarn|There's a man comin' about the pothole.
+179|yarn|yarn|To fix it?
+180|yarn|yarn|To measure it.
+181|yarn|yarn|The new fella in Number Nine's from Dublin.
+182|yarn|yarn|God help him.
+183|yarn|yarn|He asked me for OAT milk.
+184|yarn|yarn|I won twelve euro at the bingo.
+185|yarn|yarn|Ye'll be movin' out.
+186|yarn|yarn|I've me eye on Lifford.
+187|yarn|yarn|That's not a tan, that's rust.
+188|yarn|yarn|He was a week in Bundoran.
+189|yarn|yarn|Same thing.
+190|yarn|yarn|What time is it?
+191|yarn|yarn|It's near dinner time.
+192|yarn|yarn|It's always near dinner time.
+193|yarn|yarn|The cat's missin'.
+194|yarn|yarn|Which cat?
+195|yarn|yarn|All of them.
+196|yarn|yarn|Lovely sermon.
+197|yarn|yarn|What was it about?
+198|yarn|yarn|I've no idea.
+199|yarn|yarn|Did ye see her hat?
+200|yarn|yarn|I couldn't see ANYTHING else.
+201|yarn|yarn|I thought it was a satellite dish.
+202|yarn|yarn|Forty-two minutes.
+203|yarn|yarn|He's gettin' slower.
+204|yarn|yarn|It's the knees.
+205|yarn|yarn|There was a button in the collection.
+206|yarn|yarn|Was it a good button?
+207|yarn|yarn|It was off MY coat!
+208|yarn|yarn|I got one o' them air fryers.
+209|yarn|yarn|And what's it like?
+210|yarn|yarn|I've fried nothin' but air.
+211|yarn|yarn|The doctor says I've to walk more.
+212|yarn|yarn|And do ye?
+213|yarn|yarn|I walked home from the doctor.
+214|yarn|yarn|He bought a boat.
+215|yarn|yarn|But he's no water.
+216|yarn|yarn|He's waitin' on the winter.
+217|yarn|yarn|Me nephew's an influencer.
+218|yarn|yarn|Is there tablets for that?
+219|yarn|yarn|He's the tablet in his hand all day.
+220|yarn|yarn|They're puttin' in a roundabout.
+221|yarn|yarn|Where?
+222|yarn|yarn|Round about there.
+223|yarn|yarn|She named the dog after me.
+224|yarn|yarn|That's nice.
+225|yarn|yarn|Then she had him fixed.
+226|yarn|yarn|I'm thinkin' o' gettin' solar.
+227|yarn|yarn|In Donegal?
+228|yarn|yarn|It's more of a prayer.
+229|yarn|yarn|He's a black belt.
+230|yarn|yarn|In what?
+231|yarn|yarn|In trousers.
+232|yarn|yarn|Did he get the job?
+233|yarn|yarn|He did.
+234|yarn|yarn|Poor man. And him so happy.
+235|yarn|yarn|Yer hedge is over my side.
+236|yarn|yarn|Yer side's under my hedge.
+237|yarn|yarn|...Tea?
+238|yarn|yarn|That's a quare smell.
+239|yarn|yarn|That's the river.
+240|yarn|yarn|I thought it was you. I said nothin'.
+241|yarn|yarn|I rang the guards about the noise.
+242|yarn|yarn|What did they say?
+243|yarn|yarn|They said turn it down, they can't hear me.
+244|nights|yarn|One more, he says.
+245|nights|yarn|And how many was it?
+246|nights|yarn|It was all of them.
+247|nights|yarn|I love ye, man.
+248|nights|yarn|Yer holdin' a lamp post, Eugene.
+249|nights|yarn|I love it too.
+250|nights|yarn|Who's mindin' the wee cat?
+251|nights|yarn|The cat's mindin' himself.
+252|nights|yarn|He's more sense than us.
+253|nights|yarn|Is the chipper open?
+254|nights|yarn|It is.
+255|nights|yarn|God is good.
+256|nights|yarn|I'm only havin' the one.
+257|nights|yarn|Ye said that at two o'clock.
+258|nights|yarn|I meant the one day.
+259|nights|yarn|Where's the groom?
+260|nights|yarn|He's tied to a gate in Raphoe.
+261|nights|yarn|Did ye leave him a coat?
+262|nights|yarn|I'm not goin' home yet.
+263|nights|yarn|Ye're AT home. That's yer door.
+264|nights|yarn|Tell her I'm not in.
+265|nights|yarn|I can see two moons.
+266|nights|yarn|That's a car.
+267|nights|yarn|...Should we move?
+268|driver|road|Get off the ROAD, granda!
+269|driver|road|I've ice cream in the back! It's soup!
+270|driver|road|Are ye crossin' or are ye campin'?
+271|driver|road|The footpath's THERE. It's the grey bit.
+272|driver|road|I've a horn and I'm not afraid of it!
+273|driver|road|Move, or I'll use the wipers on ye!
+274|driver|road|In yer own time, Dezzie. Take a chair.
+275|man|hello|Well, hi.
+276|man|hello|How's she cuttin', Dezzie?
+277|man|hello|That's the stuff.
+278|man|hello|Not a bad day for it.
+279|man|hello|Any word o' that fiver?
+280|man|hello|Yer lookin' well. For yerself, like.
+281|man|hello|What about ye? ...No, don't tell me.
+282|man|mutter|I came out for somethin'.
+283|man|mutter|I'd a thought there, and it's away.
+284|man|mutter|She said left. It was her other left.
+285|man|mutter|I'll fix that gate the marra. As I said in May.
+286|woman|hello|Well, Dezzie!
+287|woman|hello|Is it yerself?
+288|woman|hello|Don't be at me car, now.
+289|woman|hello|Up to no good? Good man.
+290|woman|hello|If ye're lookin' for the law, they're lookin' for ye.
+291|woman|hello|Ye still owe me a casserole dish.
+292|woman|hello|There he is. Count yer hubcaps.
+293|woman|mutter|Did I lock the door? I locked the door.
+294|woman|mutter|Bread, milk, bleach. ...What was the bleach for?
+295|woman|mutter|If he's burnt that pot I'll burn him.
+296|woman|mutter|I'll swing for that dishwasher.
+297|granny|hello|I knew yer mother, Dezzie. God help her.
+298|granny|hello|Are ye eatin' enough, pet?
+299|granny|hello|Ye'll come to the bingo, won't ye?
+300|granny|hello|Tuck in yer shirt, Dezzie.
+301|granny|hello|Is that egg on yer collar, or older egg?
+302|granny|hello|Ye've the look of a man that missed his dinner.
+303|granny|hello|I've a scone in this bag wi' yer name on it.
+304|granny|mutter|Eighty-six and I still can't find me glasses.
+305|granny|mutter|They're on me head. They were on me head.
+306|granny|mutter|Where did I leave that dabber?
+307|granny|mutter|It was a graveyard when I was a girl. Still is.
+308|granny|mutter|Two o'clock. That's near bedtime.
+309|granny|bump|I've a new hip, ye clift!
+310|granny|bump|Manners cost nothin', Dezzie!
+311|granny|bump|Mind me varicose veins!
+312|granny|wanted|Hand yerself in, and take a cardigan.
+313|granny|wanted|I'd hide ye, but I've bingo.
+314|granny|hurt|Sit down afore ye fall down, pet.
+315|granny|hurt|I've a plaster in here somewhere. And a mint.
+316|granny|aimed|Is that how yer mother reared ye?
+317|granny|aimed|Shoot me and ye'll get NO scone.
+318|granny|robbed|That's me bingo money, ye pup!
+319|granny|robbed|I hope it chokes ye! ...Mind yerself, pet.
+320|granny|brave|I buried three husbands. Ye don't scare me.
+321|granny|brave|Take THAT! And THAT!
+322|granny|brave|I've a tin o' beans in this handbag!
+323|granny|brave|Come here till I redden yer ears!
+324|granny|punch|Yous'll go straight to bed, the pair o' ye!
+325|granny|punch|Hit him a slap! No, the OTHER one!
+326|granny|hit|Hit a pensioner, would ye? Ye ARE a pensioner!
+327|granny|hit|Me teeth! They're only on loan!
+328|granny|flee|I've not run since the dance hall burnt!
+329|granny|flee|Out o' me way! I've a hip!
+330|lad|hello|Yeoo, Dezzie!
+331|lad|hello|Legend!
+332|lad|hello|Give us a go of yer car?
+333|lad|hello|Me da says yer a menace. Fair play.
+334|lad|hello|Is it true about the bishop's tractor?
+335|lad|hello|Dezzie! Do the thing! ...Don't do the thing.
+336|lad|hello|We'd a bet ye were dead. I've lost a tenner.
+337|lad|mutter|I'm a hundred per cent gettin' a job. Monday.
+338|lad|mutter|That's a class exhaust, hi.
+339|lad|mutter|Who has me charger?
+340|lad|mutter|I could drive that. I could. I can't drive.
+341|lad|wanted|Yeoo! Run, Dezzie!
+342|lad|wanted|This is the best Tuesday ever!
+343|lad|gun|That's CLASS. That's terrifyin', but class.
+344|lad|gun|Here, is that real? Don't show me!
+345|lad|brave|Go on then! ...Lads? LADS?
+346|lad|brave|I do karate! I seen the film!
+347|lad|punch|SCRAP! SCRAP! SCRAP!
+348|lad|punch|Get the phone out! GET THE PHONE OUT!
+349|farmer|hello|Grass is comin' on.
+350|farmer|hello|Ye wouldn't want to buy a bullock?
+351|farmer|hello|Soft day.
+352|farmer|hello|Did ye shut the gate?
+353|farmer|hello|If ye see a ewe wi' one horn, she's mine.
+354|farmer|hello|Thon field's not a road, Dezzie. I'm only sayin'.
+355|farmer|mutter|Rain by dinner time.
+356|farmer|mutter|She was in calf, or I'm no judge. I'm no judge.
+357|farmer|mutter|Two bales short. TWO.
+358|farmer|mutter|Somebody's been at me silage.
+359|farmer|mutter|I've a wellie full o' somethin'.
+360|farmer|fast|Mind the EWES, ye buck eejit!
+361|farmer|fast|That's how me gate went!
+362|farmer|gun|Is it loaded? Never mind. I'll assume.
+363|farmer|gun|I've a bigger one at home. It's rusted shut.
+364|farmer|aimed|Take the bullock. Ye'd be doin' me a favour.
+365|farmer|aimed|I've three euro and a bit o' twine.
+366|farmer|brave|I've wrestled bullocks better than ye.
+367|farmer|brave|I'll plant ye. I've the field for it.
+368|farmer|shot|That's no crow banger.
+369|farmer|shot|Twelve bore. Badly kept.
+370|priest|hello|God bless, Dezzie. Slow down.
+371|priest|hello|I've not seen ye at Mass.
+372|priest|hello|Confession's at six. Bring a sandwich.
+373|priest|hello|There's hope for everybody. Nearly.
+374|priest|hello|I've ye down for the roof fund. In pencil.
+375|priest|mutter|Forgive them. And him. And maybe not him.
+376|priest|mutter|Blessed are the meek. There's none about here.
+377|priest|mutter|What rhymes with 'collection'?
+378|priest|mutter|Lord, give me strength. And a roof.
+379|priest|fast|Slow down! I'm not ready to bury ye!
+380|priest|fast|Lord, put a sheep in front of him. A soft one.
+381|preacher|mutter|The Lord is watching. So is Bernadette.
+382|preacher|mutter|Repent! ...Mornin', Noreen.
+383|preacher|mutter|Bless this bin. And this lamp post.
+384|preacher|mutter|Forty-one minutes. I'll add a hymn.
+385|preacher|gun|Put it away, my son. It doesn't suit ye.
+386|preacher|gun|Those who live by the sword, Dezzie...
+387|preacher|brave|I turned the other cheek. I've none left!
+388|preacher|brave|The Lord forgives. I'm on me break.
+389|preacher|bless|God rest ye. Whoever ye were.
+390|preacher|bless|Ashes to ashes. Mind the kerb.
+391|preacher|bless|Into Thy hands. Sorry about the state of him.
+392|preacher|bless|He was a good man. I'm told.
+393|hardman|hello|What are you lookin' at?
+394|hardman|hello|Keep walkin', slippers.
+395|hardman|hello|This is my bit o' footpath.
+396|hardman|hello|I ate a man like you wi' me dinner.
+397|hardman|hello|Do I know ye? I'd better not.
+398|hardman|mutter|Look at him. LOOK at him.
+399|hardman|mutter|I'm not angry. This is me face.
+400|hardman|mutter|One more wasp. Just one more.
+401|hardman|mutter|Who moved me wall?
+402|hardman|bump|Do that again. Go on. Do it again.
+403|hardman|bump|Ye've one more o' them, and that's it.
+404|hardman|bump|Did you just touch me coat?
+405|hardman|gun|Is that meant to scare me?
+406|hardman|gun|Ooh. A gun. Me knees are knockin'. They're not.
+407|hardman|gun|Ye've the safety on, ye clown.
+408|hardman|brave|RIGHT. Hold me coat.
+409|hardman|brave|I've been waitin' all week for this.
+410|hardman|brave|I'll fold ye like a deck chair.
+411|hardman|brave|Ye picked the wrong footpath, hi.
+412|hardman|shot|Missed.
+413|hardman|shot|Call that a bang?
+414|hardman|shot|I'll walk. I don't run.
+415|hardman|punch|Keep yer wrist straight, ye'll hurt yerself.
+416|hardman|punch|I've seen better digs at a christenin'.
+417|coward|hello|I've no change! Oh. Hello.
+418|coward|hello|Ye put the heart crossways in me!
+419|coward|hello|It wasn't me. Whatever it was.
+420|coward|hello|I'm only passin'! I'll pass quicker!
+421|coward|mutter|It's only a leaf. It's only a leaf.
+422|coward|mutter|I should've stayed in the day.
+423|coward|mutter|Was that a dog? Was it a BIG dog?
+424|coward|mutter|Don't look at anybody. Don't look.
+425|coward|bump|Sorry! SORRY! Was that me?
+426|coward|bump|Take the footpath! Take it!
+427|coward|aimed|I'll tell ye everythin'! What d'ye want to know?
+428|coward|aimed|I'm away to faint. Watch me. I'm goin'.
+429|coward|flee|MAMMY! MAMMY! MAMMY!
+430|coward|flee|I knew it! I KNEW it! I said it this mornin'!
+431|coward|flee|Take HIM! Take him instead!
+432|suit|hello|I'm on a call. I'm always on a call.
+433|suit|hello|Not now. I've a meetin' about a meetin'.
+434|suit|hello|Have you considered a pension? You are one.
+435|suit|hello|Is that your car? It's leaning. So are you.
+436|suit|mutter|Synergy. SYNERGY. God, I'm so alone.
+437|suit|mutter|I left a job in Dublin for this puddle.
+438|suit|mutter|Who parks a tractor at a bank?
+439|suit|mutter|Four bars? In Donegal? It's a miracle.
+440|suit|aimed|I can offer you a very good rate!
+441|suit|aimed|Take the phone! Take the calls!
+442|suit|flee|I'll circle back! I'LL CIRCLE BACK!
+443|suit|flee|Cancel me two o'clock!
+444|ra|hello|Ye never saw us. We're a book club.
+445|ra|hello|This corner's took.
+446|ra|hello|We know who ye are. ...Who are ye?
+447|ra|hello|Say nothin'. We're under cover. Under this bus shelter.
+448|ra|hello|D'ye want to buy a raffle ticket? Ye do.
+449|ra|hello|Movement's on a tea break.
+450|ra|mutter|Who brought the biscuits? It was yer turn.
+451|ra|mutter|Me ma wants me in by ten.
+452|ra|mutter|I'd tell ye, but it's a secret. I forget it anyway.
+453|ra|mutter|That fella's an informer. Or a postman.
+454|ra|mutter|The meetin's moved. Nobody'll say where.
+455|ra|bump|Do ye know who I am? Good. Don't say it.
+456|ra|bump|That's goin' in the minutes.
+457|ra|bump|Mind the good coat. It's the only one we have.
+458|ra|brave|Ye've lifted yer hand to the wrong book club!
+459|ra|brave|Lads! LADS! He's at it!
+460|ra|brave|Right. That's you off the raffle.
+461|messages|hello|Hold this bag. No. On second thoughts, don't.
+462|messages|hello|Four euro for butter, Dezzie. FOUR euro.
+463|messages|hello|I only went in for milk. Look at me.
+464|messages|hello|Mind the eggs! ...That was an egg.
+465|messages|mutter|Potatoes. I'm carryin' POTATOES. In DONEGAL.
+466|messages|mutter|This bag's goin' to go. It's goin'.
+467|messages|mutter|Two for one. I didn't want one.
+468|messages|mutter|I forgot the milk. I went in FOR milk.
+469|gossip|hello|I was only just talkin' about ye!
+470|gossip|hello|Ye didn't hear this from me...
+471|gossip|hello|Is it true? No, don't tell me. Tell me.
+472|gossip|hello|I heard ye were lifted. And barred. And engaged.
+473|gossip|hello|Say nothin'. I'll say it for ye.
+474|gossip|mutter|That's not HIS car outside HER house.
+475|gossip|mutter|New curtains. On HIS wages?
+476|gossip|mutter|I'm not one to talk. But I will.
+477|gossip|mutter|She's back wi' him. I give it a week.
+478|gossip|mutter|I'm sayin' nothin'. I'm sayin' it to Majella.
+479|gossip|wanted|Wait till Majella hears this!
+480|gossip|wanted|How many guards? I'll say ten.
+481|gossip|body|I always said he'd end up there.
+482|gossip|body|Who'll get the house?
+483|gossip|gawk|I seen it ALL. I'll tell ye it twice.
+484|gossip|gawk|Slower! I'm takin' notes!
+485|drunk|hello|Dezzie! Me best friend! Who are ye?
+486|drunk|hello|There's two o' ye. The other one's better lookin'.
+487|drunk|hello|I'll tell ye what I'll tell ye.
+488|drunk|hello|Is it Tuesday, or is it Lifford?
+489|drunk|mutter|Oh Danny Booooy...
+490|drunk|mutter|I'm not drunk. The road is.
+491|drunk|mutter|Is this my gate?
+492|drunk|mutter|Goodnight, Father. ...That's a bin.
+493|drunk|mutter|The ground's very close the night.
+494|drunk|mutter|One foot. Then the other foot. Then... the... other.
+495|drunk|mutter|Who put that hill there?
+496|drunk|mutter|I'm grand. I'm GRAND. Where's me shoe?
+497|drunk|bump|Sorry, lamp post.
+498|drunk|bump|Was that you or the wall?
+499|drunk|bump|Dance? I'd LOVE to.
+500|drunk|aimed|Hands up? Which ones?
+501|drunk|aimed|Is that a pint? Point it over here.
+502|drunk|brave|Come here till I miss ye!
+503|drunk|brave|I'll fight ye both! All three o' yous!
+504|drunk|shot|Is it the New Year?
+505|drunk|shot|Fireworks! Lovely.
+506|drunk|shot|Come in! It's open!
+507|tourist|hello|Excuse me, is this the Wild Atlantic Way?
+508|tourist|hello|Are you a real local? Say something!
+509|tourist|hello|We were told there'd be a castle.
+510|tourist|hello|Could you stand beside that cow, please?
+511|tourist|hello|Which way to the cliffs? Any cliffs.
+512|tourist|hello|It's so green! Is it always this wet?
+513|tourist|mutter|The map says pub. It all says pub.
+514|tourist|mutter|Oh look! A real wheelie bin!
+515|tourist|mutter|It said 'sunny spells'. Who was spelling?
+516|tourist|mutter|Is that turf? Can I touch it?
+517|tourist|mutter|Three stars. The rain was very authentic.
+518|tourist|bump|Oh! Is that a local custom?
+519|tourist|bump|Sorry! We say sorry too!
+520|tourist|jump|Which side do they DRIVE on?
+521|tourist|jump|One star! ONE STAR!
+522|tourist|gun|Is it a re-enactment? It's VERY good!
+523|tourist|gun|Hold it up a bit? The light's lovely.
+524|tourist|aimed|This was NOT in the brochure!
+525|tourist|aimed|Take the camera! Leave me the photos!
+526|tourist|robbed|Do I get a receipt?
+527|tourist|robbed|We should've gone to Spain!
+528|tourist|shot|Is that the hourly show?
+529|tourist|shot|Did you hear that? So authentic!
+530|tourist|body|Is he part of the tour?
+531|tourist|body|Excuse me, is this man closed?
+532|tourist|flee|Back to the coach! BACK TO THE COACH!
+533|tourist|flee|This was meant to be the QUIET tour!
+534|tourist|gawk|Say cheese! ...Say potatoes!
+535|tourist|gawk|Hold that! The flash didn't go off!
+536|tourist|gawk|Nobody at home will believe this.
+537|nightout|hello|DEZZIE! Take a photo wi' us!
+538|nightout|hello|Where's the CHIPPER?
+539|nightout|hello|Hold me shoes!
+540|nightout|hello|Are ye comin' in? They'll let anybody in!
+541|nightout|hello|I love yous all SO much!
+542|nightout|mutter|WHOOOO!
+543|nightout|mutter|Me feet are KILLIN' me!
+544|nightout|mutter|Who took the cone? ...I'm wearin' it.
+545|nightout|mutter|I'm only havin' the one. The one o'clock one.
+546|nightout|mutter|Sing it! SING IT!
+547|nightout|mutter|Curry chip. Curry chip. Curry chip.
+548|nightout|flee|Leave the shoes! LEAVE THE SHOES!
+549|nightout|flee|Taxi! TAXI!
