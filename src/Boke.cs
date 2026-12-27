@@ -25,7 +25,7 @@ public partial class Main
         if (up)
         {
             var at = m[Rag.Head] * new Vector3(.085f, 1.562f, 0) - f * 1.3f;   /* (his mouth, as he was made: Rag.HD is up at his cap) */ if (!Heave(was)) gush.Start(); gush.Pour(px + at.X, g + at.Y, py + at.Z, f + Vector3.Down * .28f, 74, (float)dt);
-            if (!Heave(was)) { Synth(Sound.Wave.Band, 420, 130, .5f, .3f, px, py); Synth(Sound.Wave.Saw, 105, 62, .4f, .09f, px, py); mess.Ground(Blood.Pool, px + f.X * 15, py + f.Z * 15, 2.5f, Drinks(0, 6), 1, 200, 7, 3, big: true); if (bokeT < 1.2) Say(One(BokeSay, drinkDice)); else { drunk = Math.Max(0, drunk - .4); life = Math.Max(Math.Min(life, 10), life - 4); } }
+            if (!Heave(was)) { Synth(Sound.Wave.Band, 420, 130, .5f, .3f, px, py); Synth(Sound.Wave.Saw, 105, 62, .4f, .09f, px, py); mess.Ground(Blood.Pool, px + f.X * 15, py + f.Z * 15, 1.3f, Drinks(0, 6), 1, 200, 3.5f, 3, big: true); if (bokeT < 1.2) Say(One(BokeSay, drinkDice)); else { drunk = Math.Max(0, drunk - .4); life = Math.Max(Math.Min(life, 10), life - 4); } }
         }
         else gush.Stop(); return true;
     }
