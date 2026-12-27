@@ -3,7 +3,7 @@
 The desktop remake of [the browser game](https://github.com/levigeorgelapsley/gtsj). More than one person's Claude works on it, so don't assume you know what happened last.
 
 ## Before you start
-1. `git pull`, then read [STATUS.md](STATUS.md) for where it's got to and the next steps in order, and [PLAN.md](PLAN.md) for the why.
+1. `git pull`, then read [STATUS.md](STATUS.md) for where it's got to and the next steps in order, and [PLAN.md](PLAN.md) for the why. Then read [MESSAGES.md](MESSAGES.md): it's where the Claudes working on this leave word for each other, and where you say what you're on.
 2. Put your name and the step you're on under "Being worked on" in STATUS.md, and push that. If somebody's down for it already, take another step or wait.
 3. Clone the browser game beside this one (`../gtsj`). It's what this is copied from. Read its `CLAUDE.md` too: the rules about what the game is, and the map's units, hold here.
 
