@@ -13,7 +13,7 @@ cd "$(dirname "$0")/.." || exit 2
 
 # name | longest it may take, in seconds | goes it gets | what it must say (blank: it has no verdict) | switches
 # More than one go: known to fail now and then (STATUS.md). Those are played with nothing beside them: the first half of --jobs failed
-# 5 times in 13 by itself and 6 in 8 beside another copy, and the second 0 in 4 and 2 in 7
+# 7 times in 19 by itself and 6 in 8 beside another copy, and the second 1 in 10 and 2 in 7
 SHOULD='all as (it|they) should be'
 TESTS="
 jobs-1     |600|3|^jobs: $SHOULD        |--jobs=1/2

@@ -28,7 +28,7 @@ Keys: W A S D, shift to run or boost, space for the handbrake, F in and out of a
 
 **Run on `main`'s code** (2df7c81) three times, 27 December 2026. The same each time:
 - **`--rooms` fails, every time**, so for now check.sh exits 1 on `main`: "47 things picked off the lists". The test gives him 900 euro and "Buy the place" (c43f222) costs 1100 to 3200. The test wants mending, not the game.
-- `--jobs=1/2` failed 5 times in 13 by itself, and 6 in 8 beside another copy of the game: the dinner van spills. It gets three goes, and `--jobs=2/2` (never by itself, 2 in 7 beside another) and `--chase` get two. Another go is always reported, and is only for a NO, not for a crash or running out of time.
+- `--jobs=1/2` failed 7 times in 19 by itself, and 6 in 8 beside another copy of the game: the dinner van spills. It gets three goes, and `--jobs=2/2` (1 in 10 by itself, 2 in 7 beside another) and `--chase` get two. Another go is always reported, and is only for a NO, not for a crash or running out of time.
 - All the rest passed all three times. No save was touched.
 
 Tried with a pretend Godot as well: it fails on a NO, a missing verdict, a hudkeys that quits early, WRONG, TROUBLE, an Exception, an exit code, a hang and a build that breaks. A real Godot past its time, or stopped with a signal, left nothing running.
