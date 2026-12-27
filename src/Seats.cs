@@ -65,6 +65,7 @@ public partial class Main
     // what the rest of the game says is so, put into the seats
     void Whose(Car c, Cop q, double dt)
     {
+        if (jack is { Step: not Go.Out } jk && jk.C == c) { c.WasX = c.Sim.X; c.WasY = c.Sim.Y; c.HadOne = true; return; }   // (he's at it: Jack.cs says who's in it)
         var s = c.Sim; bool moved = Math.Abs(s.X - c.WasX) + Math.Abs(s.Y - c.WasY) > 420; c.WasX = s.X; c.WasY = s.Y;
         if (c == car) { var me = c.SeatOf(0); if (me is not { Me: true }) { if (me != null) Leave(c, me); Seat(c, 0, 0).Me = true; } for (int i = c.In.Count - 1; i >= 0; i--) { var r = c.In[i]; if (r.Me || r.Put) continue; if (r.Dead) Tip(c, r); else Leave(c, r); } c.Held = null; c.Stun = 0; return; }
         if (c.SeatOf(0) is { Me: true } was) Leave(c, was);

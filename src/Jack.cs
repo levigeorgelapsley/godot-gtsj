@@ -6,9 +6,9 @@ using System.Collections.Generic;
 /// Till he's sat in it he is on foot as far as the rest of the game knows: he can be hit, lifted and run over, and then it just stops, with him standing at the door. Test: --jack (JackTest.cs)
 public partial class Main
 {
-    enum Go { Walk, Handle, Latch, In, Out }
-    class Jacking { public Car C; public Go Step; public double T, Side, Hx, Turn, WasX, WasY, Away, Dir, Took; public bool Pushing, Lit; public Transform3D[] From; }
-    Jacking jack; Transform3D[] jackM; readonly Transform3D[] seatM = new Transform3D[34], mixM = new Transform3D[34]; readonly Random jackDice = new(53);
+    enum Go { Walk, Handle, Latch, Haul, Round, In, Out }
+    class Jacking { public Car C; public Go Step; public double T, Side, Hx, Hy, Turn, WasX, WasY, Away, Dir, Cling; public bool Pushing, Lit, Took, Dead; public float Size; public Transform3D[] From; public Walker Who; public Vector3 A, B, C3; }
+    Jacking jack; Transform3D[] jackM, mixM = new Transform3D[34], mixM2; readonly Transform3D[] seatM = new Transform3D[34]; readonly Random jackDice = new(53);
     const double FastOnFoot = 128, Slip = 290;   // (he runs to it; and what's left he's slid, too quick to see)
     // where a hand goes on each: along from the middle, how high, how far out from the side
     static Vector3 HandleOf(Car c) => c.Kind.Name switch { "polo" => new(-1.8f, 16.6f, 0), "micra" => new(-1.1f, 16.7f, 0), "subaru" => new(-.1f, 14.9f, 0), "van" => new(1, 18.2f, 0), "tractor" => new(4, 24, -3), _ => new(-2, 16, .2f) };
@@ -17,16 +17,16 @@ public partial class Main
     static (double x, double y) OffCar(CarSim c, double x, double y) { double k = Math.Cos(c.Angle), s = Math.Sin(c.Angle), dx = x - c.X, dy = y - c.Y; return (dx * k + dy * s, -dx * s + dy * k); }
     static double Stood(Car c) => c.Sim.Wid / 2 + 6;
     /// he's been floored in the middle of it: how he was standing, for his body to fall from (null: as he stands)
-    Transform3D[] JackFell() { if (jack == null) return null; if (jack.Step == Go.In) JackStop(); var m = jackM; JackGone(); return m; }
+    Transform3D[] JackFell() { if (jack == null) return null; if (jack.Step >= Go.Haul && jack.Step != Go.Out) JackStop(); var m = jackM; JackGone(); return m; }
 
     /// the button: into the nearest car, or out of this one. Again while he's still going over to it, and he thinks better of it
     void Climb()
     {
-        if (jack != null) { if (jack.Step <= Go.Latch) JackStop(); return; } if (meRag != null || liftT >= 0) return; if (car != null) { ClimbOut(); return; }
+        if (jack != null) { if (jack.Step <= Go.Latch) JackStop(); else jack.Cling = 0; return; } if (meRag != null || liftT >= 0) return; if (car != null) { ClimbOut(); return; }
         Car best = null, fast = null; double bd = 62, fd = 62; foreach (var c in cars) { if (JobDriven(c) || Burnt(c)) continue; double d = Far(c.Sim.X, c.Sim.Y, px, py); bool quick = Math.Abs(c.Sim.Speed) > 90; if (quick ? d < fd : d < bd) if (quick) { fd = d; fast = c; } else { bd = d; best = c; } }
         if (best == null) { if (fast != null) Say("Ye'd need to stop it first"); return; }
-        if (CopOf(best) is { Do: not Beat.Taken } || Aboard(best) > 0 || best.SeatOf(0) != null) { Evict(best); Nick(best); GetIn(best); return; }
-        var s = best.Sim; var (lx, ly) = OffCar(s, px, py); var h = HandleOf(best); double side = Room(best).Seats > 1 && best.SeatOf(1) == null && ly < 0 ? -1 : 1; bool Shut(double q) { var (x, y) = OnCar(s, h.X, q * Stood(best)); return feel.Inside(x, y, 4); } if (Shut(side) && !Shut(-side) && (side > 0 || Room(best).Seats > 1)) side = -side;
+        if (CopOf(best) is { Do: not Beat.Taken }) { Evict(best); Nick(best); GetIn(best); return; }
+        var s = best.Sim; var (lx, ly) = OffCar(s, px, py); var h = HandleOf(best); double side = Room(best).Seats > 1 && best.In.Count == 0 && ly < 0 ? -1 : 1; bool Shut(double q) { var (x, y) = OnCar(s, h.X, q * Stood(best)); return feel.Inside(x, y, 4); } if (Shut(side) && !Shut(-side) && (side > 0 || Room(best).Seats > 1)) side = -side;
         var (f, r) = Stick(); jack = new Jacking { C = best, Side = side, Hx = h.X - 3.5, Turn = lx + h.X > 0 ? 1 : -1, WasX = px, WasY = py, Pushing = f * f + r * r > .1, Dir = yaw + Math.Atan2(r, f), Lit = Alight(best) }; aiming = false; gun.Visible = dot.Visible = false;
     }
     static (double f, double r) Stick() => ((K(Key.W) || K(Key.Up) ? 1 : 0) - (K(Key.S) || K(Key.Down) ? 1 : 0) - Curve(Axis(JoyAxis.LeftY), .2, 1), (K(Key.D) || K(Key.Right) ? 1 : 0) - (K(Key.A) || K(Key.Left) ? 1 : 0) + Curve(Axis(JoyAxis.LeftX), .18, 1.7));
@@ -36,14 +36,16 @@ public partial class Main
         if (side == 0) { var (ax, ay) = OffCar(s, px, py); hx = ax; side = ay < 0 ? -1 : 1; } (px, py) = OnCar(s, hx, side * (Stood(c) + 1)); pface = s.Angle + side * .9; jack = new Jacking { C = c, Side = side, Hx = hx, Step = Go.Out, WasX = px, WasY = py, Lit = true }; camK = 0; At("bump", s.X, s.Y, .3f, 1.5f);
     }
     /// it stops here, whatever he was at: on his feet, beside it
-    void JackStop() { if (jack is not { } j) return; if (j.Step == Go.In) { (px, py) = OnCar(j.C.Sim, j.Hx, j.Side * Stood(j.C)); Push(ref px, ref py, 7, true); } JackGone(); pvx = pvy = 0; me.Root.Visible = true; me.Show(px, py, feel.Ground(px, py), pface, 0, 0); }
-    void JackGone() { jack = null; jackM = null; }
+    void JackStop() { if (jack is not { } j) return; if (j.Step is Go.In or Go.Haul or Go.Round) { (px, py) = OnCar(j.C.Sim, j.Hx, j.Side * Stood(j.C)); Push(ref px, ref py, 7, true); } JackGone(); pvx = pvy = 0; me.Root.Visible = true; me.Show(px, py, feel.Ground(px, py), pface, 0, 0); }
+    void JackGone() { if (jack is { Who: { } w } j) { j.Who = null; if (w.Rag != null) { LetGo(j, w, 25); if (!j.Dead) { w.Ex.Do = 1; w.Ex.T = 0; } } } jack = null; jackM = null; }   // (a car he never got into: whoever drove it goes back to it)
 
     /// true while he's at it
     bool Jack(double dt)
     {
         if (jack is not { } j) return false; var c = j.C; var s = c.Sim; lmb = false; gun.Visible = dot.Visible = aiming = false; if (Far(px, py, j.WasX, j.WasY) > 45) { JackGone(); return false; }   // (somebody else has put him somewhere)
         if (!cars.Contains(c) || Burnt(c) || j.Step != Go.Out && (Math.Abs(s.Speed) > 95 || !j.Lit && Alight(c) || JobDriven(c))) { JackStop(); return false; }
+        // whoever is driving it sees him coming, and stands on the brake
+        if (j.Step <= Go.Latch && c.Held == null && Far(px, py, s.X, s.Y) < 52 && drivers.Find(q => q.C == c) is { } drove) { c.Held = drove; drivers.Remove(drove); c.Stun = 0; Settled(c); }
         j.T += dt; double hx = j.Hx, hy = j.Side * Stood(c), into = s.Angle - j.Side * Math.PI / 2; var (lx, ly) = OffCar(s, px, py); pvx = pvy = 0;
         if (j.Step == Go.Walk)
         {
@@ -59,11 +61,17 @@ public partial class Main
             double dx = hx - lx, dy = hy - ly, d = Math.Sqrt(dx * dx + dy * dy), v = Math.Min(d, Slip * dt); if (d > .01) { lx += dx / d * v; ly += dy / d * v; } (px, py) = OnCar(s, lx, ly); pface += CarSim.WrapA(into - pface) * Math.Min(1, dt * 16); me.Show(px, py, feel.Ground(px, py), pface, d > 6 ? 90 : 0, dt); var m = jackM = me.Take(jackM); double u = j.Step == Go.Handle ? j.T / .22 : 1; float k = Ease(u); var F = new Vector3((float)Math.Cos(pface), 0, (float)Math.Sin(pface));
             Limbs.Stoop(m, F, .42f * k, 1.6f * k, .6f * k); var h = HandleOf(c); var to = Shell(c) * new Vector3(h.X, h.Y, (float)j.Side * ((float)s.Wid / 2 + h.Z)) - Base(); if (j.Step == Go.Latch) to -= F * (.9f * (float)Math.Sin(Math.PI * Math.Min(1, j.T / .16)));
             bool right = j.Side > 0; Rag.Reach(m, right, Rag.Joint(m, right ? Rag.FoR : Rag.FoL, right ? Rag.WR : Rag.WL).Lerp(to - F * 1.3f, k), Vector3.Down + new Vector3(-F.Z, 0, F.X) * (right ? .5f : -.5f)); Rag.Fist(m, right, .75f * k);
-            Laid(m); if (j.Step == Go.Handle && u >= 1) { j.Step = Go.Latch; j.T = 0; Latch(s); } else if (j.Step == Go.Latch && j.T > .16) { Evict(c); Nick(c); Seated(j); j.Step = Go.In; j.T = 0; }
+            Laid(m); if (j.Step == Go.Handle && u >= 1) { j.Step = Go.Latch; j.T = 0; Latch(s); } else if (j.Step == Go.Latch && j.T > .16) { if (c.SeatOf(0) is { Me: false }) Grab(j); else GoIn(j); }
+        }
+        else if (j.Step == Go.Haul) Haul(j, dt);
+        else if (j.Step == Go.Round)
+        {
+            // and round again to the door
+            double u = Math.Min(1, j.T / .2), dx = hx - lx, dy = hy - ly, d = Math.Sqrt(dx * dx + dy * dy), v = Math.Min(d, 75 * dt); if (d > .01) { lx += dx / d * v; ly += dy / d * v; } (px, py) = OnCar(s, lx, ly); pface += CarSim.WrapA(into + j.Side * .5 - pface) * Math.Min(1, dt * 15); me.Show(px, py, feel.Ground(px, py), pface, 60, dt); jackM = me.Take(jackM); if (j.From != null) { var k = Ease(u); Limbs.Mix(j.From, jackM, stackalloc float[] { k, k, k, k, k, k }, Limbs.Hip(j.From).Lerp(Limbs.Hip(jackM), k), mixM); (jackM, mixM2) = (mixM, jackM); mixM = mixM2; } Laid(jackM); if (u >= 1) GoIn(j);
         }
         else if (j.Step == Go.In)
         {
-            double u = j.T / .46; var S = Shell(c); double z = hy + (Chair(c, 0).at.Z - hy) * Ease(u), x = hx + (Chair(c, 0).at.X - hx) * Ease(u); (px, py) = OnCar(s, x, z); pface = into + CarSim.WrapA(s.Angle - into) * Ease(u); Sat(c, seatM); Swing(j.From, seatM, (float)Math.Min(1, u), (float)j.Side, mixM); jackM ??= new Transform3D[34]; Limbs.All(mixM, new Transform3D(Basis.Identity, -Base()) * S, jackM); Laid(jackM);
+            double u = j.T / .46; var S = Shell(c); double z = j.Hy + (Chair(c, 0).at.Z - j.Hy) * Ease(u), x = hx + (Chair(c, 0).at.X - hx) * Ease(u); (px, py) = OnCar(s, x, z); pface = into + CarSim.WrapA(s.Angle - into) * Ease(u); Sat(c, seatM); Swing(j.From, seatM, (float)Math.Min(1, u), (float)j.Side, mixM); jackM ??= new Transform3D[34]; Limbs.All(mixM, new Transform3D(Basis.Identity, -Base()) * S, jackM); Laid(jackM);
             if (u >= 1) { At("bump", s.X, s.Y, .45f, 1.25f); GetIn(c); var r = c.SeatOf(0); if (r is not { Me: true }) { if (r != null) Leave(c, r); r = Seat(c, 0, 0); r.Me = true; } if (!first) { if (r.At == null) Sit(c, r); camK = 0; } return true; }
         }
         else if (j.Step == Go.Out)
@@ -78,6 +86,8 @@ public partial class Main
     void Latch(CarSim s) { Synth(Sound.Wave.Square, 520, 300, .03f, .1f, s.X, s.Y); At("bump", s.X, s.Y, .25f, 1.7f); }
     /// how he'll be sitting, measured from the car's own middle
     void Sat(Car c, Transform3D[] into) { var (at, size) = Chair(c, 0); wheelPose ??= people.Pose(0, People.AtWheel + 2); Limbs.All(wheelPose, new Transform3D(Basis.FromScale(Vector3.One * size), at), into); } Transform3D[] wheelPose;
+    // in he goes: whoever is left in it is out of it, and it's his
+    void GoIn(Jacking j) { if (!j.Took) { Evict(j.C); Nick(j.C); } j.Took = true; Seated(j); var (x, y) = OffCar(j.C.Sim, px, py); j.Hx = x; j.Hy = y; j.Step = Go.In; j.T = 0; }
     // how he is this minute, measured from the car's own middle: where getting in begins from
     void Seated(Jacking j) { j.From ??= new Transform3D[34]; Limbs.All(jackM, Shell(j.C).AffineInverse() * new Transform3D(Basis.Identity, Base()), j.From); }
     /// between standing at the door (a) and sat behind the wheel (b), u of the way in: the near foot first, then the backside with the head well down, and the other foot after
