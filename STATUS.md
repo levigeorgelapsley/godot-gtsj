@@ -112,9 +112,9 @@ Known: the mirrors are plain glass with nothing in them; window edges are ragged
 
 **Handover, 27 December 2026: branch `first-hands`, NOT merged.** Levi looked at the first pictures and said there was bad clipping on the pistols and when reloading the shotgun. Merge only when Levi has seen new pictures and says so.
 - Done: every grip done over; the pistol hand went from 76% inside the gun to about 1%. `--hands` passed after that, and `--aim` and `--guns` passed before it.
-- Not checked: the very last change (his fingers stop short and the shell slides home by itself, in `Feed`) had not been measured when this was written. Before it, 5% of his left hand (the fingertips) was in the shotgun at the first shell, 10% in the sawn-off.
+- Measured after the last change (his fingers stop short and the shell slides home by itself, in `Feed`): the shotgun reload is at 0% and the sawn-off at 2% or less, at the moments `--handfit` looks at. Nobody has looked at pictures of it yet (`build/shop/n7-load*.png` on the owner's machine), and `--hands` has not been run since.
 - Not run on this version: `--aim --guns --pad --jack --seats --hudkeys --rooms --nature --talk --brawl`. Nobody has played it with these grips either.
-- Next: measure the shotgun and sawn-off, run all those tests, `--headless --import` once for `src/HandFit.cs.uid` (commit it, and put `textures` back if they change), then before and after pictures for Levi, numbered, and ask about merging. No new release till Levi says.
+- Next: run `--hands` and all those tests, `--headless --import` once for `src/HandFit.cs.uid` (commit it, and put `textures` back if they change), then before and after pictures for Levi, numbered, and ask about merging. No new release till Levi says.
 
 ## Derry
 The middle of the city, joined to the valley by the roads from Killea, Carrigans and Newbuildings: the walled city, the quays, both sides of the river, Craigavon Bridge. Names of shops and people are made up. 7549 roads and 26,202 pieces of building in the whole map now, `data/valley` 554 MB.
