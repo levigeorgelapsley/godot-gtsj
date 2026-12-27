@@ -122,6 +122,18 @@ The town, Manorcunningham, and the roads out to them from Lifford and St Johnsto
 
 Tests: `--drive=letterkenny,stjohnston`, `--drive=letterkenny,lifford`, `--folk=letterkenny`, `--chase --town=letterkenny`.
 
+**Timed with all five parts joined**, 27 December 2026, GTX 1650, 1920x1080, High, `--bench=14 --hour=13`, no other copy of the game running (short: a guide only). None had a frame over 50 ms:
+
+| | Whole frame | Worst 1 in 100 | Longest | Graphics card |
+|---|---|---|---|---|
+| Carrigans | 9.9 ms | 14.2 | 20 | 7.8 |
+| Derry | 10.2 ms | 14.3 | 39 | 9.3 |
+| Letterkenny | 10.6 ms | 14.9 | 25 | 9.6 |
+
+About 1.9 GB of memory and 2.1 GB on the card. The longest frames are .NET tidying memory.
+
+**The join**: every test there is was run on it and passes: `--jobs=1/2`, `--jobs=2/2`, `--rooms`, `--guns`, `--seats` (and in Derry with 40 cars), `--pad`, `--hudkeys`, `--brawl`, `--gore`, `--chase` (and in Letterkenny), `--folk`, `--check`, `--walls`, and three long drives. Not checked: anybody playing it by hand, a real controller, how it sounds, Low, Medium and Ultra.
+
 ## Guns
 
 Eleven things to carry besides his fists: the good hurl, the slash hook, the wee pistol, Granda's revolver, the sawn-off, the auld shotgun, the pump-action, the rattler (SMG), the assault rifle, the deer rifle with a scope, and petrol bombs. He starts with his fists and the auld shotgun.
