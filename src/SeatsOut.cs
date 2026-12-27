@@ -33,7 +33,7 @@ public partial class Main
     {
         c.In.Remove(r); var (w, side) = Beside(c, r); if (w == null) { Unsit(r); return null; } var body = c.Root.Transform.Basis * c.Body.Basis; var (at, _) = Chair(c, r.Seat); double g = feel.Ground(w.X, w.Y); var from = c.Root.Transform * (c.Body.Transform * at); var o = new Vector3(0, from.Y - (float)g, 0); if (through != null) { w.X = c.Sim.X + Math.Cos(c.Sim.Angle) * (c.Sim.Len / 2 + 4); w.Y = c.Sim.Y + Math.Sin(c.Sim.Angle) * (c.Sim.Len / 2 + 4); g = feel.Ground(w.X, w.Y); o.Y += 4; }
         var m = people.Pose(r.Kind, r.Dead ? r.Seat == 0 ? People.SlumpD : People.SlumpP : r.Seat == 0 ? People.AtWheel + 2 : People.Ride); for (int i = 0; i < 34; i++) { m[i] = new Transform3D(body, o) * m[i]; } Unsit(r); double s = Math.Sin(c.Sim.Angle), k = Math.Cos(c.Sim.Angle); var way = through ?? new Vector3((float)(-s * side), 0, (float)(k * side)) * 85 + new Vector3((float)c.Sim.Vx, 0, (float)c.Sim.Vy) * .5f + Vector3.Up * 35;
-        w.Rag = new Rag(feel, m, w.X, g, w.Y, way, through != null ? .8f : .35f, 0) { Thump = Thumped }; w.B.Lay(w.Rag.M, w.X, g, w.Y); w.FromX = c.Sim.X; w.FromY = c.Sim.Y; if (r.Dead) { w.Mood = Mood.Dead; w.T = 0; w.Life = Math.Min(w.Life, -1); } else { w.Mood = Mood.Down; w.T = through != null ? 3 : .9; } return w;
+        w.Rag = new Rag(feel, m, w.X, g, w.Y, way, through != null ? .8f : .35f, 0) { Thump = Thumped }; w.Rag.Alive(r.Dead ? 0 : .55f); w.B.Lay(w.Rag.M, w.X, g, w.Y); w.FromX = c.Sim.X; w.FromY = c.Sim.Y; if (r.Dead) { w.Mood = Mood.Dead; w.T = 0; w.Life = Math.Min(w.Life, -1); } else { w.Mood = Mood.Down; w.T = through != null ? 3 : .9; } return w;
     }
     // off he goes, away from there
     void RunFrom(Walker w, double x, double y, double secs) { if (w == null || w.Mood is Mood.Down or Mood.Dead) return; w.Mood = Mood.Flee; w.T = secs; w.FromX = x; w.FromY = y; }
@@ -60,13 +60,13 @@ public partial class Main
     void Blown(Car c, bool his = true) { if (c == null) return; c.Ablaze = true; for (int s = 3; s >= 0; s--) if (c.SeatOf(s) is { Dead: false, Put: false, Me: false } r) DieIn(c, r, his); }
 
     // ---------------------------------------------------------------- shot at
-    readonly Vector3[] sitPts = new Vector3[13];
+    readonly Vector3[] sitPts = new Vector3[Rag.NP];
     /// a shot that has met a car: whether it met anybody in it. from: where from, in the game's units with y the height; way: which way it was going, one long; hurt: as a pellet or a bullet into the body would be. his: it was him that fired
     bool HitRider(Car c, Vector3 from, Vector3 way, double hurt, bool his = true)
     {
         if (c == null) return false; Rider got = null; float best = 1e9f; int zone = 1; Vector3 where = default; var T = c.Root.Transform * c.Body.Transform; way = way.Normalized(); foreach (var r in c.In)
         {
-            if (r.Me || r.Put || r.Seat >= Room(c).Shown) continue; var (at, size) = Chair(c, r.Seat); var S = T * new Transform3D(Basis.FromScale(Vector3.One * size), at); Rag.Points(people.Pose(r.Kind, r.Dead ? r.Seat == 0 ? People.SlumpD : People.SlumpP : r.Seat == 0 ? People.AtWheel + 2 : People.Ride), sitPts); for (int i = 0; i < 13; i++) sitPts[i] = S * sitPts[i];
+            if (r.Me || r.Put || r.Seat >= Room(c).Shown) continue; var (at, size) = Chair(c, r.Seat); var S = T * new Transform3D(Basis.FromScale(Vector3.One * size), at); Rag.Points(people.Pose(r.Kind, r.Dead ? r.Seat == 0 ? People.SlumpD : People.SlumpP : r.Seat == 0 ? People.AtWheel + 2 : People.Ride), sitPts); for (int i = 0; i < Rag.NP; i++) sitPts[i] = S * sitPts[i];
             void Try(Vector3 a, Vector3 b, float rad, int z) { var q = Geometry3D.GetClosestPointsBetweenSegments(from, from + way * 1600, a, b); if (q[0].DistanceTo(q[1]) > rad) return; float u = (q[0] - from).Length(); if (u < best) { best = u; got = r; zone = z; where = q[0]; } } Try(sitPts[Rag.HD] - Vector3.Up * .1f, sitPts[Rag.HD] + Vector3.Up * .1f, 2.2f, 0); Try((sitPts[0] + sitPts[1]) / 2, (sitPts[2] + sitPts[3]) / 2, 3.1f, 1);
         }
         if (got == null) { if (his) Panic(c, from.X, from.Z); return false; }
