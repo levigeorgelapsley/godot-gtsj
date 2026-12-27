@@ -28,7 +28,7 @@ void fragment() {
 	if (glassk > 0.5 && vm.z < 0.5) discard;
 #endif
 	if (glassk > 0.5) { c = vec3(0.012, 0.017, 0.02); gloss = pane > 1.5 ? 0.3 : 2.4; metalk = 0.0; }
-	if (fl > 0.0) { float dl = c.r + c.g + c.b, same = (1.0 - smoothstep(0.08, 0.17, distance(c / max(dl, 0.001), from_c / fl))) * smoothstep(0.0, 0.02, dl) * (1.0 - lampk) * (1.0 - glassk); c = mix(c, toc * min(dl / fl, 1.6), same); }
+	if (fl > 0.0 && toc.r >= 0.0) { float dl = c.r + c.g + c.b, same = (1.0 - smoothstep(0.08, 0.17, distance(c / max(dl, 0.001), from_c / fl))) * smoothstep(0.0, 0.02, dl) * (1.0 - lampk) * (1.0 - glassk); c = mix(c, toc * min(dl / fl, 1.6), same); }
 	// a Garda car: white, with yellow and blue blocks down the sides and its name on it
 	if (garda > 0.5 && paintk > 0.5) { c = vec3(0.7, 0.72, 0.74); vec3 blue = vec3(0.01, 0.05, 0.36), yel = vec3(0.86, 0.72, 0.01); float across = abs(vno.z); vec2 q;
 		if (across > 0.6) { float row = floor((vp.y - 7.0) / 4.2), col = floor(vp.x / 9.0); if (row >= 0.0 && row < 2.0 && !(row > 0.5 && abs(vp.x + 0.5) < 9.5)) c = mod(row + col, 2.0) < 0.5 ? blue : yel; q = vec2((vp.z > 0.0 ? vp.x + 0.5 : -vp.x - 0.5) / 17.6 + 0.5, (15.3 - vp.y) / 3.9); }
