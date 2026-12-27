@@ -16,6 +16,7 @@ Asked for on 26 December 2026. One at a time, each on its own branch, once the f
 - Being thrown out of a car, the violence, the ragdolls and the sounds of it all to be lifelike.
 - Letterkenny like the real place: use openly licensed photos (Geograph, Wikimedia Commons) to go by, never Street View.
 - Free assets may be downloaded if the licence allows it and there is room (18 GB free on the PC, 26 December). Write down where each came from.
+- Sexual Harassment, rape
 - With nothing left to do: work out why it isn't like GTA yet, and do that. A campaign with cutscenes only as notes, till the story and voices are agreed.
 - One piece at a time, finished before the next is begun.
 
