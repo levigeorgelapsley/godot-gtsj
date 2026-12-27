@@ -173,6 +173,8 @@ Twenty-three: seven pubs, three chippers, three shops, three bookies, three Gard
 - For other parts: `Menu(title, list)` (the picking does the `Spend`), `StandIn(id, kind, place)` and `Unstand`, `RoomSpot(id, place)`, `IsIndoors`, `RoomFloor`, `GoIn`, `GoOut`, `Chat(who, words, seconds)`, the event `Slept`.
 - Guards: one star, they wait at the door. Two or more, and if they saw him go in or he does more in there, up to four come in, and when those are dead another lot, till there's nobody left to send. He isn't let off while they know which door it is. If nobody saw, it blows over. A till is empty for five hours of the game after.
 
+**The Wee Cannon is made of photographs** (`Photo` in `src/RoomPhoto.cs`; `textures/SOURCES.md` says whose, all CC0): `K.Photo = G.Photo = true` in a room is all that asks for them. 15 units to the metre in there (people are twice life size): bricks 7.5 cm a course, boards 16.7, floor tiles 22.2, 8.2 dots a cm on everything. The shapes are untouched. The other rooms are still worked out in `RoomStuff.cs`.
+
 Tests: `--rooms` with `--headless --fixed-fps 60` (a minute or two). Pictures: `--in=pub_derry --shot=... [--act=bar|darts|arrows|race|book|bandit|rob|raid|panic] [--eye=x,h,z,tx,th,tz,fov]`, `--front=pub_derry` (add `--walk` for his own camera), and all of it in one go: `--roomtour=FOLDER --shot=no --after=99999999 [--only=home,guns] [--hours=13,23] [--what=in,front]`.
 
 **Timed** 26 December 2026, GTX 1650, 1920x1080, High, in the Strabane pub of an evening, others perhaps running: 9.6 ms a frame, worst 1 in 100 13.0, longest 16.3. It adds about 0.2 s to the loading.
