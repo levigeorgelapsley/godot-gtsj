@@ -196,6 +196,8 @@ Tests: `--jobs` with `--headless --fixed-fps 60` plays every job, makes a hames 
 
 Known: 10 to 40 ms in one frame as some steps start; losing the guards after the hold-up can take a few goes; a botched taxi run or round of dinners starts again from the first; no van beside Oonagh; `--chase` missed its patrol car once in three runs. Not checked: a person playing it, a real controller, the .exe, the frame rate in a window with a job going.
 
+**v0.2.0** (27 December 2026), everything joined: 1920x1080, High, GTX 1650, nothing else running: Carrigans 8.3 ms a frame, Derry 10.0, Letterkenny 9.4; the worst 1 in 100 is 13.2. All the tests pass but one, now and then: in `--jobs=1/2` the robot drives the dinner van into walls in Lifford till it spills, usually comes good on the second go, and now and then doesn't. `--jobs=meals` by itself passes. **Nobody has played it by hand.**
+
 ## Taking a car, and getting up
 **Taking a car** (`src/Jack.cs`, `src/Haul.cs`). F, or Y on the pad: he walks to the door, a hand on the handle, and in over the seat. The same again, or the stick pulled away, and he thinks better of it, up till he's getting in. Whoever's driving stands on the brake, gets hauled out by the collar, kicking (he's a body pinned to Dezzie's hands: `Rag.Pin`), and is thrown down by the back wheel. Some of the hard ones hold on for half a second; F again breaks it. Over 90 units a second he won't try it. Floored in the middle of it, he lets go, and the driver gets back in and away. `InOut()` and `GetIn()` are still instant for everything else that calls them.
 
@@ -203,7 +205,7 @@ Known: 10 to 40 ms in one frame as some steps start; losing the guards after the
 
 **Tests:** `--jack` and `--rise` (with `--headless --fixed-fps 60`; `--rise --each` tells about each body). **Pictures:** `--jack=empty|out|haul|dead|sides` with `--sort= --who= --round= --up= --far= --side= --on=`, and `--strip=.5,.7,.9` for several moments on one sheet; `--rise=face|back` with `--who= --round= --far=`.
 
-**Known faults:** the doors don't open, so they go through them. Garda cars with guards in them are still taken in an instant. A car hit hard by another in the middle of it is knocked out of his hands. A bag in the driver's hand swings about wildly. Nobody has looked at it in first person, or at Dezzie himself getting up, and it hasn't been timed.
+**Known faults:** the doors don't open, so they go through them. Garda cars with guards in them are still taken in an instant. A car hit hard by another in the middle of it is knocked out of his hands. A bag in the driver's hand swings about wildly. Nobody has looked at it in first person, or at Dezzie himself getting up.
 
 ## The border, and two lots of police
 
@@ -225,7 +227,7 @@ Known: 10 to 40 ms in one frame as some steps start; losing the guards after the
 
 **Tests.** `--border` (the line, roads and signs), `--border=law` (over it with stars both ways, tills robbed on each side, and being lifted), `--border=kit` (whose cars and clothes), all with `--headless --fixed-fps 60`. For pictures: `--bordersign=NAME,0|1[,TURN,FAR]`, `--garage=TURN,UP,FAR --force=psni|wagon|both`, `--seatpic=psni,...` or `psnivan,...`, and `--hudkept=2` for the small row.
 
-**Known.** `--chase --town=derry` once said "lifted when he stops: NO", the one already known. PSNI cars still have a Donegal number plate. Not timed yet, and not played by hand.
+**Known.** `--chase --town=derry` once said "lifted when he stops: NO", the one already known. PSNI cars still have a Donegal number plate..
 
 ## The street talks, and people have tempers
 
@@ -237,7 +239,7 @@ Known: 10 to 40 ms in one frame as some steps start; losing the guards after the
 
 **Tests.** --talk, --nature (--people=44 is quicker). --nonature leaves tempers out, to see whether they're to blame for something. --subtitles starts with subtitles. Pictures: --talkpic=crowd, pair, far or car; --naturepic=cower, hands, gawk, bless, bag, square or crowd.
 
-**Known faults.** --folk runs without tempers, so nothing measures people getting stuck against walls while backing off or gawking. Derry's "well out on the road" in --folk swings from about 13 to 21 in 100 by chance, and did much the same with tempers' effect on walking taken out. People north of the border still say "guards". Not timed yet, and not played by hand.
+**Known faults.** --folk runs without tempers, so nothing measures people getting stuck against walls while backing off or gawking. Derry's "well out on the road" in --folk swings from about 13 to 21 in 100 by chance, and did much the same with tempers' effect on walking taken out. People north of the border still say "guards"..
 
 ## Vehicles, and what colour they are
 Nineteen kinds on the road. `src/Showroom.cs` has a line for each: what it's called, worth, load, seats, eye, engine, paints and speed; `Showroom.From` is the colour each model was made in, which is what the shader paints over. To add one, a model in `data/cars*.gz` and a line there.
