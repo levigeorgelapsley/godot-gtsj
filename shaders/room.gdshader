@@ -4,7 +4,7 @@ render_mode ambient_light_disabled, skip_vertex_transform, cull_back;
 #include "light.gdshaderinc"
 // The insides of buildings, and the fronts put on them in the street (src/RoomKit.cs makes the shapes, src/RoomArt.cs the pictures).
 // CUSTOM0: colour, and how much it shines by itself. COLOR: which stuff it's made of, how polished, what sort of thing (below), how dark the corner it's in
-// 0 a thing, 1 a pane with the daylight behind it, 2 a telly, 3 a fire, 4 printed (from the sheet), 5 a lamp that's lit when it's dark outside, 6 printed, and lit when it's dark outside, 7 a match on the telly, filmed (textures/pub_telly.jpg: 64 pictures, 12 a second), 8 white glass with a lamp in it
+// 0 a thing, 1 a pane with the daylight behind it, 2 a telly, 3 a fire, 4 printed (from the sheet), 5 a lamp that's lit when it's dark outside, 6 printed, and lit when it's dark outside, 7 a match on the telly, filmed (textures/pub_telly.jpg: 64 pictures, 12 a second), 8 white glass with a lamp in it, 9 a window with the street behind it (textures/pub_panes.jpg), 10 coals that are lit
 uniform sampler2DArray stuff : filter_linear_mipmap_anisotropic, repeat_enable; uniform sampler2D art : source_color, filter_linear_mipmap_anisotropic, repeat_disable; uniform sampler2D foot : filter_linear, repeat_disable;
 uniform vec4 box = vec4(0.0); uniform vec3 day = vec3(1.0); uniform float dusk = 0.0;   // box: half as wide, half as deep, how high (0: it's out in the street)
 varying vec3 v_at; varying vec3 v_up; varying vec4 v_col; varying flat vec4 v_is; varying flat float k_rough; varying vec3 v_f0; varying vec3 v_flat; varying float v_joint;
@@ -28,6 +28,7 @@ void fragment() {
 	int lay = int(v_is.r * 255.0 + 0.5), what = int(v_is.b * 255.0 + 0.5); float gl = v_is.g; vec3 c = v_col.rgb, e = vec3(0.0); vec3 n = NORMAL; float d = length(VERTEX);
 	float bare = 0.0, map = -1.0; v_flat = n; v_joint = 0.0;
 	if (what == 8) { map = 0.12; gl = 1.0; float f = max(dot(n, -normalize(VERTEX)), 0.0); e = c * v_col.a * mix(vec3(0.42, 0.33, 0.22), vec3(1.0), pow(f, 1.1)); }
+	else if (what == 10) { float a = puff(v_at.zy * 0.05 + v_at.x * 0.031), b = puff(v_at.xz * 0.11 + v_at.y * 0.07 + 0.3), k = puff(vec2(g_time * 0.021, 0.37) + v_at.zy * 0.013), f = smoothstep(0.74, 1.12, a * 0.45 + b * 0.4 + puff(v_at.zy * 0.31 + v_at.x * 0.23) * 0.4 + (0.35 - v_up.y * 0.22) * 0.7 + (k - 0.5) * 0.5); map = 0.95; gl = 0.0; e = mix(vec3(0.42, 0.022, 0.001), vec3(1.15, 0.24, 0.022), f * f) * f * v_col.a; c = mix(c, vec3(0.12, 0.1, 0.09), smoothstep(0.5, 0.7, b) * 0.5); }
 	else if (photo > 0.5 && lay == 14 && (what == 0 || what == 5)) { map = mix(0.95, 0.16, gl * 0.85); gl = clamp((0.95 - map) / 0.79, 0.0, 1.0); e = c * v_col.a; }
 	else if (photo > 0.5 && (what == 0 || what == 5)) {
 		if (lay >= 32) { lay -= 32; bare = 1.0; } vec2 q = UV, dx = dFdx(UV), dy = dFdy(UV);
@@ -49,6 +50,10 @@ void fragment() {
 		vec2 q = UV; float T = g_time + floor(g_time / 7.0) * 13.0, cut = floor(g_time / 7.0); q.x += sin(T * 0.3) * 0.12; vec3 g = mix(vec3(0.03, 0.22, 0.03), vec3(0.05, 0.33, 0.05), step(0.5, fract(q.x * 5.0 + q.y * 0.6 + cut * 0.37))); if (q.y < 0.24) g = mix(vec3(0.12, 0.12, 0.16), vec3(0.5, 0.35, 0.3), puff(floor(q * vec2(90.0, 60.0)) * 0.137));
 		for (int i = 0; i < 8; i++) { float f = float(i); vec2 p = vec2(0.5 + 0.42 * sin(T * (0.31 + f * 0.043) + f * 2.4 + cut), 0.6 + 0.26 * sin(T * (0.23 + f * 0.06) + f * 1.7)); vec2 o = (q - p) * vec2(1.0, 0.55); if (length(o) < 0.022) g = i % 2 == 0 ? vec3(0.8, 0.75, 0.05) : vec3(0.75, 0.05, 0.05); } if (abs(q.y - 0.94) < 0.04 && UV.x < 0.45) g = vec3(0.02, 0.05, 0.3);
 		e = g * v_col.rgb * v_col.a * (0.92 + 0.08 * sin(UV.y * 260.0)); c = vec3(0.01); gl = 0.7; }
+	else if (what == 9) {   // the street's 10 metres off: where on it whoever's looking looks. Etched glass: the same, but a blur, and white with whatever light there is
+		vec3 r = normalize((INV_VIEW_MATRIX * vec4(normalize(VERTEX), 0.0)).xyz); bool ns = abs(v_up.z) > 0.5; vec3 h = v_at + r * 150.0 / max(abs(ns ? r.z : r.x), 0.12); vec2 q = vec2((ns ? h.x : h.z) / 600.0, 1.0 - (h.y / 15.0 + 1.0) / 13.333); float k = texture(art, UV).r;
+		vec2 dx = dFdx(q), dy = dFdy(q); float far = max(length(dx), length(dy)), g = mix(max(far, 0.0011), 0.022, k), m = 0.004 + g * 1.5; q.y = clamp(q.y, m, 1.0 - m); q.x = fract(q.x); dx = vec2(g, 0.0); dy = vec2(0.0, g / 3.0);
+		vec3 a = textureGrad(art, vec2(q.x, q.y / 2.9985), dx, dy).rgb, b = textureGrad(art, vec2(q.x, (q.y + 1.0) / 2.9985), dx, dy).rgb; e = a * day * 0.95 + b * dusk * 0.5; e = mix(e, e * 0.72 + day * 0.34 + dusk * vec3(0.05, 0.031, 0.016), k) * v_col.a; c = mix(vec3(0.004), vec3(0.1), k); gl = mix(0.92, 0.3, k); }
 	else if (what == 7) { float f = floor(mod(g_time * 12.0, 64.0)); vec2 q = (vec2(mod(f, 8.0), floor(f / 8.0)) + clamp(UV, vec2(0.004), vec2(0.996))) / 8.0; vec3 g = textureGrad(art, q, dFdx(UV) / 8.0, dFdy(UV) / 8.0).rgb; e = g * v_col.a; c = vec3(0.004); gl = 0.85; }
 	else if (what == 3) { float y = 1.0 - UV.y, w = puff(vec2(UV.x * 0.13 + v_col.r * 3.0, UV.y * 0.09 + g_time * 0.115)) * 0.65 + puff(vec2(UV.x * 0.31, UV.y * 0.17 + g_time * 0.21)) * 0.5, f = w * 1.35 - y * 0.95 - pow(abs(UV.x * 2.0 - 1.0), 2.0) * 0.55 + 0.02; if (f < 0.1) discard; e = mix(vec3(1.3, 0.16, 0.01), vec3(2.2, 1.1, 0.25), smoothstep(0.12, 0.55, f)) * v_col.a; c = vec3(0.0); gl = 0.0; n = vec3(0.0, 0.0, 1.0); }
 	else { vec4 a = texture(art, UV); c *= a.rgb; e = c * v_col.a * (what == 6 ? dusk : 1.0); }

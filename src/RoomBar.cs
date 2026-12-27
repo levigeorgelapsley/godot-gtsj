@@ -8,14 +8,14 @@ using static Kit;
 public partial class Room
 {
     /// a few of them that stand near one another. K: labels, caps, foam, stout, handles; G: glass; Ale: drink that's seen through
-    public class Lot { public readonly Kit K = new() { Photo = true }, G = new() { Photo = true }, Ale = new() { Photo = true }, /* badges and beer mats, off a sheet of their own */ Print = new() { Photo = true }, /* pictures and the clock's face, off another */ Hung = new() { Photo = true }, /* the match */ Match = new() { Photo = true }; /* close up, or from over the room; or only for the shadows */ public bool Fine, Dark; public Vector3 Mid; public void Go(Transform3D at) => K.At = G.At = Ale.At = Print.At = Hung.At = Match.At = at; public int Tris => K.Tris + G.Tris + Ale.Tris + Print.Tris + Hung.Tris + Match.Tris; }
+    public class Lot { public readonly Kit K = new() { Photo = true }, G = new() { Photo = true }, Ale = new() { Photo = true }, /* badges and beer mats, off a sheet of their own */ Print = new() { Photo = true }, /* pictures and the clock's face, off another */ Hung = new() { Photo = true }, /* the match */ Match = new() { Photo = true }, /* the street through a window */ Panes = new() { Photo = true }, Flames = new() { Photo = true }; /* close up, or from over the room; or only for the shadows */ public bool Fine, Dark; public Vector3 Mid; public void Go(Transform3D at) => K.At = G.At = Ale.At = Print.At = Hung.At = Match.At = Panes.At = Flames.At = at; public int Tris => K.Tris + G.Tris + Ale.Tris + Print.Tris + Hung.Tris + Match.Tris + Panes.Tris + Flames.Tris; }
     readonly List<(Transform3D at, Vector3 where, Action<Lot> on)> props = new(); public readonly List<(Lot fine, Lot far)> Lots = new(); /* all of them, for their shadows */ public Lot Shades; public const float Close = 40;
     void Prop(float x, float y, float z, Action<Lot> on) => props.Add((K.At, K.At * new Vector3(x, y, z), on));
     /// everything on the shelves and tables made, in lots, each of them twice over. On any thread
     public Room Stock()
     {
         if (props.Count == 0) return this; var by = new Dictionary<(int, int, bool), List<int>>(); for (int i = 0; i < props.Count; i++) { var w = props[i].where; var k = ((int)MathF.Floor(w.X / 28), (int)MathF.Floor(w.Z / 28), w.Y > 35); if (!by.TryGetValue(k, out var l)) by[k] = l = new(); l.Add(i); }
-        Lot Make(IEnumerable<int> l, bool fine, bool dark = false) { var q = new Lot { Fine = fine, Dark = dark }; foreach (int i in l) { q.Go(props[i].at); props[i].on(q); q.Mid += props[i].where; } if (!dark) { q.G.Ready(); q.Ale.Ready(); } q.K.Ready(); q.Print.Ready(); q.Hung.Ready(); q.Match.Ready(); return q; }
+        Lot Make(IEnumerable<int> l, bool fine, bool dark = false) { var q = new Lot { Fine = fine, Dark = dark }; foreach (int i in l) { q.Go(props[i].at); props[i].on(q); q.Mid += props[i].where; } if (!dark) { q.G.Ready(); q.Ale.Ready(); } q.K.Ready(); q.Print.Ready(); q.Hung.Ready(); q.Match.Ready(); q.Panes.Ready(); q.Flames.Ready(); return q; }
         foreach (var l in by.Values) Lots.Add((Make(l, true), Make(l, false))); Shades = Make(System.Linq.Enumerable.Range(0, props.Count), false, true); return this;
     }
     // how many sides, and no more rings than it takes: a line goes if it's within that many cm of the ones beside it
@@ -93,7 +93,7 @@ public partial class Room
     static void RealTumbler(Lot q, float x, float y, float z) { Shell(q, x, y, z, Sides(q, 36), TumblerOut, TumblerIn); q.Ale.Turned(x, y, z, new M(0, new Color(.96f, .85f, .52f), .85f, 3.4f, 7), Sides(q, 36), Rings(q, new() { new(0, 1.56f), new(2, 1.58f), new(3.02f, 1.75f), new(3.4f, 2.25f), new(3.46f, 3.4f), new(3.3f, 3.32f), new(0, 3.32f) })); }
     // a handle of brass or chrome, and a collar on it that says which beer
     // ---- the taps: four badges on one chrome foot, made in Blender (tools/pub-taps.py), and what's printed (tools/pub-prints.mjs: badges, a row of squares; mats, two; strips for the handles)
-    static (float[] v, int[] f)[][] taps, walls; static readonly object tapGate = new();
+    static (float[] v, int[] f)[][] taps, walls, hearth; static readonly object tapGate = new();
     static (float[] v, int[] f)[][] Taps(byte[] packed)
     {
         lock (tapGate) return taps ??= Made(packed ?? Godot.FileAccess.GetFileAsBytes("res://data/pub-taps.gz"), 2);
@@ -116,13 +116,25 @@ public partial class Room
     const int AClock = 4, ATelly = 5, ALamp = 6, ASconce = 7, Lit = 4;
     static readonly M[] WallStuff = { Of(100 + Photo.Handle + Photo.Bare, "a58448", .6f), Of(Stuff.Wood, "3a1c0e", .85f), Of(100 + Photo.Handle + Photo.Bare, "b98a42", .8f), Bare("0b0b0c", .72f), Of(100 + Photo.None, "ffdca8", .9f, .95f, 8), Of(100 + Photo.None, "ff2a18", .3f, 3) };
     /// one of them, where K stands. The lit glass throws no shadow: the light's inside it
-    static void Fitting(Lot q, int which, float size = 1) { var parts = Walls(null)[which * 2 + (q.Fine ? 0 : 1)]; for (int i = 0; i < parts.Length; i++) { if (parts[i].f.Length == 0 || q.Dark && i == Lit) continue; var v = parts[i].v; if (size != 1) { v = (float[])v.Clone(); for (int j = 0; j < v.Length; j++) if (j % 8 is < 3 or > 5) v[j] *= size; } q.K.Model(v, parts[i].f, WallStuff[i]); } }
+    static void Fitting(Lot q, int which, float size = 1) => Put(q, Walls(null)[which * 2 + (q.Fine ? 0 : 1)], WallStuff, size, Lit);
+    static void Put(Lot q, (float[] v, int[] f)[] parts, M[] stuff, float size = 1, int lit = -1) { for (int i = 0; i < parts.Length; i++) { if (parts[i].f.Length == 0 || stuff[i] == default || q.Dark && i == lit) continue; var v = parts[i].v; if (size != 1) { v = (float[])v.Clone(); for (int j = 0; j < v.Length; j++) if (j % 8 is < 3 or > 5) v[j] *= size; } q.K.Model(v, parts[i].f, stuff[i]); } }
     static Rect2 OnWalls(float x, float y, float w, float h) => new((x + 1.5f) / 2048, (y + 1.5f) / 2048, (w - 3) / 2048, (h - 3) / 2048);
     /// what's in each frame, and how big it is: Donegal, all four of them
     static readonly (Rect2 art, float w, float h)[] Framed = { (OnWalls(0, 0, 696, 1000), 10.8f, 15.5f), (OnWalls(700, 0, 696, 1000), 11.6f, 15.5f), (OnWalls(0, 1004, 1016, 760), 17.4f, 13), (OnWalls(1024, 1004, 1016, 760), 13.4f, 10) };
     static void RealPic(Lot q, int k) { Fitting(q, k); if (q.Dark) return; var (art, w, h) = Framed[k]; q.Hung.Card(.45f, 0, 0, w + .1f, h + .1f, 0, art, 0, .8f); q.Hung.Card(1.34f, -h / 2 - 1.02f, 0, 7.5f, .99f, 0, OnWalls(k * 504, 1772, 500, 66), 0, .6f); }
     static void RealClock(Lot q) { Fitting(q, AClock); if (!q.Dark) q.Hung.Round(new(1, 0, 0), Vector3.Forward, Vector3.Up, OnWalls(1404, 0, 640, 640), 4.2f, Sides(q, 48), new M(0, new Color(.97f, .98f, 1), .85f, .2f, 4), (4.2f, a => 0)); }
     static void RealTelly(Lot q, float w) { float s = w / 30; Fitting(q, ATelly, s); if (q.Dark) return; q.Match.Tip(4 * s, 0, 0, Vector3.Back, -.14f); q.Match.Pane(.86f * s, -.06f * s, 0, 29.2f * s, 16.5f * s, 0, 7, Colors.White, 1.15f); q.Match.Back(); }
+    // ---- the windows, the fireplace and the ashtrays (tools/pub-hearth.py), the street outside (tools/pub-street.py, tools/pub-panes.mjs) and the flames (tools/pub-fire.py)
+    static (float[] v, int[] f)[][] Hearth(byte[] packed) { lock (tapGate) return hearth ??= Made(packed ?? Godot.FileAccess.GetFileAsBytes("res://data/pub-hearth.gz"), 6); }
+    static readonly M Polished = Of(100 + Photo.Handle + Photo.Bare, "b98a42", .8f);
+    static readonly M[] WindowStuff = { Bare("e6dfcd", .72f), Polished, Bare("0c0b0a", .1f), default, default, default }, HearthStuff = { Bare("0d0d0e", .5f), Polished, Of(Stuff.Wood, "3a1c0e", .8f), Of(100 + Photo.None, "0a0706", .1f, 1, 10), Bare("0b0a0a", .55f), default }, TrayStuff = { default, default, Bare("5a5651"), Bare("b48a5e", .12f), Bare("ddd8cb", .1f), Bare("37332f") };
+    static Rect2 Etched(int k) => new((k * 683 + 1) / 2048f, 1367 / 2048f, 680 / 2048f, 282 / 2048f);
+    /// a sash window, 27 by 24. etched: 0 the pub's name, 1 nothing written, 2 the snug
+    static void RealWindow(Lot q, int etched) { Put(q, Hearth(null)[q.Fine ? 0 : 1], WindowStuff); if (q.Dark) return; void Glass(float x, float y0, float y1, Rect2 art) => q.Panes.Card(x, (y0 + y1) / 2, 0, 24.8f, y1 - y0, 0, art, 1, .9f, 9); Glass(.32f, 12.4f, 23, new(.02f, 1700 / 2048f, .02f, .02f)); Glass(.74f, 1.6f, 11.9f, Etched(etched)); }
+    /// what's in and about the fireplace: iron front, basket, coals, shelf, fender, scuttle. The brick is the room's own
+    static void RealHearth(Lot q) { Put(q, Hearth(null)[q.Fine ? 2 : 3], HearthStuff, 1, 3); if (!q.Dark) q.Flames.Card(4.1f, 10.6f, 0, FlameWide, 12, 0, new(0, 0, 1, 1), 1, 0, 0); }
+    public const float FlameWide = 11;
+    static void RealTray(Lot q, float x, float y, float z, float turn) { var parts = Hearth(null)[q.Fine ? 4 : 5]; foreach (var k in new[] { q.K, q.G }) k.Tip(x, y, z, Vector3.Up, turn); Put(q, parts, TrayStuff); for (int i = 0; i < 2; i++) q.G.Model(parts[i].v, parts[i].f, new M(0, new Color(.95f, .975f, .965f), i == 0 ? 1 : .5f, i == 0 ? .9f : .3f, 8)); q.K.Back(); q.G.Back(); }
     // a beer mat: 94 mm across and 1.4 thick, a bit curled. written: for a pint, that leaves the edge of it to be read
     readonly Random mats = new(31); int lastMat = -1;
     void RealMat(float x, float y, float z, bool written) { int k; do k = written ? mats.Next(5) : 5 + mats.Next(3); while (k == lastMat); lastMat = k; float turn = mats.NextSingle() * MathF.Tau, curl = mats.NextSingle() * .07f, way = mats.NextSingle() * 6; Prop(x, y, z, q => { var u = new Vector3(MathF.Cos(turn), 0, MathF.Sin(turn)); var v = Vector3.Up.Cross(u); var o = new Vector3(x, y, z); float Up(float a) => (.14f + curl * (1 + MathF.Cos(2 * a + way)) / 2) * Cm; int n = Sides(q, 44); var m = new M(0, Colors.White, 0, 0, 4); q.Print.Round(o, u, v, Square(k % 4, 1 + k / 4), 5.01f * Cm, n, m, (3.4f * Cm, a => .14f * Cm), (4.6f * Cm, Up), (4.7f * Cm, a => Up(a) - .03f * Cm)); q.K.Turned(x, y, z, Bare("b9ab8c"), n, 4.68f * Cm, 0, 4.7f * Cm, .11f * Cm); }); }

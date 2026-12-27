@@ -32,3 +32,5 @@ Foam, stout and the bottle labels have no photograph on them; the labels are dra
 | Killybegs | 2002717386 |
 
 `pub_telly.jpg` (Donegal against Derry; nobody real in it) is made in Blender by `tools/pub-telly.py`.
+
+`pub_panes.jpg` (the street outside the windows, what's etched on them) and `pub_fire.jpg` (the flames) are made in Blender by `tools/pub-street.py` and `tools/pub-fire.py`, and put on their sheets by `tools/pub-panes.mjs` and ffmpeg. The street isn't anywhere real.
