@@ -8,7 +8,7 @@ public partial class Main
     enum Beat { Off, Patrol, Chase, Block, Leave, Taken, /* stopped at the border, and he's over it */ Line }
     class Cop
     {
-        public Force F; /* none: somebody's own car, driven by the same rules */ public Crossing Over; public Car C; public Traffic.Driver D; public Beat Do; public int In, Role, At, Wedged; public bool Sees, Lit, Straight, Way1; public readonly List<int> Way = new(); public double T, WayT, Stuck, Back, BackS, RoadT, Ram = 3, Keen = 9, Dodge, Near = 1e9, Still, SpotX, SpotY, SpotT, PVx, PVy, Want, OutT, WatchX, WatchY, WatchT, AX, AY, A;
+        /* as fast as it'll go, whatever it's told */ public double Top = 1e9; public Force F; /* none: somebody's own car, driven by the same rules */ public Crossing Over; public Car C; public Traffic.Driver D; public Beat Do; public int In, Role, At, Wedged; public bool Sees, Lit, Straight, Way1; public readonly List<int> Way = new(); public double T, WayT, Stuck, Back, BackS, RoadT, Ram = 3, Keen = 9, Dodge, Near = 1e9, Still, SpotX, SpotY, SpotT, PVx, PVy, Want, OutT, WatchX, WatchY, WatchT, AX, AY, A;
         public MeshInstance3D[] Lens = new MeshInstance3D[2], Halo = new MeshInstance3D[2]; public OmniLight3D Glow; public int Blink = -1; public Sound.Engine Siren;
     }
     readonly List<Cop> cops = new(); const int Fleets = 11, Gardai = 6; Cop CopOf(Car c) { foreach (var q in cops) if (q.C == c) return q; return null; }
@@ -19,23 +19,26 @@ public partial class Main
     // ---------------------------------------------------------------- made
     void CarsMake()
     {
-        var word = Letters(); foreach (string s in new[] { "subaru" }) kinds[s].Badge(word); var dark = new ShaderMaterial { Shader = world.Sh("plain") }; dark.SetShaderParameter("col", new Vector4(.015f, .015f, .02f, 1)); dark.SetShaderParameter("grain", 0f); var lens = new ShaderMaterial { Shader = world.Sh("beacon") }; var halo = new ShaderMaterial { Shader = world.Sh("beaconhalo") }; var box = new BoxMesh { Size = new(4.4f, .7f, 19) }; var dome = new BoxMesh { Size = new(3.6f, 2.1f, 8.4f) }; var mid = new BoxMesh { Size = new(3.4f, 1.8f, 1.6f) }; var quad = new QuadMesh { Size = Vector2.One * 2 };
+        var word = Letters(); foreach (string s in new[] { "subaru", "van" }) kinds[s].Badge(word); var dark = new ShaderMaterial { Shader = world.Sh("plain") }; dark.SetShaderParameter("col", new Vector4(.015f, .015f, .02f, 1)); dark.SetShaderParameter("grain", 0f); var lens = new ShaderMaterial { Shader = world.Sh("beacon") }; var halo = new ShaderMaterial { Shader = world.Sh("beaconhalo") }; var box = new BoxMesh { Size = new(4.4f, .7f, 19) }; var dome = new BoxMesh { Size = new(3.6f, 2.1f, 8.4f) }; var mid = new BoxMesh { Size = new(3.4f, 1.8f, 1.6f) }; var quad = new QuadMesh { Size = Vector2.One * 2 };
         for (int i = 0; i < Fleets; i++)
         {
-            var c = kinds["subaru"].Make(root, feel); foreach (var b in c.Bits) b.SetInstanceShaderParameter(gGarda, 1f); var q = new Cop { C = c, F = i < Gardai ? garda : psni, D = new Traffic.Driver { C = c, V0 = 190, Side = i >= Gardai }, Role = i }; c.Sim.Mass = 1.25; c.Sim.Off = .72; c.Sim.Turn = 2.7; c.Sim.Accel = 330; float y = 25.1f, x = -3.5f;
+            // (two of the PSNI's are wagons: heavy, slow, and hard shifted)
+            bool wagon = i == Gardai + 2 || i == Gardai + 4; var c = kinds[wagon ? "van" : "subaru"].Make(root, feel); foreach (var b in c.Bits) b.SetInstanceShaderParameter(gGarda, i < Gardai ? 1f : wagon ? 3f : 2f); var q = new Cop { C = c, F = i < Gardai ? garda : psni, D = new Traffic.Driver { C = c, V0 = 190, Side = i >= Gardai }, Role = i }; c.Sim.Mass = 1.25; c.Sim.Off = .72; c.Sim.Turn = 2.7; c.Sim.Accel = 330; if (wagon) { c.Sim.Mass = 2.1; c.Sim.Turn = 2.4; c.Sim.Accel = 290; q.Top = 560; } float y = wagon ? 34 : 25.1f, x = wagon ? -2.5f : -3.5f;
             void Put(Mesh m, Material a, float py, float pz, MeshInstance3D[] into = null, int k = 0) { var o = new MeshInstance3D { Mesh = m, MaterialOverride = a, Position = new(x, py, pz), VisibilityRangeEnd = 260 }; if (into != null) into[k] = o; c.Body.AddChild(o); }
             Put(box, dark, y + .35f, 0); Put(mid, dark, y + 1.5f, 0); Put(dome, lens, y + 1.7f, -5.1f, q.Lens, 0); Put(dome, lens, y + 1.7f, 5.1f, q.Lens, 1); Put(quad, halo, y + 2, -5.1f, q.Halo, 0); Put(quad, halo, y + 2, 5.1f, q.Halo, 1); foreach (var o in q.Halo) { o.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; o.Visible = false; o.VisibilityRangeEnd = 0; o.ExtraCullMargin = 20; }
             q.Glow = new OmniLight3D { LightColor = new Color(.12f, .3f, 1), OmniRange = 26, OmniAttenuation = .8f, LightEnergy = 0, Visible = false, Position = new(x, y + 7, 0) }; c.Body.AddChild(q.Glow); c.Root.Visible = false; cops.Add(q);
         }
     }
-    // GARDA, drawn from strokes: how near each dot is to the nearest line or bend
+    // GARDA, and POLICE under it, drawn from strokes: how near each dot is to the nearest line or bend
     static ImageTexture Letters()
     {
-        const int W = 384, H = 80; var im = Image.CreateEmpty(W, H, false, Image.Format.R8); float S(Vector2 p, float ax, float ay, float bx, float by) { var a = new Vector2(ax, ay); var d = new Vector2(bx, by) - a; return (p - a - d * Math.Clamp((p - a).Dot(d) / d.LengthSquared(), 0, 1)).Length(); }
+        const int W = 384, H = 80; var im = Image.CreateEmpty(W, H * 2, false, Image.Format.R8); float S(Vector2 p, float ax, float ay, float bx, float by) { var a = new Vector2(ax, ay); var d = new Vector2(bx, by) - a; return (p - a - d * Math.Clamp((p - a).Dot(d) / d.LengthSquared(), 0, 1)).Length(); }
         // (a letter is one across and 1.4 down)
         float Bend(Vector2 p, float cx, float cy, float rx, float ry, float from, float to) { float m = 9; const int N = 12; for (int i = 0; i < N; i++) { float a = from + (to - from) * i / N, b = from + (to - from) * (i + 1) / N; m = Math.Min(m, S(p, cx + MathF.Cos(a) * rx, cy + MathF.Sin(a) * ry, cx + MathF.Cos(b) * rx, cy + MathF.Sin(b) * ry)); } return m; }
         float G(Vector2 p) => Math.Min(Math.Min(Math.Min(Bend(p, .5f, .47f, .39f, .36f, -.55f, -Mathf.Pi), S(p, .11f, .47f, .11f, .93f)), Bend(p, .5f, .93f, .39f, .36f, Mathf.Pi, 0)), Math.Min(S(p, .89f, .93f, .89f, .75f), S(p, .89f, .75f, .56f, .75f))); float A(Vector2 p) => Math.Min(Math.Min(S(p, .5f, .11f, .08f, 1.29f), S(p, .5f, .11f, .92f, 1.29f)), S(p, .22f, .88f, .78f, .88f));
         float R(Vector2 p) => Math.Min(Math.Min(S(p, .14f, .11f, .14f, 1.29f), Math.Min(S(p, .14f, .11f, .55f, .11f), S(p, .14f, .74f, .55f, .74f))), Math.Min(Bend(p, .55f, .425f, .32f, .315f, -Mathf.Pi / 2, Mathf.Pi / 2), S(p, .5f, .74f, .88f, 1.29f))); float D(Vector2 p) => Math.Min(Math.Min(S(p, .14f, .11f, .14f, 1.29f), Math.Min(S(p, .14f, .11f, .42f, .11f), S(p, .14f, 1.29f, .42f, 1.29f))), Bend(p, .42f, .7f, .45f, .59f, -Mathf.Pi / 2, Mathf.Pi / 2));
+        float P(Vector2 p) => Math.Min(Math.Min(S(p, .14f, .11f, .14f, 1.29f), Math.Min(S(p, .14f, .11f, .55f, .11f), S(p, .14f, .74f, .55f, .74f))), Bend(p, .55f, .425f, .32f, .315f, -Mathf.Pi / 2, Mathf.Pi / 2)); float O(Vector2 p) => Bend(p, .5f, .7f, .39f, .59f, 0, Mathf.Tau); float L(Vector2 p) => Math.Min(S(p, .18f, .11f, .18f, 1.29f), S(p, .18f, 1.29f, .84f, 1.29f)); float C(Vector2 p) => Bend(p, .53f, .7f, .41f, .59f, .85f, Mathf.Tau - .85f); float E(Vector2 p) => Math.Min(Math.Min(S(p, .16f, .11f, .16f, 1.29f), S(p, .16f, .7f, .74f, .7f)), Math.Min(S(p, .16f, .11f, .84f, .11f), S(p, .16f, 1.29f, .84f, 1.29f)));
+        for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) { float u = (x + .5f) / W * 7.6f - .1f, v = (y + .5f) / H * 1.5f - .05f; int k = (int)MathF.Floor(u / 1.25f); if (k is < 0 or > 5 || u < 0) continue; var p = new Vector2(u - k * 1.25f, v); if (p.X > 1.12f) continue; float d = k switch { 0 => P(p), 1 => O(p), 2 => L(p), 3 => S(p, .5f, .11f, .5f, 1.29f), 4 => C(p), _ => E(p) }; float c = Math.Clamp((.125f - d) * 40 + .5f, 0, 1); im.SetPixel(x, H + y, new Color(c, c, c)); }
         for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) { float u = (x + .5f) / W * 6.4f - .1f, v = (y + .5f) / H * 1.5f - .05f; int k = (int)MathF.Floor(u / 1.25f); if (k is < 0 or > 4 || u < 0) continue; var p = new Vector2(u - k * 1.25f, v); if (p.X > 1.12f) continue; float d = k switch { 0 => G(p), 2 => R(p), 3 => D(p), _ => A(p) }; float c = Math.Clamp((.125f - d) * 40 + .5f, 0, 1); im.SetPixel(x, y, new Color(c, c, c)); } im.GenerateMipmaps(); return ImageTexture.CreateFromImage(im);
     }
 
@@ -105,7 +108,7 @@ public partial class Main
     }
     void Chasing(Cop q, (double x, double y, double vx, double vy, double v) h, double d, double dt)
     {
-        var c = q.C.Sim; c.MaxSpeed = Tops[stars] * (d > 800 ? 1.25 : 1); if (liftT >= 0) return; if (d < 300) q.Near = d;
+        var c = q.C.Sim; c.MaxSpeed = Math.Min(q.Top, Tops[stars] * (d > 800 ? 1.25 : 1)); if (liftT >= 0) return; if (d < 300) q.Near = d;
         if (q.In == 0) { q.OutT += dt; int about = 0; foreach (var w in law) if (w.Law.Of == q && w.B.Root.Visible && w.Mood != Mood.Dead) about++; if (about == 0 && q.OutT > 4 && d > 900 && !Seen(c.X, c.Y)) Off(q); return; }
         // out they get: he's on foot and they're near, or he's stopped, or this is as near as the road goes
         q.Still = hunted && (car == null ? d < 260 : h.v < 45 && d < 190) || q.Wedged > 3 && d < 900 && hunted && car == null ? q.Still + dt : 0; if (q.Still > (car == null ? .15 : .6) && Math.Abs(c.Speed) < 60) { Out(q, 2); return; }

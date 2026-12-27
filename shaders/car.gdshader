@@ -29,11 +29,13 @@ void fragment() {
 #endif
 	if (glassk > 0.5) { c = vec3(0.012, 0.017, 0.02); gloss = pane > 1.5 ? 0.3 : 2.4; metalk = 0.0; }
 	if (fl > 0.0 && toc.r >= 0.0) { float dl = c.r + c.g + c.b, same = (1.0 - smoothstep(0.08, 0.17, distance(c / max(dl, 0.001), from_c / fl))) * smoothstep(0.0, 0.02, dl) * (1.0 - lampk) * (1.0 - glassk); c = mix(c, toc * min(dl / fl, 1.6), same); }
-	// a Garda car: white, with yellow and blue blocks down the sides and its name on it
+	// a Garda car (1): white, with yellow and blue blocks down the sides and its name on it. The PSNI's (2) has one low row of long ones; and so has their wagon (3), that was the post's
+	if (garda > 2.5 && glassk < 0.5 && lampk < 0.5 && wheelk < 0.5 && abs(vno.z) > 0.6 && vp.y > 16.0 && vp.x < -1.0 && max(abs(c.r - c.b), abs(c.g - c.b)) > 0.04) { paintk = 1.0; gloss = 1.0; metalk = 0.0; }
 	if (garda > 0.5 && paintk > 0.5) { c = vec3(0.7, 0.72, 0.74); vec3 blue = vec3(0.01, 0.05, 0.36), yel = vec3(0.86, 0.72, 0.01); float across = abs(vno.z); vec2 q;
-		if (across > 0.6) { float row = floor((vp.y - 7.0) / 4.2), col = floor(vp.x / 9.0); if (row >= 0.0 && row < 2.0 && !(row > 0.5 && abs(vp.x + 0.5) < 9.5)) c = mod(row + col, 2.0) < 0.5 ? blue : yel; q = vec2((vp.z > 0.0 ? vp.x + 0.5 : -vp.x - 0.5) / 17.6 + 0.5, (15.3 - vp.y) / 3.9); }
+		if (across > 0.6) { float row = floor((vp.y - 7.0) / 4.2), col = floor(vp.x / 9.0); if (row >= 0.0 && row < 2.0 && !(row > 0.5 && abs(vp.x + 0.5) < 9.5)) c = mod(row + col, 2.0) < 0.5 ? blue : yel; if (garda > 1.5) { c = vec3(0.7, 0.72, 0.74); if (vp.y > 5.5 && vp.y < 10.2) c = mod(floor(vp.x / 13.0), 2.0) < 0.5 ? blue : yel; else if (vp.y >= 10.2 && vp.y < 10.9) c = blue; }
+			q = garda > 2.5 ? vec2((vp.z > 0.0 ? vp.x + 14.0 : -vp.x - 14.0) / 22.0 + 0.5, (25.6 - vp.y) / 5.0) : vec2((vp.z > 0.0 ? vp.x + 0.5 : -vp.x - 0.5) / 17.6 + 0.5, (15.3 - vp.y) / 3.9); }
 		else if (vno.y > 0.6) q = vp.x > 0.0 ? vec2(-vp.z / 18.0 + 0.5, (vp.x - 21.5) / 4.6) : vec2(-1.0); else q = vno.x < -0.5 ? vec2(vp.z / 13.0 + 0.5, (15.6 - vp.y) / 3.0) : vec2(-1.0);
-		if (q.x > 0.0 && q.x < 1.0 && q.y > 0.0 && q.y < 1.0) c = mix(c, blue, texture(badge, q).r); }
+		if (q.x > 0.0 && q.x < 1.0 && q.y > 0.0 && q.y < 1.0) c = mix(c, blue, texture(badge, vec2(q.x, (q.y + (garda > 1.5 ? 1.0 : 0.0)) * 0.5)).r); }
 	if (garda > 0.5 && wheelk > 0.5) c = vec3(dot(c, vec3(0.5, 0.4, 0.1)));
 	if (paintk > 0.5) c = mix(c, c * (0.72 + 0.28 * c / (max(c.r, max(c.g, c.b)) + 0.02)), 0.75);
 	c *= 1.0 - 0.8 * metalk; float sunk = near * (1.0 - lampk) * (1.0 - glassk) * (1.0 - smoothstep(0.76, 0.97, ta)); c *= 1.0 - 0.75 * sunk; gloss *= 1.0 - 0.9 * sunk;
