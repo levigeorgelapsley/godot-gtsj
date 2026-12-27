@@ -13,7 +13,7 @@ cd "$(dirname "$0")/.." || exit 2
 
 # name | longest it may take, in seconds | goes it gets | what it must say (blank: it has no verdict) | switches
 # More than one go: known to fail now and then (STATUS.md). Those are played with nothing beside them: the first half of --jobs failed
-# 2 times in 7 by itself and 6 in 8 beside another copy, and the second 0 in 1 and 2 in 7
+# 5 times in 13 by itself and 6 in 8 beside another copy, and the second 0 in 4 and 2 in 7
 SHOULD='all as (it|they) should be'
 TESTS="
 jobs-1     |600|3|^jobs: $SHOULD        |--jobs=1/2
@@ -79,8 +79,9 @@ stop() { local w; w=$(cat /proc/$1/winpid 2>/dev/null); [ -n "$w" ] && taskkill 
 halt() { trap '' INT TERM; kill -9 $(jobs -p) 2>/dev/null; wait 2>/dev/null; for f in $out/*.pid; do [ -f "$f" ] && stop $(<"$f") && rm -f "$f"; done; echo "stopped"; exit 130; }
 trap halt INT TERM
 
-# only the yes and NO lines, without the numbers or what's after them, which are never twice the same
-marks() { tr -d '\r' <"$1" | grep -E ': (yes|NO)([^A-Za-z]|$)|^  (yes|NO) ' | sed -E 's/(: (yes|NO)).*/\1/; s/[0-9]+([.,][0-9]+)*/#/g' | sort; }
+# only the yes and NO lines, without what's never twice the same: the numbers, what's after them, and whether somebody shot is Down, Dead
+# or away (--guns). In --jobs how many times a thing is tried changes too, so there each line is only kept once
+marks() { tr -d '\r' <"$1" | grep -E ': (yes|NO)([^A-Za-z]|$)|^  (yes|NO) ' | sed -E 's/(: (yes|NO)).*/\1/; s/[0-9]+([.,][0-9]+)*/#/g; s/, (Calm|Flee|Fight|Down|Rise|Dead|Duty):/, (how he is):/' | sort $([[ $1 == */jobs-* ]] && echo -u); }
 
 # plays one, and leaves what's wrong with it in $why (blank: nothing)
 play() {

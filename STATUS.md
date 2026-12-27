@@ -1,7 +1,7 @@
 # Where things are
 
 ## Being worked on
-Levi's Claude, on the branch `check`: `tools/check.sh`, one command that runs all the tests (27 December 2026). (Before that:  2026: guns, rooms, jobs, people in cars, Letterkenny, sounds, vehicles, money, smuggling, businesses, the border, taking a car, street talk and tempers all went into `main` as v0.2.0. `IDEAS.md` has what is wanted next.)
+Nobody on this branch. MESSAGES.md on `main` says who is on what. (27 December 2026: guns, rooms, jobs, people in cars, Letterkenny, sounds, vehicles, money, smuggling, businesses, the border, taking a car, street talk and tempers all went into `main` as v0.2.0. `IDEAS.md` has what is wanted next.)
 
 The owner asked for these next (26 December 2026), **one at a time, each finished, merged and pushed before the next is begun**:
 
@@ -20,7 +20,22 @@ Double-click `play.bat`. It wants Godot 4.8 (.NET) in `../godot-tools/godot/` an
 
 Keys: W A S D, shift to run or boost, space for the handbrake, F in and out of a car, V his own eyes or behind him, left click to hit or fire, right click to aim, Q the next gun, R to load, N day or night, G graphics (low, medium, high, ultra), F11 window, Tab the big map, F1 the keys, Esc stops the game and lets the mouse go (Esc again quits, a click carries on). E talks, buys and goes through doors; Q held is the wheel of guns, and 1 to 9 or the mouse wheel pick one; J with the game stopped is the jobs done. Controller (`src/Pad.cs`): whichever was touched last; the help on screen changes to its names. Top button in and out, bottom to run or handbrake, RT or left button to hit or fire, LT to aim, right button to boost or load, RB the next gun (held, the wheel), LB the big map, right stick pressed for the view, Back for day or night, up on the cross for graphics, right on the cross is E, Start stops the game and shows all this (Back then quits).
 
-Tests, after `dotnet build`:
+**All of them at once: `bash tools/check.sh`** (Git Bash, about 8 minutes). It builds the game, runs the 27 tests that need no window, and exits 1 if anything failed. The game itself never exits with a failure code, so each test is judged by what it prints: a NO, WRONG, TROUBLE or Exception, no verdict, or running past its time all fail it. `--gore`, `--folk`, `--drive` and `--walls` have no verdict and only fail on an error, a crash or the time.
+- `bash tools/check.sh guns pad` runs only those, and `--list` has the names. What each one said is left in `build/check/last/`.
+- **Before changing how the code is laid out:** on `main`, `bash tools/check.sh --baseline` keeps what they all said in `build/check/baseline` (not committed: each folder needs its own, or `BASELINE=FOLDER`). After that every run says which yes and NO lines are gone or new, and a test that passes without saying yes to all it used to counts as failed. If a line was meant to go, keep that test again with `--baseline NAME`.
+- It starts a second copy of the game beside the first only if 2.6 GB is free, never more than two, and the ones that fail now and then run alone.
+- His own save is left alone: the save test has a file of its own, and nothing is saved with a test's switch on. It's copied and looked at again afterwards all the same.
+
+**Run on `main`'s code** (2df7c81) three times, 27 December 2026. The same each time:
+- **`--rooms` fails, every time**, so for now check.sh exits 1 on `main`: "47 things picked off the lists". The test gives him 900 euro and "Buy the place" (c43f222) costs 1100 to 3200. The test wants mending, not the game.
+- `--jobs=1/2` failed 5 times in 13 by itself, and 6 in 8 beside another copy of the game: the dinner van spills. It gets three goes, and `--jobs=2/2` (never by itself, 2 in 7 beside another) and `--chase` get two. Another go is always reported, and is only for a NO, not for a crash or running out of time.
+- All the rest passed all three times. No save was touched.
+
+Tried with a pretend Godot as well: it fails on a NO, a missing verdict, a hudkeys that quits early, WRONG, TROUBLE, an Exception, an exit code, a hang and a build that breaks. A real Godot past its time, or stopped with a signal, left nothing running.
+
+**Not checked:** `--clicks` (`bash tools/check.sh --window`; it takes the mouse, so it hasn't been run from here), the .exe, another PC, two copies of check.sh at once. The numbers a test prints aren't compared, nor what `--gore`, `--folk`, `--drive` and `--walls` saw: look in `build/check` for those.
+
+One at a time, after `dotnet build`:
 - `$GODOT --path . --headless -- --check`: the map's counts, and the car against the browser game's recorded drive
 - `$GODOT --path . --disable-vsync -- --play`: presses the keys itself: walks at a wall, gets in, drives, gets out
 - `$GODOT --path . --headless --fixed-fps 60 -- --pad`: every stick and button of a controller, pretended. Tried 26 December 2026 with a PDP Faceoff (Switch) pad plugged in: Godot knows it and its map is by position, but nobody has yet played with it
