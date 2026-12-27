@@ -62,7 +62,7 @@ public partial class Main
     void HughieOut((double x, double y, double face) g) { hughie = new Walker { B = people.Make(root, 4, spareDice.NextDouble()), Stays = true, X = g.x, Y = g.y, Face = g.face, StayX = g.x, StayY = g.y, StayFace = g.face, A = Near(g.x, g.y) }; hughie.To = traffic.ND[hughie.A].To[0]; folk.Add(hughie); }
     /// the three he's after the day: half of what they're worth, not a fifth. The same three all day
     string[] Board() { var l = new List<string>(); foreach (var k in kinds.Keys) if (k is not ("asu" or "lorry")) l.Add(k); l.Sort(string.CompareOrdinal); var r = new Random(9176 + days * 7919); var o = new string[3]; for (int i = 0; i < 3; i++) { int j = r.Next(l.Count); o[i] = l[j]; l.RemoveAt(j); } return o; }
-    int Offered(Car c) { if (soldDay != days) { soldDay = days; sold.Clear(); } if (CopOf(c) != null) return 300; string k = c.Kind.Name; int n = Worth(k) * (Array.IndexOf(Board(), k) >= 0 ? 5 : 2) / 10; return Math.Max(5, sold.Contains(k) ? n / 2 : n); }
+    int Offered(Car c) { if (soldDay != days) { soldDay = days; sold.Clear(); } if (CopOf(c) != null) return 300; string k = c.Kind.Name; int n = Worth(k) * (Array.IndexOf(Board(), k) >= 0 ? 5 : Owns("garage") ? 3 : 2) / 10; return Math.Max(5, sold.Contains(k) ? n / 2 : n); }
     /// what he cameIn in, if it's here, isn't his, and isn't some job's
     Car Hot() { var g = JobPlace("garage"); return cameIn != null && cameIn != mine && cameIn != car && cars.Contains(cameIn) && !Burnt(cameIn) && !cameIn.Ablaze && !cameIn.Kept && JobOf(cameIn) == null && Far(cameIn.Sim.X, cameIn.Sim.Y, g.x, g.y) < 420 ? cameIn : null; }
     void SellHot(Car c)
@@ -73,7 +73,7 @@ public partial class Main
     void Yard()
     {
         var l = new List<(string words, int price, Action pick)>(); if (Hot() is { } c) { int n = Offered(c); l.Add(($"Sell {(CopOf(c) != null ? "the GARDA CAR. God" : CarSaid(c.Kind.Name))}: he'll give ye €{n}", 0, () => SellHot(c))); }
-        l.Add(("What are ye after the day?", 0, () => { var b = Board(); Note($"\"Half price for these: {CarSaid(b[0])}, {CarSaid(b[1])}, or {CarSaid(b[2])}. A fifth for the rest\""); })); l.Add(("Buy a car", 0, BuyCar)); l.Add(($"Yer own cars ({owned.Count})", 0, MyCars)); var o = owned[ownI]; if (Showroom.From.ContainsKey(o.Kind)) l.Add(($"Spray {CarSaid(o.Kind)}", 0, Spray)); Menu("HUGHIE'S", l);
+        l.Add(("What are ye after the day?", 0, () => { var b = Board(); Note($"\"Half price for these: {CarSaid(b[0])}, {CarSaid(b[1])}, or {CarSaid(b[2])}. A fifth for the rest\""); })); l.Add(("Buy a car", 0, BuyCar)); l.Add(($"Yer own cars ({owned.Count})", 0, MyCars)); var o = owned[ownI]; if (Showroom.From.ContainsKey(o.Kind)) l.Add(($"Spray {CarSaid(o.Kind)}", 0, Spray)); Trading("garage", l, Yard); Menu("HUGHIE'S", l);
     }
     (double x, double y, double a) YardKerb() { var g = JobPlace("garage"); return KerbCar(g.x, g.y, 40); }
     void BuyCar()
@@ -86,5 +86,5 @@ public partial class Main
         var l = new List<(string words, int price, Action pick)>(); for (int j = 0; j < owned.Count; j++) { int i = j; var o = owned[i]; string n = char.ToUpperInvariant(CarSaid(o.Kind)[0]) + CarSaid(o.Kind)[1..]; if (o.Burnt) l.Add(Buy(n + ": put back together", Worth(o.Kind) / 4, () => { o.Burnt = false; Bring(i, YardKerb()); KeepNow(); })); else l.Add((i == ownI ? n + ": bring it round here" : n + ": take it out", 0, () => Bring(i, YardKerb()))); }
         if (ownI > 0) { var o = owned[ownI]; int v = Worth(o.Kind) / 2; l.Add(($"Sell him {CarSaid(o.Kind)}: €{v}", 0, () => { int was = ownI; Bring(0, YardKerb()); owned.RemoveAt(was); Earn(v); KeepNow(); })); } Menu("YER OWN CARS", l);
     }
-    void Spray() { var l = new List<(string words, int price, Action pick)>(); foreach (var (name, paint) in Sprays) l.Add(Buy(name, 60, () => { owned[ownI].Paint = paint; bool known = knownCar == mine; Bring(ownI, YardKerb()); if (known) knownCar = null; Synth(Sound.Wave.Hiss, 5000, 3000, 1.2f, .12f, px, py); Note("\"Don't lean on it till Thursday\""); KeepNow(); })); Menu("A TIN O' PAINT AND A BRUSH", l); }
+    void Spray() { var l = new List<(string words, int price, Action pick)>(); foreach (var (name, paint) in Sprays) l.Add(Buy(name, Owns("garage") ? 0 : 60, () => { owned[ownI].Paint = paint; bool known = knownCar == mine; Bring(ownI, YardKerb()); if (known) knownCar = null; Synth(Sound.Wave.Hiss, 5000, 3000, 1.2f, .12f, px, py); Note("\"Don't lean on it till Thursday\""); KeepNow(); })); Menu("A TIN O' PAINT AND A BRUSH", l); }
 }

@@ -15,7 +15,7 @@ public partial class Main
     readonly Dictionary<string, double> glut = new(); double smell; int hauls, hauled; int lastCross = -1; double smellT;
     static int Holds(string kind) => kind switch { "polo" or "micra" or "subaru" => 2, "van" => 6, "tractor" => 4, _ => Showroom.Of(kind)?.Load ?? 2 };
     /// a drum of it, there, today
-    int Price(string good, Dealer d) { var g = Goods[good]; bool n = d.Id == "fuels"; var r = new Random(days * 31 + d.Id.Length * 7 + good.Length * 1013 + d.Id[0]); double p = (n ? g.North : g.South) * (.92 + .16 * r.NextDouble()); if (good == d.Buys) p *= d.Dear * (1 - glut.GetValueOrDefault(d.Id)); return Math.Max(1, (int)Math.Round(p)); }
+    int Price(string good, Dealer d) { var g = Goods[good]; bool n = d.Id == "fuels"; var r = new Random(days * 31 + d.Id.Length * 7 + good.Length * 1013 + d.Id[0]); double p = (n ? g.North : g.South) * (.92 + .16 * r.NextDouble()); if (good == d.Buys) p *= d.Dear * (1 - glut.GetValueOrDefault(d.Id)); if (d.Id == "fuels" && good == d.Sells && Owns("fuels")) p *= .85; return Math.Max(1, (int)Math.Round(p)); }
     /// what so many would come to if they're sold there: each one lowers the price of the next a little
     int Fetch(string good, Dealer d, int n) { double was = glut.GetValueOrDefault(d.Id), sum = 0; for (int i = 0; i < n; i++) { glut[d.Id] = Math.Min(.6, was + i * .005); sum += Price(good, d); } glut[d.Id] = was; return (int)sum; }
 
@@ -30,16 +30,17 @@ public partial class Main
     void Unload(Car c) { c.Hold = null; Weigh(c); }
 
     double fillT, loadAll, wasVx, wasVy; Car loadIn, wasCar; Dealer loadAt; int loadWant; string loadWhat;
+    double wasHX, wasHY;   // (put somewhere else, as when a job's tried again, is not a crash)
     void SmuggleOn(double dt)
     {
         if (keptSet && car != mine && ownShown == owned[ownI]) { keptSet = false; mine.Hold = keptHaul; Weigh(mine); } foreach (string k in new List<string>(glut.Keys)) glut[k] = Math.Max(0, glut[k] - dt / 6000); smell = Math.Max(0, smell - dt / 60);   // (a hundredth of the price a minute, and one of the smell)
         foreach (var d in drivers) if (d.C.Hold != null) Unload(d.C);   // (somebody else's now)
         if (car != null && car.Hold is { } h)
         {
-            var s = car.Sim; if (wasCar == car) { double dv = Math.Sqrt((s.Vx - wasVx) * (s.Vx - wasVx) + (s.Vy - wasVy) * (s.Vy - wasVy)); if (dv > 90) { int n = Math.Min(h.N, 1 + (int)((dv - 90) / 120)); h.Paid -= h.Paid * n / h.N; h.N -= n; At("clang", s.X, s.Y, .8f); if (h.N <= 0) { Unload(car); Note("That's the last of it in the sheugh"); CheckOff(); } else { Weigh(car); Note(n == 1 ? $"That's one in the sheugh. {h.N} left" : $"That's {n} in the sheugh. {h.N} left"); } } }
+            var s = car.Sim; if (wasCar == car && Far(s.X, s.Y, wasHX, wasHY) < 40) { double dv = Math.Sqrt((s.Vx - wasVx) * (s.Vx - wasVx) + (s.Vy - wasVy) * (s.Vy - wasVy)); if (dv > 90) { int n = Math.Min(h.N, 1 + (int)((dv - 90) / 120)); h.Paid -= h.Paid * n / h.N; h.N -= n; At("clang", s.X, s.Y, .8f); if (h.N <= 0) { Unload(car); Note("That's the last of it in the sheugh"); CheckOff(); } else { Weigh(car); Note(n == 1 ? $"That's one in the sheugh. {h.N} left" : $"That's {n} in the sheugh. {h.N} left"); } } }
             if (Burnt(car) || car.Ablaze) { Unload(car); Note("There goes the profit"); CheckOff(); }
         }
-        wasCar = car; if (car != null) { wasVx = car.Sim.Vx; wasVy = car.Sim.Vy; } CheckOn(dt);
+        wasCar = car; if (car != null) { wasVx = car.Sim.Vx; wasHX = car.Sim.X; wasHY = car.Sim.Y; wasVy = car.Sim.Vy; } CheckOn(dt);
         // filling it, a drum at a time
         if (loadIn != null)
         {
@@ -54,7 +55,7 @@ public partial class Main
         if (car.Hold != null && car.Hold.What != d.Sells) l.Add(("\"Empty that first, and then we'll talk\"", 0, null));
         else if (room <= 0) l.Add(("\"She's sittin' on her axles. Away on\"", 0, null));
         else { int each = Price(d.Sells, d); void Row(int n) { if (n > 0 && n <= room) l.Add(($"{n} {(n == 1 ? "drum" : "drums")} o' {Goods[d.Sells].Said}, €{each} a drum", each * n, () => { loadIn = car; loadAt = d; loadWhat = d.Sells; loadWant = n; fillT = .4; })); } Row(room); if (room > 3) Row(room / 2); if (room > 1) Row(1); }
-        l.Add(("Who's givin' what for it?", 0, () => { string best = ""; int top = 0; foreach (var o in Dealers) if (o.Buys == d.Sells) { int p = Price(o.Buys, o); if (p > top) { top = p; best = $"{o.Who} is givin' €{p} a drum for {Goods[o.Buys].Said}"; } } Note($"\"{best}. Ye never heard it from me\""); })); Menu(d.Who.ToUpperInvariant(), l);
+        l.Add(("Who's givin' what for it?", 0, () => { string best = ""; int top = 0; foreach (var o in Dealers) if (o.Buys == d.Sells) { int p = Price(o.Buys, o); if (p > top) { top = p; best = $"{o.Who} is givin' €{p} a drum for {Goods[o.Buys].Said}"; } } Note($"\"{best}. Ye never heard it from me\""); })); Trading(d.Id, l, () => Deal(d)); Menu(d.Who.ToUpperInvariant(), l);
     }
     void Sold(Dealer d, int all)
     {

@@ -35,10 +35,10 @@ public partial class Main
     /// somebody new who stays where he's put. Kind: which of the people (1 and up)
     Walker Stand(int kind, double x, double y, double face) { var w = new Walker { B = people.Make(root, kind, rnd.NextDouble()), Stays = true, X = x, Y = y, Face = face, StayX = x, StayY = y, StayFace = face, A = Near(x, y) }; w.To = traffic.ND[w.A].To[0]; folk.Add(w); return w; }
 
-    void PartsMake() { keeps["money"] = (() => money.ToString(), s => money = int.Parse(s)); PurseMake(); SmuggleMake(); GunsMake(); SeatsMake(); RoomsMake(); JobsMake(); }
+    void PartsMake() { keeps["money"] = (() => money.ToString(), s => money = int.Parse(s)); PurseMake(); SmuggleMake(); TradeMake(); GunsMake(); SeatsMake(); RoomsMake(); JobsMake(); }
     void PartsOn(double dt)
     {
-        offerFar = 1e9; offer = ""; offerAct = null; Watch.At = "the purse"; PurseOn(dt); Watch.At = "smuggling"; SmuggleOn(dt); Watch.At = "guns"; GunsOn(dt); Watch.At = "people in cars"; SeatsOn(dt); Watch.At = "rooms"; RoomsOn(dt); Watch.At = "jobs"; JobsOn(dt); offerNow = meRag == null && liftT < 0 ? offer : ""; offerDo = offerNow == "" ? null : offerAct;
+        offerFar = 1e9; offer = ""; offerAct = null; Watch.At = "the purse"; PurseOn(dt); Watch.At = "smuggling"; SmuggleOn(dt); TradeOn(dt); Watch.At = "guns"; GunsOn(dt); Watch.At = "people in cars"; SeatsOn(dt); Watch.At = "rooms"; RoomsOn(dt); Watch.At = "jobs"; JobsOn(dt); offerNow = meRag == null && liftT < 0 ? offer : ""; offerDo = offerNow == "" ? null : offerAct;
     }
     bool PartsKey(Key k) => k == Key.E && Use() || GunsKey(k) || RoomsKey(k) || JobsKey(k);
     bool PartsPad(JoyButton b) => b == JoyButton.DpadRight && Use() || GunsPad(b) || RoomsPad(b) || JobsPad(b);
