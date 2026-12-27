@@ -220,6 +220,17 @@ Known: 10 to 40 ms in one frame as some steps start; losing the guards after the
 **On an AMD laptop** (Ryzen 5800U, its own graphics, a 2021 driver) the game crashes as it loads with Vulkan, v0.2.0 as well: it runs out of separate pieces of graphics memory (VkResult -10). With `--rendering-driver d3d12` before the `--` it runs without an error.
 **Not checked:** played by hand, how it sounds, first person, a controller.
 
+## Newtowncunningham
+The village and the roads round it: the N13 on from where it stopped, the Carrigans road (R237), the R265 and the back roads, so there's a way round from Derry and Carrigans to Letterkenny. 375 more roads (69 km), 1,567 more boxes.
+- `src/PackNorth.cs` joins it along the top of the valley and the west: `--headless -- --pack=FOLDER --old=DATA --north --to=OUT`, then copy OUT over `data/`, then `--oldwalls --walls=make`. It takes the place of one block of squares, 29 by 10, and nothing outside it is touched. Its squares are in `data/valley/n42.bin` to `n70.bin`; every other file in `data/valley` but `index.bin` is as it was. The old roads, boxes and traffic points keep their numbers.
+- DATA has to be `data/` from before the north was joined on.
+- All 14 roads that stopped at the old edge meet the new ones within 0.6 m. The fields over the join are the old ones.
+- The map-maker's side of it (`bake-map.html?north`, `index.html?map=north`, `VFLDN`) isn't in the browser game's repo yet: it's a patch on its branch `export-letterkenny`.
+
+**Tests.** `--drive=newtowncunningham,carrigans`, `--drive=derry,newtowncunningham`, `--chase --town=newtowncunningham`, `--folk=newtowncunningham`.
+
+**Known.** On `--drive=newtowncunningham,manorcunningham` the robot driver gets there, but stops for good behind somebody standing in the road and is put back on it three times: once on the new N13, twice on the old one by Manorcunningham. The other drives never are. No doors to go in at in the village. The roads stop dead at the block's north and east sides. At its east edge the ground has a step of up to 3 m, in fields. Not checked: played by hand, how long a frame takes there, night.
+
 ## The Ra
 `src/Ra.cs`. Three knots of three on corners in Derry (`RaCorners`), in the dark and balaclavas, who have their own things to say ("ra" in `TalkLines.cs`) and turn to look at him. Lift a hand to one and all three fight, for 25 seconds after the last blow. Back at their corner once nobody's looking. They fight with their fists and give no jobs. Their `Kin` isn't in `Kins`, so nobody out for a walk is ever one. The look is `force` 2 in `person.gdshader` (`People.Masked`); 3 is the same with a green, white and orange balaclava, which one of them on the quay has. All made up: no real people, and nothing that happened.
 

@@ -17,7 +17,7 @@ public class Solid
     // every shape of a square, in the game's own units, with its material (and whether it's a door or a lump with many copies)
     void Square(int k, Lump to)
     {
-        var (at, n) = index[(k >> 8) * NY + (k & 255)]; if (n == 0) return; var sq = new byte[n]; using (var f = File.OpenRead($"{dir}{k >> 8:00}.bin")) { f.Position = at; f.ReadExactly(sq, 0, n); } var b = new byte[BitConverter.ToInt32(sq, 0)]; if (!BrotliDecoder.TryDecompress(sq.AsSpan(4), b, out _)) throw new Exception("brotli");
+        var (at, n) = index[(k >> 8) * NY + (k & 255)]; if (n == 0) return; var sq = new byte[n]; using (var f = File.OpenRead(Valley.FileOf(dir, k, at))) { f.Position = at < 0 ? -1 - at : at; f.ReadExactly(sq, 0, n); } var b = new byte[BitConverter.ToInt32(sq, 0)]; if (!BrotliDecoder.TryDecompress(sq.AsSpan(4), b, out _)) throw new Exception("brotli");
         int jl = BitConverter.ToInt32(b, 0); using var doc = JsonDocument.Parse(new ReadOnlyMemory<byte>(b, 4, jl)); var J = doc.RootElement; var H = new int[10]; int p = 4 + jl, q = 0; foreach (var h in J.GetProperty("heaps").EnumerateArray()) { H[q++] = p; p += h.GetInt32(); }
         var own = J.GetProperty("mats"); string Kind(JsonElement g, string more) { int i = g.GetProperty("m").GetInt32(); var m = i < 0 ? own[-i - 1] : mats[i]; return $"{Pack.S(m, "kind")}/{Pack.S(m, "sort")}/ro{Pack.F(m, "ro")}{(Pack.F(m, "see", 1) < 1 ? "/see" : "")}{(Pack.B(m, "cast") ? "/cast" : "")}{more}"; }
         (float[], int[]) Shape(JsonElement g)
