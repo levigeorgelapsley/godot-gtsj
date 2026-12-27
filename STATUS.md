@@ -98,7 +98,9 @@ Known: **Ultra in Derry is under 60 frames a second** on this card. Flat trees t
 
 Tests: `--first=TURN,DOWN` (radians) starts him in it, and works with `--play`, `--drive`, `--shot`. `--mine=van` (micra, subaru, tractor) changes the car he has.
 
-Known: the mirrors are plain glass with nothing in them; window edges are ragged close up (the car's picture is too small); his hands are simple shapes. Not checked: a controller.
+Known: the mirrors are plain glass with nothing in them; window edges are ragged close up (the car's picture is too small). Not checked: a controller.
+
+His hands and sleeves at the wheel are sculpted in Blender: `blender -b --python tools/hands.py` writes `data/hands.gz`, `src/Hands.cs` reads it. On foot his eyes go with his neck (`Eyes`), as it used to come up in front of him when he ran; `src/Spare.cs` holds his arms and guns off his face. `--eyes` measures how near they come, for every gun (`--eyes=old` without the arms and neck put right, `--eyegun=ID`, `--eyepic=HOW,FILE` for eight pictures). Nobody has played it by hand.
 
 ## Derry
 The middle of the city, joined to the valley by the roads from Killea, Carrigans and Newbuildings: the walled city, the quays, both sides of the river, Craigavon Bridge. Names of shops and people are made up. 7549 roads and 26,202 pieces of building in the whole map now, `data/valley` 554 MB.
