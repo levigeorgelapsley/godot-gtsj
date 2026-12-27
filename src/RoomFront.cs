@@ -20,6 +20,7 @@ public partial class Main
             double ca = Math.Cos(w.A), sa = Math.Sin(w.A), z = DoorAt(w.L), x = w.X + ca * 14 - sa * z, y = w.Y + sa * 14 + ca * z; Push(ref x, ref y, 7.5, false); spots.Add(new Spot { Id = p.id, Kind = p.kind, Name = p.name, Town = p.town, X = x, Y = y, Face = w.A + Math.PI, Inside = true });
         }
     }
+    static readonly Wall TuneWall = new(7003.2, -8658.7, -2.9208, 112);
     static double DoorAt(double l) => Math.Min(l, 84) * .5 - 15;
     /// the walls about there that would take a front, the best first: long enough, looking on to a road that isn't at the very foot of them, nothing before them, and near enough level
     List<(Wall w, double bad)> Sides(double x, double y, double far, Func<Wall, double> more = null)
@@ -49,7 +50,7 @@ public partial class Main
             if (!walls_.TryGetValue(p.id, out var w)) continue; var k = new Kit(); float L = (float)Math.Min(w.L, 84); double g = feel.Ground(w.X + Math.Cos(w.A) * 8, w.Y + Math.Sin(w.A) * 8), low = g, high = g; for (double u = -L / 2; u <= L / 2; u += L / 8) { double h = feel.Ground(w.X + Math.Cos(w.A) * 7 - Math.Sin(w.A) * u, w.Y + Math.Sin(w.A) * 7 + Math.Cos(w.A) * u); low = Math.Min(low, h); high = Math.Max(high, h); } double dz = DoorAt(w.L), gd = feel.Ground(w.X + Math.Cos(w.A) * 7 - Math.Sin(w.A) * dz, w.Y + Math.Sin(w.A) * 7 + Math.Cos(w.A) * dz); Front(k, p.kind, p.name, p.style, p.paint, p.trim, L, (float)dz, (float)(gd - low) + 6, no++); Flags(k, w, L, gd);
             var n = new Node3D { Transform = new Transform3D(new Basis(Vector3.Up, (float)-w.A), new Vector3((float)w.X, (float)gd, (float)w.Y)) }; root.AddChild(n); n.AddChild(new MeshInstance3D { Mesh = k.Mesh(), MaterialOverride = frontMat, VisibilityRangeEnd = 420 }); var l = new OmniLight3D { LightColor = new Color(1, .8f, .52f), OmniRange = 9, LightEnergy = 1.6f, Visible = false, DistanceFadeEnabled = true, DistanceFadeBegin = 60, DistanceFadeLength = 20, Position = P(w.X + Math.Cos(w.A) * 13 - Math.Sin(w.A) * dz * .4, gd + 33, w.Y + Math.Sin(w.A) * 13 + Math.Cos(w.A) * dz * .4) }; AddChild(l); fronts.Add((SpotOf(p.id), l, n));
         }
-        YardsMake();
+        YardsMake(); TunePlace();
     }
     // where there's only grass before it, flags are laid out to the path, over whatever the ground does, and nothing grows through them
     void Flags(Kit k, Wall w, float L, double gd)

@@ -5,19 +5,20 @@ public struct Pedals { public bool Up, Down, Hand, Boost; public double Steer, U
 /// updateCar from the browser game's index.html, in the same order and with the same numbers. Change it there and here together
 public class CarSim
 {
+    public double Brakes = 1, Drain = 1; // (what has been done to it: Tune.cs)
     public double X, Y, Angle, Speed, Vx, Vy, Steer, Slope, Boost = 0.6, Turbo, DriftT, Shake, MaxSpeed = 625, Accel = 250, Turn = 2.05, Mass = 1, Len = 68, Wid = 34, R = 22, Off, Hold; public bool Player, Braking, Boosting, Gas, OffRoad; /// told of every knock: where, what sort, how loud, and how long till the next may be heard
     public static Action<double, double, string, double, double> Knock; public Feel F;
     static double Clamp(double v, double a, double b) => v < a ? a : v > b ? b : v;
     public static double WrapA(double a) { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; }
     public void Step(in Pedals p, double dt)
     {
-        bool onRoad = F.OnRoad(X, Y); OffRoad = !onRoad; Gas = p.Up || p.Down && Speed < 5; Boosting = p.Boost && Boost > 0.02 && p.Up; Braking = p.Down && Speed > 10; if (Boosting) Boost = Math.Max(0, Boost - 0.38 * dt); else Boost = Math.Min(1, Boost + 0.035 * dt); if (Turbo > 0) Turbo -= dt;
+        bool onRoad = F.OnRoad(X, Y); OffRoad = !onRoad; Gas = p.Up || p.Down && Speed < 5; Boosting = p.Boost && Boost > 0.02 && p.Up; Braking = p.Down && Speed > 10; if (Boosting) Boost = Math.Max(0, Boost - 0.38 * Drain * dt); else Boost = Math.Min(1, Boost + 0.035 * dt); if (Turbo > 0) Turbo -= dt;
         if (Player) { bool sliding = p.Hand && Math.Abs(Speed) > 190 && Math.Abs(p.Steer) > 0.3; if (sliding) DriftT += dt; else if (!p.Hand) { if (DriftT > 0.7) Turbo = DriftT > 1.4 ? 1.1 : 0.6; DriftT = 0; } }
         double ca0 = Math.Cos(Angle), sa0 = Math.Sin(Angle), wb = Len * 0.32; Slope = (F.Ground(X + ca0 * wb, Y + sa0 * wb) - F.Ground(X - ca0 * wb, Y - sa0 * wb)) / (2 * wb);
         double maxSp = MaxSpeed * (onRoad ? 1 : Off > 0 ? Off : 0.5) * (Boosting ? 1.45 : 1) * (Turbo > 0 ? 1.2 : 1) * Clamp(1 - Slope * 1.4, 0.88, 1.1);
         if (Turbo > 0 && p.Up) Speed += 350 * dt;
         if (p.Up && (p.UpAmt >= 1 || Speed < maxSp * Math.Max(0.25, p.UpAmt))) Speed += Accel * (Boosting ? 1.8 : 1) * (0.35 + 0.65 * p.UpAmt) * dt;
-        else if (p.Down) Speed -= (Speed > 0 ? 450 : Accel * 0.6) * (0.25 + 0.75 * p.DownAmt) * dt;
+        else if (p.Down) Speed -= (Speed > 0 ? 450 * Brakes : Accel * 0.6) * (0.25 + 0.75 * p.DownAmt) * dt;
         else Speed -= Math.Sign(Speed) * Math.Min(Math.Abs(Speed), 130 * dt);
         if (Math.Abs(Speed) > 5 || Math.Abs(Slope) > 0.06) Speed -= 260 * Slope * dt;
         if (Speed > maxSp) Speed += (maxSp - Speed) * Math.Min(1, 2.5 * dt); if (Speed < -maxSp * 0.35) Speed = -maxSp * 0.35;

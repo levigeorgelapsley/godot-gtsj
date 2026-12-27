@@ -23,12 +23,12 @@ public partial class Main
     void TillDone() { if (tillsDay != days) { tillsDay = days; tillsN = 0; } if (++tillsN > 1) Crime(px, py, 1); }
 
     // ---- the cars that are his
-    class Owned { public string Kind; public uint Paint; public bool Burnt; }
+    partial class Owned { public string Kind; public uint Paint; public bool Burnt; }
     readonly List<Owned> owned = new(); int ownI; Owned ownShown; Car cameIn; int soldDay = -1; readonly List<string> sold = new(); const int Shed = 6;
     static readonly Dictionary<string, (string said, int value)> First5 = new() { ["micra"] = ("the wee car", 300), ["polo"] = ("the hatchback", 400), ["van"] = ("the post van", 500), ["tractor"] = ("the tractor", 700), ["subaru"] = ("the rally car", 800) };
     static string CarSaid(string kind) => First5.TryGetValue(kind, out var f) ? f.said : Showroom.Of(kind)?.Said ?? "the car"; static int Worth(string kind) => First5.TryGetValue(kind, out var f) ? f.value : Showroom.Of(kind)?.Value ?? 200;
     static readonly (string name, uint paint)[] Sprays = { ("Fire engine red", 0xb3202c), ("County blue", 0x1d56a8), ("Bog green", 0x2c5a40), ("Wedding white", 0xe8e6de), ("Funeral black", 0x1b1d20), ("Whin yellow", 0xe3b21c), ("Sure it's only primer", 0x8a8f96), ("Hen party pink", 0xe0559a) };
-    Car OwnMake(Owned o) => kinds[o.Kind].Make(root, feel, o.Paint != 0 ? new Color((o.Paint << 8) | 255).SrgbToLinear() : null);
+    Car OwnMake(Owned o) { var c = kinds[o.Kind].Make(root, feel, o.Paint != 0 ? new Color((o.Paint << 8) | 255).SrgbToLinear() : null); Dress(c, o); return c; }
     /// the one he has out goes in, and this one comes out where it stood, or there
     void Bring(int i, (double x, double y, double a)? at = null)
     {
