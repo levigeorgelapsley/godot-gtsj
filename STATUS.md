@@ -140,6 +140,12 @@ Eleven things to carry besides his fists: the good hurl, the slash hook, the wee
 
 **Using them.** Q or RB for the next one; hold it for the wheel, and the world slows down. The mouse wheel and 1 to 9 pick too. R loads (B on the controller). In a car, what fits goes out the window: Q changes it and the right stick looks round. The sign at the bottom right shows what's in his hand, what's in it and what's in his pocket.
 
+**Aim help and every gun at once** (27 December 2026, `src/Aim.cs`; `--aim` tries it all).
+- **Aim help is for the controller only.** Pulling the left trigger swings the aim onto the nearest person he can see, within about 20 degrees of the middle; anybody fighting him, or the guards when they're after him, comes before a passer-by. After that it goes along with them, and the stick goes at about half speed over them. A hard push of the stick breaks it. Not through the scope, indoors, or from a car (which has the wee bit of help it always had). Houses, walls, trees and cars hide people from it.
+- **Turning it off:** right on the cross while the game's stopped. It's on the card, and it's saved. Off, it also stops the old help that bent shots towards people on foot.
+- **The cheat:** stop the game and type SPUDS; on a controller, up, up, down, down, left shoulder, right shoulder. Every gun, all full; do it again to fill them up. They're saved like any others.
+- Not checked: how it feels with a real controller in somebody's hands. The numbers to change are at the top of `HelpAim`: .34 how wide it looks, 12 how fast it swings, .55 how much slower the stick goes.
+
 **How it works.** `Armoury.cs` has the numbers and makes every model in code. `Guns.cs` is carrying, picking, firing, loading, the poses, the scope and the car window. `Burn.cs` is where a shot lands, cars (smoke, then fire, then up she goes, then a burnt-out car nobody can drive), petrol and explosions. `GunWheel.cs` is the wheel, sign, cross and scope. `Lying.cs` is what lies about (105 things, all 12 towns, back after three minutes) and what guards drop. `Reek.cs` draws smoke, sparks, flames, marks and bits, each kind in one go. Guards fire the same SMG through `TheirShot`. What he carries is saved as `keeps["guns"]`.
 
 Smoke is drawn twice: the second pass (`smokehaze`) writes how much shows through into the picture's alpha, and `look.glsl` thins the haze by that. Without it smoke in front of a far hill gets the hill's haze.
