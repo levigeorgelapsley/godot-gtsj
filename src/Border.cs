@@ -26,13 +26,13 @@ public partial class Main
 
     void BorderMake()
     {
-        line = LineRead(); var ND = traffic.ND; nth = new bool[ND.Count]; for (int i = 0; i < nth.Length; i++) nth[i] = North(ND[i].X, ND[i].Y);
+        line = LineRead(); var ND = traffic.ND; nth = new bool[ND.Count]; for (int i = 0; i < nth.Length; i++) nth[i] = North(ND[i].X, ND[i].Y); traffic.Nth = nth;
         for (int i = 0; i < ND.Count; i++) foreach (int j in ND[i].To)
             {
                 var a = ND[i]; var b = ND[j]; if (j < i || a.Code > 3 || b.Code > 3 || nth[i] == nth[j]) continue; double lo = 0, hi = 1; for (int k = 0; k < 20; k++) { double u = (lo + hi) / 2; if (North(a.X + (b.X - a.X) * u, a.Y + (b.Y - a.Y) * u) == nth[i]) lo = u; else hi = u; } double x = a.X + (b.X - a.X) * lo, y = a.Y + (b.Y - a.Y) * lo;
                 if (crossings.Exists(c => Far(c.X, c.Y, x, y) < 250)) continue; int s = nth[i] ? j : i, n = nth[i] ? i : j; string name = crossings.Exists(c => c.Name == "THE TURF TRACK") ? "THE OTHER TURF TRACK" : "THE TURF TRACK"; double bd = 300; foreach (var q in CrossNames) { double d = Far(q.x, q.y, x, y); if (d < bd) { bd = d; name = q.name; } } crossings.Add(new Crossing(name, x, y, Math.Atan2(ND[n].Y - ND[s].Y, ND[n].X - ND[s].X), Math.Max(a.Code, b.Code), s, n));
             }
-        var (hx, hy) = Street(); up = North(hx, hy); lineX = hx; lineY = hy; SignsFind(); Crossed += Over;
+        var (hx, hy) = Street(); up = North(hx, hy); lineX = hx; lineY = hy; SignsFind(); Crossed += n => { if (HandOver(false)) crossT = t; else Over(n); };
     }
     /// so far along the road from a crossing, on that side of it: where, and the way it's going there (away from the line)
     (double x, double y, double a, int at) Along(Crossing c, bool north, double far)
@@ -44,7 +44,7 @@ public partial class Main
     void BorderOn(double dt)
     {
         if (!ready) return; if (args.ContainsKey("border")) BorderTest(dt); var (x, y) = Street(); double went = lineOn ? Far(x, y, lineX, lineY) : 1e9; lineOn = true; lineX = x; lineY = y; bool n = North(x, y); if (n == up) return;
-        if (went > 1500) { up = n; return; } if (ToLine(x, y) < 60) return; up = n; Crossed?.Invoke(n);
+        if (liftT >= 0) return; if (went > 1500) { up = n; HandOver(true); return; } if (ToLine(x, y) < 60) return; up = n; Crossed?.Invoke(n);
     }
     void Over(bool north) { if (t - crossT < 20) return; crossT = t; var l = north ? NorthSay : SouthSay; Note(l[borderDice.Next(l.Length)]); }
 
@@ -55,7 +55,7 @@ public partial class Main
     {
         var ink = new Color("7d1f56"); var pale = new Color(1, .98f, .9f, .92f); if (bigZoom > .02) foreach (var c in crossings) { if (c.Code > 2 && bigZoom < .1) continue; var q = bigMap.On(c.X, c.Y); if (q.X > 0 && q.Y > 0 && q.X < page.X && q.Y < page.Y) p.Text(Piece.Slim, c.Name, q.X + 16, q.Y + 6, 19, ink, 0, 6, pale); }
         // whose is which, either side of it, where there's room
-        if (bigZoom < .006) return; for (int i = 20; i < line.Length - 8; i += 44) { double dx = line[i + 2] - line[i - 2], dy = line[i + 3] - line[i - 1], l = Math.Max(1, Math.Sqrt(dx * dx + dy * dy)), o = 34 / bigZoom; foreach (int s in new[] { -1, 1 }) { double x = line[i] - dy / l * o * s, y = line[i + 1] + dx / l * o * s; var q = bigMap.On(x, y); if (q.X < 0 || q.Y < 0 || q.X > page.X || q.Y > page.Y || bigZoom > .02 && crossings.Exists(c => bigMap.On(c.X, c.Y).DistanceTo(q) < 170)) continue; bool n = North(x, y); p.Text(Piece.Slim, n ? "THE NORTH" : "DONEGAL", q.X, q.Y + 7, 20, ink, n ? 0 : 1, 6, pale); } }
+        if (bigZoom < .006) return; var put = new List<Vector2>(); foreach (var v in feel.Towns) put.Add(bigMap.On(v.X, v.Y)); int towns = put.Count; var side = new List<bool>(); bool Room(Vector2 q, bool n) { for (int k = 0; k < put.Count; k++) if (k < towns ? Math.Abs(put[k].X - q.X) < 150 && Math.Abs(put[k].Y - q.Y) < 40 : put[k].DistanceTo(q) < (side[k - towns] == n ? 330 : 60)) return false; return true; } for (int i = 20; i < line.Length - 8; i += 4) { double dx = line[i + 2] - line[i - 2], dy = line[i + 3] - line[i - 1], l = Math.Max(1, Math.Sqrt(dx * dx + dy * dy)), o = 34 / bigZoom; foreach (int s in new[] { -1, 1 }) { double x = line[i] - dy / l * o * s, y = line[i + 1] + dx / l * o * s; var q = bigMap.On(x, y); if (q.X < 0 || q.Y < 0 || q.X > page.X || q.Y > page.Y || bigZoom > .02 && crossings.Exists(c => bigMap.On(c.X, c.Y).DistanceTo(q) < 170)) continue; bool n = North(x, y); if (!Room(q, n)) continue; put.Add(q); side.Add(n); p.Text(Piece.Slim, n ? "THE NORTH" : "DONEGAL", q.X, q.Y + 7, 20, ink, n ? 0 : 1, 6, pale); } }
     }
 
     // ---------------------------------------------------------------- the signs, one each way at each road over it
