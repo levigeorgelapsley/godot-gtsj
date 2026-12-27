@@ -280,6 +280,10 @@ Tests: `--showroom` (`--oneround` is the old way of bumping, to compare), `--pai
 
 Test: `--purse`; `--purse=look` for a picture.
 
+**The People's Garage** (`src/Tune.cs`; Levi asked for a garage that does cars up, where the real one is): the sheds at the bend in Carrigans, on the front of one that was there already (`TuneWall` in `src/RoomFront.cs`). He drives up in a car of his own and presses E. Engine, tyres, brakes, turbo and armour in steps, and paint, horns, lights underneath and a wing. A stolen car isn't touched: that's Hughie's trade. The sums are put on after the load's (`Weigh` calls `Tuned`). What's been done is in the save under "tuned", beside "cars", so an older game still reads its cars. It's PARTS on the big map. **Upgrades only: nothing on a car wears out or wants replacing, and it's to stay that way (Levi, 27 December 2026).**
+
+Test: `--tune`. Pictures, with `--shot`: `--tune=look`, `--tune=car` (`--mods=3.3.3.2.3.2.4.1 --tunecam=TURN,UP,FAR`), `--tune=menu --hud`. `--tune=walls` lists the walls about there.
+
 ## Smuggling
 `src/Smuggle.cs`. Kerosene is cheap at Near Enough Fuels in the North, green diesel is cheap in the South, and three yards buy. A car, van, lorry or tanker holds so many drums (`Holds`), goes slower and turns wider with them, and a bad knock leaves some in the sheugh. Selling a lot in one place brings the price down. Customs stop him now and then on the Republic's side: open up and pay, slip them something, or go through them for two stars. Back roads are quieter. The first run is a job, NEAR ENOUGH, from Big Packie.
 

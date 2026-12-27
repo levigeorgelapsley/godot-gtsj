@@ -23,12 +23,12 @@ public partial class Main
     void TillDone() { if (tillsDay != days) { tillsDay = days; tillsN = 0; } if (++tillsN > 1) Crime(px, py, 1); }
 
     // ---- the cars that are his
-    class Owned { public string Kind; public uint Paint; public bool Burnt; }
+    partial class Owned { public string Kind; public uint Paint; public bool Burnt; }
     readonly List<Owned> owned = new(); int ownI; Owned ownShown; Car cameIn; int soldDay = -1; readonly List<string> sold = new(); const int Shed = 6;
     static readonly Dictionary<string, (string said, int value)> First5 = new() { ["micra"] = ("the wee car", 300), ["polo"] = ("the hatchback", 400), ["van"] = ("the post van", 500), ["tractor"] = ("the tractor", 700), ["subaru"] = ("the rally car", 800) };
     static string CarSaid(string kind) => First5.TryGetValue(kind, out var f) ? f.said : Showroom.Of(kind)?.Said ?? "the car"; static int Worth(string kind) => First5.TryGetValue(kind, out var f) ? f.value : Showroom.Of(kind)?.Value ?? 200;
     static readonly (string name, uint paint)[] Sprays = { ("Fire engine red", 0xb3202c), ("County blue", 0x1d56a8), ("Bog green", 0x2c5a40), ("Wedding white", 0xe8e6de), ("Funeral black", 0x1b1d20), ("Whin yellow", 0xe3b21c), ("Sure it's only primer", 0x8a8f96), ("Hen party pink", 0xe0559a) };
-    Car OwnMake(Owned o) => kinds[o.Kind].Make(root, feel, o.Paint != 0 ? new Color((o.Paint << 8) | 255).SrgbToLinear() : null);
+    Car OwnMake(Owned o) { var c = kinds[o.Kind].Make(root, feel, o.Paint != 0 ? new Color((o.Paint << 8) | 255).SrgbToLinear() : null); Dress(c, o); return c; }
     /// the one he has out goes in, and this one comes out where it stood, or there
     void Bring(int i, (double x, double y, double a)? at = null)
     {
@@ -57,7 +57,7 @@ public partial class Main
         if (ownI > 0 && car != mine && wrecks.TryGetValue(mine, out var w) && w.Dead > 12 && w.Unseen > 8) { var o = owned[ownI]; o.Burnt = true; var h = JobPlace("home"); Bring(0, KerbCar(h.x, h.y)); Note($"Hughie has what's left o' {CarSaid(o.Kind)}. Yer own one's outside the house"); }
         if (args.ContainsKey("jobs")) return; var g = JobPlace("garage"); var (hx, hy) = Street(); double d = Far(hx, hy, g.x, g.y); hughieT -= dt;
         if (hughie == null) { if (hughieT <= 0 && d < 1500 && (d > 300 || !Seen(g.x, g.y)) && run == null && indoors == null) HughieOut(YardSpot("garage")); } else if (d > 2100 || run != null || hughie.Mood == Mood.Dead && d > 700) { Unstand(hughie); hughie = null; hughieT = 4; }
-        if (car != null || run != null || inRoom != null || hughie == null || hughie.Mood != Mood.Calm) return; double n = Far(px, py, hughie.X, hughie.Y); if (n < 34) Offer(stars > 0 ? "Hughie's shut (get rid o' the guards)" : "See Hughie about a car", n, () => { if (stars > 0) Note("\"Not wi' THEM after ye! Come back when ye're quiet\""); else Yard(); });
+        if (car != null || run != null || inRoom != null || hughie == null || hughie.Mood != Mood.Calm) return; HomeAgain(hughie, dt); double n = Far(px, py, hughie.X, hughie.Y); if (n < 34) Offer(stars > 0 ? "Hughie's shut (get rid o' the guards)" : "See Hughie about a car", n, () => { if (stars > 0) Note("\"Not wi' THEM after ye! Come back when ye're quiet\""); else Yard(); });
     }
     void HughieOut((double x, double y, double face) g) { hughie = new Walker { B = people.Make(root, 4, spareDice.NextDouble()), Stays = true, X = g.x, Y = g.y, Face = g.face, StayX = g.x, StayY = g.y, StayFace = g.face, A = Near(g.x, g.y) }; hughie.To = traffic.ND[hughie.A].To[0]; folk.Add(hughie); }
     /// the three he's after the day: half of what they're worth, not a fifth. The same three all day
