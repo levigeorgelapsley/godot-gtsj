@@ -210,6 +210,8 @@ Known: 10 to 40 ms in one frame as some steps start; losing the guards after the
 ## Drink, and fewer guards
 **Drink** (`src/Boke.cs`). Three pints and he falls over now and then when he walks, sooner if he runs; four and he stops, bends over and is sick, twice, which leaves a puddle and sobers him up some. Not in a car, a list, a job's hands or a guard's. It wears off at about two thirds of the speed it did; tay still mends it. `mess` is a second `Blood` in another colour (`sick` in `stain.gdshader`). `Floor(way, false)` puts him down without a cut or "Yer bate".
 
+**The stream** (`src/Gush.cs`, `shaders/gush.gdshader`). Six strands of points thrown from his mouth, each thinning as it stretches, then snapping or hanging on by a string; with lumps, bits of dinner, drops and a mist. The skin round them is made again each frame while any is in the air, and costs nothing otherwise. `--boke=look` lights it with a flash: `--hour=23 --after=72` shows it best.
+
 **Guards.** One car at one star and two, then 2, 3, 4 (PSNI 2, 2, 3): `Wants` in `Forces.cs`. The first is sent after 9 seconds at one star, down to 3 at five (`Slow` in `Garda.cs`), further off than before, with 5 to 12 seconds between one and the next (`Gaps`).
 
 **Tests.** `--boke` with `--headless --fixed-fps 60`; `--boke=look --shot=FILE --after=170` with `--fixed-fps 60` is a picture. The others were run on it too: `--chase` (Carrigans, Derry, Letterkenny), `--border`, `--border=law`, `--jobs`, `--rise`, `--jack`, `--guns`, `--purse`, `--brawl`, `--gore`, `--talk`, `--nature`, `--smuggle`.

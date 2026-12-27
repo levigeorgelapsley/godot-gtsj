@@ -16,7 +16,7 @@ public partial class Main
 
     void Arm()
     {
-        blood = new Blood(world, feel); root.AddChild(blood); mess = new Blood(world, feel, true); root.AddChild(mess); gun = new Node3D { Visible = false }; root.AddChild(gun); Forged(); BurnMake();
+        blood = new Blood(world, feel); root.AddChild(blood); mess = new Blood(world, feel, true); root.AddChild(mess); gush = new Gush(world, feel, mess); root.AddChild(gush); gun = new Node3D { Visible = false }; root.AddChild(gun); Forged(); BurnMake();
         dot = new ColorRect { Color = new Color(1, 1, 1, .8f), Size = new Vector2(4, 4), Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore }; dot.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.Center, Control.LayoutPresetMode.KeepSize); AddChild(dot);
     }
     // what a shot meets first. Zones: 0 the head, 1 the body, 2 3 upper arms, 4 5 below the elbow, 6 the thighs, 7 8 below the knee (left, right)
@@ -116,7 +116,7 @@ public partial class Main
         // (he's let up sooner than he was, for it takes him a second now to do it)
         if (life > 0) { meUp = RiseFrom(meRag, 0, .75, out _, out _, out pface); meRag = null; return MeRising(0); } meRag = null; cinit = false; if (life <= 0) { StandBy(px, py); life = 100; me.Mend(); Hospital(); foreach (var w in folk) if (w.Mood == Mood.Fight) w.Mood = Mood.Calm; } Push(ref px, ref py, 7, true); me.Cut(first); return false;
     }
-    void Fights(double dt) { foreach (var w in folk) if (w.Law == null && w.Ex == null && w.In == null && w.Mood == Mood.Dead && w.T > 45 && (w.T > 240 || alive() < 14) && !Seen(w.X, w.Y)) { Mended(w); w.X = 1e7; } long b0 = System.Diagnostics.Stopwatch.GetTimestamp(); Bits((float)dt); blood.Tick((float)dt); mess.Tick((float)dt); bloodMs += (System.Diagnostics.Stopwatch.GetTimestamp() - b0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency; int alive() { int n = 0; foreach (var w in folk) if (w.Law == null && w.Ex == null && w.In == null && w.Mood != Mood.Dead) n++; return n; } }
+    void Fights(double dt) { foreach (var w in folk) if (w.Law == null && w.Ex == null && w.In == null && w.Mood == Mood.Dead && w.T > 45 && (w.T > 240 || alive() < 14) && !Seen(w.X, w.Y)) { Mended(w); w.X = 1e7; } long b0 = System.Diagnostics.Stopwatch.GetTimestamp(); Bits((float)dt); blood.Tick((float)dt); mess.Tick((float)dt); if (gush.Flying > 0) { long g0 = System.Diagnostics.Stopwatch.GetTimestamp(); gush.Tick((float)dt); gushMs += (System.Diagnostics.Stopwatch.GetTimestamp() - g0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency; gushN++; } else gush.Tick((float)dt); bloodMs += (System.Diagnostics.Stopwatch.GetTimestamp() - b0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency; int alive() { int n = 0; foreach (var w in folk) if (w.Law == null && w.Ex == null && w.In == null && w.Mood != Mood.Dead) n++; return n; } }
 
     // --brawl: he stands there and three of them go at him, till he is beaten, and is he all right after it?
     int brawlN, blows; double lowest = 100, before = 100; bool wasDown, wasUp;
