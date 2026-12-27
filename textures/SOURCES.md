@@ -21,3 +21,14 @@ All photographed, from [Poly Haven](https://polyhaven.com/textures), CC0. `node 
 Foam, stout and the bottle labels have no photograph on them; the labels are drawn in `src/RoomBar.cs`.
 
 `pub_prints.jpg` (badges on the taps, beer mats) is drawn by `tools/pub-prints.mjs`, made-up names all, over a photograph of board: [Cardboard004](https://ambientcg.com/view?id=Cardboard004), ambientCG, CC0.
+
+`pub_walls.jpg` (pictures, plates, clock) is put together by `tools/pub-wall-art.mjs` from four Photochrom prints of about 1890-1900, Library of Congress, no known restrictions, by way of Wikimedia Commons:
+
+| Picture | Library of Congress number |
+|---|---|
+| Donegal Castle | 2002717385 |
+| Temple Arch, Horn Head | 2002717387 |
+| Barnesmore Gap | 2002717388 |
+| Killybegs | 2002717386 |
+
+`pub_telly.jpg` (Donegal against Derry; nobody real in it) is made in Blender by `tools/pub-telly.py`.

@@ -28,7 +28,7 @@ public partial class Main
 
     Task<Room[]> roomsJob;
     /// the furniture, the stuff it is made of and the shapes of it all are begun on other threads as soon as the game is, and are there when RoomsMake wants them
-    void RoomsSoon() { if (roomsJob != null) return; Stuff.Begin(); roomsJob = Task.Run(() => { var made = new Room[Inn.Places.Length]; Parallel.For(0, made.Length, new ParallelOptions { MaxDegreeOfParallelism = 3 }, i => { var r = made[i] = Inn.Make(i); r.K.Ready(); r.G.Ready(); r.Stock(); r.Foot = FootBytes(r); }); return made; }); }
+    void RoomsSoon() { if (roomsJob != null) return; global::Room.Sizing = args.ContainsKey("rooms"); Stuff.Begin(); roomsJob = Task.Run(() => { var made = new Room[Inn.Places.Length]; Parallel.For(0, made.Length, new ParallelOptions { MaxDegreeOfParallelism = 3 }, i => { var r = made[i] = Inn.Make(i); r.K.Ready(); r.G.Ready(); r.Stock(); r.Foot = FootBytes(r); }); return made; }); }
     void RoomsMake()
     {
         var w = System.Diagnostics.Stopwatch.StartNew(); RoomsSoon(); FrontsFind(); roomsJob.Wait(); var made = roomsJob.Result; long put = w.ElapsedMilliseconds; bool look = DisplayServer.GetName() != "headless"; var glass = new ShaderMaterial { Shader = world.Sh("roomglass"), RenderPriority = 2 }; paneMat = glass; int most = 0, tris = 0; var sheet = Stuff.Sheet(); 
@@ -45,8 +45,8 @@ public partial class Main
     void Shelves(Room r, Node3D n, ShaderMaterial m)
     {
         const float U = World.U; void Add(Kit k, Material a, int part) { if (!k.Any) return; var i = new MeshInstance3D { Mesh = k.Mesh(), MaterialOverride = a, CastShadow = part == 2 ? GeometryInstance3D.ShadowCastingSetting.ShadowsOnly : GeometryInstance3D.ShadowCastingSetting.Off }; if (part == 0) i.VisibilityRangeEnd = global::Room.Close / U; else if (part == 1) i.VisibilityRangeBegin = global::Room.Close / U; n.AddChild(i); k.Drop(); }
-        var print = (ShaderMaterial)m.Duplicate(); if (DisplayServer.GetName() != "headless") print.SetShaderParameter("art", GD.Load<Texture2D>("res://textures/pub_prints.jpg"));
-        foreach (var (fine, far) in r.Lots) { Add(fine.K, m, 0); Add(far.K, m, 1); Add(fine.Print, print, 0); Add(far.Print, print, 1); Add(fine.G, Tumblers(), 0); Add(far.G, Tumblers(false), 1); Add(fine.Ale, Drink(), 0); Add(far.Ale, Drink(), 1); } if (r.Shades != null) Add(r.Shades.K, m, 2); r.Lots.Clear(); r.Shades = null;
+        var print = (ShaderMaterial)m.Duplicate(); if (DisplayServer.GetName() != "headless") print.SetShaderParameter("art", GD.Load<Texture2D>("res://textures/pub_prints.jpg")); var hung = Sheet("pub_walls"); var match = Sheet("pub_telly"); ShaderMaterial Sheet(string f) { var o = (ShaderMaterial)m.Duplicate(); if (DisplayServer.GetName() != "headless") o.SetShaderParameter("art", GD.Load<Texture2D>($"res://textures/{f}.jpg")); return o; }
+        foreach (var (fine, far) in r.Lots) { Add(fine.K, m, 0); Add(far.K, m, 1); Add(fine.Print, print, 0); Add(far.Print, print, 1); Add(fine.Hung, hung, 0); Add(far.Hung, hung, 1); Add(fine.Match, match, 0); Add(far.Match, match, 1); Add(fine.G, Tumblers(), 0); Add(far.G, Tumblers(false), 1); Add(fine.Ale, Drink(), 0); Add(far.Ale, Drink(), 1); } if (r.Shades != null) Add(r.Shades.K, m, 2); r.Lots.Clear(); r.Shades = null;
     }
     // glass: what's behind it bent (close to), then what's in it, then its colour, then the light on it
     ShaderMaterial tumblers, tinted, drink; ShaderMaterial Tumblers(bool near = true) { tinted ??= new ShaderMaterial { Shader = world.Sh("pubtint"), RenderPriority = 3, NextPass = new ShaderMaterial { Shader = world.Sh("pubshine"), RenderPriority = 4 } }; return near ? tumblers ??= new ShaderMaterial { Shader = world.Sh("pubglass"), RenderPriority = 1, NextPass = tinted } : tinted; } ShaderMaterial Drink() => drink ??= new ShaderMaterial { Shader = world.Sh("pubdrink"), RenderPriority = 2 };

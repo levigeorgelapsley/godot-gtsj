@@ -83,6 +83,7 @@ public class Kit
         }
     }
     /// how much is in it, and back to that: what was put in since is out again, though the dice stay thrown
+    public int Depth => was.Count; public IEnumerable<Vector3> Since((int p, int i) m) { for (int i = m.p; i < P.Count; i++) yield return P[i]; }
     public (int p, int i) Mark => (P.Count, I.Count); public void Undo((int p, int i) m) { int n = P.Count - m.p; P.RemoveRange(m.p, n); N.RemoveRange(m.p, n); T.RemoveRange(m.p, n); C.RemoveRange(m.p, n); K.RemoveRange(m.p, n); I.RemoveRange(m.i, I.Count - m.i); }
     /// something made elsewhere: eight figures to a corner (where, which way it looks, where on the picture)
     public void Model(float[] v, int[] f, M m) { Part(); float s = global::Photo.Size(global::Photo.Of(m)); int from = P.Count; for (int i = 0; i < v.Length; i += 8) V(new(v[i], v[i + 1], v[i + 2]), new(v[i + 3], v[i + 4], v[i + 5]), new(v[i + 6] / s, v[i + 7] / s), m); for (int i = 0; i < f.Length; i += 3) F(from + f[i], from + f[i + 1], from + f[i + 2]); }
