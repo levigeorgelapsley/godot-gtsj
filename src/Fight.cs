@@ -44,11 +44,11 @@ public partial class Main
             var v = new Vector3(way.X, 0, way.Z).Normalized() * shove + Vector3.Up * (gunshot ? 45 : 20); if (w.Rag == null) Fell(w, v, gunshot ? .9f : .6f, 0); else w.Rag.Push(hits.Count > 0 ? Near(w.Rag, hits[0].at) : -1, v * .8f); if (dead) Die(w); else if (w.Mood != Mood.Dead) { w.Mood = Mood.Down; w.T = 3 + rnd.NextDouble() * 3; }
             if (off >= 0) Off(w, off, way); if (hits.Count > 0 && w.Rag != null) w.Rag.Push(Near(w.Rag, hits[0].at), v * .9f);
         }
-        else if (w.Mood is Mood.Calm or Mood.Flee) { w.Mood = w.Hard && !gunshot ? Mood.Fight : Mood.Flee; w.T = 12; } if (dead && !was && blamed) killed++; if (blamed && (!gunshot || was || dead || t - w.Told > 1.5)) { w.Told = t; Blame(w, gunshot, was); }
+        else if (w.Mood is Mood.Calm or Mood.Flee) { w.Mood = w.Hard && !gunshot ? Mood.Fight : Mood.Flee; w.T = 12; } if (blamed && !was) Stung(w); if (dead && !was && blamed) killed++; if (blamed && (!gunshot || was || dead || t - w.Told > 1.5)) { w.Told = t; Blame(w, gunshot, was); }
     }
     static int Near(Rag r, Vector3 at) { var q = at - new Vector3((float)r.Ax, (float)r.Ah, (float)r.Ay); int k = 0; for (int i = 1; i < Rag.NP; i++) if (r.X[i].DistanceSquaredTo(q) < r.X[k].DistanceSquaredTo(q)) k = i; return k; }
     void Fell(Walker w, Vector3 v, float spin, float trip) { double g = feel.Ground(w.X, w.Y); w.Rag = new Rag(feel, Bones(w), w.X, g, w.Y, v, spin, trip) { Thump = Thumped }; w.Rag.Alive(w.Mood == Mood.Dead ? 0 : .55f); w.Speed = 0; w.B.Lay(w.Rag.M, w.X, g, w.Y); }
-    void Die(Walker w) { if (w.Mood != Mood.Dead) { w.Rag?.Dying(false); if (w.Law is { Armed: true }) Dropped(w); w.Mood = Mood.Dead; w.T = 0; w.Pooled = false; } }
+    void Die(Walker w) { if (w.Mood != Mood.Dead) { w.Rag?.Dying(false); if (w.Law is { Armed: true }) Dropped(w); w.Mood = Mood.Dead; w.T = 0; w.Pooled = false; Witnessed(w); } }
     void Thumped(Rag r, int i, float v) { Land(r, i, v); if (v > 150) blood.Burst(r.Ax + r.X[i].X, r.Ah + r.X[i].Y, r.Ay + r.X[i].Z, Vector3.Up, 3, 60, 40, .7f); }
     void Off(Walker w, int zone, Vector3 way)
     {
@@ -68,13 +68,14 @@ public partial class Main
     }
 
     // ---------------------------------------------------------------- everybody else
-    void Fright(double x, double y, double reach, double odds) { if (goreN is > 0 and < 480) return; SeatsFright(x, y, reach, odds); foreach (var w in folk) if (w.Mood == Mood.Calm && Math.Abs(w.X - x) < reach && Math.Abs(w.Y - y) < reach && rnd.NextDouble() < odds) { w.Mood = Mood.Flee; w.T = 7 + rnd.NextDouble() * 8; w.FromX = x; w.FromY = y; Cry(w.X, w.Y, .5f, .12, .35); } }
+    // (out of doors it's up to each of them what he does about it: Nature.cs)
+    void Fright(double x, double y, double reach, double odds, string what = "shot") { if (goreN is > 0 and < 480) return; SeatsFright(x, y, reach, odds); foreach (var w in folk) if (w.Mood == Mood.Calm && Math.Abs(w.X - x) < reach && Math.Abs(w.Y - y) < reach && rnd.NextDouble() < odds) { if (!natureOff && Plain(w) && !w.Stays) { rnd.NextDouble(); Startle(w, x, y, what, what switch { "punch" => 22, "blast" => 110, "body" => 75, _ => 70 }, reach); continue; } w.Mood = Mood.Flee; w.T = 7 + rnd.NextDouble() * 8; w.FromX = x; w.FromY = y; Cry(w.X, w.Y, .5f, .12, .35); } }
     // a car into somebody. True if it did
     bool RunOver(Walker w)
     {
         foreach (var c in sims) { double v = Math.Sqrt(c.Vx * c.Vx + c.Vy * c.Vy); if (v < 75 || w.Law != null && Theirs(c) || Math.Abs(c.X - w.X) > 80 || Math.Abs(c.Y - w.Y) > 80) continue; double x = w.X, y = w.Y; if (!Feel.PushOut(ref x, ref y, c.X, c.Y, c.Len / 2, c.Wid / 2, c.Angle, 4)) continue; if ((w.X - c.X) * c.Vx + (w.Y - c.Y) * c.Vy < 0) continue;
             var way = new Vector3((float)(c.Vx / v), 0, (float)(c.Vy / v)); double n = (v - 60) * .36; w.Life -= n; At("thud", w.X, w.Y, .9f, .7f); if (v > 260) At("bump", w.X, w.Y, .6f, .8f); Cry(w.X, w.Y, .6f, .8, .04); w.FromX = c.X; w.FromY = c.Y; double h = feel.Ground(w.X, w.Y); Fell(w, way * (float)(v * .8) + Vector3.Up * (float)(35 + v * .16), .5f, .55f); int blobs = (int)Math.Min(40, v / 9); blood.Burst(w.X, h + 14, w.Y, way, blobs, (float)v * .7f, 60, 1.2f); var m = w.Rag.M; for (int i = 0; i < Math.Min(4, 1 + (int)(v / 130)); i++) w.B.Wound(i == 0 ? new Vector3(.08f, 1.6f, Rn(-.05, .05)) : new Vector3(.1f, Rn(.6, 1.4), Rn(-.15, .15)), Rn(.08, .2));
-            if (v > 430 && rnd.NextDouble() < .5) Off(w, rnd.Next(2) == 0 ? 7 : 8, way); if (w.Life <= 0) { Die(w); if (c == car?.Sim) killed++; } else { w.Mood = Mood.Down; w.T = 3 + rnd.NextDouble() * 4; } c.Vx *= .93; c.Vy *= .93; c.Shake = Math.Max(c.Shake, 3); if (c == car?.Sim) { Fright(w.X, w.Y, 700, .9); Blame(w, false, false); } return true; }
+            if (v > 430 && rnd.NextDouble() < .5) Off(w, rnd.Next(2) == 0 ? 7 : 8, way); if (w.Life <= 0) { Die(w); if (c == car?.Sim) killed++; } else { w.Mood = Mood.Down; w.T = 3 + rnd.NextDouble() * 4; } c.Vx *= .93; c.Vy *= .93; c.Shake = Math.Max(c.Shake, 3); if (c == car?.Sim) { Fright(w.X, w.Y, 700, .9, "body"); Blame(w, false, false); } return true; }
         return false;
     }
     void Upset(Walker w, double dt)
@@ -92,12 +93,12 @@ public partial class Main
             case Mood.Flee: { if ((w.T -= dt) <= 0) { w.Mood = Mood.Calm; w.Wits = Math.Max(w.Wits, 30); break; } Run(w, Away(w, dt), (w.Life < 40 ? 42 : 104) * (w.Hit > 0 ? .3 : 1), dt); w.B.Show(w.X, w.Y, g, w.Face, w.Speed, dt); break; }
             case Mood.Fight when w.Foe != null: FoeOn(w, dt); break;   // (JobFolk.cs)
             case Mood.Fight: { double dx = px - w.X, dy = py - w.Y, d = Math.Sqrt(dx * dx + dy * dy); if ((w.T -= dt) <= 0 || d > 500 || car != null || meRag != null) { w.Mood = d < 500 && w.Life < 50 ? Mood.Flee : Mood.Calm; w.T = 6; break; } foreach (var o in folk) if (o != w && o.Rag == null && Math.Abs(o.X - w.X) < 13 && Math.Abs(o.Y - w.Y) < 13) { double ex = w.X - o.X, ey = w.Y - o.Y, e = Math.Sqrt(ex * ex + ey * ey); if (e < 13) { if (e < .1) { ex = -dy; ey = dx; e = d + .1; } w.X += ex / e * 34 * dt; w.Y += ey / e * 34 * dt; } } Run(w, d < 30 ? Math.Atan2(dy, dx) : Way(w.Legs, w.X, w.Y, px, py, 6, dt), w.Hit > 0 ? 0 : d > 60 ? 95 : d > 17 ? 45 : 0, dt); if (d <= 17) w.Face += CarSim.WrapA(Math.Atan2(dy, dx) - w.Face) * Math.Min(1, dt * 9); w.B.Show(w.X, w.Y, g, w.Face, w.Speed, dt); w.Swing += dt; if (d < 21 && w.Swing > 1.1 + w.Off % .6 && w.Hit <= 0) { w.Swing = 0; w.Struck = false; }
-                if (w.Swing > .14 && !w.Struck) { w.Struck = true; if (d >= 22) Whoosh(w.X, w.Y); if (d < 22) Hurt(4 + rnd.NextDouble() * 5, new Vector3((float)(dx / d), 0, (float)(dy / d)), 60); } var m = w.B.Take(); Boxing(m, w.Face, w.Swing < .3 ? w.Swing / .3 : 1, (int)(t * 1.1) % 2 == 0, 0); w.B.Lay(m, w.X, g, w.Y); break; }
+                if (w.Swing > .14 && !w.Struck) { w.Struck = true; if (d >= 22) Whoosh(w.X, w.Y); if (d < 22) Hurt((4 + rnd.NextDouble() * 5) * Weighs(w), new Vector3((float)(dx / d), 0, (float)(dy / d)), 60); } var m = w.B.Take(); Boxing(m, w.Face, w.Swing < .3 ? w.Swing / .3 : 1, (int)(t * 1.1) % 2 == 0 || BodyOf(w) == "granny", 0); w.B.Lay(m, w.X, g, w.Y); break; }
         }
     }
     void Run(Walker w, double to, double speed, double dt) { w.Face += CarSim.WrapA(to - w.Face) * Math.Min(1, dt * 7); w.Speed += (speed - w.Speed) * Math.Min(1, dt * 6); w.X += Math.Cos(w.Face) * w.Speed * dt; w.Y += Math.Sin(w.Face) * w.Speed * dt; Push(ref w.X, ref w.Y, 6, true); }
     // the dead are lifted when he isn't looking, and somebody else comes out for a walk
-    void Mended(Walker w) { w.B.Mend(); w.Rag = null; w.Mood = Mood.Calm; w.Life = 100; w.Wits = 45; w.Speed = 0; w.Pooled = false; w.Hit = 0; }
+    void Mended(Walker w) { Unmind(w); w.B.Mend(); w.Rag = null; w.Mood = Mood.Calm; w.Life = 100; w.Wits = 45; w.Speed = 0; w.Pooled = false; w.Hit = 0; }
 
     // ---------------------------------------------------------------- him
     // fists up, and one of them going out. u: how far through the punch, 1 when there's none

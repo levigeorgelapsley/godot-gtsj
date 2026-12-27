@@ -40,7 +40,7 @@ public partial class Main
         if (idle ? t - idleAt < Hush1 || chats.Count >= MostOut : t - quickAt < .3 || chats.Count >= MostOut && !chats.Exists(c => c.Rank == 0 && c.W != w)) return false; if (talkDice.NextDouble() > odds || !Shows(w.X, w.Y)) return false;
         var s = LineFor(SortOf(w), BodyOf(w), what); if (s == null) return false; Told(s); Put(new Chatter { W = w, S = s, T = secs > 0 ? secs : Takes(s), Rank = idle ? 0 : 1 }); w.QuipT = t + Hush2; if (idle) { idleAt = t; idleSaid++; } else { quickAt = t; quickSaid++; } return true;
     }
-    string SortOf(Walker w) => null;
+    string SortOf(Walker w) => KinOf(w).Id;
     static double Takes(string s) => 1.6 + s.Length * .05; void Told(string s) { spokenL.Enqueue(s); spokenS.Add(s); while (spokenL.Count > NotTwice) spokenS.Remove(spokenL.Dequeue()); }
     /// somebody says just that
     void Chat(Walker w, string s, double secs) { if (w != null) Put(new Chatter { W = w, S = s, T = secs, Rank = 2 }); }
@@ -80,11 +80,12 @@ public partial class Main
     }
     string[] AnyYarn(string[][] l) => l[talkDice.Next(l.Length)];
     /// taken up with something that has happened (Nature.cs)
-    bool Busy(Walker w) => false;
-    void Bumped(Walker w, double d) { w.Wait = Math.Max(w.Wait, .8); Quip(w, "bump", .75); }
+    bool Busy(Walker w) => w.Act != Act.None || w.FeltAt >= 0;
+    // (three times, and some will have had enough of it)
+    void Bumped(Walker w, double d) { w.Wait = Math.Max(w.Wait, .8); if (w.Bumps >= 3 && w.Act != Act.Hands && !natureOff) { w.Bumps = 0; if (kinDice.NextDouble() < w.Bile) { Unmind(w); w.Mood = Mood.Fight; w.T = 14; w.QuipT = -99; Quip(w, "brave", 1); return; } } Quip(w, "bump", .75); if (!Busy(w)) Startle(w, px, py, "bump", 8, 60); }
 
     // ---------------------------------------------------------------- writing it up
-    string Called(Chatter c) => c.C != null ? "DRIVER" : c.W.Who != null ? c.W.Who.ToUpperInvariant() : (NameOfSort(c.W) ?? BodyOf(c.W)).ToUpperInvariant(); string NameOfSort(Walker w) => null;
+    string Called(Chatter c) => c.C != null ? "DRIVER" : c.W.Who != null ? c.W.Who.ToUpperInvariant() : (Plain(c.W) ? KinOf(c.W).Name : BodyOf(c.W)).ToUpperInvariant();
     void Chats(double dt)
     {
         bool indoor = inRoom != null; var h = Him(); for (int i = chats.Count - 1; i >= 0; i--) { var c = chats[i]; c.Age += dt; if ((c.T -= dt) < 0 || (c.W != null ? c.W.Rag != null || !c.W.B.Root.Visible || !folk.Contains(c.W) || indoor != IsIndoors(c.W.X, c.W.Y) : indoor || c.C == car || !c.C.Root.Visible || c.C.SeatOf(0) is { Dead: true })) { chats.RemoveAt(i); continue; } double x = c.W?.X ?? c.C.Sim.X, y = c.W?.Y ?? c.C.Sim.Y; c.Far = indoor ? Far(x, y, px, py) : Far(x, y, h.x, h.y); if (!indoor && c.Far > Earshot + 5) { chats.RemoveAt(i); continue; } if ((c.LookT -= dt) < 0) { c.LookT = .25; c.Sees = indoor || Shows(x, y); } }
@@ -102,7 +103,7 @@ public partial class Main
         }
     }
     /// where the words go over him: lower if he's sat, or down on his hunkers
-    double HeadOf(Walker w) => w.In != null && w.Pose != null && w.Do == Inn.How.Sit ? w.High + 19.5 : 33;
+    double HeadOf(Walker w) => w.In != null && w.Pose != null && w.Do == Inn.How.Sit ? w.High + 19.5 : 33 - (w.PoseIs == Act.Cower ? 11 * w.PoseK : w.PoseIs == Act.Hands ? -4 * w.PoseK : 0);
     void ChatDraw(Piece q, int k)
     {
         if (k >= chatL.Count || chatL[k].L == null) return; var c = chatL[k]; int z = inRoom != null ? 23 : 20; float row = z + 6, w = c.Wide, h = c.High; var line = c.Rank == 1 ? Stamp.Whin : Stamp.Cream; q.Plate(new Rect2(-w / 2 + 3, -h - 11, w, h), new Color(0, 0, 0, .3f), 9); if (c.Up > 4) { q.DrawColoredPolygon(new Vector2[] { new(-5, -17), new(5, -17), new(0, c.Up) }, new Color(Stamp.Ink, .8f)); } else q.DrawColoredPolygon(new Vector2[] { new(-9, -17), new(9, -17), new(0, 0) }, Stamp.Ink);
