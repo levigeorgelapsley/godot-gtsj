@@ -5,8 +5,9 @@ Windows may say it doesn't know who made it, because it isn't signed.
 
 W A S D          walk or drive          Left click    hit or fire
 Shift            run or boost           Right click   aim
-Space            handbrake              Q             fists or shotgun
+Space            handbrake              Q             guns (hold: the lot)
 F                in and out of a car    R             load
+E                talk, buy, go in doors T             bubbles or subtitles
 V                view                   N             day or night
 G                graphics               F11           window
 H                horn                   M             sound on or off
@@ -18,12 +19,16 @@ CONTROLLER (Nintendo names first, then Xbox)
 Left stick       walk or steer          Right stick   look about; press it to change the view
 X (Y)            in and out of a car    ZR (RT)       drive; on foot, hit or fire
 B (A)            run; handbrake         ZL (LT)       brake and reverse; on foot, aim
-A (B)            boost; load the gun    R (RB)        fists or shotgun
+A (B)            boost; load the gun    R (RB)        guns (hold: the lot)
 Y (X)            hit or fire; horn     Minus (Back)  day or night
 L (LB)           the big map: left stick moves it, the triggers go in and out, B (A) puts a pin in it
 Plus (Start)     stops the game, shows the controls, and Minus (Back) then quits
 Up on the cross  graphics              Down on the cross   sound on or off
+Right on it      talk, buy, go in doors  Left on it         bubbles or subtitles
 Plug it in before or after starting, whichever.
+
+TO START: follow the yellow mark on the map to whoever has work for ye, and press E.
+It saves by itself. J with the game stopped shows what ye have done.
 
 If it runs slowly, press G for lower graphics.
 

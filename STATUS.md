@@ -1,7 +1,7 @@
 # Where things are
 
 ## Being worked on
-The user's Claude, overnight into 27 December 2026, all from `gd-join`: **taking a car properly** (branch `jack`), **the border, Garda and PSNI** (branch `border`), **sounds** (branch `sounds`). Each goes into `gd-join` when it's finished; `main` is left alone till the two of ye have played it.
+Nobody. (27 December 2026: guns, rooms, jobs, people in cars, Letterkenny, sounds, vehicles, money, smuggling, businesses, the border, taking a car, street talk and tempers all went into `main` as v0.2.0. `IDEAS.md` has what is wanted next.)
 
 The owner asked for these next (26 December 2026), **one at a time, each finished, merged and pushed before the next is begun**:
 
@@ -196,6 +196,74 @@ Tests: `--jobs` with `--headless --fixed-fps 60` plays every job, makes a hames 
 
 Known: 10 to 40 ms in one frame as some steps start; losing the guards after the hold-up can take a few goes; a botched taxi run or round of dinners starts again from the first; no van beside Oonagh; `--chase` missed its patrol car once in three runs. Not checked: a person playing it, a real controller, the .exe, the frame rate in a window with a job going.
 
+## Taking a car, and getting up
+**Taking a car** (`src/Jack.cs`, `src/Haul.cs`). F, or Y on the pad: he walks to the door, a hand on the handle, and in over the seat. The same again, or the stick pulled away, and he thinks better of it, up till he's getting in. Whoever's driving stands on the brake, gets hauled out by the collar, kicking (he's a body pinned to Dezzie's hands: `Rag.Pin`), and is thrown down by the back wheel. Some of the hard ones hold on for half a second; F again breaks it. Over 90 units a second he won't try it. Floored in the middle of it, he lets go, and the driver gets back in and away. `InOut()` and `GetIn()` are still instant for everything else that calls them.
+
+**Getting up** (`src/Rise.cs`). Off his face: hands under him, all fours, a knee, up. Off his back: sat up, a knee, up. Everybody does it, Dezzie quicker, and quicker again with the stick pushed. The half-way poses are worked out once for each sort of person from how he stands. `MeDown` is true till Dezzie's on his feet: ask that, not `meRag != null`. `src/Limbs.cs` has the bending and blending of bones that both use.
+
+**Tests:** `--jack` and `--rise` (with `--headless --fixed-fps 60`; `--rise --each` tells about each body). **Pictures:** `--jack=empty|out|haul|dead|sides` with `--sort= --who= --round= --up= --far= --side= --on=`, and `--strip=.5,.7,.9` for several moments on one sheet; `--rise=face|back` with `--who= --round= --far=`.
+
+**Known faults:** the doors don't open, so they go through them. Garda cars with guards in them are still taken in an instant. A car hit hard by another in the middle of it is knocked out of his hands. A bag in the driver's hand swings about wildly. Nobody has looked at it in first person, or at Dezzie himself getting up, and it hasn't been timed.
+
+## The border, and two lots of police
+
+**The line.** It's in `data/border.json`, in metres, and `src/Border.cs` reads it. `North(x, y)` says which side a spot is on, `ToLine(x, y)` how far off the line it is, `up` whether he's in the North, and `Crossed` is told when he goes over. He has to be 60 units past it to count, so standing on it doesn't flicker. Seven roads go over it (`crossings`), two of them turf tracks. It's on both maps, with a sign each way at the five proper roads, and the round speed sign says mph in the North.
+
+**Two forces.** `src/Forces.cs` has `garda` and `psni`: their stars, words, stations, speeds and how many come. `Here` is the force on his side and `Yon` the other. `stars`, `heat`, `hunted` and the rest always mean the side he's on; what the other lot have on him is put by in `Yon`.
+- One or two stars: left behind at the line. Their cars stop at the crossing with the lights going (`Beat.Line`), then go home.
+- Three or more: the other side is rung up and has him one star lower.
+- Go back and they still want him. It starts to wear off after 90 seconds, then a star every 40. The small GARDA or PSNI row at the top right shows it.
+- Done to somebody over the line from this side: kept over there, two stars at the most.
+- `Whose(x, y)` says whose business a thing is. Ask it and not `North()` about anything that was done: the rooms are far off the map, so in one of them it goes by the door, and within 60 units of the line it's whoever has him already.
+- Lifted, starting a job again or starting over clears both sides (`AllForgiven`). The desk's fine, or being knocked out with no guard near, clears only the side he's on.
+- Six Garda cars and ten guards; five PSNI cars, two of them wagons, and eight officers. The PSNI bring guns at three stars, the Garda at four.
+- Each keeps to its own roads. Anything new that sends a police car should go through `Ours()` and give `Seek` its force.
+
+**The look.** `garda` in `car.gdshader` is 1 for the Garda, 2 for a PSNI car, 3 for their wagon. `force` in `person.gdshader` makes a guard's clothes green. The PSNI officer is `people.Psni`, kept after the ones picked at random: `people.Kinds` leaves it out, `people.All` has it in.
+
+**Keys.** No new ones.
+
+**Tests.** `--border` (the line, roads and signs), `--border=law` (over it with stars both ways, tills robbed on each side, and being lifted), `--border=kit` (whose cars and clothes), all with `--headless --fixed-fps 60`. For pictures: `--bordersign=NAME,0|1[,TURN,FAR]`, `--garage=TURN,UP,FAR --force=psni|wagon|both`, `--seatpic=psni,...` or `psnivan,...`, and `--hudkept=2` for the small row.
+
+**Known.** `--chase --town=derry` once said "lifted when he stops: NO", the one already known. PSNI cars still have a Donegal number plate. Not timed yet, and not played by hand.
+
+## The street talks, and people have tempers
+
+**Talk** (src/Talk.cs; the lines are in TalkLines.cs). People out of doors say things in bubbles over their heads: hello, muttering, on the phone, in twos, and about whatever he has just done. Drivers stuck behind him do too. The street hushes while somebody is telling him about a job. A bubble lifted clear of another has a string down to whoever said it. Lines are kept as "sort.occasion", so a new one is just another string in the list (under 60 letters, and not in there already: --talk checks). For voices later: every line goes through Put(), which is the place to play a recording. To make somebody speak: Quip(who, "occasion", odds).
+
+**Tempers** (src/Nature.cs). Everybody is one of twelve sorts, by the hour of the day; the table Kins at the top has each one's courage, temper, nosiness, walk and pocket money. Something happening goes through Startle(), and each decides for himself in Decide(): stare, come over for a look, back off, run, cower, or stand up to him. People indoors, job people and guards are left as they were. Somebody waiting on him for a job no longer runs off because he knocked a person down up the road.
+
+**Keys.** T, or left on the cross (on foot or stopped): bubbles or subtitles, and it's kept. Hold a gun on somebody and the hands go up; stay close and E takes what they have.
+
+**Tests.** --talk, --nature (--people=44 is quicker). --nonature leaves tempers out, to see whether they're to blame for something. --subtitles starts with subtitles. Pictures: --talkpic=crowd, pair, far or car; --naturepic=cower, hands, gawk, bless, bag, square or crowd.
+
+**Known faults.** --folk runs without tempers, so nothing measures people getting stuck against walls while backing off or gawking. Derry's "well out on the road" in --folk swings from about 13 to 21 in 100 by chance, and did much the same with tempers' effect on walking taken out. People north of the border still say "guards". Not timed yet, and not played by hand.
+
+## Vehicles, and what colour they are
+Nineteen kinds on the road. `src/Showroom.cs` has a line for each: what it's called, worth, load, seats, eye, engine, paints and speed; `Showroom.From` is the colour each model was made in, which is what the shader paints over. To add one, a model in `data/cars*.gz` and a line there.
+- `src/Spares.cs` swaps traffic cars he can't see for ones standing by, so a few cars look like many. Long lorries are kept out of the traffic while a job's on: they shook the dinners to bits.
+- A long lorry bumps in three parts (`CarSim.Along`), so its tail doesn't go through walls.
+- Not painted: the hiace, ice cream van, hearse, ambulance, army lorry and Garda jeep.
+
+Tests: `--showroom` (`--oneround` is the old way of bumping, to compare), `--paints`.
+
+## Money
+`src/Purse.cs`. Being lifted costs by the stars and takes a gun, which can be bought back at the station; being killed costs a tenth, but not in a job. A robbed till fills after a day of playing (`played`, seconds at the game), and nothing can be slept back.
+
+**Wee Hughie's yard** (`src/Yards.cs` puts up the tin sheds): he buys cars, dearer if they're on his board that day, sells them, sprays them so the guards don't know them, and keeps the ones he owns. A car of his own that's burnt goes to Hughie, to be put right for a quarter of its price.
+
+Test: `--purse`; `--purse=look` for a picture.
+
+## Smuggling
+`src/Smuggle.cs`. Kerosene is cheap at Near Enough Fuels in the North, green diesel is cheap in the South, and three yards buy. A car, van, lorry or tanker holds so many drums (`Holds`), goes slower and turns wider with them, and a bad knock leaves some in the sheugh. Selling a lot in one place brings the price down. Customs stop him now and then on the Republic's side: open up and pay, slip them something, or go through them for two stars. Back roads are quieter. The first run is a job, NEAR ENOUGH, from Big Packie.
+
+Test: `--smuggle`; `--smuggle=fuels|pyard|lyard|lkoil|customs` for a picture.
+
+## Businesses
+`src/Trade.cs`: eleven places to buy at their own counter (`Bizes`). The till fills by playing, never by sleeping, up to two days' worth, and a mark on the map says when it's worth lifting. Each gives something besides (free drink, cheaper drums, more for a car), and each can be done up once for half as much again.
+
+Test: `--trade`; `--trade=look` for a picture. Not made: trouble at them (rent, thieves, inspectors).
+
 ## The .exe
 `bash export.sh` makes `build/Gtsj` (530 MB, not committed): the whole folder is the game, and it runs with neither Godot nor .NET on the PC. It wants, in `../godot-tools`:
 - `templates/windows_release_x86_64.exe` and the debug one, out of Godot's own `Godot_v4.8-stable_mono_export_templates.tpz` (1.2 GB, from the godotengine/godot-builds releases on GitHub).
@@ -339,7 +407,7 @@ Still different from the browser game: the white lines are not worn, the low wal
 - `shaders/` are the browser game's own, turned into Godot's.
 
 ## Missing, on purpose, or known
-- No weather, no voices. No border: the Garda chase him in the North too.
+- No weather, no voices.
 
 ## Done
 - 25 December 2026: the plan, then stage 1, then the looks and the settings.
