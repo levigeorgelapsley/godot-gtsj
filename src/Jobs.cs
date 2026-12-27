@@ -33,7 +33,7 @@ public partial class Main
 
     void JobsMake()
     {
-        foreach (string s in new[] { "gore", "brawl", "pile", "fall", "showroom", "purse", "smuggle", "trade", "clicks", "pad", "play", "drive", "ears", "folk", "hudkeys", "chase", "border", "bordersign", "nojobs" }) jobsOff |= args.ContainsKey(s);
+        foreach (string s in new[] { "gore", "brawl", "pile", "fall", "showroom", "purse", "smuggle", "trade", "clicks", "pad", "play", "drive", "ears", "folk", "hudkeys", "chase", "border", "bordersign", "nature", "nojobs" }) jobsOff |= args.ContainsKey(s);
         keeps["jobs"] = (() => { var l = new List<string>(); foreach (var (k, n) in done) l.Add($"{k}:{n}"); return string.Join(",", l); }, s => { done.Clear(); foreach (var q in s.Split(',', StringSplitOptions.RemoveEmptyEntries)) { var f = q.Split(':'); done[f[0]] = f.Length > 1 && int.TryParse(f[1], out int n) ? n : 1; } });
         // (a car the job needs, gone up in smoke: that's the end of it. One that he was only to stop is stopped)
         CarBlown += c => { if (run is not { } r || JobOf(c) is not { Loose: false } q) return; q.Hp = 0; q.Mode = Drive.Parked; foreach (var (k, v) in r.Cars) if (v == q && k != "run" && k != "chaser" && !k.StartsWith("rival") && !k.StartsWith("goon")) { Fail($"That's {q.Name} blown to bits"); return; } };

@@ -38,7 +38,7 @@ public partial class Main : Node3D
     int turnD, turnW; void Round(double x, double y)
     {
         double Off(double a, double b) => Math.Sqrt((a - x) * (a - x) + (b - y) * (b - y)); if (drivers.Count > 0) { var d = drivers[turnD++ % drivers.Count]; if (Off(d.C.Sim.X, d.C.Sim.Y) > 4600 || feel.Wet(d.C.Sim.X, d.C.Sim.Y, -10) || feel.Under(d.C.Sim.X, d.C.Sim.Y, 8)) { int i = Ahead(x, y, 2000); if (i >= 0) { Another(d); traffic.Put(d, i); } } }
-        if (folk.Count > 0) { var w = folk[turnW++ % folk.Count]; if (w.Law == null && w.Ex == null && w.In == null && !w.Stays && Off(w.X, w.Y) > 2100) { if (w.Mood != Mood.Calm || w.Life < 100) Mended(w); int i = traffic.Some(x, y, 700, 1900, j => InTown(j) && !Seen(traffic.ND[j].X, traffic.ND[j].Y)); w.B.Root.Visible = i >= 0; if (i >= 0) { w.A = i; w.To = traffic.ND[i].To[rnd.Next(traffic.ND[i].To.Length)]; (w.X, w.Y) = Beside(w, traffic.ND[i]); } } }
+        if (folk.Count > 0) { var w = folk[turnW++ % folk.Count]; if (w.Law == null && w.Ex == null && w.In == null && !w.Stays && Off(w.X, w.Y) > 2100) { if (w.Mood != Mood.Calm || w.Life < 100) Mended(w); int i = traffic.Some(x, y, 700, 1900, j => InTown(j) && !Seen(traffic.ND[j].X, traffic.ND[j].Y)); w.B.Root.Visible = i >= 0; if (i >= 0) { Reborn(w); w.A = i; w.To = traffic.ND[i].To[rnd.Next(traffic.ND[i].To.Length)]; (w.X, w.Y) = Beside(w, traffic.ND[i]); } } }
         foreach (var q in feel.Towns) if (Off(q.X, q.Y) < q.R) { if (town != q.Name) { town = q.Name; townT = t; } return; } town = "";
     }
     // into the river: out again on the nearest road
@@ -56,7 +56,7 @@ public partial class Main : Node3D
         SparesMake();
         // thirty on the footpaths
         var by = new List<int>(); for (int i = 0; i < traffic.ND.Count; i++) { var q = traffic.ND[i]; if (q.Code <= 2 && Math.Abs(q.X - px) < 1500 && Math.Abs(q.Y - py) < 1500 && q.To.Length > 1 && InTown(i)) by.Add(i); } if (by.Count == 0) by.Add(Near(feel.At[0], feel.At[1]));
-        for (int i = 0; i < np; i++) { var w = new Walker { B = people.Make(root, 1 + i % (people.Kinds - 1), rnd.NextDouble()), A = by[(i * 37 + 5) % by.Count], Side = i % 2 == 0 ? 1 : -1, Off = 3 + rnd.NextDouble() * 9, Want = 26 + rnd.NextDouble() * 14, Wait = i % 5 == 0 ? 20 : 0 }; w.Hard = rnd.NextDouble() < 0.4; w.To = traffic.ND[w.A].To[rnd.Next(traffic.ND[w.A].To.Length)]; (w.X, w.Y) = Beside(w, traffic.ND[w.A]); folk.Add(w); }
+        for (int i = 0; i < np; i++) { var w = new Walker { B = people.Make(root, 1 + i % (people.Kinds - 1), rnd.NextDouble()), A = by[(i * 37 + 5) % by.Count], Side = i % 2 == 0 ? 1 : -1, Off = 3 + rnd.NextDouble() * 9, Want = 26 + rnd.NextDouble() * 14, Wait = i % 5 == 0 ? 20 : 0 }; w.Hard = rnd.NextDouble() < 0.4; Natured(w, true); w.To = traffic.ND[w.A].To[rnd.Next(traffic.ND[w.A].To.Length)]; (w.X, w.Y) = Beside(w, traffic.ND[w.A]); folk.Add(w); }
     }
     // a place on the footpath beside a bit of road
     (double, double) Path(Walker w, in Traffic.Node at) { var n = traffic.ND[w.A]; var m = traffic.ND[w.To]; double a = Math.Atan2(m.Y - n.Y, m.X - n.X), o = (at.Hw + w.Off) * w.Side; return (at.X + Math.Sin(a) * o, at.Y - Math.Cos(a) * o); }
@@ -64,7 +64,7 @@ public partial class Main : Node3D
     {
         foreach (var w in folk)
         {
-            if (!w.B.Root.Visible) continue; w.B.Bleed((float)dt); if (w.Rag == null) RunOver(w); if (w.In != null && w.Foe is null or { Out: true } && RoomFolk(w, dt)) continue; if (w.Mood != Mood.Calm) { Upset(w, dt); continue; } if (w.Ex != null && Homing(w, dt)) { } else if (!w.Stays) Stroll(w, dt); else if (!Errand(w, dt)) w.Speed = 0; w.B.Show(w.X, w.Y, feel.Ground(w.X, w.Y), w.Face, w.Speed, dt);
+            if (!w.B.Root.Visible) continue; w.B.Bleed((float)dt); if (w.Rag == null) RunOver(w); if (w.In != null && w.Foe is null or { Out: true } && RoomFolk(w, dt)) continue; if (Minded(w, dt)) continue; if (w.Mood != Mood.Calm) { Upset(w, dt); continue; } if (w.Ex != null && Homing(w, dt)) { } else if (!w.Stays) Stroll(w, dt); else if (!Errand(w, dt)) w.Speed = 0; w.B.Show(w.X, w.Y, feel.Ground(w.X, w.Y), w.Face, w.Speed, dt);
         }
     }
     void Push(ref double x, ref double y, double r, bool all)
