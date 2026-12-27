@@ -16,8 +16,8 @@ public partial class Main
     partial class Walker { public Kin Kin; public int KinBody = -1, Pocket; public double Grit, Bile, Fear, FearT = -99, Felt, FeltAt = -1, FeltX, FeltY, ActT, PoseK, Sore, HeldT, MarkT = -99, SquareT; public string What = ""; public Act Act, PoseIs; public bool Snaps, Bolts, WithGun; public MeshInstance3D Prop; }
     readonly Random kinDice = new(107); bool natureOff; double natureT; Walker mark; const int MostGawk = 4; const double Fists = 260;
 
-    // (these measure other things: how they walk, how they fall, how long it takes)
-    void NatureMake() { foreach (string s in new[] { "pile", "fall", "clicks", "play", "drive", "folk" }) natureOff |= args.ContainsKey(s); }
+    // (these measure other things: how they walk, how they fall, how long it takes. --nonature: by itself, to see whether it is to blame)
+    void NatureMake() { foreach (string s in new[] { "nonature", "pile", "fall", "clicks", "play", "drive", "folk" }) natureOff |= args.ContainsKey(s); }
     // ---------------------------------------------------------------- who they are
     Kin KinOf(Walker w) { if (w.Kin == null || w.KinBody != w.B.Kind) Natured(w, false); return w.Kin; }
     static bool Suits(Kin k, string body) => Array.IndexOf(k.Body.Split(' '), body) >= 0;

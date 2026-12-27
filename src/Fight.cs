@@ -68,8 +68,8 @@ public partial class Main
     }
 
     // ---------------------------------------------------------------- everybody else
-    // (out of doors it's up to each of them what he does about it: Nature.cs)
-    void Fright(double x, double y, double reach, double odds, string what = "shot") { if (goreN is > 0 and < 480) return; SeatsFright(x, y, reach, odds); foreach (var w in folk) if (w.Mood == Mood.Calm && Math.Abs(w.X - x) < reach && Math.Abs(w.Y - y) < reach && rnd.NextDouble() < odds) { if (!natureOff && Plain(w) && !w.Stays) { rnd.NextDouble(); Startle(w, x, y, what, what switch { "punch" => 22, "blast" => 110, "body" => 75, _ => 70 }, reach); continue; } w.Mood = Mood.Flee; w.T = 7 + rnd.NextDouble() * 8; w.FromX = x; w.FromY = y; Cry(w.X, w.Y, .5f, .12, .35); } }
+    // (out of doors it's up to each of them what he does about it: Nature.cs. Somebody waiting on him for a job stays put for a knock-down up the road, or he'd have to chase her about the town to give her a lift)
+    void Fright(double x, double y, double reach, double odds, string what = "shot") { if (goreN is > 0 and < 480) return; SeatsFright(x, y, reach, odds); foreach (var w in folk) if (w.Mood == Mood.Calm && Math.Abs(w.X - x) < reach && Math.Abs(w.Y - y) < reach && rnd.NextDouble() < odds) { if (!natureOff && Plain(w) && !w.Stays) { rnd.NextDouble(); Startle(w, x, y, what, what switch { "punch" => 22, "blast" => 110, "body" => 75, _ => 70 }, reach); continue; } if (what == "body" && w.Who != null && w.Stays && run != null && run.Men.ContainsValue(w) && Far(w.X, w.Y, x, y) > 90) { rnd.NextDouble(); continue; } w.Mood = Mood.Flee; w.T = 7 + rnd.NextDouble() * 8; w.FromX = x; w.FromY = y; Cry(w.X, w.Y, .5f, .12, .35); } }
     // a car into somebody. True if it did
     bool RunOver(Walker w)
     {
