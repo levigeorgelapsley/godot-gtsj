@@ -11,7 +11,7 @@ public partial class Main
     /// where they last knew him to be, and how far round it they're looking (0 with no stars): for the map, if it wants them
     double seekX, seekY, seekR;
     // how much trouble each star takes; how many cars come for it, and how long between one and the next; how fast they'll go; how many seconds out of sight it takes to be let alone
-    static readonly double[] Lines = { 2.2, 5.5, 10, 17, 27 }, Gaps = { 5, 5, 4, 3, 2.2, 1.6 };   // (the last three are each force's own: Forces.cs)
+    static readonly double[] Lines = { 2.2, 5.5, 10, 17, 27 }, Gaps = { 10, 12, 11, 9, 7, 5 }, /* and how long before the first is sent at all */ Slow = { 0, 9, 7, 5, 4, 3 };   // (the last three are each force's own: Forces.cs)
     double heat, copT, unseen, blockT, patrolT = 25, crashT = -9, spotT = -9; bool met, gardaOff; Car knownCar; int sightI; readonly Random dice = new(41);   // (its own dice, so the older tests fall as they did)
     static readonly string[][] Radio = {
         null,
@@ -45,7 +45,7 @@ public partial class Main
     }
     void Wanted(int n)
     {
-        if (n > stars) { if (stars == 0) { met = false; copT = 2; blockT = 6; var h = Him(); seekX = h.x; seekY = h.y; knownCar = car; } stars = n; heat = Math.Max(heat, Lines[n - 1]); copT = Math.Min(copT, 1.5); coolK = unseen = 0; Say(Pick(Here.Radio[n])); }
+        if (n > stars) { if (stars == 0) { met = false; copT = Slow[n]; blockT = 12; var h = Him(); seekX = h.x; seekY = h.y; knownCar = car; } stars = n; heat = Math.Max(heat, Lines[n - 1]); copT = Math.Min(copT, Slow[n]); coolK = unseen = 0; Say(Pick(Here.Radio[n])); }
     }
     /// let alone. say: what's said about it, if anything
     void Forgiven(string say) { if (stars > 0 && say != null) Say(say); stars = 0; heat = 0; hunted = false; coolK = unseen = holdT = 0; seekR = 0; met = false; patrolT = Dice(60, 130); foreach (var q in cops) if (q.Do is Beat.Chase or Beat.Block) Away(q); }
@@ -57,7 +57,7 @@ public partial class Main
     void GardaMake()
     {
         // (the older tests are about other things, and the guards would only be in the way)
-        gardaOff = !args.ContainsKey("stars") && !args.ContainsKey("chase"); if (gardaOff) { gardaOff = false; foreach (string s in new[] { "gore", "brawl", "pile", "fall", "showroom", "purse", "smuggle", "trade", "jack", "rise", "clicks", "pad", "play", "drive", "bench", "ears", "folk", "hudkeys", "gunpic", "gunscene", "bordersign" }) gardaOff |= args.ContainsKey(s); gardaOff |= args.TryGetValue("border", out var bo) && bo == ""; } CarsMake(); MenMake();
+        gardaOff = !args.ContainsKey("stars") && !args.ContainsKey("chase"); if (gardaOff) { gardaOff = false; foreach (string s in new[] { "gore", "brawl", "pile", "fall", "showroom", "purse", "smuggle", "trade", "jack", "rise", "boke", "clicks", "pad", "play", "drive", "bench", "ears", "folk", "hudkeys", "gunpic", "gunscene", "bordersign" }) gardaOff |= args.ContainsKey(s); gardaOff |= args.TryGetValue("border", out var bo) && bo == ""; } CarsMake(); MenMake();
         var l = new CanvasLayer { Layer = -10 }; AddChild(l); black = new ColorRect { Color = new Color(0, 0, 0, 0), Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore }; black.SetAnchorsPreset(Control.LayoutPreset.FullRect); l.AddChild(black);   // (under anything the display writes)
     }
     void GardaOn(double dt)

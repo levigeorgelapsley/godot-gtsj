@@ -80,6 +80,8 @@ public partial class People
         public double Step => step; public double Eye = 24.2; public void Cut(bool on) { foreach (var m in M) m?.SetInstanceShaderParameter("headless", on ? 1f : 0f); }
         internal void Start(double q) { stand = q; step = q * 7 % 1; }
     }
+    /// dark clothes and a balaclava (Ra.cs)
+    public static void Masked(Body b, bool flag = false) { foreach (var m in b.M) m?.SetInstanceShaderParameter(forceN, flag ? 3f : 2f); }
     public Body Make(Node3D to, int kind, double start)
     {
         var b = new Body { K = kinds[kind], Of = this, Kind = kind }; b.Start(start); to?.AddChild(b.Root); float[] at = { 0, 45, 150, 0 }; bool one = kind == 0;
