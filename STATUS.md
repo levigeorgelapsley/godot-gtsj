@@ -156,12 +156,12 @@ Everybody driving is really there: hands on a wheel that turns, a look about now
 - `src/SeatPose.cs`: 15 ways of sitting, worked out once at load and put on the end of the bones picture. Somebody sat costs what a walker does and uses none of the 48 hand-moved rows.
 - `src/SeatsOut.cs`: out of the car, and why. F drags the driver out and the rest run. A shot can kill whoever is behind the glass; with the driver dead the car rolls to a stop. Shooting makes them speed off, or get out and run, and they walk back if the car is untouched. Crashes stun them or put them through the windscreen. After a bump he may get out and look for EUR 20 (the use key; with a controller, get out of the car to him first). An abandoned car goes back into the traffic once it is out of sight (`Orphans`).
 - For the rest of the game: `PutIn(car, kind)`, `TakeOut`, `HitRider(car, from, way, hurt, his)`, `OnFire(car)`, `Blown(car)`, `Evict`, `Bail`, `Empty(car)`. In a car that is neither his nor anybody's, the first one put in drives it. `Car.Kept` keeps a job's car from being tidied away.
-- To see them from behind, most of the roof of the polo and micra is glass (`sunroof` in `car.gdshader`, set in `CarModel.cs`), and seat backs in the polo, micra and subaru are let down (`LowSeats`). Car glass is clearer from the front and more of a mirror from the side.
+- To see them from behind, seat backs in the polo, micra and subaru are let down (`LowSeats`). Car glass is clearer from the front and more of a mirror from the side.
 - `Offer()` only works from inside `PartsOn`. Made any earlier in the frame (from `Folk`, say) it is wiped before anybody sees it.
 
 Tests: `--seats` with `--headless --fixed-fps 60`, about a minute; try it with `--town=derry --cars=40` too. `--seatpic=SORT,TURN,UP,FAR` with `--shot` is a picture of one from close by; put `;` between several for one sheet (sorts: polo, micra, subaru, van, tractor, garda, his). `--noseats` leaves them all out, to time it without.
 
-Timed 26 December 2026 in Derry with 40 cars, other copies running: no difference to be seen with and without. Not timed again since the roof glass was made bigger.
+Timed 26 December 2026 in Derry with 40 cars, other copies running: no difference to be seen with and without. (The polo and micra had a glass roof for a while, to see him through. It looked like no roof at all, so it's gone.)
 
 Known: nobody can be seen from behind in the van; only its front two seats are drawn; guards from behind are mostly dark backs; people blown up in a car look unburnt. Not checked: the .exe with this in, a clean timing, a real controller, Low, Medium and Ultra by picture.
 
@@ -172,6 +172,8 @@ Twenty-three: seven pubs, three chippers, three shops, three bookies, three Gard
 - `Rooms.cs` is the door, the light and the camera in there. `RoomFit.cs` furniture, `RoomKit.cs` shapes, `RoomStuff.cs` wood, tiles and carpet, `RoomArt.cs` every sign and picture (one sheet, drawn once), `RoomFront.cs` the fronts in the street, `RoomFolk.cs` who's in and what they say, `RoomLaw.cs` the guards, `RoomPlay.cs` prices, drink, tills, darts, race, bingo, bed, `RoomMenu.cs` the list. `shaders/room`, `roomglass`.
 - For other parts: `Menu(title, list)` (the picking does the `Spend`), `StandIn(id, kind, place)` and `Unstand`, `RoomSpot(id, place)`, `IsIndoors`, `RoomFloor`, `GoIn`, `GoOut`, `Chat(who, words, seconds)`, the event `Slept`.
 - Guards: one star, they wait at the door. Two or more, and if they saw him go in or he does more in there, up to four come in, and when those are dead another lot, till there's nobody left to send. He isn't let off while they know which door it is. If nobody saw, it blows over. A till is empty for five hours of the game after.
+
+**The Wee Cannon is made of photographs** (`Photo` in `src/RoomPhoto.cs`; `textures/SOURCES.md` says whose, all CC0): `K.Photo = G.Photo = true` in a room is all that asks for them. 15 units to the metre in there (people are twice life size): bricks 7.5 cm a course, boards 16.7, floor tiles 22.2, 8.2 dots a cm on everything. The shapes are untouched. The other rooms are still worked out in `RoomStuff.cs`. Its taps are made in Blender by a script (`tools/pub-taps.py` writes `data/pub-taps.gz`; nobody needs Blender unless they change them), its badges and beer mats by `tools/pub-prints.mjs`. So are the lamps, the frames, the clock and the telly (`tools/pub-walls.py`, `data/pub-walls.gz`); what's in the frames is four views of Donegal (`tools/pub-wall-art.mjs`), and the match is 64 pictures out of Blender (`tools/pub-telly.py`). Its windows, fireplace and ashtrays are `tools/pub-hearth.py` (`data/pub-hearth.gz`); the street through the glass is a picture 10 metres off that moves as you do (`tools/pub-street.py`, `tools/pub-panes.mjs`), and the flames were burnt in Blender (`tools/pub-fire.py`, `shaders/pubfire.gdshader`). `--rooms` measures what's on the walls in there: nothing may be over a lamp, or over anything else. Its bottles and glasses are turned from real measurements in cm (`src/RoomBar.cs`), and drawn in four goes: `pubglass` bends what is behind, `pubdrink` is what is in them, `pubtint` the colour of the glass, `pubshine` the light on it.
 
 Tests: `--rooms` with `--headless --fixed-fps 60` (a minute or two). Pictures: `--in=pub_derry --shot=... [--act=bar|darts|arrows|race|book|bandit|rob|raid|panic] [--eye=x,h,z,tx,th,tz,fov]`, `--front=pub_derry` (add `--walk` for his own camera), and all of it in one go: `--roomtour=FOLDER --shot=no --after=99999999 [--only=home,guns] [--hours=13,23] [--what=in,front]`.
 
@@ -210,7 +212,7 @@ Known: 10 to 40 ms in one frame as some steps start; losing the guards after the
 ## Drink, and fewer guards
 **Drink** (`src/Boke.cs`). Three pints and he falls over now and then when he walks, sooner if he runs; four and he stops, bends over and is sick, twice, which leaves a puddle and sobers him up some. Not in a car, a list, a job's hands or a guard's. It wears off at about two thirds of the speed it did; tay still mends it. `mess` is a second `Blood` in another colour (`sick` in `stain.gdshader`). `Floor(way, false)` puts him down without a cut or "Yer bate".
 
-**The stream** (`src/Gush.cs`, `shaders/gush.gdshader`). Six strands of points thrown from his mouth, each thinning as it stretches, then snapping or hanging on by a string; with lumps, bits of dinner, drops and a mist. The skin round them is made again each frame while any is in the air, and costs nothing otherwise. `--boke=look` lights it with a flash: `--hour=23 --after=72` shows it best.
+**The stream** (`src/Gush.cs`, `shaders/gush.gdshader`). A real liquid, run in Blender by `tools/boke.py` (about five minutes; nobody needs it to build the game) and played back: `data/boke.gz` has the skin of it for each 60th of a second. It's read on another thread once he's had three pints. The second heave is the first one the other way round. There's no ground in it: it falls on through, and the game's ground hides the rest, so on a steep slope down it would run out in the air 23 units under his mouth. The bits of dinner, drops, mist, splashes and marks are still the game's own, thrown the same way. `--boke=look` lights it with a flash: `--hour=23 --after=56` and `70` show it best.
 
 **Guards.** One car at one star and two, then 2, 3, 4 (PSNI 2, 2, 3): `Wants` in `Forces.cs`. The first is sent after 9 seconds at one star, down to 3 at five (`Slow` in `Garda.cs`), further off than before, with 5 to 12 seconds between one and the next (`Gaps`).
 
@@ -233,6 +235,8 @@ The village and the roads round it: the N13 on from where it stopped, the Carrig
 
 ## The Ra
 `src/Ra.cs`. Three knots of three on corners in Derry (`RaCorners`), in the dark and balaclavas, who have their own things to say ("ra" in `TalkLines.cs`) and turn to look at him. Lift a hand to one and all three fight, for 25 seconds after the last blow. Back at their corner once nobody's looking. They fight with their fists and give no jobs. Their `Kin` isn't in `Kins`, so nobody out for a walk is ever one. The look is `force` 2 in `person.gdshader` (`People.Masked`); 3 is the same with a green, white and orange balaclava, which one of them on the quay has. All made up: no real people, and nothing that happened.
+
+**What they wear** (`tools/ra.py`, `data/ra.gz`, `Ras` in `src/People.cs`). Made in Blender round the bodies of the man, the farmer and the lad, with their bones: a ribbed jumper, a wax coat and a hoodie let hang as cloth till they creased, knitted balaclavas (one slot, three holes, one under a hood), gloves. They're `people.Ra`, `+ 1` and `+ 2`, kept after the ones picked at random, as the PSNI officer is. Cloth of this sort is kind 6 in `person.gdshader`; `force` is 2, 2.2 or 2.4 for which corner's colours, and one more for the balaclava in green, white and orange. The script takes under a minute, and nobody needs it to build the game. `--ra=2c` is a close-up. Not timed.
 
 **Tests.** `--ra` with `--headless --fixed-fps 60`; `--ra=0`, `1` or `2` with `--town=derry --shot=FILE --after=150` is a picture of that corner.
 
@@ -305,6 +309,14 @@ Test: `--trade`; `--trade=look` for a picture. Not made: trouble at them (rent, 
 **A release build throws lists away early.** Anything made for the engine to read (a Godot `Array`, `Dictionary`, `RD...` thing) must be held till the call is over: use `Give`, `Hold.Texture` and `Hold.Set` in `World.cs`, or `GC.KeepAlive`. Without that the .exe crashed on 4 starts in 24, and the game run from Godot never did. After: none in 60 starts, and 15 whole test runs without an error. **So try the .exe itself, many times over, before giving it to anybody.** It takes the same tests, as `Gtsj.exe --headless -- --play`, with `--log-file FILE` before the `--` to see what it says.
 
 **Tried again** 26 December 2026 with the Garda and the rest in: 74 starts of the .exe, 28 of them drawing, none crashed. If `export.sh` hangs with nothing written, look for a faulty USB drive: Godot asks every drive its name first.
+
+**v0.3.0** (27 December 2026, from eb2b991: v0.2.0 with `better-boke`). Tried on the .exe itself, GTX 1650: 28 starts drawing, one more out of the zip, and about 50 without a window. None crashed. Two of the tests failed:
+- `--jobs=1/2`: "and that's written down: NO", every time on the .exe, and on v0.2.0's too. The likely reason is the test: `StartOver` saves on another thread and the test reads it back at once. Once in three goes it also said "his car can be stopped: NO"; not looked into.
+- `--rooms`: the 47 things, as on `main`.
+
+"Handle is not initialized" is logged after the closing now and then: 1 run in 16 of `--hudkeys`, the same in v0.2.0. High, 1920x1080, `--bench=14`: 8.2 ms a frame in the country and 10.1 in Derry, as in v0.2.0.
+
+**If `export.sh` seems to hang after `[ DONE ] savepack`,** it's waiting on the C# compiler it started (`VBCSCompiler`), which stays running. Stop that and it finishes. `UseSharedCompilation=false` in the environment ought to prevent it; not tried.
 
 Not checked: another PC. It isn't signed, so Windows may warn about it.
 

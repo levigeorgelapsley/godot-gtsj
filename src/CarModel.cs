@@ -20,7 +20,6 @@ public class CarKind
         foreach (var c in p.J.GetProperty("cars").EnumerateArray())
         {
             double D(string k) => c.GetProperty(k).GetDouble(); var q = new CarKind { Name = Pack.S(c, "kind"), Len = Pack.F(c, "len"), Wid = Pack.F(c, "wid"), R = D("r"), MaxSpeed = D("maxSpeed"), Accel = D("accel"), Turn = D("turn"), Mass = D("mass"), Off = D("off"), Hold = D("hold") }; all[q.Name] = q;
-            if (q.Name is "polo" or "micra") foreach (var a in c.GetProperty("parts").EnumerateArray()) if (Pack.I(a, "wheel") < 0) foreach (var m in new[] { mats[Pack.I(a, "mat")], mats[Pack.I(a, "mat")].NextPass }) ((ShaderMaterial)m).SetShaderParameter("sunroof", q.Name == "polo" ? new Vector4(-12.3f, 12.6f, 8.6f, 22.2f) : new Vector4(-11, 11.8f, 7.8f, 22.6f));
             if (Showroom.From.TryGetValue(q.Name, out var own)) foreach (var a in c.GetProperty("parts").EnumerateArray()) if (Pack.I(a, "wheel") < 0) { var m = (ShaderMaterial)mats[Pack.I(a, "mat")]; m.SetShaderParameter("from_c", own); m.SetShaderParameter("to_c", -Vector3.One); }
             foreach (var a in c.GetProperty("parts").EnumerateArray())
             {

@@ -12,14 +12,14 @@ public partial class Main
     class Knot { public string Name; public double X, Y, /* what they had between them, and how long they'll be ragin' about it */ Life = 300, Mad; public readonly List<Walker> Men = new(); } readonly List<Knot> knots = new();
     void RaMake()
     {
-        if (natureOff) return; int man = Math.Max(1, NamedKind("man")), farmer = Math.Max(1, NamedKind("farmer")), lad = Math.Max(1, NamedKind("lad"));
+        if (natureOff) return; 
         foreach (var (name, cx, cy) in RaCorners)
         {
             var c = Kerb(cx, cy); var k = new Knot { Name = name, X = c.x, Y = c.y }; knots.Add(k); int n = 0;
             for (int i = 0; i < 40 && n < 3; i++)
             {
                 double a = c.face + Math.PI + (i + 1) / 2 * (i % 2 == 0 ? .5 : -.5), r = i == 0 ? 0 : 15 + i / 8 * 6, x = c.x + Math.Cos(a) * r, y = c.y + Math.Sin(a) * r; if (!Bare(x, y, 7.5) || feel.OnTar(x, y, 0) || feel.Wet(x, y, 0) || k.Men.Exists(o => Far(o.X, o.Y, x, y) < 14)) continue;
-                var w = Stand(n == 0 ? man : n == 1 ? farmer : lad, x, y, c.face); w.Off = n; k.Men.Add(w); People.Masked(w.B, knots.Count == RaCorners.Length && n == 0);   /* (one of the nine has the good balaclava on) */ RaSelf(w); n++;
+                var w = Stand(people.Ra + n, x, y, c.face); w.Off = n; k.Men.Add(w); People.Masked(w.B, knots.Count - 1, knots.Count == RaCorners.Length && n == 0);   /* (one of the nine has the good balaclava on) */ RaSelf(w); n++;
             }
         }
     }
@@ -41,8 +41,8 @@ public partial class Main
             }
         }
     }
-    /// --ra=0, 1 or 2 with --shot: a look at that corner
-    void RaLook(string n) { if (!int.TryParse(n, out int i) || i >= knots.Count) return; var k = knots[i]; var m = k.Men[0]; double a = m.StayFace + .5; (px, py) = (k.X + Math.Cos(a) * 60, k.Y + Math.Sin(a) * 60); pface = a + Math.PI; me.Root.Visible = false; var at = new Vector3((float)k.X, (float)feel.Ground(k.X, k.Y) + 14, (float)k.Y); cam.LookAtFromPosition((at + new Vector3((float)Math.Cos(a) * 52, 8, (float)Math.Sin(a) * 52)) / U, at / U, Vector3.Up); cam.Fov = 45; }
+    /// --ra=0, 1 or 2 with --shot: a look at that corner; 0c, 1c or 2c: close up
+    void RaLook(string n) { bool close = n.EndsWith('c'); if (!int.TryParse(n.TrimEnd('c'), out int i) || i >= knots.Count) return; var k = knots[i]; var m = k.Men[0]; double a = m.StayFace, best = -1; for (double t = -.9; t < .95; t += .1) { double q = m.StayFace + t, gap = 1e9; foreach (var u in k.Men) foreach (var v in k.Men) if (u != v) gap = Math.Min(gap, Math.Abs((u.X - v.X) * -Math.Sin(q) + (u.Y - v.Y) * Math.Cos(q))); if (gap > best) { best = gap; a = q; } }   /* (from where none of them's behind another) */ (px, py) = (k.X + Math.Cos(a) * 60, k.Y + Math.Sin(a) * 60); pface = a + Math.PI; me.Root.Visible = false; var at = new Vector3((float)k.X, (float)feel.Ground(k.X, k.Y) + 14, (float)k.Y); cam.LookAtFromPosition((at + new Vector3((float)Math.Cos(a) * 52, 8, (float)Math.Sin(a) * 52)) / U, at / U, Vector3.Up); cam.Fov = close ? 21 : 45; if (close) cam.LookAtFromPosition(cam.Position, (at + new Vector3(0, 8, 0)) / U, Vector3.Up); }
     IEnumerator<double> raRun; double raWait; int raBad; void RaIs(string what, bool ok, string how) { GD.Print($"  {what}: {(ok ? "yes" : "NO")} ({how})"); if (!ok) raBad++; }
     void RaTest(double dt) { raRun ??= RaSteps(); if ((raWait -= dt) > 0) return; if (raRun.MoveNext()) raWait = raRun.Current; else { GD.Print(raBad == 0 ? "ra: all as it should be" : $"ra: {raBad} WRONG"); GetTree().Quit(); } }
     IEnumerator<double> RaSteps()

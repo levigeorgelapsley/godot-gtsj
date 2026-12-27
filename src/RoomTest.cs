@@ -51,6 +51,13 @@ public partial class Main
         }
         Tell(bad == "", $"in and out of {rooms.Count} places by the key, {marks} marks walked to, nobody in a wall" + (bad == "" ? "" : ": " + bad));
 
+        // in The Wee Cannon nothing on a wall is in the way of a lamp there, or of anything else (but seats stand before windows)
+        foreach (bool lamps in new[] { true, false })
+        {
+            string over = ""; int n = 0; foreach (var r in rooms) { if (!r.K.Photo) continue; for (int i = 0; i < r.Sizes.Count; i++) for (int j = 0; j < i; j++) { var (a, b) = (r.Sizes[i], r.Sizes[j]); if (a.What is "Shell" or "Settle" || b.What is "Shell" or "Settle" || a.Side != b.Side || (a.What == "Sconce" || b.What == "Sconce") != lamps) continue; n++; if (a.Wall.Grow(.3f).Intersects(b.Wall)) over += $"\n        {r.Id} {a.Side}: {b.What} at {b.At} {b.Wall} and {a.What} at {a.At} {a.Wall}"; } }
+            Tell(over == "", (lamps ? "no lamp on the walls of The Wee Cannon is over anything else there" : "nothing else on the walls of The Wee Cannon is over anything") + $" ({n} pairs)" + over);
+        }
+
         // a pint
         Quiet(); GoIn("pub_stjohnston", true); yield return .3; int had = crowd.Count; Tell(barman != null && had > 5, $"the pub of an evening has {had} in it, and somebody serving"); var till = inRoom.Things.Find(q => q.Do == "bar"); px = inRoom.X + till.X; py = inRoom.Y + till.Z + 9; Push(ref px, ref py, 6, true); life = 50; drunk = 0; int m = money; yield return .2; Tap(Key.E); yield return .1; bool up = menuOpen; Tap(Key.Enter); yield return .3; Tell(up && money == m - 5 && life > 60 && drunk > .3, $"a pint: list up {up}, €{m - money} gone, life {life:0}, drunk {drunk:0.00}"); if (menuOpen) { Tap(Key.Down); yield return .05; Tap(Key.Enter); yield return .1; } Tell(money <= m - 9, "and a half 'un after it, by the arrow"); if (menuOpen) Tap(Key.Escape); yield return .1; Tell(!menuOpen && !paused, "Escape shuts the list and doesn't stop the game"); PadDown(JoyButton.DpadRight); yield return .1; up = menuOpen; PadDown(JoyButton.B); yield return .05; Tell(up && !menuOpen, "and the controller opens it and shuts it"); m = money; money = 1; if (barman != null) Does("bar"); MenuPick(); Tell(menuOpen && money == 1, "nobody buys what he can't pay for"); MenuShut(); money = m;
         // darts

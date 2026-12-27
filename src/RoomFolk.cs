@@ -39,7 +39,10 @@ public partial class Main
     {
         if (pintMesh == null) { var a = new Kit(); a.Turned(0, 0, 0, Kit.Of(0, "160a05", .8f), 10, .66f, 0, .86f, 2.7f); a.Turned(0, 2.7f, 0, Kit.Of(0, "f2e4c0", .2f), 10, .87f, 0, .9f, .45f, 0, .48f); pintMesh = a.Mesh(); var b = new Kit(); b.Turned(0, 0, 0, Kit.Of(0, "f0ead8", .7f), 10, .8f, 0, 1.05f, .3f, 1.05f, 2.2f, .9f, 2.2f, .85f, 1.7f, 0, 1.7f); mugMesh = b.Mesh(); heldMat = new ShaderMaterial { Shader = world.Sh("room") }; heldMat.SetShaderParameter("stuff", Stuff.Sheet()); heldMat.SetShaderParameter("box", new Vector4(1e4f, 1e4f, 1e4f, 1)); }
         w.Held = new MeshInstance3D { Mesh = what == 0 ? pintMesh : mugMesh, MaterialOverride = heldMat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, VisibilityRangeEnd = 30 }; w.B.Root.AddChild(w.Held);
+        if (what != 0 || inRoom?.K.Photo != true) return; if (realPint == null) { global::Room.Lot Lot(bool fine) { var q = new global::Room.Lot { Fine = fine }; global::Room.RealPint(q, 0, 0, 0, .9f, false); return q; } var a = Lot(true); var b = Lot(false); realPint = new[] { a.K.Mesh(), b.K.Mesh() }; realGlass = new[] { a.G.Mesh(), b.G.Mesh() }; realMat = new ShaderMaterial { Shader = world.Sh("room") }; realMat.SetShaderParameter("stuff", Stuff.Sheet()); realMat.SetShaderParameter("box", new Vector4(1e4f, 1e4f, 1e4f, 1)); if (DisplayServer.GetName() != "headless") Photo.Give(realMat); }
+        ((MeshInstance3D)w.Held).Mesh = null; for (int i = 0; i < 4; i++) w.Held.AddChild(new MeshInstance3D { Mesh = i < 2 ? realPint[i] : realGlass[i - 2], MaterialOverride = i < 2 ? realMat : Tumblers(i == 2), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, VisibilityRangeBegin = i % 2 * 4, VisibilityRangeEnd = i % 2 == 0 ? 4 : 30 });
     }
+    Mesh[] realPint, realGlass; ShaderMaterial realMat;
     // off home, all of them; but whoever was put there by a job stays as he was, and the guards come out after him
     void FolkAway(Room r)
     {

@@ -10,8 +10,12 @@ public partial class People
     static Mesh Shape(Pack p, JsonElement g)
     {
         float[] P = p.Floats(g.GetProperty("p")), Q = p.Floats(g.GetProperty("nor")), T = p.Floats(g.GetProperty("uv")), W = p.Floats(g.GetProperty("bw")); int n = P.Length / 3; var V = new Vector3[n]; var N = new Vector3[n]; var U = new Vector2[n]; var C = new Color[n]; for (int i = 0; i < n; i++) { V[i] = new(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); N[i] = new Vector3(Q[i * 4], Q[i * 4 + 1], Q[i * 4 + 2]).Normalized(); U[i] = new(T[i * 2], T[i * 2 + 1]); C[i] = new(W[i * 4] / 255, W[i * 4 + 1] / 255, W[i * 4 + 2] / 255, W[i * 4 + 3] / 255); }
-        var I = p.Ints(g.GetProperty("i")); for (int i = 0; i + 2 < I.Length; i += 3) (I[i + 1], I[i + 2]) = (I[i + 2], I[i + 1]); var a = new Godot.Collections.Array(); a.Resize((int)Mesh.ArrayType.Max); a[(int)Mesh.ArrayType.Vertex] = V; a[(int)Mesh.ArrayType.Normal] = N; a[(int)Mesh.ArrayType.TexUV] = U; a[(int)Mesh.ArrayType.Color] = C; a[(int)Mesh.ArrayType.Index] = I;
-        a[(int)Mesh.ArrayType.Custom0] = p.Bytes(g.GetProperty("col")); a[(int)Mesh.ArrayType.Custom1] = p.Floats(g.GetProperty("det")); a[(int)Mesh.ArrayType.Custom2] = p.Bytes(g.GetProperty("mt")); a[(int)Mesh.ArrayType.Custom3] = p.Bytes(g.GetProperty("bi"));
+        var I = p.Ints(g.GetProperty("i")); for (int i = 0; i + 2 < I.Length; i += 3) (I[i + 1], I[i + 2]) = (I[i + 2], I[i + 1]); return Shape(V, N, U, C, I, p.Bytes(g.GetProperty("col")), p.Floats(g.GetProperty("det")), p.Bytes(g.GetProperty("mt")), p.Bytes(g.GetProperty("bi")));
+    }
+    static Mesh Shape(Vector3[] V, Vector3[] N, Vector2[] U, Color[] C, int[] I, byte[] col, float[] det, byte[] mt, byte[] bi)
+    {
+        var a = new Godot.Collections.Array(); a.Resize((int)Mesh.ArrayType.Max); a[(int)Mesh.ArrayType.Vertex] = V; a[(int)Mesh.ArrayType.Normal] = N; a[(int)Mesh.ArrayType.TexUV] = U; a[(int)Mesh.ArrayType.Color] = C; a[(int)Mesh.ArrayType.Index] = I;
+        a[(int)Mesh.ArrayType.Custom0] = col; a[(int)Mesh.ArrayType.Custom1] = det; a[(int)Mesh.ArrayType.Custom2] = mt; a[(int)Mesh.ArrayType.Custom3] = bi;
         long f = (long)Mesh.ArrayCustomFormat.Rgba8Unorm << (int)Mesh.ArrayFormat.FormatCustom0Shift | (long)Mesh.ArrayCustomFormat.RgFloat << (int)Mesh.ArrayFormat.FormatCustom1Shift | (long)Mesh.ArrayCustomFormat.Rgba8Unorm << (int)Mesh.ArrayFormat.FormatCustom2Shift | (long)Mesh.ArrayCustomFormat.Rgba8Unorm << (int)Mesh.ArrayFormat.FormatCustom3Shift;
         var m = new ArrayMesh { CustomAabb = new Aabb(new Vector3(-45, -45, -45), new Vector3(90, 95, 90)) }; m.Give(Mesh.PrimitiveType.Triangles, a, null, null, (Mesh.ArrayFormat)f); return m;
     }
@@ -25,7 +29,7 @@ public partial class People
         }
         // the same bones where the processor can get at them; and rows of a second picture for whoever is moved by hand: fighting, falling, dead
         Sits(all, ref row, tw);   // (sat in a car: Seats.cs)
-        Psni = kinds.Count; { var g = kinds.Find(k => k.Name == "garda") ?? kinds[^1]; kinds.Add(new Kind { Name = "psni", Lod = g.Lod, Stand = g.Stand, Walk = g.Walk, Run = g.Run, Sit = g.Sit, Green = true }); }
+        Psni = kinds.Count; { var g = kinds.Find(k => k.Name == "garda") ?? kinds[^1]; kinds.Add(new Kind { Name = "psni", Lod = g.Lod, Stand = g.Stand, Walk = g.Walk, Run = g.Run, Sit = g.Sit, Green = true }); } Ras();
         half = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, Half>(all.ToArray()).ToArray(); TW = tw; hand = new float[tw * 4 * Rows]; for (int i = Rows - 1; i >= 0; i--) free.Push(i); byHand = ImageTexture.CreateFromImage(Image.CreateFromData(tw, Rows, false, Image.Format.Rgbaf, new byte[hand.Length * 4]));
         mat = new ShaderMaterial { Shader = w.Sh("person") }; mat.SetShaderParameter("by_hand", byHand); meat = new ShaderMaterial { Shader = w.Sh("meat") }; mat.SetShaderParameter("bones", ImageTexture.CreateFromImage(Image.CreateFromData(tw, row, false, Image.Format.Rgbah, all.ToArray()))); mat.SetShaderParameter("map", p.Tex(Pack.I(p.J, "map"))); mat.SetShaderParameter("cloth", p.Tex(Pack.I(p.J, "cloth"))); mat.SetShaderParameter("face", p.Tex(Pack.I(p.J, "face")));
     }
@@ -80,8 +84,23 @@ public partial class People
         public double Step => step; public double Eye = 24.2; public void Cut(bool on) { foreach (var m in M) m?.SetInstanceShaderParameter("headless", on ? 1f : 0f); }
         internal void Start(double q) { stand = q; step = q * 7 % 1; }
     }
-    /// dark clothes and a balaclava (Ra.cs)
-    public static void Masked(Body b, bool flag = false) { foreach (var m in b.M) m?.SetInstanceShaderParameter(forceN, flag ? 3f : 2f); }
+    /// the three sorts of the Ra, after everybody who's picked at random: each walks and stands as the man he was made from (tools/ra.py)
+    public int Ra { get; private set; }
+    void Ras()
+    {
+        using var r = new System.IO.BinaryReader(new System.IO.BufferedStream(new System.IO.Compression.GZipStream(new System.IO.MemoryStream(Godot.FileAccess.GetFileAsBytes("res://data/ra.gz")), System.IO.Compression.CompressionMode.Decompress), 1 << 16)); Ra = kinds.Count;
+        for (int left = r.ReadInt32(); left > 0; left--)
+        {
+            string name = r.ReadString(); var o = kinds.Find(k => k.Name == name); var k = new Kind { Name = name, Stand = o.Stand, Walk = o.Walk, Run = o.Run, Sit = o.Sit }; kinds.Add(k);
+            for (int l = 0; l < 3; l++)
+            {
+                int n = r.ReadInt32(), c = r.ReadInt32(); float[] F(int q) { var v = new float[q]; Buffer.BlockCopy(r.ReadBytes(q * 4), 0, v, 0, q * 4); return v; } var p = F(n * 3); var no = F(n * 3); var det = F(n * 2); var col = r.ReadBytes(n * 4); var mt = r.ReadBytes(n * 4); var bi = r.ReadBytes(n * 4); var bw = r.ReadBytes(n * 4); var I = new int[c]; Buffer.BlockCopy(r.ReadBytes(c * 4), 0, I, 0, c * 4); for (int i = 0; i + 2 < c; i += 3) (I[i + 1], I[i + 2]) = (I[i + 2], I[i + 1]);
+                var V = new Vector3[n]; var N = new Vector3[n]; var U = new Vector2[n]; var W = new Color[n]; for (int i = 0; i < n; i++) { V[i] = new(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]); N[i] = new(no[i * 3], no[i * 3 + 1], no[i * 3 + 2]); W[i] = new(bw[i * 4] / 255f, bw[i * 4 + 1] / 255f, bw[i * 4 + 2] / 255f, bw[i * 4 + 3] / 255f); } k.Lod[l] = Shape(V, N, U, W, I, col, det, mt, bi);
+            }
+        }
+    }
+    /// which of the Ra it is: 0 to 2 for which corner, and the one with the good balaclava (Ra.cs)
+    public static void Masked(Body b, int corner, bool flag = false) { foreach (var m in b.M) m?.SetInstanceShaderParameter(forceN, 2 + corner * .2f + (flag ? 1 : 0)); }
     public Body Make(Node3D to, int kind, double start)
     {
         var b = new Body { K = kinds[kind], Of = this, Kind = kind }; b.Start(start); to?.AddChild(b.Root); float[] at = { 0, 45, 150, 0 }; bool one = kind == 0;
