@@ -13,7 +13,7 @@ public partial class Main
         new("coward", "Nervous man", "man", 6, 3, 5, 0, .2, 1.1, 40), new("drunk", "Drunk", "man farmer woman", 2, 18, 70, .4, .4, .6, 5), new("tourist", "Tourist", "man woman", 6, 1, 15, 0, 1, .7, 120), new("preacher", "Priest", "priest", 3, 1, 75, .05, .6, .8, 10), new("gossip", "Gossip", "woman granny", 8, 2, 30, .2, 1, .8, 20), new("nightout", "Out for the night", "woman lad", 0, 20, 35, .35, .5, .9, 25) };
     /// what somebody is doing about it. Look: stands and stares; Gawk: comes over for a better look; Back: backs off, facing it; Off: walks away quickly; Cower: down, hands over the head; Hands: up in the air; Near: wanders over to it; Bless: says a word over the dead; Square: squares up to him
     enum Act { None, Look, Gawk, Back, Off, Cower, Hands, Near, Bless, Square }
-    partial class Walker { public Kin Kin; public int KinBody = -1, Pocket; public double Grit, Bile, Fear, FearT = -99, Felt, FeltAt = -1, FeltX, FeltY, ActT, PoseK, Sore, HeldT, MarkT = -99, SquareT; public string What = ""; public Act Act, PoseIs; public bool Snaps, Bolts, WithGun; public MeshInstance3D Prop; }
+    partial class Walker { public Kin Kin; public int KinBody = -1, Pocket; public double Grit, Bile, Fear, FearT = -99, Felt, FeltAt = -1, FeltX, FeltY, ActT, PoseK, Sore, HeldT, MarkT = -99; public string What = ""; public Act Act, PoseIs; public bool Snaps, Bolts; public MeshInstance3D Prop; }
     readonly Random kinDice = new(107); bool natureOff; double natureT; Walker mark; const int MostGawk = 4; const double Fists = 260;
 
     // (these measure other things: how they walk, how they fall, how long it takes. --nonature: by itself, to see whether it is to blame)
@@ -59,7 +59,7 @@ public partial class Main
         }
         if (u < 1.8)
         {
-            if (r() < w.Bile * .6 && !shot && w.What is not ("gun" or "body") && car == null && d < 220) { Do_(w, Act.Square, 6); w.SquareT = t; Quip(w, "brave", .9); return; }
+            if (r() < w.Bile * .6 && !shot && w.What is not ("gun" or "body") && car == null && d < 220) { Do_(w, Act.Square, 6); Quip(w, "brave", .9); return; }
             Do_(w, Act.Back, 1.3 + r()); Quip(w, sore ? "again" : w.What, .55); return;
         }
         if (k.Grit >= 75 && d > 120) { Do_(w, Act.Off, 5 + r() * 3); Quip(w, w.What, .5); return; }
@@ -139,8 +139,9 @@ public partial class Main
     void Pointed(bool foot, double dt)
     {
         mark = null; if (!foot || !GunOut || !aiming) return; double bd = 9; foreach (var w in folk) { if (!Plain(w) || w.Stays || !Upright(w) || w.Mood != Mood.Calm) continue; double dx = w.X - px, dy = w.Y - py, d = Math.Sqrt(dx * dx + dy * dy); if (d > 140 || d < 1) continue; double a = Math.Abs(CarSim.WrapA(Math.Atan2(dy, dx) - yaw)); if (a < Math.Max(.13, 9 / d) && a + d * .002 < bd && Open(px, py, w.X, w.Y)) { bd = a + d * .002; mark = w; } }
-        if (mark is not { } m) return; m.FeltX = px; m.FeltY = py; if (m.Act != Act.Hands) { if (m.Act == Act.Off) return; if ((m.HeldT += dt) < .22) return; m.HeldT = 0; if (KinOf(m).Id == "hardman" && kinDice.NextDouble() < .35) { Unmind(m); m.Mood = Mood.Fight; m.T = 14; Quip(m, "brave", 1); return; } bool first = t - m.MarkT > 20 || m.Act != Act.Hands; m.FeltAt = -1; Do_(m, Act.Hands, 1.3); m.MarkT = t; Quip(m, KinOf(m).Id == "preacher" ? "gun" : "aimed", .95); if (first) Crime(m.X, m.Y, .5); }
-        m.ActT = 1.3; m.HeldT += dt; double far = Far(px, py, m.X, m.Y); if (m.HeldT < 1.5 || far > 50) return; bool she = BodyOf(m) is "granny" or "woman"; if (m.Pocket > 0) Offer(she ? "Take what she has" : "Take what he has", far, () => Fleeced(m));
+        if (mark is not { } m) return; m.FeltX = px; m.FeltY = py; if (m.Act != Act.Hands) { if (m.Act == Act.Off) return; if ((m.HeldT += dt) < .22) return; m.HeldT = 0; if (KinOf(m).Id == "hardman" && kinDice.NextDouble() < .35) { Unmind(m); m.Mood = Mood.Fight; m.T = 14; Quip(m, "brave", 1); return; } m.FeltAt = -1; Do_(m, Act.Hands, 1.3); m.MarkT = t; Quip(m, KinOf(m).Id == "preacher" ? "gun" : "aimed", .95); Crime(m.X, m.Y, .5); }
+        m.ActT = 1.3; m.HeldT += dt; double far = Far(px, py, m.X, m.Y); if (m.HeldT < 1.5 || far > 50) return; if (m.Pocket > 0) Fleece(m, far);
     }
+    void Fleece(Walker w, double far) => Offer(BodyOf(w) is "granny" or "woman" ? "Take what she has" : "Take what he has", far, () => Fleeced(w));   // (by itself, or there'd be something to tidy up every frame he has a gun out)
     void Fleeced(Walker w) { if (w.Pocket <= 0 || w.Mood != Mood.Calm) return; int n = w.Pocket; w.Pocket = 0; w.Sore = Math.Min(3, w.Sore + 1); Earn(n); Crime(w.X, w.Y, 1.6); w.QuipT = -99; w.FeltX = px; w.FeltY = py; Bolt(w, 10); Quip(w, "robbed", 1); }
 }
