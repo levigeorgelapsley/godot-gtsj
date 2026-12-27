@@ -65,6 +65,7 @@ public partial class Main
     // what the rest of the game says is so, put into the seats
     void Whose(Car c, Cop q, double dt)
     {
+        if (jack is { Step: not Go.Out } jk && jk.C == c) { c.WasX = c.Sim.X; c.WasY = c.Sim.Y; c.HadOne = true; return; }   // (he's at it: Jack.cs says who's in it)
         var s = c.Sim; bool moved = Math.Abs(s.X - c.WasX) + Math.Abs(s.Y - c.WasY) > 420; c.WasX = s.X; c.WasY = s.Y;
         if (c == car) { var me = c.SeatOf(0); if (me is not { Me: true }) { if (me != null) Leave(c, me); Seat(c, 0, 0).Me = true; } for (int i = c.In.Count - 1; i >= 0; i--) { var r = c.In[i]; if (r.Me || r.Put) continue; if (r.Dead) Tip(c, r); else Leave(c, r); } c.Held = null; c.Stun = 0; return; }
         if (c.SeatOf(0) is { Me: true } was) Leave(c, was);
@@ -107,7 +108,7 @@ public partial class Main
         SeatsOut(dt); if (args.ContainsKey("seats")) SeatsTest(dt); if (args.ContainsKey("seatpic")) SeatsPic();
     }
     /// nobody at the wheel, nor anybody who'll be back to it
-    bool Empty(Car c) => c != car && c.SeatOf(0) == null && CopOf(c) is not { Do: not Beat.Taken };
+    bool Empty(Car c) => c != car && jack?.C != c && c.SeatOf(0) == null && CopOf(c) is not { Do: not Beat.Taken };
 
     // ---------------------------------------------------------------- a look at them
     // --seatpic=SORT,TURN,UP,FAR[,ROW[,WHO]] stands one in the road, full, and looks at it from there (add --shot=FILE.png). More than one with ; between them: all on one sheet, three across. --bare: without the car, --alone: only the driver, --steer=1, --zoom=.5 how much of the middle of each is kept

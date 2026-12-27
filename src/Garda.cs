@@ -57,7 +57,7 @@ public partial class Main
     void GardaMake()
     {
         // (the older tests are about other things, and the guards would only be in the way)
-        gardaOff = !args.ContainsKey("stars") && !args.ContainsKey("chase"); if (gardaOff) { gardaOff = false; foreach (string s in new[] { "gore", "brawl", "pile", "fall", "showroom", "purse", "smuggle", "trade", "clicks", "pad", "play", "drive", "bench", "ears", "folk", "hudkeys", "gunpic", "gunscene", "bordersign" }) gardaOff |= args.ContainsKey(s); gardaOff |= args.TryGetValue("border", out var bo) && bo == ""; } CarsMake(); MenMake();
+        gardaOff = !args.ContainsKey("stars") && !args.ContainsKey("chase"); if (gardaOff) { gardaOff = false; foreach (string s in new[] { "gore", "brawl", "pile", "fall", "showroom", "purse", "smuggle", "trade", "jack", "rise", "clicks", "pad", "play", "drive", "bench", "ears", "folk", "hudkeys", "gunpic", "gunscene", "bordersign" }) gardaOff |= args.ContainsKey(s); gardaOff |= args.TryGetValue("border", out var bo) && bo == ""; } CarsMake(); MenMake();
         var l = new CanvasLayer { Layer = -10 }; AddChild(l); black = new ColorRect { Color = new Color(0, 0, 0, 0), Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore }; black.SetAnchorsPreset(Control.LayoutPreset.FullRect); l.AddChild(black);   // (under anything the display writes)
     }
     void GardaOn(double dt)
@@ -97,7 +97,7 @@ public partial class Main
         holdT = holders > 0 ? holdT + dt * (.75 + .25 * holders) : Math.Max(0, holdT - dt * 1.5); if (holders > 0 && car == null && holdT > .25) { double k = 1 - Math.Min(1, dt * 6); pvx *= k; pvy *= k; }   // (with a guard hanging out of him he can't run as he would)
         if (holdT > (car != null ? 2.4 : 2)) { if (chStage == 1) { grabs++; holdT = 0; } else Lift(); }
     }
-    void Lift() { Fined(); if (car != null) { car.Sim.Speed = car.Sim.Vx = car.Sim.Vy = 0; InOut(); } me.Cut(false); cinit = false; liftT = 0; liftMoved = false; timesLifted++; Banner("LIFTED", Pick(Here.Lift)); hunted = false; pvx = pvy = 0; aiming = false; gun.Visible = dot.Visible = false; At("bump", px, py, .5f, 1.3f); }
+    void Lift() { JackStop(); meUp = null; Fined(); if (car != null) { car.Sim.Speed = car.Sim.Vx = car.Sim.Vy = 0; InOut(); } me.Cut(false); cinit = false; liftT = 0; liftMoved = false; timesLifted++; Banner("LIFTED", Pick(Here.Lift)); hunted = false; pvx = pvy = 0; aiming = false; gun.Visible = dot.Visible = false; At("bump", px, py, .5f, 1.3f); }
 
     /// true while they have him: hands up, everything goes black, and he's out again at the nearest barracks
     bool Nicked(double dt)

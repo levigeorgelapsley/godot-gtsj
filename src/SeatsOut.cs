@@ -96,7 +96,7 @@ public partial class Main
     // ---------------------------------------------------------------- run into, and coming round after it
     void Knocks(Car c, double dt)
     {
-        var s = c.Sim; double ax = s.Vx - c.WasVx, ay = s.Vy - c.WasVy, dv = Math.Sqrt(ax * ax + ay * ay), vx = c.WasVx, vy = c.WasVy; c.WasVx = s.Vx; c.WasVy = s.Vy; if (c == car || CopOf(c) != null) return;
+        var s = c.Sim; double ax = s.Vx - c.WasVx, ay = s.Vy - c.WasVy, dv = Math.Sqrt(ax * ax + ay * ay), vx = c.WasVx, vy = c.WasVy; c.WasVx = s.Vx; c.WasVy = s.Vy; if (c == car || CopOf(c) != null || jack?.C == c) return;
         if (c.Honk > 0) { c.Honk -= dt; if (c.SeatOf(0) is { Dead: true }) Horn(c, .55f); else c.Honk = 0; } if (c.FastT > -1 && c.FastT < t && c.Driver != null) Settled(c);
         if (c.Stun > 0) { c.Stun -= dt; if (c.Stun <= 0 && c.Held is { } h && c.Driver != null) { c.Stun = 0; if (c.Honk < 0) c.Honk = 0; if (c.Lone < 0 && ranter == null && car != null && Far(car.Sim.X, car.Sim.Y, s.X, s.Y) < 420) Earful(c); else BackOn(c, h); c.Lone = 0; } return; }
         // shot, and the others still in it: out when it has stopped
@@ -143,7 +143,7 @@ public partial class Main
         }
         if (indoors == null && ranter is { Ex: { Asks: true, Do: 2 }, Mood: Mood.Calm } r && !(car != null && byPad)) Twenty(r, Far(r.X, r.Y, h.x, h.y));   // (in a car, right on the cross is the steering: with a controller he gets out to him)
         // off again when all that are coming back are back
-        for (int i = 0; i < cars.Count; i++) { var c = cars[i]; if (c.Held == null || c.Stun > 0 || c == car || c.Driver == null || c.Ablaze) continue; bool wait = false; if ((c.Lone += dt) < 9) foreach (var w in exes) wait |= w.B.Root.Visible && w.Ex.Of == c && w.Ex.Crew == c.Crew && w.Ex.Do == 1 && w.Mood is not Mood.Dead && Far(w.X, w.Y, c.Sim.X, c.Sim.Y) < 420; if (!wait) { c.Lone = 0; BackOn(c, c.Held); } }
+        for (int i = 0; i < cars.Count; i++) { var c = cars[i]; if (c.Held == null || c.Stun > 0 || c == car || jack?.C == c || c.Driver == null || c.Ablaze) continue; bool wait = false; if ((c.Lone += dt) < 9) foreach (var w in exes) wait |= w.B.Root.Visible && w.Ex.Of == c && w.Ex.Crew == c.Crew && w.Ex.Do == 1 && w.Mood is not Mood.Dead && Far(w.X, w.Y, c.Sim.X, c.Sim.Y) < 420; if (!wait) { c.Lone = 0; BackOn(c, c.Held); } }
         Orphans();
     }
 }

@@ -18,7 +18,9 @@ public class Rag
     static readonly int[] OnArmL = { ArL }, OnArmR = { ArR }, OnForeL = { FoL, 18, 20, 22, 24 }, OnForeR = { FoR, 19, 21, 23, 25, Prop }, OnThighL = { ThL }, OnThighR = { ThR }, OnShinL = { ShL, FtL, 26 }, OnShinR = { ShR, FtR, 27 }, OnChest = { Chest, ClL, ClR }, OnPel = { Pel, 32, 33 }, OnHead = { Head, 28, 29, 30, 31 };
     const float Step = 1f / 110, Grav = 300; static readonly double Top = 900 * Step;
 
-    public double Ax, Ah, Ay; public readonly Vector3[] X = new Vector3[NP]; readonly Vector3[] O = new Vector3[NP], P0 = new Vector3[NP]; readonly Transform3D[] M0; public readonly Transform3D[] M = new Transform3D[34]; readonly float[] len = new float[Sticks.Length], span = new float[Waist.Length]; readonly float s; readonly Feel feel; readonly Basis c0, p0; readonly Vector3 midS, midH;
+    public double Ax, Ah, Ay; public readonly Vector3[] X = new Vector3[NP]; readonly Vector3[] O = new Vector3[NP], P0 = new Vector3[NP]; readonly Transform3D[] M0; public readonly Transform3D[] M = new Transform3D[34]; readonly float[] len = new float[Sticks.Length], span = new float[Waist.Length]; float s; readonly Feel feel; readonly Basis c0, p0; Vector3 midS, midH; /// a car he goes through (he's being pulled out of it), till he's let go and clear of it
+    public CarSim But; float butT; /// what he does with himself, whatever way he's falling
+    public Want? Must;
     public bool Awake = true; public float Still, Age, Speed; public double Told = -9; public int Hits; float acc, near; readonly List<Feel.Box> box = new(); bool wet; float sea; public Action<Rag, int, float> Thump; float hitT;
     static Vector3 Bind(int point) => Rest[point];
     // roughly where each bone turns, as he was made
@@ -40,6 +42,8 @@ public class Rag
     public Vector3 Mid => (X[SL] + X[SR] + X[HL] + X[HR]) / 4;
     void Around() { box.Clear(); double x = Ax + X[0].X, y = Ay + X[0].Z; foreach (var b in feel.BoxesBy(x, y)) if (Math.Sqrt((b.X - x) * (b.X - x) + (b.Y - y) * (b.Y - y)) < Math.Sqrt(b.W * b.W + b.H * b.H) / 2 + 110) box.Add(b); foreach (var q in feel.TreesBy(x, y)) if (Math.Abs(q.X - x) < 90 && Math.Abs(q.Y - y) < 90) { double w = Math.Max(1.5, q.R * .14) * 2; box.Add(new Feel.Box(q.X, q.Y, w, w, 0)); } }
     public void Wake() { if (Awake) return; Awake = true; Still = 0; Age = Math.Min(Age, 2); near = 0; Array.Copy(X, O, NP); }
+    /// bigger by so much: they are made smaller to sit in a car
+    public void Grow(float k) { var by = Transform3D.Identity.Scaled(Vector3.One * k); var mid = Mid; for (int i = 0; i < M0.Length; i++) M0[i] = by * M0[i]; for (int i = 0; i < NP; i++) { P0[i] *= k; var d = (X[i] - mid) * (k - 1); X[i] += d; O[i] += d; } for (int i = 0; i < len.Length; i++) len[i] *= k; for (int i = 0; i < span.Length; i++) span[i] *= k; midS *= k; midH *= k; s *= k; }
     /// a shove at one point, dying away round it; or all over (k under 0)
     public void Push(int k, Vector3 v, float wide = .35f) { Wake(); if (v.Y > 0) v.Y *= Lift; for (int i = 0; i < NP; i++) { float w = k < 0 || i == k ? 1 : Math.Max(0, wide * (1 - X[i].DistanceTo(X[k]) / (s * .9f))); O[i] -= v * w * Step; } }
 
@@ -77,7 +81,7 @@ public class Rag
     {
         Tone = Mathf.MoveToward(Tone, ToneTo, ToneRate * Step); air += Step; if (Tone <= .02f || Age > 2.5f && Speed < 40) { Doing = Want.Limp; return; }
         var mid = Mid; Vector3 v = Vector3.Zero; foreach (int i in new[] { SL, SR, HL, HR }) v += (X[i] - O[i]) / (4 * Step); var top = ChestWay(X); var hip = HipWay(X); var flat = new Vector3(v.X, 0, v.Z); float h = Ah + mid.Y - lie[WA].h is var q && q < 99 ? (float)q : 99;
-        Doing = air > .35f && h > 14 ? Want.Flail : air < .1f && flat.Length() > 120 && h < 12 ? Want.Curl : v.Y < -12 && top.Column1.Y < .93f ? Want.Brace : Want.Limp; if (Doing == Want.Limp) { Hold_(HD, (X[SL] + X[SR]) / 2 + top.Column1 * (.243f * s), .5f); Shift(); return; }
+        Doing = air > .35f && h > 14 ? Want.Flail : air < .1f && flat.Length() > 120 && h < 12 ? Want.Curl : v.Y < -12 && top.Column1.Y < .93f ? Want.Brace : Want.Limp; if (Must is { } must) Doing = must; if (Doing == Want.Limp) { Hold_(HD, (X[SL] + X[SR]) / 2 + top.Column1 * (.243f * s), .5f); Shift(); return; }
         var lean = new Vector3(top.Column1.X, 0, top.Column1.Z); lean = lean.Length() > .1f ? lean.Normalized() : flat.Length() > 1 ? flat.Normalized() : top.Column0;
         foreach (int side in new[] { 0, 1 })
         {
@@ -105,7 +109,7 @@ public class Rag
         foreach (var b in box) { if (b.Low && h > feel.Ground(b.X, b.Y) + 11) continue; Out(b.X, b.Y, b.W / 2 + r, b.H / 2 + r, b.A, default, .25f); }
         foreach (var c in cars)
         {
-            double dx = x - c.X, dy = y - c.Y; if (Math.Abs(dx) > 90 || Math.Abs(dy) > 90) continue; double ca = Math.Cos(c.Angle), sa = Math.Sin(c.Angle), lx = dx * ca + dy * sa, ly = -dx * sa + dy * ca, w = c.Len / 2 - 1 + r, d = c.Wid / 2 - 1.5 + r; if (Math.Abs(lx) >= w || Math.Abs(ly) >= d) continue; double g = feel.Ground(c.X, c.Y), top = g + Deck(c, lx / w) + r; if (h < g + 5.5 || h >= top) continue;
+            if (c == But) continue; double dx = x - c.X, dy = y - c.Y; if (Math.Abs(dx) > 90 || Math.Abs(dy) > 90) continue; double ca = Math.Cos(c.Angle), sa = Math.Sin(c.Angle), lx = dx * ca + dy * sa, ly = -dx * sa + dy * ca, w = c.Len / 2 - 1 + r, d = c.Wid / 2 - 1.5 + r; if (Math.Abs(lx) >= w || Math.Abs(ly) >= d) continue; double g = feel.Ground(c.X, c.Y), top = g + Deck(c, lx / w) + r; if (h < g + 5.5 || h >= top) continue;
             var v = new Vector3((float)c.Vx, 0, (float)c.Vy); double up = top - h; if (up < 7 || up < w - Math.Abs(lx) && up < d - Math.Abs(ly)) { X[i].Y += (float)up; float cap = (70 + .16f * v.Length()) * Step; Knock(i, (float)up); if (X[i].Y - O[i].Y > cap) O[i].Y = X[i].Y - cap; Rub(i, Vector3.Up, (float)Math.Min(up, 1), .5f, v); h = Ah + X[i].Y; } else Out(c.X, c.Y, w, d, c.Angle, v, .25f);
         }
         void Out(double bx, double by, double w, double d, double a, Vector3 v, float mu)
@@ -134,7 +138,8 @@ public class Rag
         long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); near -= dt; if (near <= 0) { near = .35f; Around(); double x = Ax + X[HL].X, y = Ay + X[HL].Z; wet = feel.Wet(x, y, -4); if (wet) { feel.Water(x, y, out double z); sea = (float)z; } }
         AroundMs += Ms(t0); t0 = System.Diagnostics.Stopwatch.GetTimestamp(); Lie(); Age += dt; acc = Math.Min(acc + dt, Step * 5); while (acc >= Step) { acc -= Step; Go(cars); }
         // what he is measured from goes along with him, or the engine thinks he is still back where he fell and leaves him out of the picture
-        var far = Mid; if (far.Length() > 15) { Ax += far.X; Ah += far.Y; Ay += far.Z; for (int i = 0; i < NP; i++) { X[i] -= far; O[i] -= far; } }
+        var far = Mid; if (far.Length() > 15) { Ax += far.X; Ah += far.Y; Ay += far.Z; for (int i = 0; i < NP; i++) { X[i] -= far; O[i] -= far; } if (pins.Count > 0) foreach (int k in new List<int>(pins.Keys)) pins[k] -= far; }
+        if (But != null && pins.Count == 0) { butT += dt; bool clear = true; for (int i = 0; i < NP; i++) { double x = Ax + X[i].X, y = Ay + X[i].Z; if (Feel.PushOut(ref x, ref y, But.X, But.Y, But.Len / 2, But.Wid / 2, But.Angle, Fat[i] - 1)) { clear = false; break; } } if (clear || butT > .9f) { But = null; butT = 0; } }
         Pose(); if (Speed < 14 || Age > 7 && Speed < 60) Still += dt; else Still = 0; StepMs += Ms(t0); if (Still > .45f && !wet) Awake = false; return true;
     }
     /// how far the worst of his sticks is from the length it ought to be, as a part of it
@@ -148,6 +153,13 @@ public class Rag
     {
         int r = right ? 1 : 0; float s = right ? 1 : -1, w = .2f * s; Transform3D Turn(Vector3 at, Vector3 axis, float a) { var b = new Basis(axis, a); return new Transform3D(b, at - b * at); }
         m[20 + r] = m[HaL + r] * Turn(new(.012f, .793f, w), Vector3.Right, s * 1.45f * k); m[22 + r] = m[20 + r] * Turn(new(.016f, .755f, w), Vector3.Right, s * 1.6f * k); m[24 + r] = m[HaL + r] * Turn(new(.026f, .862f, w), new Vector3(.5f, .85f, 0).Normalized(), s * 1.35f * k);
+    }
+    /// a leg put where it's wanted: the ankle to a spot, the knee out that way, the foot as flat as it was
+    public static void Leg(Transform3D[] m, bool right, Vector3 to, Vector3 pole)
+    {
+        int th = right ? ThR : ThL, sh = right ? ShR : ShL, ft = right ? FtR : FtL, toe = right ? 27 : 26; var H = Joint(m, th, right ? HR : HL); var K = Joint(m, th, right ? KR : KL); var F = Joint(m, sh, right ? FR : FL); float a = K.DistanceTo(H), b = F.DistanceTo(K); if (a + b < 2) return;
+        var d = to - H; float l = Math.Clamp(d.Length(), Math.Abs(a - b) + 2f, (a + b) * .998f); d = d.Normalized(); float along = (a * a + l * l - b * b) / (2 * l), off = (float)Math.Sqrt(Math.Max(0, a * a - along * along)); pole -= d * pole.Dot(d); if (pole.LengthSquared() < 1e-4f) pole = d.Cross(Vector3.Up).LengthSquared() > .01f ? d.Cross(Vector3.Up) : Vector3.Right; pole = pole.Normalized(); var K2 = H + d * along + pole * off; var F2 = H + d * l;
+        m[th] = About(new Basis(Arc(K - H, K2 - H)), H, H) * m[th]; m[sh] = About(new Basis(Arc(F - K, F2 - K2)), K, K2) * m[sh]; m[ft].Origin += F2 - F; m[toe].Origin += F2 - F;
     }
     /// an arm put where it's wanted: the wrist to a spot, the elbow hanging down and out
     public static void Reach(Transform3D[] m, bool right, Vector3 to, Vector3 pole)

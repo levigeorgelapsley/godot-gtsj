@@ -38,7 +38,7 @@ public partial class Main
     void PartsMake() { keeps["money"] = (() => money.ToString(), s => money = int.Parse(s)); PurseMake(); SmuggleMake(); TradeMake(); NatureMake(); GunsMake(); SeatsMake(); RoomsMake(); TalkMake(); JobsMake(); }
     void PartsOn(double dt)
     {
-        offerFar = 1e9; offer = ""; offerAct = null; Watch.At = "the purse"; PurseOn(dt); Watch.At = "smuggling"; SmuggleOn(dt); TradeOn(dt); Watch.At = "guns"; GunsOn(dt); Watch.At = "people in cars"; SeatsOn(dt); Watch.At = "rooms"; RoomsOn(dt); Watch.At = "jobs"; JobsOn(dt); Watch.At = "talk"; NatureOn(dt); TalkOn(dt); TalkPic(); NaturePic(); offerNow = meRag == null && liftT < 0 ? offer : ""; offerDo = offerNow == "" ? null : offerAct;
+        offerFar = 1e9; offer = ""; offerAct = null; Watch.At = "the purse"; PurseOn(dt); Watch.At = "smuggling"; SmuggleOn(dt); TradeOn(dt); Watch.At = "guns"; GunsOn(dt); Watch.At = "people in cars"; SeatsOn(dt); Watch.At = "rooms"; RoomsOn(dt); Watch.At = "jobs"; JobsOn(dt); Watch.At = "talk"; NatureOn(dt); TalkOn(dt); TalkPic(); NaturePic(); offerNow = !MeDown && liftT < 0 && jack == null ? offer : ""; offerDo = offerNow == "" ? null : offerAct;
     }
     bool PartsKey(Key k) => k == Key.E && Use() || GunsKey(k) || RoomsKey(k) || JobsKey(k);
     bool PartsPad(JoyButton b) => b == JoyButton.DpadRight && Use() || GunsPad(b) || RoomsPad(b) || JobsPad(b);

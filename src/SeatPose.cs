@@ -47,10 +47,11 @@ public partial class People
         m[Rag.Prop] = new Transform3D(new Basis(Vector3.Zero, Vector3.Zero, Vector3.Zero), Vector3.Zero);   // (handbags, phones and cups of tea go by the seat)
         return m;
     }
-    /// where all his bones are in one of those
-    public Transform3D[] Pose(int kind, int row)
+    /// where all his bones are in one of those; or standing, facing along x
+    public Transform3D[] Pose(int kind, int row) => BonesAt(kinds[kind].Sit + row); public Transform3D[] Stood(int kind) => BonesAt(kinds[kind].Stand.Row);
+    Transform3D[] BonesAt(int row)
     {
-        var o = new Transform3D[34]; int at = (kinds[kind].Sit + row) * TW * 4; for (int b = 0; b < 34; b++, at += 12) { float V(int i) => (float)half[at + i]; o[b] = new Transform3D(new Basis(new Vector3(V(0), V(4), V(8)), new Vector3(V(1), V(5), V(9)), new Vector3(V(2), V(6), V(10))), new Vector3(V(3), V(7), V(11))); } o[Rag.Prop] = o[Rag.HaR]; return o;
+        var o = new Transform3D[34]; int at = row * TW * 4; for (int b = 0; b < 34; b++, at += 12) { float V(int i) => (float)half[at + i]; o[b] = new Transform3D(new Basis(new Vector3(V(0), V(4), V(8)), new Vector3(V(1), V(5), V(9)), new Vector3(V(2), V(6), V(10))), new Vector3(V(3), V(7), V(11))); } o[Rag.Prop] = o[Rag.HaR]; return o;
     }
     
     public partial class Body

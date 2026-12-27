@@ -5,7 +5,7 @@ using System.Collections.Generic;
 /// --seats (with --headless, and --fixed-fps 60 before the --): who is in what, he takes a car with people in it, shots through the glass, a fright, a crash, a fire, the Garda, and whether the traffic comes back. About a minute and a half
 public partial class Main
 {
-    int stN = -1, stStage, stBad, stSeen; double stT; Car stC; Rider stR; Walker stW; double stV; int stHeld, stWas; Car stJob; bool stSaid;
+    int stWait, stN = -1, stStage, stBad, stSeen; double stT; Car stC; Rider stR; Walker stW; double stV; int stHeld, stWas; Car stJob; bool stSaid;
     void Sits(string what, bool ok, string more = "") { GD.Print($"  {what}: {(ok ? "yes" : "NO")}{(more == "" ? "" : " (" + more + ")")}"); if (!ok) stBad++; }
     void StNext() { stStage++; stN = -1; stT = 0; }
     // a car out of the traffic, stood or going along the road by him, with a driver and one beside him
@@ -38,6 +38,7 @@ public partial class Main
                 if (f == 14) { InOut(); } if (f == 17) { Sits("he gets out and they wait", car == null && mine.SeatOf(0) == null && mine.In.Count == 2); TakeOut(mine, 1); TakeOut(mine, 3); Sits("all out", mine.In.Count == 0); StNext(); } break;
             case 2:   // somebody else's
                 if (f == 0) { stC = StCar(60, 0); stHeld = drivers.Count; px = stC.Sim.X + Math.Sin(stC.Sim.Angle) * 32; py = stC.Sim.Y - Math.Cos(stC.Sim.Angle) * 32; pface = stC.Sim.Angle; killed = 0; } if (f == 2) { Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = Key.F, Keycode = Key.F, Pressed = true }); Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = Key.F, Keycode = Key.F, Pressed = false }); }
+                if (f == 5 && car != stC && ++stWait < 300) stN = 4;   // (over to it, him out of it and himself into it: it isn't done in the one frame any more)
                 if (f == 6) { stW = exes.Find(w => w.Ex.R?.Seat == 0 && w.B.Root.Visible); var o = exes.Find(w => w.Ex.R?.Seat == 1 && w.B.Root.Visible); Sits("F: he has the car", car == stC); Sits("only him in it", stC.In.Count == 1 && stC.In[0].Me); Sits("the driver is on his ear in the road", stW is { Rag: not null, Mood: Mood.Down } && stW.B.Name == "man"); Sits("the other one runs", o is { Mood: Mood.Flee }); Sits("no longer in the traffic", drivers.Count == stHeld - 1); } if (f == 90) Sits("somebody shouts about it", Array.IndexOf(Robbed, shout) >= 0, shout);
                 if (f == 420) { double d = Far(stW.X, stW.Y, stC.Sim.X, stC.Sim.Y); Sits("he is up, and out of the way of it", stW.Rag == null && d > 18 && !float.IsNaN((float)stW.X), $"{stW.Mood}, {d / U:0.0} m off, life {stW.Life:0}"); InOut(); }
                 if (f == 425) { Sits("the car is left with nobody in it, lights off", stC.In.Count == 0 && stC.Parked); stC.Sim.X += 5200; } if (f is > 425 && (stC.Has != null || stT > 20)) { Sits("somebody has come for it once it is well out of sight", stC.Has != null && stC.Driver != null, $"after {stT - 7:0.0} s"); Sits("as many in the traffic as before", drivers.Count == stHeld); StNext(); } break;
