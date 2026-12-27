@@ -2,10 +2,10 @@ using Godot;
 using System;
 using System.Collections.Generic;
 
-/// The guards out of their cars. Ten of them, among the folk with a flag on them, so they are hit, fall, bleed and get up as anybody does; but they come and go by the rules here and not the walkers'
+/// The guards out of their cars. Ten of them, and eight for the PSNI, among the folk with a flag on them, so they are hit, fall, bleed and get up as anybody does; but they come and go by the rules here and not the walkers'
 public partial class Main
 {
-    class Guard { public Cop Of; public readonly Foot Go = new(); public bool Sees, Reach, Armed, Post; public double Cd, Aim, Rest, Ran, Puff, Side, OffT, OX, OY, BackT, Idle, Swing = 9, Lit; public int Shots; public MeshInstance3D Stick, Gun, Flash; }
+    class Guard { public Force F; public Cop Of; public readonly Foot Go = new(); public bool Sees, Reach, Armed, Post; public double Cd, Aim, Rest, Ran, Puff, Side, OffT, OX, OY, BackT, Idle, Swing = 9, Lit; public int Shots; public MeshInstance3D Stick, Gun, Flash; }
     partial class Walker { public Guard Law; } readonly List<Walker> law = new(); int gardaKind; double batT;
 
     void MenMake()
@@ -15,9 +15,9 @@ public partial class Main
         foreach (var w in folk) if (w.B.Kind == gardaKind && !gardaOff) { var tr = w.B.Root.Visible; w.B.Free(); int k = 1 + dice.Next(people.Kinds - 1); while (k == gardaKind) k = 1 + dice.Next(people.Kinds - 1); w.B = people.Make(root, k, dice.NextDouble()); w.B.Root.Visible = tr; }
         if (gardaOff) return; ShaderMaterial M(float r, float g, float b) { var m = new ShaderMaterial { Shader = world.Sh("plain") }; m.SetShaderParameter("col", new Vector4(r, g, b, 1)); m.SetShaderParameter("grain", 0f); return m; } var black = M(.012f, .012f, .014f); var stick = new CylinderMesh { TopRadius = .36f, BottomRadius = .3f, Height = 8, RadialSegments = 8, Rings = 1 };
         var fm = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, AlbedoColor = new Color(1, .75f, .35f), BlendMode = BaseMaterial3D.BlendModeEnum.Add, Transparency = BaseMaterial3D.TransparencyEnum.Alpha }; var fl = new SphereMesh { Radius = 1.3f, Height = 5, RadialSegments = 8, Rings = 4 };
-        for (int i = 0; i < 10; i++)
+        for (int i = 0; i < 18; i++)
         {
-            var w = new Walker { B = people.Make(root, gardaKind, dice.NextDouble()), Hard = true, Law = new Guard { Side = i % 2 == 0 ? 1 : -1 }, Off = i, Mood = Mood.Duty, A = 0, X = 1e7, Y = 1e7 }; MeshInstance3D Held(Mesh m, Material a) { var o = new MeshInstance3D { Mesh = m, MaterialOverride = a, Visible = false, VisibilityRangeEnd = 90 }; w.B.Root.AddChild(o); return o; } w.Law.Stick = Held(stick, black); w.Law.Gun = Held(arms[Gid.Smg].Mesh, gunMat); w.Law.Flash = Held(fl, fm); w.Law.Flash.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; w.B.Root.Visible = false; folk.Add(w); law.Add(w);
+            var w = new Walker { B = people.Make(root, gardaKind, dice.NextDouble()), Hard = true, Law = new Guard { F = i < 10 ? garda : psni, Side = i % 2 == 0 ? 1 : -1 }, Off = i, Mood = Mood.Duty, A = 0, X = 1e7, Y = 1e7 }; MeshInstance3D Held(Mesh m, Material a) { var o = new MeshInstance3D { Mesh = m, MaterialOverride = a, Visible = false, VisibilityRangeEnd = 90 }; w.B.Root.AddChild(o); return o; } w.Law.Stick = Held(stick, black); w.Law.Gun = Held(arms[Gid.Smg].Mesh, gunMat); w.Law.Flash = Held(fl, fm); w.Law.Flash.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; w.B.Root.Visible = false; folk.Add(w); law.Add(w);
         }
     }
     /// away with him, till he's wanted again
@@ -29,7 +29,7 @@ public partial class Main
     {
         int side = 1; bool any = false; for (int k = 0; k < n && q.In > 0; k++)
         {
-            Walker w = null; foreach (var o in law) if (!o.B.Root.Visible) { w = o; break; } if (w == null) break; q.In--; any = true; Home(w); (w.X, w.Y) = Door(q.C.Sim, side); w.Law.Side = side; Push(ref w.X, ref w.Y, 6, true); w.Face = q.C.Sim.Angle + side * Math.PI / 2; w.B.Root.Visible = true; w.Speed = 0; w.Law.Of = thrown ? null : q; w.Law.Armed = stars >= 4 && !thrown; w.Law.Cd = Dice(.4, .9); w.Law.Rest = Dice(.1, 1); side = -side; if (thrown) { w.B.Show(w.X, w.Y, feel.Ground(w.X, w.Y), w.Face, 0, .016); Fell(w, new Vector3((float)Math.Cos(w.Face), .4f, (float)Math.Sin(w.Face)) * 70, .5f, 0); w.Mood = Mood.Down; w.T = 2; }
+            Walker w = null; foreach (var o in law) if (o.Law.F == q.F && !o.B.Root.Visible) { w = o; break; } if (w == null) break; q.In--; any = true; Home(w); (w.X, w.Y) = Door(q.C.Sim, side); w.Law.Side = side; Push(ref w.X, ref w.Y, 6, true); w.Face = q.C.Sim.Angle + side * Math.PI / 2; w.B.Root.Visible = true; w.Speed = 0; w.Law.Of = thrown ? null : q; w.Law.Armed = stars >= q.F.Guns && q.F == Here && !thrown; w.Law.Cd = Dice(.4, .9); w.Law.Rest = Dice(.1, 1); side = -side; if (thrown) { w.B.Show(w.X, w.Y, feel.Ground(w.X, w.Y), w.Face, 0, .016); Fell(w, new Vector3((float)Math.Cos(w.Face), .4f, (float)Math.Sin(w.Face)) * 70, .5f, 0); w.Mood = Mood.Down; w.T = 2; }
         }
         if (any) { q.OutT = 0; At("bump", q.C.Sim.X, q.C.Sim.Y, .35f, 1.4f); }
     }
@@ -40,7 +40,7 @@ public partial class Main
         {
             if (!w.B.Root.Visible) continue; var g = w.Law; if (w.Mood is Mood.Calm or Mood.Flee or Mood.Fight) { w.Mood = Mood.Duty; w.Wits = 45; } double d = Far(w.X, w.Y, h.x, h.y); if (w.Rag != null) { g.Reach = false; g.Stick.Visible = g.Gun.Visible = g.Flash.Visible = false; } if (w.In != null) continue;
             // gone, when nobody's looking: the dead after a while, and those left behind
-            g.Idle = w.Mood == Mood.Dead || stars == 0 || g.Of == null && d > 700 ? g.Idle + dt : 0; if ((g.Idle > (w.Mood == Mood.Dead ? 25 : 12) || d > (g.Post ? 4300 : 2300)) && (d > 3200 || !Seen(w.X, w.Y))) { var q = g.Of; bool alive = w.Mood != Mood.Dead; Home(w); if (alive && q != null && q.Do is Beat.Chase or Beat.Block or Beat.Leave && q.In < 2) { q.In++; Aboard(q); } }
+            g.Idle = w.Mood == Mood.Dead || stars == 0 || g.F != Here || g.Of == null && d > 700 ? g.Idle + dt : 0; if ((g.Idle > (w.Mood == Mood.Dead ? 25 : 12) || d > (g.Post ? 4300 : 2300)) && (d > 3200 || !Seen(w.X, w.Y))) { var q = g.Of; bool alive = w.Mood != Mood.Dead; Home(w); if (alive && q != null && q.Do is Beat.Chase or Beat.Block or Beat.Leave or Beat.Line && q.In < 2) { q.In++; Aboard(q); } }
         }
     }
     // are they all back in that are coming back?
@@ -49,12 +49,12 @@ public partial class Main
     // what a guard on his feet does with himself
     void Duty(Walker w, double dt)
     {
-        if (RoomDuty(w, dt)) return; var g = w.Law; var h = HimFor(w); double x0 = w.X, y0 = w.Y, dx = h.x - w.X, dy = h.y - w.Y, d = Math.Sqrt(dx * dx + dy * dy), ground = feel.Ground(w.X, w.Y); g.Cd -= dt; g.Swing += dt; g.Reach = false; g.Lit -= dt; bool gunUp = false;
+        if (RoomDuty(w, dt)) return; var g = w.Law; int stars = g.F == Here ? this.stars : 0; /* (he's nothing to do with them once he's over the line) */ var h = HimFor(w); double x0 = w.X, y0 = w.Y, dx = h.x - w.X, dy = h.y - w.Y, d = Math.Sqrt(dx * dx + dy * dy), ground = feel.Ground(w.X, w.Y); g.Cd -= dt; g.Swing += dt; g.Reach = false; g.Lit -= dt; bool gunUp = false;
         void Stand(double to) { w.Speed *= Math.Max(0, 1 - dt * 9); w.X += Math.Cos(w.Face) * w.Speed * dt; w.Y += Math.Sin(w.Face) * w.Speed * dt; w.Face += CarSim.WrapA(to - w.Face) * Math.Min(1, dt * 9); Push(ref w.X, ref w.Y, 6, true); }
         void Go(double x, double y, double v) => Run(w, Way(g.Go, w.X, w.Y, x, y, 6, dt), w.Hit > 0 ? v * .25 : v, dt);
         // his car coming at him: out of the road
         double off = -dx * h.vy + dy * h.vx; if (car != null && h.v > 160 && d < 60 + h.v * .5 && -(dx * h.vx + dy * h.vy) > 0 && Math.Abs(off) / h.v < 34) { double a = Math.Atan2(h.vy, h.vx) + (off > 0 ? -1 : 1) * Math.PI / 2; Run(w, a, 120, dt); }
-        else if (liftT >= 0 || meRag != null && d < 300) { if (d > 34 && d < 600) Go(h.x, h.y, 60); else Stand(Math.Atan2(dy, dx)); g.Reach = d < 26; }
+        else if (g.F == Here && (liftT >= 0 || meRag != null && d < 300)) { if (d > 34 && d < 600) Go(h.x, h.y, 60); else Stand(Math.Atan2(dy, dx)); g.Reach = d < 26; }
         else if (stars == 0) Homeward(70);
         else if (!hunted && unseen > 1.5)
         {
@@ -97,7 +97,7 @@ public partial class Main
         // stand, take aim, a few shots, and on again. Not many of them at it at once, and the faster he's going the worse they shoot
         bool Fire()
         {
-            if (!g.Armed || stars < 4 || d > 520 || w.Hit > 0) { g.Aim = 0; return false; } if (g.Aim <= 0) { if ((g.Rest -= dt) > 0) return false; int n = 0; foreach (var o in law) if (o != w && o.Law.Aim > 0) n++; if (n >= stars - 1 || !Open(w.X, w.Y, h.x, h.y, true)) { g.Rest = .5; return false; } g.Aim = 1; g.Shots = 3; g.Cd = .75; }
+            if (!g.Armed || stars < Here.Guns || d > 520 || w.Hit > 0) { g.Aim = 0; return false; } if (g.Aim <= 0) { if ((g.Rest -= dt) > 0) return false; int n = 0; foreach (var o in law) if (o != w && o.Law.Aim > 0) n++; if (n >= stars - 1 || !Open(w.X, w.Y, h.x, h.y, true)) { g.Rest = .5; return false; } g.Aim = 1; g.Shots = 3; g.Cd = .75; }
             Stand(Math.Atan2(dy, dx)); gunUp = true; if (g.Cd > 0) return true; g.Cd = Dice(.45, .8); g.Lit = .05; GunShot(w, d, h.v); if (--g.Shots <= 0) { g.Aim = 0; g.Rest = Dice(1.2, 2.6) - stars * .1; } return true;
         }
     }
