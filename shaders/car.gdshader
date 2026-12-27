@@ -27,7 +27,7 @@ void fragment() {
 #else
 	if (glassk > 0.5 && vm.z < 0.5) discard;
 #endif
-	if (glassk > 0.5) { c = vec3(0.012, 0.017, 0.02); gloss = pane > 1.5 ? 0.3 : 2.4; metalk = 0.0; }
+	if (glassk > 0.5) { c = vec3(0.012, 0.017, 0.02); gloss = pane > 1.5 ? 1.5 : 2.4; metalk = 0.0; }
 	if (fl > 0.0 && toc.r >= 0.0) { float dl = c.r + c.g + c.b, same = (1.0 - smoothstep(0.08, 0.17, distance(c / max(dl, 0.001), from_c / fl))) * smoothstep(0.0, 0.02, dl) * (1.0 - lampk) * (1.0 - glassk); c = mix(c, toc * min(dl / fl, 1.6), same); }
 	// a Garda car (1): white, with yellow and blue blocks down the sides and its name on it. The PSNI's (2) has one low row of long ones; and so has their wagon (3), that was the post's
 	if (garda > 2.5 && glassk < 0.5 && lampk < 0.5 && wheelk < 0.5 && abs(vno.z) > 0.6 && vp.y > 16.0 && vp.x < -1.0 && max(abs(c.r - c.b), abs(c.g - c.b)) > 0.04) { paintk = 1.0; gloss = 1.0; metalk = 0.0; }
@@ -46,7 +46,7 @@ void fragment() {
 	float low = wheelk < 0.5 ? mix(0.62, 1.0, smoothstep(1.5, 9.0, vp.y)) : 1.0; vec3 v = normalize(-VERTEX), r = (INV_VIEW_MATRIX * vec4(reflect(-v, NORMAL), 0.0)).xyz; float nv = clamp(dot(NORMAL, v), 0.0, 1.0), fr = min(1.0, (0.05 + 0.95 * pow(1.0 - nv, 4.0)) * gloss), chrome = smoothstep(0.92, 1.0, metalk);
 	float keep = low * (1.0 - 0.7 * fr) * (1.0 - 0.6 * chrome) * (paintk > 0.5 ? 1.0 + metalk * (0.55 * nv * nv - 0.28) : 1.0); ALBEDO = c * keep; EMISSION = lampc; LIT if (gloss > 0.01) EMISSION += car_sky(r) * (fr * 0.95 + c * metalk * 0.8 + 0.62 * chrome);
 #ifdef GLASS
-	ALPHA = max(clamp(0.3 + fr * 0.7, 0.0, 0.94), dim);   // (seen through from the front, and more of a mirror from the side)
+	ALPHA = max(clamp((pane > 1.5 ? 0.55 : 0.3) + fr * 0.7, 0.0, 0.94), dim);   // (seen through from the front, and more of a mirror from the side)
 #endif
 	v_gloss = gloss; v_r = r;
 }
