@@ -21,6 +21,7 @@ public partial class Main
         ["suit.hello"] = new[] { "I'm on a call. I'm always on a call.", "Not now. I've a meetin' about a meetin'.", "Have you considered a pension? You are one.", "Is that your car? It's leaning. So are you." },
         ["messages.hello"] = new[] { "Hold this bag. No. On second thoughts, don't.", "Four euro for butter, Dezzie. FOUR euro.", "I only went in for milk. Look at me.", "Mind the eggs! ...That was an egg." },
         ["nightout.hello"] = new[] { "DEZZIE! Take a photo wi' us!", "Where's the CHIPPER?", "Hold me shoes!", "Are ye comin' in? They'll let anybody in!", "I love yous all SO much!" },
+        ["ra.hello"] = new[] { "Ye never saw us. We're a book club.", "This corner's took.", "We know who ye are. ...Who are ye?", "Say nothin'. We're under cover. Under this bus shelter.", "D'ye want to buy a raffle ticket? Ye do.", "Movement's on a tea break." },
         ["any.hello"] = new[] { "Dezzie.", "Yerself.", "Ah, it's you. I'd me hopes up there.", "Keep her lit, Dezzie.", "Ye're lookin' shook." },
 
         // ---- to himself, or to whoever's on the other end of it
@@ -40,10 +41,13 @@ public partial class Main
         ["suit.mutter"] = new[] { "Synergy. SYNERGY. God, I'm so alone.", "I left a job in Dublin for this puddle.", "Who parks a tractor at a bank?", "Four bars? In Donegal? It's a miracle." },
         ["messages.mutter"] = new[] { "Potatoes. I'm carryin' POTATOES. In DONEGAL.", "This bag's goin' to go. It's goin'.", "Two for one. I didn't want one.", "I forgot the milk. I went in FOR milk." },
         ["nightout.mutter"] = new[] { "WHOOOO!", "Me feet are KILLIN' me!", "Who took the cone? ...I'm wearin' it.", "I'm only havin' the one. The one o'clock one.", "Sing it! SING IT!", "Curry chip. Curry chip. Curry chip." },
+        ["ra.mutter"] = new[] { "Who brought the biscuits? It was yer turn.", "Me ma wants me in by ten.", "I'd tell ye, but it's a secret. I forget it anyway.", "That fella's an informer. Or a postman.", "The meetin's moved. Nobody'll say where." },
         ["any.mutter"] = new[] { "Ach, sure.", "It'd be a grand country if ye could roof it.", "I mind when this was all fields. Last week.", "Smell that? That's either rain or the river.", "Best seat in Donegal, if there was a seat.", "Somebody should fix that. Not me." },
         ["any.night"] = new[] { "That's a dark dark.", "Is the chipper open? Tell me it's open.", "Who's that? ...Oh. It's a hedge.", "Home, and not a word to anybody.", "Stars out. That'll be frost.", "It's either very late or very early." },
 
         // ---- something happens
+        ["ra.bump"] = new[] { "Do ye know who I am? Good. Don't say it.", "That's goin' in the minutes.", "Mind the good coat. It's the only one we have." },
+        ["ra.brave"] = new[] { "Ye've lifted yer hand to the wrong book club!", "Lads! LADS! He's at it!", "Right. That's you off the raffle." },
         ["any.bump"] = new[] { "Mind yerself!", "Oi! I'm walkin' here! Slowly!", "Have ye no eyes in yer head?", "That's me bad shoulder!", "There's a whole footpath, hi!", "I'd a full cup o' tea there!", "Watch it, slippers!" },
         ["granny.bump"] = new[] { "I've a new hip, ye clift!", "Manners cost nothin', Dezzie!", "Mind me varicose veins!" },
         ["hardman.bump"] = new[] { "Do that again. Go on. Do it again.", "Ye've one more o' them, and that's it.", "Did you just touch me coat?" },

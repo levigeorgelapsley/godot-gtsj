@@ -218,6 +218,13 @@ Known: 10 to 40 ms in one frame as some steps start; losing the guards after the
 **On an AMD laptop** (Ryzen 5800U, its own graphics, a 2021 driver) the game crashes as it loads with Vulkan, v0.2.0 as well: it runs out of separate pieces of graphics memory (VkResult -10). With `--rendering-driver d3d12` before the `--` it runs without an error.
 **Not checked:** played by hand, how it sounds, first person, a controller.
 
+## The Ra
+`src/Ra.cs`. Three knots of three on corners in Derry (`RaCorners`), in the dark and balaclavas, who have their own things to say ("ra" in `TalkLines.cs`) and turn to look at him. Lift a hand to one and all three fight, for 25 seconds after the last blow. Back at their corner once nobody's looking. They fight with their fists and give no jobs. Their `Kin` isn't in `Kins`, so nobody out for a walk is ever one. The look is `force` 2 in `person.gdshader` (`People.Masked`); 3 is the same with a green, white and orange balaclava, which one of them on the quay has. All made up: no real people, and nothing that happened.
+
+**Tests.** `--ra` with `--headless --fixed-fps 60`; `--ra=0`, `1` or `2` with `--town=derry --shot=FILE --after=150` is a picture of that corner.
+
+**Known.** `--nature --people=44` once said one person hadn't forgotten a shot after half a minute, and passed the next four times. Not checked: played by hand, a crowd of them with the guards about.
+
 ## The border, and two lots of police
 
 **The line.** It's in `data/border.json`, in metres, and `src/Border.cs` reads it. `North(x, y)` says which side a spot is on, `ToLine(x, y)` how far off the line it is, `up` whether he's in the North, and `Crossed` is told when he goes over. He has to be 60 units past it to count, so standing on it doesn't flicker. Seven roads go over it (`crossings`), two of them turf tracks. It's on both maps, with a sign each way at the five proper roads, and the round speed sign says mph in the North.
