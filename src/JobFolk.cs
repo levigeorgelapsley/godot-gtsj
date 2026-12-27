@@ -138,7 +138,7 @@ public partial class Main
         void Still(double a) { w.Speed *= Math.Max(0, 1 - dt * 9); w.Face += CarSim.WrapA(a - w.Face) * Math.Min(1, dt * 9); w.X += Math.Cos(w.Face) * w.Speed * dt; w.Y += Math.Sin(w.Face) * w.Speed * dt; Push(ref w.X, ref w.Y, 6, true); }
         void Go(double x, double y, double v) => Run(w, Far(x, y, w.X, w.Y) < 26 ? Math.Atan2(y - w.Y, x - w.X) : Way(w.Legs, w.X, w.Y, x, y, 6, dt), w.Hit > 0 ? v * .2 : v, dt);
         double reach = d; if (car != null) { var c = car.Sim; double ca = Math.Cos(c.Angle), sa = Math.Sin(c.Angle), lx = Math.Max(0, Math.Abs(dx * ca + dy * sa) - c.Len / 2), ly = Math.Max(0, Math.Abs(-dx * sa + dy * ca) - c.Wid / 2); reach = Math.Sqrt(lx * lx + ly * ly); }
-        if (liftT >= 0 || meRag != null || veilT > .3) Still(to);
+        if (liftT >= 0 || MeDown || veilT > .3) Still(to);
         else if (f.Goal && d > 130) { double e = Far(w.X, w.Y, f.Gx, f.Gy); if (e > 26 + w.Off * 3) Go(f.Gx, f.Gy, 88); else { Still(Math.Atan2(f.Gy - w.Y, f.Gx - w.X)); if (f.Swing > 1.2) { f.Swing = 0; w.Struck = true; Blow(w.X, w.Y, false); f.Hit?.Invoke(); } } }
         else if (gun)
         {
@@ -178,7 +178,7 @@ public partial class Main
         var c = q.C.Sim; if (q.Loose || q.Mode == Drive.Parked || Burnt(q.C) || veilT > .4) return Whoa(c); if (q.Mind.Back > 0 && q.Mode != Drive.Dander) { q.Mind.Back -= dt; return new Pedals { Down = true, DownAmt = 1, Steer = q.Mind.BackS }; }
         if (q.Mode == Drive.Hunt)
         {
-            var h = Him(); double d = Far(c.X, c.Y, h.x, h.y); if (meRag != null || car == null && d < 120) return Whoa(c); q.Mind.RoadT -= dt; if ((q.Mind.OutT -= dt) <= 0) { q.Mind.OutT = .25; q.Mind.Straight = d < 80 || d < 520 && Open(c.X, c.Y, h.x, h.y, true, 14); }
+            var h = Him(); double d = Far(c.X, c.Y, h.x, h.y); if (MeDown || car == null && d < 120) return Whoa(c); q.Mind.RoadT -= dt; if ((q.Mind.OutT -= dt) <= 0) { q.Mind.OutT = .25; q.Mind.Straight = d < 80 || d < 520 && Open(c.X, c.Y, h.x, h.y, true, 14); }
             if (q.Mind.Straight && q.Mind.RoadT <= 0) { double lead = Math.Clamp(d / 550, 0, .5), to = Math.Atan2(h.y + h.vy * lead - c.Y, h.x + h.vx * lead - c.X), df = CarSim.WrapA(Clearest(c, to, d) - c.Angle), v = Math.Min(q.Quick, Math.Max(150, h.v + 60 + d * .3)); if (h.v < 40 && d < 110) v = 0; if (Math.Abs(df) > 1) v = Math.Min(v, 140); return Going(q.Mind, c, df * 2.6, v, 12, dt); }
             var (s1, v1) = ByRoad(q.Mind, c, h.x, h.y, q.Quick * 1.1, dt); return Going(q.Mind, c, s1, v1, 30, dt);
         }

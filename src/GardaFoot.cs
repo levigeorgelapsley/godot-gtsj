@@ -54,7 +54,7 @@ public partial class Main
         void Go(double x, double y, double v) => Run(w, Way(g.Go, w.X, w.Y, x, y, 6, dt), w.Hit > 0 ? v * .25 : v, dt);
         // his car coming at him: out of the road
         double off = -dx * h.vy + dy * h.vx; if (car != null && h.v > 160 && d < 60 + h.v * .5 && -(dx * h.vx + dy * h.vy) > 0 && Math.Abs(off) / h.v < 34) { double a = Math.Atan2(h.vy, h.vx) + (off > 0 ? -1 : 1) * Math.PI / 2; Run(w, a, 120, dt); }
-        else if (g.F == Here && (liftT >= 0 || meRag != null && d < 300)) { if (d > 34 && d < 600) Go(h.x, h.y, 60); else Stand(Math.Atan2(dy, dx)); g.Reach = d < 26; }
+        else if (g.F == Here && (liftT >= 0 || MeDown && d < 300)) { if (d > 34 && d < 600) Go(h.x, h.y, 60); else Stand(Math.Atan2(dy, dx)); g.Reach = d < 26; }
         else if (stars == 0) Homeward(70);
         else if (!hunted && unseen > 1.5)
         {

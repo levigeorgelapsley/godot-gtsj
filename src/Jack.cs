@@ -22,7 +22,7 @@ public partial class Main
     /// the button: into the nearest car, or out of this one. Again while he's still going over to it, and he thinks better of it
     void Climb()
     {
-        if (jack != null) { if (jack.Step <= Go.Latch) JackStop(); else jack.Cling = 0; return; } if (MeDown || liftT >= 0) return; if (car != null) { ClimbOut(); return; }
+        if (jack != null) { if (jack.Step <= Go.Latch) JackStop(); else jack.Cling = 0; return; } if (MeDown || liftT >= 0 || dimT >= 0 && !dimSwap) return; if (car != null) { ClimbOut(); return; }   // (nor on his way in at a door)
         Car best = null, fast = null; double bd = 62, fd = 62; foreach (var c in cars) { if (JobDriven(c) || Burnt(c)) continue; double d = Far(c.Sim.X, c.Sim.Y, px, py); bool quick = Math.Abs(c.Sim.Speed) > 90; if (quick ? d < fd : d < bd) if (quick) { fd = d; fast = c; } else { bd = d; best = c; } }
         if (best == null) { if (fast != null) Say("Ye'd need to stop it first"); return; }
         if (CopOf(best) is { Do: not Beat.Taken }) { Evict(best); Nick(best); GetIn(best); return; }
@@ -30,13 +30,15 @@ public partial class Main
         var (f, r) = Stick(); jack = new Jacking { C = best, Side = side, Hx = h.X - 3.5, Turn = lx + h.X > 0 ? 1 : -1, WasX = px, WasY = py, Pushing = f * f + r * r > .1, Dir = yaw + Math.Atan2(r, f), Lit = Alight(best) }; aiming = false; gun.Visible = dot.Visible = false;
     }
     static (double f, double r) Stick() => ((K(Key.W) || K(Key.Up) ? 1 : 0) - (K(Key.S) || K(Key.Down) ? 1 : 0) - Curve(Axis(JoyAxis.LeftY), .2, 1), (K(Key.D) || K(Key.Right) ? 1 : 0) - (K(Key.A) || K(Key.Left) ? 1 : 0) + Curve(Axis(JoyAxis.LeftX), .18, 1.7));
+    // the right stick looks about, whatever he's at
+    void PadLook(double dt) { double lx = Curve(Axis(JoyAxis.RightX), .2, 1), ly = Curve(Axis(JoyAxis.RightY), .2, 1); if (lx == 0 && ly == 0 || wheelOpen || Look(lx * 2.8 * dt, ly * 1.8 * dt)) return; yaw += lx * 2.6 * dt; pitch = Math.Clamp(pitch + ly * 1.4 * dt, -.05, .9); lookT = t; }
     void ClimbOut()
     {
         var c = car; InOut(); if (car != null) return; var s = c.Sim; if (c.SeatOf(0) is { Me: true } r) Leave(c, r); double hx = HandleOf(c).X - 2, side = 0; foreach (int q in new[] { 1, -1 }) { var (x, y) = OnCar(s, hx, q * (Stood(c) + 1)); if (side == 0 && !feel.Inside(x, y, 5)) side = q; }
         if (side == 0) { var (ax, ay) = OffCar(s, px, py); hx = ax; side = ay < 0 ? -1 : 1; } (px, py) = OnCar(s, hx, side * (Stood(c) + 1)); pface = s.Angle + side * .9; jack = new Jacking { C = c, Side = side, Hx = hx, Step = Go.Out, WasX = px, WasY = py, Lit = true }; camK = 0; At("bump", s.X, s.Y, .3f, 1.5f);
     }
     /// it stops here, whatever he was at: on his feet, beside it
-    void JackStop() { if (jack is not { } j) return; if (j.Step is Go.In or Go.Haul or Go.Round) { (px, py) = OnCar(j.C.Sim, j.Hx, j.Side * Stood(j.C)); Push(ref px, ref py, 7, true); } JackGone(); pvx = pvy = 0; me.Root.Visible = true; me.Show(px, py, feel.Ground(px, py), pface, 0, 0); }
+    void JackStop() { if (jack is not { } j) return; if (j.Step is Go.In or Go.Haul or Go.Round) { (px, py) = OnCar(j.C.Sim, j.Hx, j.Side * Stood(j.C)); } if (j.Step != Go.Out) Push(ref px, ref py, 7, true); JackGone(); pvx = pvy = 0; me.Root.Visible = true; me.Show(px, py, feel.Ground(px, py), pface, 0, 0); }
     void JackGone() { if (jack is { Who: { } w } j) { j.Who = null; if (w.Rag != null) { LetGo(j, w, 25); if (!j.Dead) { w.Ex.Do = 1; w.Ex.T = 0; } } } jack = null; jackM = null; }   // (a car he never got into: whoever drove it goes back to it)
 
     /// true while he's at it
@@ -46,7 +48,8 @@ public partial class Main
         if (!cars.Contains(c) || Burnt(c) || j.Step != Go.Out && (Math.Abs(s.Speed) > 95 || !j.Lit && Alight(c) || JobDriven(c))) { JackStop(); return false; }
         // whoever is driving it sees him coming, and stands on the brake
         if (j.Step <= Go.Latch && c.Held == null && Far(px, py, s.X, s.Y) < 52 && drivers.Find(q => q.C == c) is { } drove) { c.Held = drove; drivers.Remove(drove); c.Stun = 0; Settled(c); }
-        j.T += dt; double hx = j.Hx, hy = j.Side * Stood(c), into = s.Angle - j.Side * Math.PI / 2; var (lx, ly) = OffCar(s, px, py); pvx = pvy = 0;
+        if (j.Step == Go.Walk && Far(px, py, s.X, s.Y) > 130) { JackStop(); return false; }   // (it's away without him)
+        PadLook(dt); j.T += dt; double hx = j.Hx, hy = j.Side * Stood(c), into = s.Angle - j.Side * Math.PI / 2; var (lx, ly) = OffCar(s, px, py); pvx = pvy = 0;
         if (j.Step == Go.Walk)
         {
             var (f, r) = Stick(); double dir = yaw + Math.Atan2(r, f); bool on = f * f + r * r > .1; if (!on || Math.Cos(dir - j.Dir) < .7) j.Pushing = false; j.Away = on && !j.Pushing && Math.Cos(Math.Atan2(s.Y - py, s.X - px) - dir) < -.3 ? j.Away + dt : 0; if (j.Away > .14) { JackStop(); return false; }
@@ -100,7 +103,7 @@ public partial class Main
 
     // ---------------------------------------------------------------- what's seen
     // out of his own eyes: wherever his head has got to
-    void JackEyes(double dt) { if (jackM == null || jack == null) { Eyes(dt); return; } var h = Base() + Rag.Joint(jackM, Rag.Head, Rag.HD); double want = jack.Step == Go.Out ? pface : jack.C.Sim.Angle - (jack.Step == Go.In ? 0 : jack.Side * .9); yaw += CarSim.WrapA(want - yaw) * Math.Min(1, dt * 7); gaze += (0 - gaze) * Math.Min(1, dt * 4); var on = new Vector3((float)Math.Cos(yaw), .5f, (float)Math.Sin(yaw)); cam.Transform = new Transform3D(new Basis(Vector3.Up, (float)(-yaw - Math.PI / 2)) * new Basis(Vector3.Right, (float)-gaze), (h + on * 1.6f) / U); cam.Fov = (float)ffov; eyeZ = double.NaN; }
+    void JackEyes(double dt) { if (jackM == null || jack == null) { Eyes(dt); return; } var h = Base() + Rag.Joint(jackM, Rag.Head, Rag.HD); double want = jack.Step == Go.Out ? pface : jack.C.Sim.Angle - (jack.Step == Go.In ? 0 : jack.Side * .9); double down = 0; if (jack is { Step: Go.Haul, Who.Rag: { } r }) { var to = new Vector3((float)r.Ax, (float)r.Ah, (float)r.Ay) + r.X[Rag.HD] - h; double off = Math.Sqrt(to.X * to.X + to.Z * to.Z); if (off > 2) want = Math.Atan2(to.Z, to.X); down = Math.Clamp(Math.Atan2(-to.Y, Math.Max(4, off)), 0, .8); } yaw += CarSim.WrapA(want - yaw) * Math.Min(1, dt * 7); gaze += (down - gaze) * Math.Min(1, dt * 4); var on = new Vector3((float)Math.Cos(yaw), .5f, (float)Math.Sin(yaw)); cam.Transform = new Transform3D(new Basis(Vector3.Up, (float)(-yaw - Math.PI / 2)) * new Basis(Vector3.Right, (float)-gaze), (h + on * 1.6f) / U); cam.Fov = (float)ffov; eyeZ = double.NaN; }   // (it's the other man he's looking at, while he has a hold of him)
     // from the one camera to the other without a cut. camK: 0 to 1 while it's going, and over 1 when it isn't
     double camK = 9; Transform3D camA; float camF; void CamFrom() { if (camK == 0) { camA = cam.Transform; camF = cam.Fov; } } void CamTo(double dt) { if (camK > 1) return; camK = Math.Max(1e-6, camK); float k = Ease(camK); cam.Transform = camA.InterpolateWith(cam.Transform, k); cam.Fov = camF + (cam.Fov - camF) * k; camK += dt / .45; }
 }

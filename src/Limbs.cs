@@ -24,7 +24,7 @@ public static class Limbs
             int o = On[i]; bool none = a[i].Basis.Column1.LengthSquared() < 1 || b[i].Basis.Column1.LengthSquared() < 1; var v = Rag.PivotOf(i); qa[i] = none ? qa[Math.Max(0, o)] : Q(a[i]); qb[i] = none ? qb[Math.Max(0, o)] : Q(b[i]); pa[i] = none ? a[Math.Max(0, o)] * v : a[i] * v; pb[i] = none ? b[Math.Max(0, o)] * v : b[i] * v; float u = k[Lot(i)];
             if (o < 0) { q[i] = qa[i].Slerp(qb[i], u); p[i] = hip; }
             else { q[i] = (q[o] * (qa[o].Inverse() * qa[i]).Normalized().Slerp((qb[o].Inverse() * qb[i]).Normalized(), u)).Normalized(); p[i] = p[o] + q[o] * ((qa[o].Inverse() * (pa[i] - pa[o]) / sa).Lerp(qb[o].Inverse() * (pb[i] - pb[o]) / sb, u) * s); }
-            var r = new Basis(q[i]).Scaled(Vector3.One * s); into[i] = new Transform3D(r, p[i] - r * v);
+            float z = !none ? s : a[i].Basis.Column1.LengthSquared() < 1 ? b[i].Basis.Column1.LengthSquared() < 1 ? 0 : s * u : s * (1 - u); var r = new Basis(q[i]).Scaled(Vector3.One * z); into[i] = new Transform3D(r, p[i] - r * v);
         }
     }
     public static void Shift(Transform3D[] m, Vector3 by) { for (int i = 0; i < 34; i++) m[i].Origin += by; }
