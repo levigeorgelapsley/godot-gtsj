@@ -52,7 +52,7 @@ public partial class Cabin : Node3D
     }
     public Cabin(World w, CarKind k)
     {
-        Eye = Eyes.GetValueOrDefault(k.Name, new Vector3(-9, 23, 7)); bool tractor = k.Name == "tractor"; float wide = tractor ? 12 : k.Wid - 5; hub = Eye + new Vector3(8.6f, -5.7f, 0); var axis = new Vector3(-1, 0.42f, 0).Normalized(); tilt = new Basis(axis.Cross(Vector3.Back), axis, Vector3.Back);
+        Eye = Eyes.GetValueOrDefault(k.Name, Showroom.Of(k.Name)?.Eye ?? new Vector3(-9, 23, 7)); bool tractor = k.Name == "tractor"; float wide = tractor ? 12 : k.Wid - 5; hub = Eye + new Vector3(8.6f, -5.7f, 0); var axis = new Vector3(-1, 0.42f, 0).Normalized(); tilt = new Basis(axis.Cross(Vector3.Back), axis, Vector3.Back);
         var black = Mat(w, 0.022f, 0.022f, 0.025f); var grey = Mat(w, 0.05f, 0.05f, 0.055f); var trim = Mat(w, 0.16f, 0.16f, 0.17f); var wool = Mat(w, 0.035f, 0.032f, 0.095f); var shirt = Mat(w, 0.42f, 0.52f, 0.62f); var skin = Mat(w, 0.52f, 0.29f, 0.2f); float mid = tractor ? Eye.Z : 0;
         // the dash: a top that slopes to the glass, a face, a shelf, a hood over the clock, two vents, a radio
         Put(this, new BoxMesh { Size = new(9, 0.7f, wide) }, black, new(Eye.X + 16.2f, Eye.Y - 4.9f, mid), new(0, 0, -0.06f)); Put(this, new BoxMesh { Size = new(0.8f, 5, wide) }, grey, new(Eye.X + 12, Eye.Y - 7.3f, mid), new(0, 0, 0.18f)); Put(this, new CylinderMesh { TopRadius = 0.6f, BottomRadius = 0.6f, Height = wide }, black, new(Eye.X + 11.9f, Eye.Y - 4.95f, mid), new(Mathf.Pi / 2, 0, 0));

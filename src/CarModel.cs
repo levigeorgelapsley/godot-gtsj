@@ -11,7 +11,11 @@ public class CarKind
     static void LowSeats(string name, float[] P, float[] C) { if (C == null || name is not ("polo" or "micra" or "subaru")) return; float from = name == "subaru" ? 11.5f : 13.5f; for (int i = 0; i + 2 < P.Length; i += 3) { float top = Math.Max(C[i], Math.Max(C[i + 1], C[i + 2])); if (top > .025f && top < .3f && P[i] > -21.6f && P[i] < -5 && Math.Abs(P[i + 2]) < 11.2f && P[i + 1] > from && P[i + 1] < 23.5f) P[i + 1] = from + (P[i + 1] - from) * (name == "polo" ? .1f : .42f); } if (name == "polo" && P.Length == 14628 * 3) foreach (var (a, b) in new[] { (3620, 3728), (4864, 4876) }) for (int i = a * 9; i < b * 9; i += 3) { P[i] = -20; P[i + 1] = 9; P[i + 2] = 0; } }   // (and the lip over the back window, and the shelf under it, are gone from the polo)
     public static Dictionary<string, CarKind> Load(World w)
     {
-        var p = Pack.Open("cars.gz"); var all = new Dictionary<string, CarKind>(); var mats = new List<Material>();
+        var all = new Dictionary<string, CarKind>(); foreach (string file in new[] { "cars.gz", "cars2.gz", "cars3.gz" }) if (file == "cars.gz" || Godot.FileAccess.FileExists("res://data/" + file)) Load(w, Pack.Open(file), all); foreach (string k in all.Keys) if (k is not ("polo" or "micra" or "van" or "subaru" or "tractor") && Showroom.Of(k) == null) GD.PrintErr($"no line in Showroom.cs for the {k}"); return all;
+    }
+    static void Load(World w, Pack p, Dictionary<string, CarKind> all)
+    {
+        var mats = new List<Material>();
         foreach (var m in p.J.GetProperty("mats").EnumerateArray()) { var s = new ShaderMaterial { Shader = w.Sh("car") }; var glass = new ShaderMaterial { Shader = w.Glass(), RenderPriority = 2 }; glass.SetShaderParameter("map", p.Tex(Pack.I(m, "map"))); s.NextPass = glass; s.SetShaderParameter("map", p.Tex(Pack.I(m, "map"))); foreach (var (k, u) in new[] { ("from", "from_c"), ("to", "to_c") }) if (Pack.Has(m, k)) { var f = Pack.Fs(m.GetProperty(k)); s.SetShaderParameter(u, new Vector3(f[0], f[1], f[2])); } mats.Add(s); }
         foreach (var c in p.J.GetProperty("cars").EnumerateArray())
         {
@@ -26,7 +30,6 @@ public class CarKind
                 float[] F(string k) => Pack.Has(a, k) ? p.Floats(a.GetProperty(k)) : null; var C = F("c"); LowSeats(q.Name, P, C); q.parts.Add((World.Lump(P, N, 3, F("uv"), C, 3, I, F("aM") ?? new float[n * 3], 3), mats[Pack.I(a, "mat")], Pack.I(a, "lod"), Pack.F(a, "far"), Pack.I(a, "wheel"), Pack.B(a, "front"), new Vector3(e[12], e[13], e[14])));
             }
         }
-        return all;
     }
     /// the word on the Garda cars, for car.gdshader
     public void Badge(Texture2D word) { foreach (var p in parts) foreach (var m in new[] { p.mat, p.mat.NextPass }) ((ShaderMaterial)m).SetShaderParameter("badge", word); }
@@ -54,8 +57,8 @@ public partial class Car
         var c = Sim; var F = c.F; double ca = Math.Cos(c.Angle), sa = Math.Sin(c.Angle), wb = c.Len * 0.32, tw = c.Wid * 0.45, hF = F.Ground(c.X + ca * wb, c.Y + sa * wb), hB = F.Ground(c.X - ca * wb, c.Y - sa * wb), hR = F.Ground(c.X - sa * tw, c.Y + ca * tw), hL = F.Ground(c.X + sa * tw, c.Y - ca * tw);
         double p = Math.Atan2(hF - hB, 2 * wb), r = -Math.Atan2(hR - hL, 2 * tw), gz = Math.Max((hF + hB + hR + hL) / 4, F.Ground(c.X, c.Y)), k = placed ? 1 - Math.Pow(0.65, dt * 60) : 1; placed = true; pitch += (p - pitch) * k; roll += (r - roll) * k;
         Root.Transform = new Transform3D(new Basis(Vector3.Up, (float)-c.Angle) * new Basis(Vector3.Back, (float)pitch) * new Basis(Vector3.Right, (float)roll), new Vector3((float)c.X, (float)gz, (float)c.Y));
-        double v = c.Vx * ca + c.Vy * sa; if (dt > 0) { double a = Math.Clamp((v - vf) / dt, -900, 900); acc += (a - acc) * 0.25; vf = v; double soft = Kind.Name is "tractor" or "van" ? 1.35 : 1, sp = Math.Min(1.2, Math.Abs(v) / c.MaxSpeed), tr = -c.Steer * sp * 0.085 * soft, tp = Math.Clamp(acc * 0.00011, -0.05, 0.035) * soft; for (int i = 0; i < 2; i++) { double h = dt / 2; lrV += (150 * (tr - lr) - 13 * lrV) * h; lr += lrV * h; lpV += (170 * (tp - lp) - 12 * lpV) * h; lp += lpV * h; } }
-        Body.Basis = new Basis(Vector3.Back, (float)lp) * new Basis(Vector3.Right, (float)lr); double cap = Kind.Name switch { "tractor" => 0.14, "subaru" => 0.2, "van" => 0.24, "micra" => 0.33, "polo" => 0.42, _ => 0.3 };
+        double v = c.Vx * ca + c.Vy * sa; if (dt > 0) { double a = Math.Clamp((v - vf) / dt, -900, 900); acc += (a - acc) * 0.25; vf = v; double soft = Kind.Name is "tractor" or "van" ? 1.35 : Showroom.Of(Kind.Name)?.Soft ?? 1, sp = Math.Min(1.2, Math.Abs(v) / c.MaxSpeed), tr = -c.Steer * sp * 0.085 * soft, tp = Math.Clamp(acc * 0.00011, -0.05, 0.035) * soft; for (int i = 0; i < 2; i++) { double h = dt / 2; lrV += (150 * (tr - lr) - 13 * lrV) * h; lr += lrV * h; lpV += (170 * (tp - lp) - 12 * lpV) * h; lp += lpV * h; } }
+        Body.Basis = new Basis(Vector3.Back, (float)lp) * new Basis(Vector3.Right, (float)lr); double cap = Kind.Name switch { "tractor" => 0.14, "subaru" => 0.2, "van" => 0.24, "micra" => 0.33, "polo" => 0.42, _ => Showroom.Of(Kind.Name)?.Cap ?? 0.3 };
         if (Wheels.Count > 0) { double om = v / Math.Max(1, Wheels[0].m.Position.Y); spin -= (float)Math.Clamp(om / (1 + Math.Abs(om) / 40) * dt, -cap, cap); } var turn = new Basis(Vector3.Back, spin); var steer = new Basis(Vector3.Up, (float)(-c.Steer * 0.45)) * turn; foreach (var (m, front) in Wheels) m.Basis = front ? steer : turn;
         float l = night > 0.4f && !Parked ? 1 : 0, t = c.Braking ? 3.65f : l > 0 ? 1.31f : Parked ? 0.1f : 0.41f; if (l != lamp || t != tail) { lamp = l; tail = t; foreach (var b in Bits) { b.SetInstanceShaderParameter("lamp", new Vector4(l, 0, 0, 0)); b.SetInstanceShaderParameter("tail", t); } }
     }

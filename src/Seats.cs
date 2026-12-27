@@ -29,7 +29,7 @@ public partial class Main
         ["polo"] = new(new(-3.4f, 13.8f, 6.2f), new(-3.8f, 13.8f, -6.2f), new(-16.2f, 13.4f, 5.6f), .80f, .74f, 4, 4), ["micra"] = new(new(-2.8f, 14.2f, 5.8f), new(-3.1f, 14.2f, -5.8f), new(-13.6f, 14, 5.2f), .82f, .76f, 4, 4),
         ["subaru"] = new(new(-2.4f, 12.1f, 6.1f), new(-2.8f, 12.1f, -6.1f), new(-13.4f, 11.8f, 5.4f), .75f, .70f, 4, 4), ["van"] = new(new(.8f, 16.6f, 6.1f), new(.6f, 17, -6.0f), new(-20, 15, 5), .92f, .9f, 4, 2), ["tractor"] = new(new(-16, 29.2f, 0), default, default, .80f, 0, 1, 1)
     };
-    static Place3 Room(Car c) => Seating.TryGetValue(c.Kind.Name, out var p) ? p : Seating["polo"]; static (Vector3 at, float size) Chair(Car c, int seat) { var p = Room(c); return seat switch { 0 => (p.Hip, p.Size), 1 => (p.Side, p.Size), 2 => (p.Back, p.BackSize), _ => (new Vector3(p.Back.X, p.Back.Y, -p.Back.Z), p.BackSize) }; }
+    static Place3 Room(Car c) { if (Seating.TryGetValue(c.Kind.Name, out var p)) return p; if (Showroom.Of(c.Kind.Name) is { } f) return Seating[c.Kind.Name] = new(f.Hip, f.Side, f.Back, f.Size, f.BackSize, f.Seats, f.Shown); return Seating["polo"]; } static (Vector3 at, float size) Chair(Car c, int seat) { var p = Room(c); return seat switch { 0 => (p.Hip, p.Size), 1 => (p.Side, p.Size), 2 => (p.Back, p.BackSize), _ => (new Vector3(p.Back.X, p.Back.Y, -p.Back.Z), p.BackSize) }; }
 
     public class InSeat { public Node3D At = new(); internal People.Body B; internal MeshInstance3D Wheel; internal Rider Of; internal Car In; }
     readonly List<InSeat> satAll = new(); readonly Stack<InSeat> satFree = new(); const float SatFar = 118; readonly Random seatDice = new(77); readonly Dictionary<string, int> kindNo = new(); Mesh wheelMesh; ShaderMaterial wheelMat; int seatI, seatFrame;

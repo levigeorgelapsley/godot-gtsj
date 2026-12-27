@@ -10,7 +10,7 @@ public partial class Main
     Sound sound; readonly Dictionary<Car, Motor> motors = new(); double noiseT, waterT, water, amb = 3, footAt, turboWas, breathT, hornT = -9, cryT = -9; bool inTownNow, soundOff; List<Vector2> wav; double wavOwed; bool rode; readonly List<(double d, Car c)> nearby = new();
     // each car: whose engine, how often it fires (times a second) ticking over and flat out, how loud, how bright, its gears
     record struct Make(string Bank, float Lo, float Hi, float G, float Top, int Gears, string Horn, float HornRate = 1);
-    static Make MakeOf(string n) => n switch { "micra" => new("micra", 27, 135, .85f, 4600, 5, "horn_polo", 1.18f), "subaru" => new("subaru", 30, 188, 1.15f, 6000, 5, "horn_polo", .9f), "tractor" => new("tractor", 25, 78, 1.3f, 3200, 3, "horn_big", 1.1f), "van" => new("van", 25, 80, 1.1f, 3600, 4, "horn_van"), _ => new("polo", 25, 128, 1, 5200, 5, "horn_polo") };
+    static Make MakeOf(string n) => n switch { "micra" => new("micra", 27, 135, .85f, 4600, 5, "horn_polo", 1.18f), "subaru" => new("subaru", 30, 188, 1.15f, 6000, 5, "horn_polo", .9f), "tractor" => new("tractor", 25, 78, 1.3f, 3200, 3, "horn_big", 1.1f), "van" => new("van", 25, 80, 1.1f, 3600, 4, "horn_van"), _ => Showroom.Of(n) is { } f ? new(f.Bank, f.Lo, f.Hi, f.Loud, f.Bank == "tractor" ? 3300 : f.Bank == "van" ? 3700 : 5200, f.Gears, f.Horn, f.HornRate) : new("polo", 25, 128, 1, 5200, 5, "horn_polo") };
     static readonly double[][] Ratios = { null, null, null, new[] { .3, .6, 1.02 }, new[] { .2, .4, .66, 1.02 }, new[] { .15, .3, .48, .7, 1.02 } };
     class Motor { public Make M; public Sound.Engine E; public int Gear; public double Rpm, Load, Cut, V0, Foot, Hunt, Was, Lock; }
 
