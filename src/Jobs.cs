@@ -62,7 +62,7 @@ public partial class Main
     /// it has gone wrong. why: what he's told. He can go again from the last place marked for it
     void Fail(string why)
     {
-        if (run == null) return; var r = run; Tidy(); talk.Clear(); failWhy = why; again = (r.J, r.From, r.At, why); againT = 0; At("bump", Him().x, Him().y, .6f, .7f); if (liftT < 0 && !(meRag != null && life <= 0)) Banner("BOTCHED IT", why); failCard.QueueRedraw();
+        if (run == null) return; if (life <= 0) dyingInJob = true; var r = run; Tidy(); talk.Clear(); failWhy = why; again = (r.J, r.From, r.At, why); againT = 0; At("bump", Him().x, Him().y, .6f, .7f); if (liftT < 0 && !(meRag != null && life <= 0)) Banner("BOTCHED IT", why); failCard.QueueRedraw();
     }
     void Tidy() { if (run is { Lift: { } l } r) foreach (var w in r.Aboard) TakeOut(l, KindOf(w)); LooseAll(); run = null; hush = false; FreePin(); title = null; }
     /// again from there: put back where he was, in what he was in, with everything the step needs made new

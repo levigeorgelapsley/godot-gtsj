@@ -8,11 +8,11 @@ using System.Collections.Generic;
 public partial class Main
 {
     // ---- losing
-    double played, pensionAt = -1e9; int worstStars, tillsDay = -1, tillsN; bool dyingSeen, dyingInJob; readonly List<(string id, int rounds)> held = new(); string lostSay = "";
+    double played, pensionAt = -1e9; int worstStars, tillsDay = -1, tillsN; bool dyingInJob; readonly List<(string id, int rounds)> held = new(); string lostSay = "";
     /// they have him: what it costs. Called as he's lifted
     void Fined()
     {
-        lostSay = ""; if (run != null || dyingSeen && dyingInJob) return; int s = Math.Max(stars, worstStars), n = Math.Min(40 * s, money * 3 / 10); if (n > 0) { Earn(-n); lostSay = $"The fine was €{n}"; }
+        lostSay = ""; if (run != null || dyingInJob) return; int s = Math.Max(stars, worstStars), n = Math.Min(40 * s, money * 3 / 10); if (n > 0) { Earn(-n); lostSay = $"The fine was €{n}"; }
         if (s >= 3 && weapon > 0 && arms[weapon].Id != "hurl") { int own = 0; for (int i = 1; i < Gid.All; i++) if (has[i] && arms[i].Id != "hurl") own++; if (own > 1) { int i = weapon; held.RemoveAll(h => h.id == arms[i].Id); held.Add((arms[i].Id, loaded[i] + spare[i])); has[i] = false; loaded[i] = spare[i] = 0; weapon = 0; loadT = 0; lostSay += (lostSay == "" ? "They" : ", and they") + $" kept {arms[i].Name.ToLowerInvariant()}"; } }
         worstStars = 0;
     }
@@ -50,13 +50,13 @@ public partial class Main
     void PurseOn(double dt)
     {
         played += dt; if (stars > 0) worstStars = Math.Max(worstStars, stars); else if (liftT < 0 && meRag == null) worstStars = 0;
-        bool dying = life <= 0 && meRag != null; if (dying && !dyingSeen) dyingInJob = run != null; dyingSeen = dying; if (car != null) cameIn = car;
+        if (life <= 0 && run != null) dyingInJob = true; else if (life > 0 && liftT < 0) dyingInJob = false; if (car != null) cameIn = car;
         // (read back from the save, or everything put back as it was the first day)
         if (ownShown != owned[ownI] && car != mine) Bring(ownI);
         // burnt out, and he's away from it: what's left goes to Hughie, and he has the oul' one again
         if (ownI > 0 && car != mine && wrecks.TryGetValue(mine, out var w) && w.Dead > 12 && w.Unseen > 8) { var o = owned[ownI]; o.Burnt = true; var h = JobPlace("home"); Bring(0, KerbCar(h.x, h.y)); Note($"Hughie has what's left o' {CarSaid(o.Kind)}. Yer own one's outside the house"); }
         if (args.ContainsKey("jobs")) return; var g = JobPlace("garage"); double d = Far(px, py, g.x, g.y); hughieT -= dt;
-        if (hughie == null) { if (hughieT <= 0 && d < 1500 && d > 300 && run == null && indoors == null) HughieOut(g); } else if (d > 2100 || run != null || hughie.Mood == Mood.Dead && d > 700) { Unstand(hughie); hughie = null; hughieT = 4; }
+        if (hughie == null) { if (hughieT <= 0 && d < 1500 && d > 300 && run == null && indoors == null) HughieOut(YardSpot("garage")); } else if (d > 2100 || run != null || hughie.Mood == Mood.Dead && d > 700) { Unstand(hughie); hughie = null; hughieT = 4; }
         if (car != null || run != null || inRoom != null || hughie == null || hughie.Mood != Mood.Calm) return; double n = Far(px, py, hughie.X, hughie.Y); if (n < 34) Offer(stars > 0 ? "Hughie's shut (get rid o' the guards)" : "See Hughie about a car", n, () => { if (stars > 0) Note("\"Not wi' THEM after ye! Come back when ye're quiet\""); else Yard(); });
     }
     void HughieOut((double x, double y, double face) g) { hughie = new Walker { B = people.Make(root, 4, spareDice.NextDouble()), Stays = true, X = g.x, Y = g.y, Face = g.face, StayX = g.x, StayY = g.y, StayFace = g.face, A = Near(g.x, g.y) }; hughie.To = traffic.ND[hughie.A].To[0]; folk.Add(hughie); }
