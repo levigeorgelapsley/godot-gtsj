@@ -28,7 +28,7 @@ public partial class People
         half = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, Half>(all.ToArray()).ToArray(); TW = tw; hand = new float[tw * 4 * Rows]; for (int i = Rows - 1; i >= 0; i--) free.Push(i); byHand = ImageTexture.CreateFromImage(Image.CreateFromData(tw, Rows, false, Image.Format.Rgbaf, new byte[hand.Length * 4]));
         mat = new ShaderMaterial { Shader = w.Sh("person") }; mat.SetShaderParameter("by_hand", byHand); meat = new ShaderMaterial { Shader = w.Sh("meat") }; mat.SetShaderParameter("bones", ImageTexture.CreateFromImage(Image.CreateFromData(tw, row, false, Image.Format.Rgbah, all.ToArray()))); mat.SetShaderParameter("map", p.Tex(Pack.I(p.J, "map"))); mat.SetShaderParameter("cloth", p.Tex(Pack.I(p.J, "cloth"))); mat.SetShaderParameter("face", p.Tex(Pack.I(p.J, "face")));
     }
-    const int Rows = 48; readonly Half[] half; readonly int TW; readonly float[] hand; readonly Stack<int> free = new(); readonly ImageTexture byHand; bool changed; readonly Material meat; static ArrayMesh stump;
+    const int Rows = 80; readonly Half[] half; readonly int TW; readonly float[] hand; readonly Stack<int> free = new(); readonly ImageTexture byHand; bool changed; readonly Material meat; static ArrayMesh stump;
     /// once a frame, after everybody has moved
     public void Send() { if (!changed) return; changed = false; var b = sent ??= new byte[hand.Length * 4]; Buffer.BlockCopy(hand, 0, b, 0, b.Length); using var i = Image.CreateFromData(TW, Rows, false, Image.Format.Rgbaf, b); byHand.Update(i); } byte[] sent;
     public int Free => free.Count;
@@ -43,7 +43,7 @@ public partial class People
         /// where every bone is now, measured from where he stands, the way the world lies
         public Transform3D[] Take(Transform3D[] into = null)
         {
-            var o = into ?? new Transform3D[34]; int tw = Of.TW; var h = Of.half; float fa = la.Z * la.Y, fb = lb.Z * lb.Y; int na = Math.Max(1, (int)la.Y), nb = Math.Max(1, (int)lb.Y); Span<int> rows = stackalloc int[] { (int)la.X + (int)fa % na, (int)la.X + ((int)fa + 1) % na, (int)lb.X + (int)fb % nb, (int)lb.X + ((int)fb + 1) % nb }; float mb = lb.W, ta = fa - (int)fa, tb = fb - (int)fb; Span<float> w = stackalloc float[] { (1 - ta) * (1 - mb), ta * (1 - mb), (1 - tb) * mb, tb * mb }; var turn = Root.Transform.Basis; Span<float> v = stackalloc float[12];
+            var o = into ?? new Transform3D[34]; int tw = Of.TW; var h = Of.half; float fa = la.Z * la.Y, fb = lb.Z * lb.Y; int na = Math.Max(1, (int)la.Y), nb = Math.Max(1, (int)lb.Y); Span<int> rows = stackalloc int[] { (int)la.X + (int)fa % na, (int)la.X + ((int)fa + 1) % na, (int)lb.X + (int)fb % nb, (int)lb.X + ((int)fb + 1) % nb }; float mb = lb.W, ta = fa - (int)fa, tb = fb - (int)fb; Span<float> w = stackalloc float[] { (1 - ta) * (1 - mb), ta * (1 - mb), (1 - tb) * mb, tb * mb }; var turn = way; Span<float> v = stackalloc float[12];
             for (int b = 0; b < 34; b++) { v.Clear(); for (int j = 0; j < 4; j++) if (w[j] > 0) { int at = (rows[j] * tw + b * 3) * 4; for (int k = 0; k < 12; k++) v[k] += (float)h[at + k] * w[j]; } o[b] = new Transform3D(turn * new Basis(new Vector3(v[0], v[4], v[8]), new Vector3(v[1], v[5], v[9]), new Vector3(v[2], v[6], v[10])), turn * new Vector3(v[3], v[7], v[11])); } return o;
         }
         /// his bones put where they are told, measured from at. False if there is no room for another
@@ -53,6 +53,7 @@ public partial class People
             int o = row * Of.TW * 4; var f = Of.hand; for (int b = 0; b < 34; b++, o += 12) { var t = m[b]; var B = t.Basis; f[o] = B.Column0.X; f[o + 1] = B.Column1.X; f[o + 2] = B.Column2.X; f[o + 3] = t.Origin.X; f[o + 4] = B.Column0.Y; f[o + 5] = B.Column1.Y; f[o + 6] = B.Column2.Y; f[o + 7] = t.Origin.Y; f[o + 8] = B.Column0.Z; f[o + 9] = B.Column1.Z; f[o + 10] = B.Column2.Z; f[o + 11] = t.Origin.Z; } Of.changed = true;
             Root.Transform = new Transform3D(Basis.Identity, new Vector3((float)x, (float)h, (float)y)); foreach (var c in caps) { var t = m[c.bone]; var up = (t.Basis * c.way).Normalized(); var side = (Math.Abs(up.Y) < .9f ? up.Cross(Vector3.Up) : up.Cross(Vector3.Right)).Normalized(); float s = t.Basis.Column1.Length() * c.r; c.m.Transform = new Transform3D(new Basis(side * s, up * s, side.Cross(up) * s), t * c.at); } return true;
         }
+        Basis way = Basis.Identity;   // (the way he was last shown facing: laid by hand, the body itself isn't turned)
         void Drop() { if (row >= 0) { Of.free.Push(row); row = -1; } }
         /// something has come off him: he goes without it. Or this is the something, and the rest of him goes
         public void Lose(Part p, bool only = false)
@@ -71,7 +72,7 @@ public partial class People
         /// how fast he's going says what his legs do
         public void Show(double x, double y, double z, double face, double speed, double dt, bool back = false)
         {
-            Root.Transform = new Transform3D(new Basis(Vector3.Up, (float)-face), new Vector3((float)x, (float)z, (float)y)); stand = (stand + dt / K.Stand.Secs) % 1; double lw = K.Walk.V * K.Walk.Secs, lr = K.Run.V * K.Run.Secs, t = Math.Clamp((speed - K.Walk.V) / (K.Run.V - K.Walk.V), 0, 1); step = (step + (back ? -1 : 1) * dt * speed / (lw + (lr - lw) * t)) % 1; if (step < 0) step++; bool slow = speed < K.Walk.V;
+            Root.Transform = new Transform3D(way = new Basis(Vector3.Up, (float)-face), new Vector3((float)x, (float)z, (float)y)); stand = (stand + dt / K.Stand.Secs) % 1; double lw = K.Walk.V * K.Walk.Secs, lr = K.Run.V * K.Run.Secs, t = Math.Clamp((speed - K.Walk.V) / (K.Run.V - K.Walk.V), 0, 1); step = (step + (back ? -1 : 1) * dt * speed / (lw + (lr - lw) * t)) % 1; if (step < 0) step++; bool slow = speed < K.Walk.V;
             var A = slow ? K.Stand : K.Walk; var B = slow ? K.Walk : K.Run; var a = new Vector4(A.Row, A.N, (float)(slow ? stand : step), 0); var b = new Vector4(B.Row, B.N, (float)step, (float)(slow ? Math.Clamp(speed / 24, 0, 1) : t)); Drop(); la = a; lb = b; foreach (var m in M) if (m != null) { m.SetInstanceShaderParameter(clipA, a); m.SetInstanceShaderParameter(clipB, b); }
         }
         /// how far through a step he is, how high his eyes are, and the head off him so he can see past it (his shadow keeps it)

@@ -49,7 +49,7 @@ public partial class Main
     bool GunsMouse(InputEvent e)
     {
         if (e is InputEventMouseMotion m) { if (wheelOpen) { WheelMove(m.Relative); return true; } if (car != null && !first && Input.MouseMode == Input.MouseModeEnum.Captured) { LookRound(m.Relative.X * .0026, m.Relative.Y * .002); return true; } return false; }
-        if (e is not InputEventMouseButton { Pressed: true } b) return false; if (b.ButtonIndex is not (MouseButton.WheelUp or MouseButton.WheelDown)) return wheelOpen; int by = b.ButtonIndex == MouseButton.WheelUp ? -1 : 1; if (play != null || meRag != null || liftT >= 0) return true; if (wheelOpen) WheelStep(by); else if (scopeK > .5) Zoom(by < 0); else Change(by); return true;
+        if (e is not InputEventMouseButton { Pressed: true } b) return false; if (b.ButtonIndex is not (MouseButton.WheelUp or MouseButton.WheelDown)) return wheelOpen; int by = b.ButtonIndex == MouseButton.WheelUp ? -1 : 1; if (play != null || MeDown || liftT >= 0) return true; if (wheelOpen) WheelStep(by); else if (scopeK > .5) Zoom(by < 0); else Change(by); return true;
     }
     /// the scope, nearer or further: the mouse wheel, or up and down on the cross
     void Zoom(bool near) { zoom = Math.Clamp(zoom * (near ? .72 : 1.39), 4.2, 14); Click(1900, 0, .04f); }
