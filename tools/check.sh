@@ -79,9 +79,9 @@ stop() { local w; w=$(cat /proc/$1/winpid 2>/dev/null); [ -n "$w" ] && taskkill 
 halt() { trap '' INT TERM; kill -9 $(jobs -p) 2>/dev/null; wait 2>/dev/null; for f in $out/*.pid; do [ -f "$f" ] && stop $(<"$f") && rm -f "$f"; done; echo "stopped"; exit 130; }
 trap halt INT TERM
 
-# only the yes and NO lines, without what's never twice the same: the numbers, what's after them, and whether somebody shot is Down, Dead
-# or away (--guns). In --jobs how many times a thing is tried changes too, so there each line is only kept once
-marks() { tr -d '\r' <"$1" | grep -E ': (yes|NO)([^A-Za-z]|$)|^  (yes|NO) ' | sed -E 's/(: (yes|NO)).*/\1/; s/[0-9]+([.,][0-9]+)*/#/g; s/, (Calm|Flee|Fight|Down|Rise|Dead|Duty):/, (how he is):/' | sort $([[ $1 == */jobs-* ]] && echo -u); }
+# only the yes and NO lines, without what's never twice the same: the numbers, what's after them, what was said ("like this"),
+# and whether somebody shot is Down, Dead or away (--guns). In --jobs how many times a thing is tried changes too, so there each line is only kept once
+marks() { tr -d '\r' <"$1" | grep -E ': (yes|NO)([^A-Za-z]|$)|^  (yes|NO) ' | sed -E 's/(: (yes|NO)).*/\1/; s/\(".*"\)/(said)/; s/[0-9]+([.,][0-9]+)*/#/g; s/, (Calm|Flee|Fight|Down|Rise|Dead|Duty):/, (how he is):/' | sort $([[ $1 == */jobs-* ]] && echo -u); }
 
 # plays one, and leaves what's wrong with it in $why (blank: nothing)
 play() {
