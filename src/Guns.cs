@@ -136,7 +136,7 @@ public partial class Main
         dot.Visible = Ranged && !args.ContainsKey("shot"); gun.Visible = armed && scopeK < .5; if (gun.Visible) Out(weapon);
         // wet shoes
         if (blood.Wet(px, py)) soles = 9; if (soles > 0 && Math.Sqrt(pvx * pvx + pvy * pvy) > 8) { stepT += Math.Sqrt(pvx * pvx + pvy * pvy) * dt; if (stepT > 15) { stepT = 0; soles--; int s = (int)soles % 2 * 2 - 1; blood.Ground(Blood.Sole, px - Math.Sin(pface) * s * 1.8, py + Math.Cos(pface) * s * 1.8, 2.5f, pface, 1, 120, cut: (float)(.5 - soles * .04)); } }
-        if (!armed && swingT > .9) return; var m = me.Take();
+        if (!armed && !first && swingT > .9) return; if (!armed && first) { if (!swung && swingT is > .11 and < .9) { swung = true; Land(); } var q = me.Take(); if (FistsFirst(q, new Vector3((float)px, (float)g, (float)py), dt)) me.Lay(q, px, g, py); return; } var m = me.Take();
         if (!armed) { var low = folk.Find(w => w.Rag != null && Math.Abs(w.X - px) < 20 && Math.Abs(w.Y - py) < 20); Boxing(m, pface, swingT / .34, swingSide == 1, low != null ? 1 : 0, first ? 2.6f : 0); if (!swung && swingT > .11) { swung = true; Land(); } } else Held(m, a, new Vector3((float)px, (float)g, (float)py), dt); me.Lay(m, px, g, py);
     }
     bool trig, forced;
@@ -151,6 +151,7 @@ public partial class Main
     static float Ease(double k) { k = Math.Clamp(k, 0, 1); return (float)(k * k * (3 - 2 * k)); }
     void Held(Transform3D[] m, Tool a, Vector3 b, double dt)
     {
+        if (first) { HeldFirst(m, a, b, dt); return; }
         var look = Look3(); var f = new Vector3((float)Math.Cos(pface), 0, (float)Math.Sin(pface)); var r = new Vector3(-f.Z, 0, f.X); var up = Vector3.Up; var top = (Rag.Joint(m, Rag.ArL, Rag.SL) + Rag.Joint(m, Rag.ArR, Rag.SR)) / 2; float k = (float)aimK, kick = (float)Math.Exp(-(t - fireT) * (a.Auto ? 24 : 11)) * 1.6f * a.Kick * .62f; if (fireT < 0) kick = 0; double lo = loadT > 0 ? Math.Sin(Math.Min(1, loadT / a.Load) * Math.PI) : 0; Vector3 at, way, n, side; Vector3? left = null; var pole = -up;
         if (a.Grip == Grip.Long || weapon == Gid.Smg)
         {

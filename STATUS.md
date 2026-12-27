@@ -100,6 +100,14 @@ Tests: `--first=TURN,DOWN` (radians) starts him in it, and works with `--play`, 
 
 Known: the mirrors are plain glass with nothing in them; window edges are ragged close up (the car's picture is too small); his hands are simple shapes. Not checked: a controller.
 
+**His hands and guns, through his own eyes** (27 December 2026, `src/FirstHands.cs`; `--hands` tries them all).
+- Hands and gun are put where they're wanted in the picture (ahead, up and right of his eyes), and the arms are taken off his shoulders and brought up to them from the bottom corners (`Rag.Lend`). `Guns.cs` still does it for when he's seen from behind.
+- Aiming puts the sights on the middle of the screen (`sights`: how high they are over the hand, for each gun) and brings it 14 degrees closer. Guns trail behind a turn, move as he walks, are carried across him when he runs, and come up from below when they're taken out.
+- A hand is turned by which way its palm should look (`Arm`). Fists come up when he hits, or when somebody near is fighting, and go like pistons when he runs.
+- The thumb was put right in `Rag.Fist`, for everybody: it stuck straight out of a shut hand.
+- `--firstsheet=FILE,rest,aim,fire,load,swing,run,down,up`: a sheet of all twelve for each of those. Start Godot with `--disable-vsync` for pictures over a remote screen: without it, it draws about 3 a second.
+- Known: he sees no hands when there's nothing in them and he's standing or walking; a gun can go through a wall he's right up against.
+
 ## Derry
 The middle of the city, joined to the valley by the roads from Killea, Carrigans and Newbuildings: the walled city, the quays, both sides of the river, Craigavon Bridge. Names of shops and people are made up. 7549 roads and 26,202 pieces of building in the whole map now, `data/valley` 554 MB.
 - `src/City.cs` builds what the map can't say, from the outlines in `data/city.json`: the city walls (1335 m round) and seven gates, the Peace Bridge, the Guildhall's clock tower. Streets are wider here than the real ones, so the walls stop short of them, and a gate on a footpath slides along to where no house blocks it.

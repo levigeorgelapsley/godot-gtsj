@@ -20,7 +20,7 @@ public partial class Main
     void Eyes(double dt)
     {
         double g = feel.Ground(px, py); if (double.IsNaN(eyeZ)) eyeZ = g; eyeZ += (g - eyeZ) * Math.Min(1, dt * 14); double v = Math.Sqrt(pvx * pvx + pvy * pvy), k = Math.Min(1, v / 122), a = me.Step * Math.Tau, bob = Math.Sin(a * 2) * 0.45 * k, sway = Math.Sin(a) * 0.3 * k, cy = Math.Cos(yaw), sy = Math.Sin(yaw), on = 2.2 + 1.2 * Math.Max(0, gaze);
-        cam.Transform = new Transform3D(new Basis(Vector3.Up, (float)(-yaw - Math.PI / 2)) * new Basis(Vector3.Right, (float)-gaze), P(px + cy * on - sy * sway, eyeZ + me.Eye + bob, py + sy * on + cy * sway)); ffov += (66 + (v > 80 ? 5 : 0) - ffov) * Math.Min(1, dt * 5); cam.Fov = (float)ffov;
+        cam.Transform = new Transform3D(new Basis(Vector3.Up, (float)(-yaw - Math.PI / 2)) * new Basis(Vector3.Right, (float)-gaze), P(px + cy * on - sy * sway, eyeZ + me.Eye + bob, py + sy * on + cy * sway)); ffov += (66 + (v > 80 ? 5 : 0) - 14 * fpAim - ffov) * Math.Min(1, dt * 5); cam.Fov = (float)ffov;
     }
     // his eyes, at the wheel
     void Wheel(double dt)

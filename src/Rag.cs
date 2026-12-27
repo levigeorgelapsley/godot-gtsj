@@ -152,7 +152,7 @@ public class Rag
     public static void Fist(Transform3D[] m, bool right, float k)
     {
         int r = right ? 1 : 0; float s = right ? 1 : -1, w = .2f * s; Transform3D Turn(Vector3 at, Vector3 axis, float a) { var b = new Basis(axis, a); return new Transform3D(b, at - b * at); }
-        m[20 + r] = m[HaL + r] * Turn(new(.012f, .793f, w), Vector3.Right, s * 1.45f * k); m[22 + r] = m[20 + r] * Turn(new(.016f, .755f, w), Vector3.Right, s * 1.6f * k); m[24 + r] = m[HaL + r] * Turn(new(.026f, .862f, w), new Vector3(.5f, .85f, 0).Normalized(), s * 1.35f * k);
+        m[20 + r] = m[HaL + r] * Turn(new(.012f, .793f, w), Vector3.Right, s * 1.45f * k); m[22 + r] = m[20 + r] * Turn(new(.016f, .755f, w), Vector3.Right, s * 1.6f * k); { var at = new Vector3(.026f, .862f, w); var b = new Basis(Vector3.Back, -.85f * k) * new Basis(Vector3.Right, s * .62f * k); m[24 + r] = m[HaL + r] * new Transform3D(b, at - b * at); }   // (the thumb: out from the palm a bit, and over across the fingers)
     }
     /// a leg put where it's wanted: the ankle to a spot, the knee out that way, the foot as flat as it was
     public static void Leg(Transform3D[] m, bool right, Vector3 to, Vector3 pole)
@@ -166,5 +166,11 @@ public class Rag
     {
         int ar = right ? ArR : ArL; var S = Joint(m, ar, right ? SR : SL); var E = Joint(m, ar, right ? ER : EL); var W = Joint(m, right ? FoR : FoL, right ? WR : WL); float a = E.DistanceTo(S), b = W.DistanceTo(E); if (a + b < 2) return; /* no arm left to reach with */ var d = to - S; float l = Math.Clamp(d.Length(), Math.Abs(a - b) + .3f, (a + b) * .995f); d = d.Normalized(); float along = (a * a + l * l - b * b) / (2 * l), off = (float)Math.Sqrt(Math.Max(0, a * a - along * along)); pole = (pole - d * pole.Dot(d)).Normalized(); var E2 = S + d * along + pole * off; var W2 = S + d * l;
         var t = About(new Basis(Arc(E - S, E2 - S)), S, S); foreach (int q in right ? OnArmR : OnArmL) m[q] = t * m[q]; t = About(new Basis(Arc(W - E, W2 - E2)), E, E2); foreach (int q in right ? OnForeR : OnForeL) m[q] = t * m[q];
+    }
+    /// for his own eyes: the arm taken off his shoulder and put so that it comes up to that spot from that way, and the hand turned over so that its palm faces that way
+    public static void Lend(Transform3D[] m, bool right, Vector3 wrist, Vector3 from, Vector3 pole, Vector3 palm)
+    {
+        int ar = right ? ArR : ArL; var S = Joint(m, ar, right ? SR : SL); var E = Joint(m, ar, right ? ER : EL); var W = Joint(m, right ? FoR : FoL, right ? WR : WL); float l = E.DistanceTo(S) + W.DistanceTo(E); if (l < 2) return; var by = wrist - from * (l * .96f) - S; foreach (int q in right ? OnArmR : OnArmL) m[q].Origin += by; foreach (int q in right ? OnForeR : OnForeL) m[q].Origin += by; Reach(m, right, wrist, pole);
+        E = Joint(m, ar, right ? ER : EL); W = Joint(m, right ? FoR : FoL, right ? WR : WL); var on = (W - E).Normalized(); var now = m[right ? FoR : FoL].Basis * new Vector3(0, 0, right ? -1 : 1); now = (now - on * now.Dot(on)).Normalized(); palm = (palm - on * palm.Dot(on)).Normalized(); if (palm.LengthSquared() < .5f || now.LengthSquared() < .5f) return; var t = About(new Basis(on, now.SignedAngleTo(palm, on)), W, W); foreach (int q in right ? OnForeR : OnForeL) m[q] = t * m[q];
     }
 }
