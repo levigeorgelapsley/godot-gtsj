@@ -156,12 +156,12 @@ Everybody driving is really there: hands on a wheel that turns, a look about now
 - `src/SeatPose.cs`: 15 ways of sitting, worked out once at load and put on the end of the bones picture. Somebody sat costs what a walker does and uses none of the 48 hand-moved rows.
 - `src/SeatsOut.cs`: out of the car, and why. F drags the driver out and the rest run. A shot can kill whoever is behind the glass; with the driver dead the car rolls to a stop. Shooting makes them speed off, or get out and run, and they walk back if the car is untouched. Crashes stun them or put them through the windscreen. After a bump he may get out and look for EUR 20 (the use key; with a controller, get out of the car to him first). An abandoned car goes back into the traffic once it is out of sight (`Orphans`).
 - For the rest of the game: `PutIn(car, kind)`, `TakeOut`, `HitRider(car, from, way, hurt, his)`, `OnFire(car)`, `Blown(car)`, `Evict`, `Bail`, `Empty(car)`. In a car that is neither his nor anybody's, the first one put in drives it. `Car.Kept` keeps a job's car from being tidied away.
-- To see them from behind, most of the roof of the polo and micra is glass (`sunroof` in `car.gdshader`, set in `CarModel.cs`), and seat backs in the polo, micra and subaru are let down (`LowSeats`). Car glass is clearer from the front and more of a mirror from the side.
+- To see them from behind, seat backs in the polo, micra and subaru are let down (`LowSeats`). Car glass is clearer from the front and more of a mirror from the side.
 - `Offer()` only works from inside `PartsOn`. Made any earlier in the frame (from `Folk`, say) it is wiped before anybody sees it.
 
 Tests: `--seats` with `--headless --fixed-fps 60`, about a minute; try it with `--town=derry --cars=40` too. `--seatpic=SORT,TURN,UP,FAR` with `--shot` is a picture of one from close by; put `;` between several for one sheet (sorts: polo, micra, subaru, van, tractor, garda, his). `--noseats` leaves them all out, to time it without.
 
-Timed 26 December 2026 in Derry with 40 cars, other copies running: no difference to be seen with and without. Not timed again since the roof glass was made bigger.
+Timed 26 December 2026 in Derry with 40 cars, other copies running: no difference to be seen with and without. (The polo and micra had a glass roof for a while, to see him through. It looked like no roof at all, so it's gone.)
 
 Known: nobody can be seen from behind in the van; only its front two seats are drawn; guards from behind are mostly dark backs; people blown up in a car look unburnt. Not checked: the .exe with this in, a clean timing, a real controller, Low, Medium and Ultra by picture.
 
