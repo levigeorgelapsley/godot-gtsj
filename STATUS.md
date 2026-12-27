@@ -106,6 +106,7 @@ Known: the mirrors are plain glass with nothing in them; window edges are ragged
 - A hand is turned by which way its palm should look (`Arm`). Fists come up when he hits, or when somebody near is fighting, and go like pistons when he runs.
 - The thumb was put right in `Rag.Fist`, for everybody: it stuck straight out of a shut hand.
 - `--firstsheet=FILE,rest,aim,fire,load,swing,run,down,up`: a sheet of all twelve for each of those. Start Godot with `--disable-vsync` for pictures over a remote screen: without it, it draws about 3 a second.
+- A bottle leaves his hand short of whatever he is up against (`LetGo`), and a gun carried across him comes up before it goes off (`UpNow`).
 - Known: he sees no hands when there's nothing in them and he's standing or walking; a gun can go through a wall he's right up against.
 
 ## Derry

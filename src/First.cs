@@ -8,7 +8,7 @@ public partial class Main
     bool first, bobbing; double gaze, headY, headP = 0.05, headT, eyeZ, ffov = 66; Cabin cabin; readonly Dictionary<string, Cabin> cabins = new();
     void FirstOn(bool on)
     {
-        first = on; cinit = chase = false; eyeZ = double.NaN; headY = 0; headP = 0.05; gaze = 0; cam.Near = on ? 0.05f : 0.25f; me.Cut(on); if (cabin != null) { car?.Lining(false); cabin.GetParent()?.RemoveChild(cabin); cabin = null; }
+        first = on; fpAim = fpRun = fpGuard = 0; ffov = 66; cinit = chase = false; eyeZ = double.NaN; headY = 0; headP = 0.05; gaze = 0; cam.Near = on ? 0.05f : 0.25f; me.Cut(on); if (cabin != null) { car?.Lining(false); cabin.GetParent()?.RemoveChild(cabin); cabin = null; }
     }
     /// the mouse or the right stick, in radians. True if it was used up here
     bool Look(double x, double y)
