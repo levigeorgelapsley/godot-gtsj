@@ -27,7 +27,20 @@ public partial class Main
         if (f == 48 && Ranged && k != Gid.Bomb && k != Gid.Hunting) { var (a, h) = OffAim(((gun.Transform * new Vector3(me1.End.X, sights[k], 0)))); Is($"{me1.Id}: the sights are in the middle", Math.Abs(a) < .012 && Math.Abs(h) < .012, $"{a:0.0000}, {h:0.0000}"); }
         if (f == 48 && k == Gid.Hunting) Is("hunting: the scope's up", scopeK > .5); if (f == 48 && near) Is($"{me1.Id}: he hits nobody till he is told", haW.Life == 100, $"{haW.Life:0}"); if (f == 50) lmb = true;
         if (f == 110) { if (near) Is($"{me1.Id}: it hits who's in front of him", haW.Life < haLife || haW.Mood == Mood.Dead, $"{haLife:0} to {haW.Life:0}"); else Is($"{me1.Id}: once, for the one pull", fired == haFired + 1, $"{fired - haFired}"); if (near || k == Gid.Bomb) { rmb = false; haStep++; haN = 0; return; } rmb = false; loaded[k] = 0; loadT = 0; Load(true); }
-        if (f == 110 + (int)((me1.Single ? me1.Load * me1.Clip : me1.Load) * 60) + 30) { Is($"{me1.Id}: loaded again", loaded[k] == me1.Clip && gun.Visible && double.IsFinite(gun.Transform.Origin.X), $"{loaded[k]} of {me1.Clip}"); haStep++; haN = 0; }
+        if (!near && k != Gid.Bomb) { if (f <= 111) (eyeOff, eyeHigh) = (99, -9); else SleeveOut(); }
+        if (f == 110 + (int)((me1.Single ? me1.Load * me1.Clip : me1.Load) * 60) + 30) { Is($"{me1.Id}: his sleeves keep out of his eyes the whole time he loads it", eyeOff > 2.2f && eyeHigh < -.12f, $"{eyeOff:0.0} off at the nearest, {eyeHigh:0.00} up at the highest");
+ Is($"{me1.Id}: loaded again", loaded[k] == me1.Clip && gun.Visible && double.IsFinite(gun.Transform.Origin.X), $"{loaded[k]} of {me1.Clip}"); haStep++; haN = 0; }
+    }
+
+    /// how near a sleeve has come to his eyes, and how high up the middle of the picture (0 is straight ahead, -.65 the bottom edge)
+    float eyeOff, eyeHigh;
+    void SleeveOut()
+    {
+        foreach (bool right in new[] { false, true })
+        {
+            int ar = right ? Rag.ArR : Rag.ArL, fo = right ? Rag.FoR : Rag.FoL; var S = Rag.Joint(fpM, ar, right ? Rag.SR : Rag.SL); var E = Rag.Joint(fpM, ar, right ? Rag.ER : Rag.EL); var W = Rag.Joint(fpM, fo, right ? Rag.WR : Rag.WL);
+            for (int i = 0; i <= 24; i++) { var p = (i < 12 ? S.Lerp(E, i / 12f) : E.Lerp(W, (i - 12) / 12f)) - fE; float on = p.Dot(fF); if (on < .5f) continue; eyeOff = Math.Min(eyeOff, p.Length()); if (Math.Abs(p.Dot(fR)) < on * .35f) eyeHigh = Math.Max(eyeHigh, p.Dot(fU) / on); }
+        }
     }
 
     // and what went wrong once: up against a wall or a van with a bottle, a shot off the run, the hurl turning over in his hand, the narrow view staying on

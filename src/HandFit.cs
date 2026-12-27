@@ -16,7 +16,7 @@ public partial class People
 public partial class Main
 {
     int hfN, hfW, hfH; Transform3D[] fpM; Vector3 fpB; List<(Vector3 at, int bone, int[] b, float[] w)> hfC; readonly Dictionary<int, Vector3[]> hfT = new();
-    static readonly string[] hfHow = { "rest", "aim", "load .2", "load .35", "load .5", "load .65", "load .8", "swing" };
+    static readonly string[] hfHow = { "rest", "aim", "load .2", "load .25", "load .28", "load .31", "load .35", "load .4", "load .5", "load .6", "load .65", "load .68", "load .71", "load .75", "load .8", "swing" };
     static float ToTri(Vector3 p, Vector3 a, Vector3 b, Vector3 c)
     {
         var n = (b - a).Cross(c - a); if (n.LengthSquared() > 1e-12f) { n = n.Normalized(); var q = p - n * n.Dot(p - a); if ((b - a).Cross(q - a).Dot(n) >= 0 && (c - b).Cross(q - b).Dot(n) >= 0 && (a - c).Cross(q - c).Dot(n) >= 0) return Math.Abs(n.Dot(p - a)); }

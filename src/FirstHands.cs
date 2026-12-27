@@ -50,10 +50,10 @@ public partial class Main
     }
     /// put away again when his hand's not at it, whatever stopped him
     void BringOff() { if (broughtNow > 0 && broughtT < t - 1e-6) { brought[broughtNow].Visible = false; broughtNow = 0; } }
-    /// his left hand going from his pocket to the gun and back. to: where it goes in, and which way in
-    void Feed(Transform3D[] m, Vector3 b, Transform3D g, double done, int times, int kind, Vector3 to, Vector3 into, Vector3 fingers, Vector3 palm)
+    /// his left hand going from his pocket to the gun and back. to: where it goes in, and which way in. from: the way his forearm comes. lift: how far over the middle of it he has it
+    void Feed(Transform3D[] m, Vector3 b, Transform3D g, double done, int times, int kind, Vector3 to, Vector3 into, Vector3 fingers, Vector3 palm, Vector3? from = null, float lift = 0)
     {
-        double c = done * times % 1; float q = c < .5 ? Ease(c / .42) : 1 - Ease((c - .62) / .38); var B = g.Basis.Orthonormalized(); var along = (B * into).Normalized(); float len = kind == 1 ? 1.05f : kind == 2 ? .66f : 1.05f; float push = Ease((c - .4) / .18); var end = g * to - along * (len * (1.3f - (kind == 1 ? .68f : .95f) * push)); var pocket = See(4.6, -6.6, -2.6); var at = pocket.Lerp(end, q) - fU * (1.2f * q * (1 - q)); Pinch(m, false, at + along * (kind == 1 ? -.04f - .45f * push : .12f), B * fingers, B * palm, Facing(.62, .55, .56)); if (c < .56) Bring(kind, b, at, along, B * Vector3.Up);
+        double c = done * times % 1; float q = c < .5 ? Ease(c / .42) : 1 - Ease((c - .62) / .38); var B = g.Basis.Orthonormalized(); var along = (B * into).Normalized(); float len = kind == 1 ? 1.05f : kind == 2 ? .66f : 1.05f; float push = Ease((c - .4) / .18); var end = g * to - along * (len * (1.3f - (kind == 1 ? .68f : .95f) * push)); var pocket = See(4.6, -6.6, -2.6); var at = pocket.Lerp(end, q) - fU * (1.2f * q * (1 - q)); Pinch(m, false, at + along * (kind == 1 ? -.04f - .45f * push : .12f) + (B * Vector3.Up) * lift, B * fingers, B * palm, from ?? Facing(.62, .55, .56)); if (c < .56) Bring(kind, b, at, along, B * Vector3.Up);
     }
 
     Vector3 See(double on, double up, double right) => fE + fF * (float)on + fU * (float)up + fR * (float)right; Vector3 Facing(double on, double up, double right) => (fF * (float)on + fU * (float)up + fR * (float)right).Normalized();
@@ -97,7 +97,7 @@ public partial class Main
         if (big || a.Grip == Grip.Short)
         {
             bool broke = weapon is Gid.Shotgun or Gid.Sawn; (at, way) = Hip(k, big); at -= big ? (fU * .9f + fR * .6f) * (run * N) : fU * (1.1f * run * N); way = big ? Along(way, Facing(.62, -.12, -.78), run * .8f) : Along(way, Facing(.75, .55, -.35), run * .7f);
-            if (ld > 0) { at = at.Lerp(big ? See(8.2, -3.8, 2.3) : See(8.4, -2.6, 1.7), ld); way = Along(way, broke ? Facing(1, .06, -.42) : big ? Facing(1, a.Single ? .3 : .34, -.42) : Facing(.8, .42, -.45), ld * .85f); }
+            if (ld > 0) { at = at.Lerp(big ? See(8.2, broke ? -4.1 : -3.8, 2.3) : See(8.4, broke ? -3.7 : -2.6, 1.7), ld); way = Along(way, broke ? Facing(1, .06, -.42) : big ? Facing(1, a.Single ? .3 : .34, -.42) : Facing(.8, .42, -.45), ld * .85f); }
             at -= way * (kick * (big ? 1.1f - .4f * k : .7f) * N); if (!big) at += fU * (kick * .15f * N); way = (way + fU * (kick * (big ? .035f : .11f))).Normalized(); Square(fU + fR * (.33f * ld));
         }
         else if (a.Grip == Grip.Throw)
@@ -130,10 +130,10 @@ public partial class Main
                 {
                     case Gid.Rifle: Grasp(m, false, g, magazine with { At = magazine.At + magazine.Up * (-.5f * (float)Math.Sin(Math.PI * done)) }, Facing(.62, .6, .5)); break;
                     case Gid.Smg: Grasp(m, false, g, two with { At = two.At - two.Up * (.7f * (float)Math.Sin(Math.PI * done)) }, Facing(.62, .5, .6)); break;
-                    case Gid.Shotgun or Gid.Sawn: { var part = a.ShownPart.Transform; Feed(m, b, g, done, 2, 1, part * (new Vector3(1.6f, 1.25f, done < .5 ? .44f : -.44f) - a.Hinge), part.Basis * Vector3.Right, done < .5 ? new(.8f, -.5f, .3f) : new(.75f, .1f, .65f), new(.25f, -1, .1f)); break; }
+                    case Gid.Shotgun or Gid.Sawn: { var part = a.ShownPart.Transform; Feed(m, b, g, done, 2, 1, part * (new Vector3(1.6f, 1.25f, done < .5 ? .44f : -.44f) - a.Hinge), part.Basis * Vector3.Right, B.Inverse() * Facing(.42, .15, .89), B.Inverse() * Facing(.55, -.8, 0), Facing(.5, .78, .38), .2f); break; }
                     case Gid.Pump: Feed(m, b, g, done, 1, 1, new(2.2f, .3f, 0), new(.55f, .83f, 0), new(.5f, .3f, .8f), up); break;
                     case Gid.Hunting: Feed(m, b, g, done, 3, 2, new(2.3f, -.85f, 0), up, new(.5f, .3f, .8f), up); break;
-                    case Gid.Revolver: Feed(m, b, g, done, 3, 2, new(-.1f, 1.75f, -1f), new(.8f, 0, .6f), new(.8f, .15f, .6f), new(.2f, -.8f, .5f)); break;
+                    case Gid.Revolver: Feed(m, b, g, done, 3, 2, new(-.1f, 1.75f, -1f), new(.8f, 0, .6f), B.Inverse() * Facing(.42, .4, .8), B.Inverse() * Facing(.8, -.6, -.1), Facing(.5, .78, .38)); break;
                     default: Feed(m, b, g, done, 1, 3, new(-.85f, -2.02f, 0), hold.Up, new(.45f, .3f, .8f), up); break;
                 }
                 if (ld < 1) for (int i = 0; i < 6; i++) m[leftArm[i]] = keepArm[i].InterpolateWith(m[leftArm[i]], ld);
