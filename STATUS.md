@@ -111,10 +111,12 @@ Known: the mirrors are plain glass with nothing in them; window edges are ragged
 - In his own hands the guns are their right size (`trueSize`: they are made up to twice too big, to be seen from behind). Each grip is a `Hold` in `grips` and `others`, its numbers worked out by `--handfit=solve:pistol,shotgun` (all of them takes 3 to 4 minutes) and put in by hand. `--handfit=pistol,shotgun` measures how much of each hand is inside the gun; its `load .65` is 35% of the way through, and a big depth beside 0% to 2% is a miscount. When loading, his left hand brings the cartridge, round or magazine (`Feed`, `Pinch`).
 
 **Handover, 27 December 2026: branch `first-hands`, NOT merged.** Levi looked at the first pictures and said there was bad clipping on the pistols and when reloading the shotgun. Merge only when Levi has seen new pictures and says so.
-- Done: every grip done over; the pistol hand went from 76% inside the gun to about 1%. `--hands` passed after that, and `--aim` and `--guns` passed before it.
-- Measured after the last change (his fingers stop short and the shell slides home by itself, in `Feed`): the shotgun reload is at 0% and the sawn-off at 2% or less, at the moments `--handfit` looks at. Nobody has looked at pictures of it yet (`build/shop/n7-load*.png` on the owner's machine), and `--hands` has not been run since.
-- Not run on this version: `--aim --guns --pad --jack --seats --hudkeys --rooms --nature --talk --brawl`. Nobody has played it with these grips either.
-- Next: run `--hands` and all those tests, `--headless --import` once for `src/HandFit.cs.uid` (commit it, and put `textures` back if they change), then before and after pictures for Levi, numbered, and ask about merging. No new release till Levi says.
+- Done: every grip done over; the pistol hand went from 76% inside the gun to about 1%.
+- **`--handfit` only looks at the hand, not the arm.** It said 0% for the shotgun reload while his forearm filled the screen, and in the sawn-off's the camera was inside his sleeve. Put right: for the two shotguns and the revolver his hand comes in level from the lower left (`from` and `lift` in `Feed`), and the two broken guns are held a bit lower. `--hands` now watches both arms for the whole of every reload ("his sleeves keep out of his eyes"); the old version fails it on those two guns.
+- `--handfit` looks at 13 moments of a reload now, not 5. The shotgun is at 0% in all of them, the sawn-off at 1% at most, everything else at 4% or less.
+- Run on this version, all passing: `--hands --aim --guns --pad --jack --seats --hudkeys --rooms --nature --talk --brawl`. `src/HandFit.cs.uid` is in.
+- Not checked: nobody has played it with these grips, or seen the reload moving.
+- Next: Levi looks at the pictures (`build/shop/for-levi-1-pistols.png` and `for-levi-2-loading.png` on the owner's machine) and says about merging. No new release till Levi says.
 
 ## Derry
 The middle of the city, joined to the valley by the roads from Killea, Carrigans and Newbuildings: the walled city, the quays, both sides of the river, Craigavon Bridge. Names of shops and people are made up. 7549 roads and 26,202 pieces of building in the whole map now, `data/valley` 554 MB.
