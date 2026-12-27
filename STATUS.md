@@ -307,6 +307,10 @@ Test: `--trade`; `--trade=look` for a picture. Not made: trouble at them (rent, 
 
 **If `export.sh` seems to hang after `[ DONE ] savepack`,** it's waiting on the C# compiler it started (`VBCSCompiler`), which stays running. Stop that and it finishes. `UseSharedCompilation=false` in the environment ought to prevent it; not tried.
 
+**v0.3.1** (27 December 2026, from 03cb376: the Wee Cannon and the liquid in it, `new-map` and the Ra's clothes not). On the .exe itself, GTX 1650: 62 starts, 30 of them drawing, and one more out of the zip. None crashed. Of the tests, `--jobs=1/2` ("written down") and `--rooms` (the 47 things) failed as in v0.3.0, and `--jobs=2/2` passed on its second go. "Handle is not initialized" in 5 runs of 62, always after the closing. **Inside the Wee Cannon,** High, 1920x1080: 8.5 to 10.3 ms a frame; it was 7.2 to 8.1 in v0.3.0.
+
+`export UseSharedCompilation=false` before `export.sh` stops it hanging at the end: a minute and a half.
+
 Not checked: another PC. It isn't signed, so Windows may warn about it.
 
 ## Sound
