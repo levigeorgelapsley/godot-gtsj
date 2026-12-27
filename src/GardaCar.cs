@@ -85,7 +85,7 @@ public partial class Main
         if (stars > 0 && liftT < 0)
         {
             copT -= dt; int want = Wants[stars]; if (chasing < want) foreach (var q in cops) if (q.F == Here && q.Do is Beat.Patrol or Beat.Leave or Beat.Line && q.In > 0 && Far(q.C.Sim.X, q.C.Sim.Y, h.x, h.y) < 1900) { Again(q); chasing++; break; }
-            if (copT <= 0 && chasing < want && (hunted || coolK < .6)) { copT = .4; foreach (var q in cops) if (q.F == Here && q.Do == Beat.Off) { if (Send(q, h, met ? 1000 : 850, 2700)) copT = Gaps[stars]; break; } }
+            if (copT <= 0 && chasing < want && (hunted || coolK < .6)) { copT = .4; foreach (var q in cops) if (q.F == Here && q.Do == Beat.Off) { if (Send(q, h, met ? 1200 : 1400, 2900)) copT = Gaps[stars]; break; } }
             blockT -= dt; if (stars >= 3 && blockT <= 0 && car != null && hunted && h.v > 170) { blockT = 1.2; if (Block(h)) blockT = stars == 3 ? 24 : 15; }
         }
         // one out for a dander when all's quiet

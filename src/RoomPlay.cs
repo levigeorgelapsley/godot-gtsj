@@ -21,12 +21,12 @@ public partial class Main
     // ---- drink
     void Drink(double dt)
     {
-        drunk = Math.Max(0, drunk - dt / 75); if (flask > 0 && life < 25 && life > 0 && meRag == null && liftT < 0 && car == null) { flask--; life = Math.Min(100, life + 45); drunk = Math.Min(1.25, drunk + .15); Say(flask > 0 ? $"A swig out o' the flask. {flask} left in it" : "The last o' the flask"); At("tick", px, py, 1, .6f); }
+        drunk = Math.Max(0, drunk - dt / 110); Reeling(dt); if (flask > 0 && life < 25 && life > 0 && meRag == null && liftT < 0 && car == null) { flask--; life = Math.Min(100, life + 45); drunk = Math.Min(1.25, drunk + .15); Say(flask > 0 ? $"A swig out o' the flask. {flask} left in it" : "The last o' the flask"); At("tick", px, py, 1, .6f); }
         if (drunk > .7 && (sipT -= dt) < 0) { sipT = 9 + rnd2.NextDouble() * 12; Say(One(new[] { "I love ye all. Not you", "The floor's movin'. Stop it", "I could fight a tractor", "*hic*", "Who put that wall there?" }, rnd2)); }
     }
     // the drink in him: the picture leans and wanders, and so does he
     void Sway(double dt) { if (inRoom != null) { if (first) me.Root.Visible = true; else if (!me.Root.Visible) gun.Visible = false; } if (drunk < .02 || args.ContainsKey("cam")) return; double k = Math.Min(1, drunk); cam.RotateObjectLocal(Vector3.Back, (float)(Math.Sin(t * 1.1) * .055 * k + Math.Sin(t * .43) * .04 * k)); cam.RotateObjectLocal(Vector3.Right, (float)(Math.Sin(t * .83 + 1) * .02 * k)); cam.Fov += (float)(Math.Sin(t * .71) * 4 * k); double v = Math.Sqrt(pvx * pvx + pvy * pvy); if (car == null && v > 10) yaw += Math.Sin(t * .9) * .55 * k * dt; }
-    void Sup(double l, double d, string say) { life = Math.Min(100, life + l); drunk = Math.Clamp(drunk + d, 0, 1.25); Say(say); Synth(Sound.Wave.Sine, 220, 90, .16f, .12f, px, py); Synth(Sound.Wave.Sine, 200, 80, .16f, .12f, px, py, .3); }
+    void Sup(double l, double d, string say) { life = Math.Min(100, life + l); drunk = Math.Clamp(drunk + d, 0, Topped); Say(say); Synth(Sound.Wave.Sine, 220, 90, .16f, .12f, px, py); Synth(Sound.Wave.Sine, 200, 80, .16f, .12f, px, py, .3); }
 
     // ---- what each thing to do does
     (string, int, Action) Buy(string w, int n, Action a, string again = null) => OnTheHouse(inRoom) && n < 26 ? (w + " (on the house)", 0, () => { a(); if (again != null) Again(again); }) : (w, n, () => { if (Spend(n)) { a(); if (again != null) Again(again); } });
@@ -53,7 +53,7 @@ public partial class Main
         }
     }
     int biscuits; static string Title(string s) => System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(s.ToLowerInvariant());
-    void OnHim() { life = Math.Min(100, life + 12); drunk = Math.Min(1.25, drunk + .3); Say("A round for the house! They'll never believe it"); int n = 0; foreach (var w in crowd) if (!w.Staff && w.Mood == Mood.Calm) { w.SipT = -.2 - rnd2.NextDouble(); if (n++ < 2) Chat(w, n == 1 ? "Good man, Dezzie! I never said a word against ye" : "Is he dyin'?", 3.6); if (w.Held == null) Hand(w, 0); } }
+    void OnHim() { life = Math.Min(100, life + 12); drunk = Math.Min(Topped, drunk + .3); Say("A round for the house! They'll never believe it"); int n = 0; foreach (var w in crowd) if (!w.Staff && w.Mood == Mood.Calm) { w.SipT = -.2 - rnd2.NextDouble(); if (n++ < 2) Chat(w, n == 1 ? "Good man, Dezzie! I never said a word against ye" : "Is he dyin'?", 3.6); if (w.Held == null) Hand(w, 0); } }
     void Shoppin()
     {
         var l = new List<(string words, int price, Action pick)>(); foreach (var (id, name, price, fillPrice, fill) in GunList()) { if (!HasGun(id)) l.Add(Buy(name, price, () => { GiveGun(id, fill); Say(name + ". Mind yer toes"); Break(true); }, "guns")); else if (GunFull(id)) l.Add(($"{name}: ye couldn't carry any more", 0, () => Again("guns"))); else l.Add(Buy($"{name}: {fill} more rounds", fillPrice, () => { GiveGun(id, fill); Break(false); }, "guns")); }

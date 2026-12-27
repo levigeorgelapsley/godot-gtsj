@@ -207,6 +207,17 @@ Known: 10 to 40 ms in one frame as some steps start; losing the guards after the
 
 **Known faults:** the doors don't open, so they go through them. Garda cars with guards in them are still taken in an instant. A car hit hard by another in the middle of it is knocked out of his hands. A bag in the driver's hand swings about wildly. Nobody has looked at it in first person, or at Dezzie himself getting up.
 
+## Drink, and fewer guards
+**Drink** (`src/Boke.cs`). Three pints and he falls over now and then when he walks, sooner if he runs; four and he stops, bends over and is sick, twice, which leaves a puddle and sobers him up some. Not in a car, a list, a job's hands or a guard's. It wears off at about two thirds of the speed it did; tay still mends it. `mess` is a second `Blood` in another colour (`sick` in `stain.gdshader`). `Floor(way, false)` puts him down without a cut or "Yer bate".
+
+**Guards.** One car at one star and two, then 2, 3, 4 (PSNI 2, 2, 3): `Wants` in `Forces.cs`. The first is sent after 9 seconds at one star, down to 3 at five (`Slow` in `Garda.cs`), further off than before, with 5 to 12 seconds between one and the next (`Gaps`).
+
+**Tests.** `--boke` with `--headless --fixed-fps 60`; `--boke=look --shot=FILE --after=170` with `--fixed-fps 60` is a picture. The others were run on it too: `--chase` (Carrigans, Derry, Letterkenny), `--border`, `--border=law`, `--jobs`, `--rise`, `--jack`, `--guns`, `--purse`, `--brawl`, `--gore`, `--talk`, `--nature`, `--smuggle`.
+
+**Known.** `--rooms` says NO to "47 things picked off the lists", and did before this: it hasn't the money to buy the pubs. The dinners job failed once in `--jobs=1/2` and passed the next time, as above.
+**On an AMD laptop** (Ryzen 5800U, its own graphics, a 2021 driver) the game crashes as it loads with Vulkan, v0.2.0 as well: it runs out of separate pieces of graphics memory (VkResult -10). With `--rendering-driver d3d12` before the `--` it runs without an error.
+**Not checked:** played by hand, how it sounds, first person, a controller.
+
 ## The border, and two lots of police
 
 **The line.** It's in `data/border.json`, in metres, and `src/Border.cs` reads it. `North(x, y)` says which side a spot is on, `ToLine(x, y)` how far off the line it is, `up` whether he's in the North, and `Crossed` is told when he goes over. He has to be 60 units past it to count, so standing on it doesn't flicker. Seven roads go over it (`crossings`), two of them turf tracks. It's on both maps, with a sign each way at the five proper roads, and the round speed sign says mph in the North.
