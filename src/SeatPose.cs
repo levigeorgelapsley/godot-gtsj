@@ -61,7 +61,7 @@ public partial class People
             var A = new Vector4(K.Sit + a, n, u, 0); var B = new Vector4(K.Sit + b, 1, 0, mix); if (A.IsEqualApprox(la) && B.IsEqualApprox(lb)) return; Drop(); la = A; lb = B; foreach (var m in M) if (m != null) { m.SetInstanceShaderParameter(clipA, A); m.SetInstanceShaderParameter(clipB, B); }
         }
         /// somebody else altogether, in the same shoes
-        public void Become(int kind) { if (kind == Kind) return; Kind = kind; K = Of.kinds[kind]; for (int i = 0; i < 3; i++) if (M[i] != null) M[i].Mesh = K.Lod[i]; la = lb = default; }
+        public void Become(int kind) { if (kind == Kind) return; Kind = kind; bool was = K.Green; K = Of.kinds[kind]; for (int i = 0; i < 3; i++) if (M[i] != null) { M[i].Mesh = K.Lod[i]; if (was != K.Green) M[i].SetInstanceShaderParameter(forceN, K.Green ? 1f : 0f); } la = lb = default; }
         // for sitting in a car: seen through glass, so the plainer shapes do from nearer; no shadow but the car's
         internal void InCar(float far) { float[] at = Kind == 0 ? new[] { 0, far, far, far } : new[] { 0, 9, 30, far }; for (int i = 0; i < 3; i++) if (M[i] != null) { M[i].Visible = i == 0 || Kind != 0; M[i].VisibilityRangeBegin = at[i]; M[i].VisibilityRangeEnd = at[i + 1]; M[i].CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; M[i].SetInstanceShaderParameter("sat", 1f); } }
     }

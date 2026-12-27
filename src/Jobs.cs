@@ -88,7 +88,7 @@ public partial class Main
     {
         if (!ready) return; KeepOn(dt); if (jobsOff) return; if (args.ContainsKey("jobs")) JobsTest(dt); if (args.ContainsKey("job")) JobLook(); if (veilT > 0) { veilT -= dt; if (veilT < .4 && !valley.Has(Him().x, Him().y) && veilT > -9) veilT = .4; veil.Visible = veilT > 0; veil.Color = new Color(0, 0, 0, (float)Math.Clamp(veilT / .4, 0, 1)); }
         CastOn(dt); JobCarsOn(dt); FoesOn(dt); Carried(); if (again != null) { againT += dt; if (meRag == null && liftT < 0 && againT > .8) Offer("Try it again", -1, Retry); if (againT > 45) again = null; } if (run == null) { Marking(); return; }
-        var r = run; var s = r.Now; var h = Him(); if (liftT >= 0) { Fail("Lifted by the guards, in the middle of it all"); return; } if (meRag != null && life <= 0) { Fail("Ye got the tar bate out o' ye"); return; }
+        var r = run; var s = r.Now; var h = Him(); if (liftT >= 0) { Fail(up ? "Lifted by the peelers, in the middle of it all" : "Lifted by the guards, in the middle of it all"); return; } if (meRag != null && life <= 0) { Fail("Ye got the tar bate out o' ye"); return; }
         if (!(veilT > .4)) { r.Since += dt; if (r.Clock > 0) { double was = r.Clock; r.Clock -= dt; if (r.Clock < 10 && Math.Ceiling(r.Clock) != Math.Ceiling(was)) At("tick", h.x, h.y, .8f); if (r.Clock <= 0) { Fail(s.Late ?? "Too slow. Ye'll be late for yer own funeral"); return; } } }
         bool ok = s.Tick != null && s.Tick(dt); if (run != r || r.Now != s) return; if (ok || StepOn(s, h, dt)) { if (run == r && r.Now == s) StepNext(); } Marking();
     }

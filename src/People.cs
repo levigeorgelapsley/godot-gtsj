@@ -6,7 +6,7 @@ using System.Text.Json;
 /// The people, out of data/people.gz. The bones of every step are in one picture, so a person is three shapes (near, middling, far) and a couple of numbers
 public partial class People
 {
-    internal record struct Clip(int Row, int N, float Secs, float V); internal class Kind { public string Name; public Mesh[] Lod = new Mesh[3]; public Clip Stand, Walk, Run; public int Sit; } readonly List<Kind> kinds = new(); ShaderMaterial mat; public int Kinds => kinds.Count; public string NameOf(int k) => kinds[k].Name;
+    internal record struct Clip(int Row, int N, float Secs, float V); internal class Kind { public string Name; public Mesh[] Lod = new Mesh[3]; public Clip Stand, Walk, Run; public int Sit; /* a guard's shape in the PSNI's colours */ public bool Green; } readonly List<Kind> kinds = new(); ShaderMaterial mat; /* the ones to pick somebody out of at random; the PSNI's officer comes after them, and is never one of them */ public int Kinds => Psni; public int All => kinds.Count; public int Psni { get; private set; } static readonly StringName forceN = "force"; public string NameOf(int k) => kinds[k].Name;
     static Mesh Shape(Pack p, JsonElement g)
     {
         float[] P = p.Floats(g.GetProperty("p")), Q = p.Floats(g.GetProperty("nor")), T = p.Floats(g.GetProperty("uv")), W = p.Floats(g.GetProperty("bw")); int n = P.Length / 3; var V = new Vector3[n]; var N = new Vector3[n]; var U = new Vector2[n]; var C = new Color[n]; for (int i = 0; i < n; i++) { V[i] = new(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); N[i] = new Vector3(Q[i * 4], Q[i * 4 + 1], Q[i * 4 + 2]).Normalized(); U[i] = new(T[i * 2], T[i * 2 + 1]); C[i] = new(W[i * 4] / 255, W[i * 4 + 1] / 255, W[i * 4 + 2] / 255, W[i * 4 + 3] / 255); }
@@ -25,6 +25,7 @@ public partial class People
         }
         // the same bones where the processor can get at them; and rows of a second picture for whoever is moved by hand: fighting, falling, dead
         Sits(all, ref row, tw);   // (sat in a car: Seats.cs)
+        Psni = kinds.Count; { var g = kinds.Find(k => k.Name == "garda") ?? kinds[^1]; kinds.Add(new Kind { Name = "psni", Lod = g.Lod, Stand = g.Stand, Walk = g.Walk, Run = g.Run, Sit = g.Sit, Green = true }); }
         half = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, Half>(all.ToArray()).ToArray(); TW = tw; hand = new float[tw * 4 * Rows]; for (int i = Rows - 1; i >= 0; i--) free.Push(i); byHand = ImageTexture.CreateFromImage(Image.CreateFromData(tw, Rows, false, Image.Format.Rgbaf, new byte[hand.Length * 4]));
         mat = new ShaderMaterial { Shader = w.Sh("person") }; mat.SetShaderParameter("by_hand", byHand); meat = new ShaderMaterial { Shader = w.Sh("meat") }; mat.SetShaderParameter("bones", ImageTexture.CreateFromImage(Image.CreateFromData(tw, row, false, Image.Format.Rgbah, all.ToArray()))); mat.SetShaderParameter("map", p.Tex(Pack.I(p.J, "map"))); mat.SetShaderParameter("cloth", p.Tex(Pack.I(p.J, "cloth"))); mat.SetShaderParameter("face", p.Tex(Pack.I(p.J, "face")));
     }
@@ -81,6 +82,6 @@ public partial class People
     public Body Make(Node3D to, int kind, double start)
     {
         var b = new Body { K = kinds[kind], Of = this, Kind = kind }; b.Start(start); to?.AddChild(b.Root); float[] at = { 0, 45, 150, 0 }; bool one = kind == 0;
-        for (int i = 0; i < (one ? 1 : 3); i++) { var m = new MeshInstance3D { Mesh = b.K.Lod[i], MaterialOverride = mat }; if (!one) { m.VisibilityRangeBegin = at[i]; m.VisibilityRangeEnd = at[i + 1]; } b.M[i] = m; b.Root.AddChild(m); } return b;
+        for (int i = 0; i < (one ? 1 : 3); i++) { var m = new MeshInstance3D { Mesh = b.K.Lod[i], MaterialOverride = mat }; if (!one) { m.VisibilityRangeBegin = at[i]; m.VisibilityRangeEnd = at[i + 1]; } b.M[i] = m; b.Root.AddChild(m); if (b.K.Green) m.SetInstanceShaderParameter(forceN, 1f); } return b;
     }
 }

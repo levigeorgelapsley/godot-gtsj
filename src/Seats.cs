@@ -38,7 +38,7 @@ public partial class Main
 
     void SeatsMake()
     {
-        for (int i = people.Kinds - 1; i >= 0; i--) kindNo[people.NameOf(i)] = i;
+        for (int i = people.All - 1; i >= 0; i--) kindNo[people.NameOf(i)] = i;
         wheelMat = new ShaderMaterial { Shader = world.Sh("plain") }; wheelMat.SetShaderParameter("col", new Vector4(.02f, .02f, .022f, 1)); wheelMat.SetShaderParameter("grain", 0f); var st = new SurfaceTool(); void Part(Mesh m, Vector3 at, Vector3 turn = default) => st.AppendFrom(m, 0, new Transform3D(Basis.FromEuler(turn), at)); float R = People.Rim;
         Part(new TorusMesh { InnerRadius = R - .28f, OuterRadius = R + .28f, Rings = 26, RingSegments = 7 }, default); Part(new CylinderMesh { TopRadius = .9f, BottomRadius = 1.1f, Height = .7f, RadialSegments = 10, Rings = 1 }, default); foreach (float a in new[] { 1.45f, -1.45f, Mathf.Pi }) Part(new BoxMesh { Size = new(R, .25f, .7f) }, new(MathF.Cos(a) * R / 2, -.1f, MathF.Sin(a) * R / 2), new(0, -a, 0)); Part(new CylinderMesh { TopRadius = .5f, BottomRadius = .5f, Height = 5, RadialSegments = 7, Rings = 1 }, new(0, -2.8f, 0)); wheelMesh = st.Commit();
         for (int i = 0; i < 26; i++) satFree.Push(NewSat()); for (int i = 0; i < MostExes; i++) NewEx(); SeatsPicMake(); CarLit += OnFire; CarBlown += c => Blown(c, wrecks.TryGetValue(c, out var k) && k.His);
@@ -71,7 +71,7 @@ public partial class Main
         if (q != null)
         {
             if (moved || q.Do == Beat.Off) { Clear(c, true); c.Ablaze = false; } int want = q.Do is Beat.Taken or Beat.Off ? 0 : q.In, n = Aboard(c); while (n > want) { Rider last = null; foreach (var r in c.In) if (!r.Dead && !r.Put && (last == null || r.Seat > last.Seat)) last = r; Leave(c, last); n--; }
-            while (n < want) { int i = 0; while (i < 3 && c.SeatOf(i) is { Dead: false }) i++; if (c.SeatOf(i) is { } dead) { Leave(c, dead); Tip(c, dead); } Seat(c, i, gardaKind); n++; }   // (one of them got in where the other was shot: he's left on the road)
+            while (n < want) { int i = 0; while (i < 3 && c.SeatOf(i) is { Dead: false }) i++; if (c.SeatOf(i) is { } dead) { Leave(c, dead); Tip(c, dead); } Seat(c, i, q.F == psni ? people.Psni : gardaKind); n++; }   // (one of them got in where the other was shot: he's left on the road)
         }
         else if (c.Has != null) { if (c.Driver == null || moved && c.HadOne) { Fresh(c, c.Has); c.HadOne = true; c.WasVx = s.Vx; c.WasVy = s.Vy; } }
         c.HadOne = true;
@@ -118,8 +118,8 @@ public partial class Main
     {
         if (picCar == null)
         {
-            bool cop = seatPic[0] == "garda", his = seatPic[0] == "his"; int i = Road(px + 150, py); var n = traffic.ND[i]; var m = traffic.ND[n.To[0]]; double a = Math.Atan2(m.Y - n.Y, m.X - n.X); foreach (var c in cars) if (Far(c.Sim.X, c.Sim.Y, n.X, n.Y) < 700) c.Sim.X += 1500; gardaOff = true;
-            if (cop) { var q = cops[0]; q.Do = Beat.Block; q.In = 2; Show(q, true); picCar = q.C; } else if (his) { picCar = mine; if (!cars.Contains(mine)) Add(mine); mine.Root.Visible = true; if (car == null) GetIn(mine); if (!args.ContainsKey("alone")) PutIn(mine, 3); }
+            bool cop = seatPic[0] is "garda" or "psni" or "psnivan", his = seatPic[0] == "his"; int i = Road(px + 150, py); var n = traffic.ND[i]; var m = traffic.ND[n.To[0]]; double a = Math.Atan2(m.Y - n.Y, m.X - n.X); foreach (var c in cars) if (Far(c.Sim.X, c.Sim.Y, n.X, n.Y) < 700) c.Sim.X += 1500; gardaOff = true;
+            if (cop) { var q = cops[seatPic[0] switch { "psni" => Gardai, "psnivan" => Gardai + 2, _ => 0 }]; q.Do = Beat.Block; q.In = 2; Show(q, true); picCar = q.C; } else if (his) { picCar = mine; if (!cars.Contains(mine)) Add(mine); mine.Root.Visible = true; if (car == null) GetIn(mine); if (!args.ContainsKey("alone")) PutIn(mine, 3); }
             else { picCar = kinds[seatPic[0]].Make(root, feel, new Color(.35f, .02f, .03f)); picCar.Kept = true; Add(picCar); Seat(picCar, 0, seatPic.Length > 5 ? int.Parse(seatPic[5]) : seatPic[0] == "tractor" ? NamedKind("farmer") : 1 + picI % (people.Kinds - 1)); if (!args.ContainsKey("alone")) for (int k = 1; k < Room(picCar).Shown; k++) Seat(picCar, k, 1 + (k * 3 + picI) % (people.Kinds - 1)); foreach (var r in picCar.In) r.Off = r.Seat * .25; }
             var s = picCar.Sim; s.X = n.X; s.Y = n.Y; s.Angle = a; picCar.WasX = s.X; picCar.WasY = s.Y; if (args.ContainsKey("bare")) foreach (var b in picCar.Bits) b.Visible = false;
         }

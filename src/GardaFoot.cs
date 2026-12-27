@@ -17,7 +17,7 @@ public partial class Main
         var fm = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, AlbedoColor = new Color(1, .75f, .35f), BlendMode = BaseMaterial3D.BlendModeEnum.Add, Transparency = BaseMaterial3D.TransparencyEnum.Alpha }; var fl = new SphereMesh { Radius = 1.3f, Height = 5, RadialSegments = 8, Rings = 4 };
         for (int i = 0; i < 18; i++)
         {
-            var w = new Walker { B = people.Make(root, gardaKind, dice.NextDouble()), Hard = true, Law = new Guard { F = i < 10 ? garda : psni, Side = i % 2 == 0 ? 1 : -1 }, Off = i, Mood = Mood.Duty, A = 0, X = 1e7, Y = 1e7 }; MeshInstance3D Held(Mesh m, Material a) { var o = new MeshInstance3D { Mesh = m, MaterialOverride = a, Visible = false, VisibilityRangeEnd = 90 }; w.B.Root.AddChild(o); return o; } w.Law.Stick = Held(stick, black); w.Law.Gun = Held(arms[Gid.Smg].Mesh, gunMat); w.Law.Flash = Held(fl, fm); w.Law.Flash.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; w.B.Root.Visible = false; folk.Add(w); law.Add(w);
+            var w = new Walker { B = people.Make(root, i < 10 ? gardaKind : people.Psni, dice.NextDouble()), Hard = true, Law = new Guard { F = i < 10 ? garda : psni, Side = i % 2 == 0 ? 1 : -1 }, Off = i, Mood = Mood.Duty, A = 0, X = 1e7, Y = 1e7 }; MeshInstance3D Held(Mesh m, Material a) { var o = new MeshInstance3D { Mesh = m, MaterialOverride = a, Visible = false, VisibilityRangeEnd = 90 }; w.B.Root.AddChild(o); return o; } w.Law.Stick = Held(stick, black); w.Law.Gun = Held(arms[Gid.Smg].Mesh, gunMat); w.Law.Flash = Held(fl, fm); w.Law.Flash.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; w.B.Root.Visible = false; folk.Add(w); law.Add(w);
         }
     }
     /// away with him, till he's wanted again
