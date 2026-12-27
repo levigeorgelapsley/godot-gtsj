@@ -15,8 +15,8 @@ public static class Photo
         Stuff.Wood => m.Gloss >= .9f ? Top : across > 4.5f ? Planks : Wood, Stuff.Boards => Planks, Stuff.Groove => Barrel, Stuff.Brick => Brick, Stuff.Quarry => Quarry, Stuff.Tiles => Tile, Stuff.Leather => Leather, Stuff.Cloth or Stuff.Carpet => Cloth, Stuff.Stone or Stuff.Flags => Slate,
         Stuff.Metal when m.Gloss >= .85f || m.C == Room.Iron.C => Plain + Bare, _ => Plain
     };
-    // brick and floor tiles go most of the way to the colour they were when they were photographed
-    static readonly Color brick = Kit.Hex("8f6752"), quarry = Kit.Hex("74483a"); public static Color Tint(int lay, Color c) => lay == Brick ? c.Lerp(brick, .75f) : lay == Quarry ? c.Lerp(quarry, .8f) : c;
+    // brick, floor tiles and the bar go most of the way to the colour they were when they were photographed
+    static readonly Color brick = Kit.Hex("8f6752"), quarry = Kit.Hex("74483a"), top = Kit.Hex("553420"); public static Color Tint(int lay, Color c) => lay == Brick ? c.Lerp(brick, .75f) : lay == Quarry ? c.Lerp(quarry, .8f) : lay == Top ? c.Lerp(top, .8f) : c;
     public static bool Grained(int lay) => lay <= Barrel;
     static TextureLayered colour, shape;
     public static void Give(ShaderMaterial m) { colour ??= GD.Load<TextureLayered>("res://textures/pub_colour.jpg"); shape ??= GD.Load<TextureLayered>("res://textures/pub_shape.jpg"); m.SetShaderParameter("photo", 1f); m.SetShaderParameter("photo_colour", colour); m.SetShaderParameter("photo_shape", shape); }

@@ -10,7 +10,7 @@ public partial class Room
     public record struct Lamp(Vector3 At, Color C, float E, float Far, bool Shade); public record struct Seat(float X, float Z, float Face, How Do, float High, bool Drink); public record struct Block(float X, float Z, float W, float D, float Top, float A);
     /// something to do there: words for the screen, and which of RoomPlay.cs's doings it is
     public record Thing(float X, float Z, float Near, string Words, string Do);
-    public string Id, Kind, Name, Town; public float W, D, H, DoorX; public int No; public double X, Y; public readonly Kit K = new(), G = new(); public readonly List<Block> Blocks = new(); public readonly List<Lamp> Lamps = new(); public readonly List<Seat> Seats = new(); public readonly List<Thing> Things = new(); public readonly Dictionary<string, Vector2> Spots = new(); public Vector3 Sky = new(.30f, .24f, .17f), Ground = new(.12f, .085f, .05f); public readonly Random R;
+    public string Id, Kind, Name, Town; public float W, D, H, DoorX; public int No; public double X, Y; public readonly Kit K = new(), G = new(); public readonly List<Block> Blocks = new(); public readonly List<Lamp> Lamps = new(); public readonly List<Seat> Seats = new(); public readonly List<Thing> Things = new(); public readonly Dictionary<string, Vector2> Spots = new(); public Vector3 Sky = new(.30f, .24f, .17f), Ground = new(.12f, .085f, .05f); /* how far its lamps are from their own colour to white */ public float Pale = .22f; public readonly Random R;
     public Room(string id, string kind, string name, string town, int seed) { Id = id; Kind = kind; Name = name; Town = town; R = new Random(seed); }
 
     // ---- stuffs

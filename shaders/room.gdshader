@@ -15,6 +15,15 @@ float dice(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.545
 void vertex() { v_at = VERTEX; v_up = NORMAL; v_col = CUSTOM0; v_is = COLOR; VERTEX = (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz; NORMAL = normalize((MODELVIEW_MATRIX * vec4(NORMAL, 0.0)).xyz); }
 vec3 tipped(vec3 n, vec3 pos, vec2 uv, vec2 b) { vec3 q0 = dFdx(pos), q1 = dFdy(pos); vec2 s0 = dFdx(uv), s1 = dFdy(uv); vec3 q1p = cross(q1, n), q0p = cross(n, q0), T = q1p * s0.x + q0p * s1.x, C = q1p * s0.y + q0p * s1.y; float d = max(dot(T, T), dot(C, C)), k = d == 0.0 ? 0.0 : inversesqrt(d); return normalize(n + (T * b.x + C * b.y) * k); }
 float puff(vec2 p) { return textureLod(g_noise, p, 0.0).r; }
+// what bare metal sees, in the room made of photographs (The Wee Cannon, src/RoomSets.cs): the box of the room from where it is, with its windows, lamps, lit shelves and the bar in their places. soft: how blurred
+vec3 seen_in(vec3 p, vec3 d, float soft) {
+	d += vec3(1e-4); vec3 to = vec3(box.x, d.y > 0.0 ? box.z : 0.0, box.y) * vec3(sign(d.x), 1.0, sign(d.z)), k = (to - p) / d; float t = min(k.x, min(k.y, k.z)); vec3 h = p + d * t; float s = 0.6 + soft * t * 0.5;
+	vec3 wall = mix(vec3(0.03, 0.055, 0.045), vec3(0.17, 0.095, 0.07), smoothstep(20.0 - s, 20.0 + s, h.y)), c;
+	if (k.y <= t + 1e-3) { if (d.y > 0.0) { vec2 q = abs(fract(h.xz / vec2(62.0, 50.0)) - 0.5) * vec2(62.0, 50.0); c = vec3(0.26, 0.24, 0.2) + vec3(2.6, 2.2, 1.7) * (1.0 - smoothstep(5.0 - min(s, 4.0), 5.0 + s, length(q))) * 25.0 / (25.0 + s * s); } else c = vec3(0.1, 0.045, 0.032); }
+	else if (k.z <= t + 1e-3 && d.z < 0.0) { float y = h.y; c = mix(vec3(0.09, 0.062, 0.035), vec3(0.2, 0.14, 0.075), smoothstep(17.0, 30.0, y)); for (int i = 0; i < 2; i++) c += vec3(1.7, 1.25, 0.7) * (1.0 - smoothstep(0.4, 0.8 + s, abs(y - 25.0 - 8.6 * float(i)))) / (1.0 + s * 0.6); c *= 0.75 + 0.25 * sin(h.x * 2.4) * (1.0 - smoothstep(0.6, 2.5, s)); }
+	else { float a = k.z <= t + 1e-3 ? h.x : h.z, w = abs(fract(a / 46.0) - 0.5) * 46.0; c = wall + day * 0.85 * (1.0 - smoothstep(8.0 - min(s, 6.0), 8.0 + s, w)) * smoothstep(25.0 - s, 25.0 + s, h.y) * (1.0 - smoothstep(48.0 - s, 48.0 + s, h.y)); }
+	if (p.y > 19.4 && d.y < 0.0) { float b = (19.6 - p.y) / d.y; vec3 g = p + d * b; if (b < t) c = mix(c, vec3(0.17, 0.085, 0.05), smoothstep(-51.0, -49.0, g.z) * (1.0 - smoothstep(-36.0, -34.0, g.z))); }
+	return c; }
 void fragment() {
 	int lay = int(v_is.r * 255.0 + 0.5), what = int(v_is.b * 255.0 + 0.5); float gl = v_is.g; vec3 c = v_col.rgb, e = vec3(0.0); vec3 n = NORMAL; float d = length(VERTEX);
 	float bare = 0.0, map = -1.0; v_flat = n; v_joint = 0.0;
@@ -44,6 +53,7 @@ void fragment() {
 	// the dark at the foot of things and in the corners
 	float ao = v_is.a; if (box.z > 0.0) { vec2 q = v_at.xz / (box.xy * 2.0) + 0.5; float f = texture(foot, q).r, up = v_at.y; ao *= mix(1.0, f, exp(-max(up, 0.0) / 5.5) * (v_up.y > 0.7 || up < 0.4 ? 1.0 : 0.75)); vec2 ed = box.xy - abs(v_at.xz); float side = abs(v_up.y) > 0.7 ? min(ed.x, ed.y) : max(ed.x, ed.y) > min(ed.x, ed.y) + 2.0 && min(ed.x, ed.y) < 2.5 ? max(min(ed.x, ed.y), abs(v_up.x) > 0.7 ? ed.y : ed.x) : 99.0; ao *= 0.6 + 0.4 * smoothstep(0.0, 15.0, side); if (v_up.y < 0.7 && min(ed.x, ed.y) < 2.5) ao *= 0.66 + 0.34 * smoothstep(0.0, 11.0, box.z - up); }
 	v_f0 = mix(vec3(0.04), c, bare); vec3 lit = c; if (bare > 0.5) { float up = (INV_VIEW_MATRIX * vec4(reflect(normalize(VERTEX), n), 0.0)).y; lit *= 0.3 + 0.9 * smoothstep(-0.35 - map * 0.5, 0.35 + map * 0.5, up); if (lay == 13) { vec3 r = reflect(normalize(VERTEX), n); lit = c * (0.12 + 1.25 * smoothstep(-0.12, 0.3, up) * (1.0 - 0.45 * smoothstep(0.45, 0.8, up)) + 1.5 * smoothstep(0.16, 0.05, abs(r.x - 0.45)) + 0.7 * smoothstep(0.1, 0.03, abs(r.x + 0.6))); } }
+	if (bare > 0.5 && box.z > 0.0) { vec3 r = normalize((INV_VIEW_MATRIX * vec4(reflect(normalize(VERTEX), n), 0.0)).xyz); e += c * seen_in(v_at, r, map * map * (lay == 13 ? 0.3 : 1.2)) * (lay == 13 ? 0.95 : 1.25) * ao; lit *= 0.12; }
 	ALBEDO = c * (1.0 - 0.75 * bare); NORMAL = n; k_rough = map >= 0.0 ? map : mix(0.95, 0.16, clamp(gl, 0.0, 1.0)); SPECULAR = 0.0; ROUGHNESS = k_rough; vec4 q_ = light_at(n, VERTEX, INV_VIEW_MATRIX); v_sun = q_.w; float nv = clamp(dot(n, normalize(-VERTEX)), 0.0, 1.0); AO = 1.0;
 	EMISSION = e + lit * q_.rgb * ao * (1.0 - 0.3 * v_joint) + g_sky * gl * ao * (map >= 0.0 ? 0.45 : 1.0) * (0.05 + 0.9 * pow(1.0 - nv, 4.0)) * (box.z > 0.0 ? 0.8 : 0.35); v_shine = ao;
 }
