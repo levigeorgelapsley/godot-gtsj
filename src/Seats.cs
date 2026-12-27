@@ -107,7 +107,7 @@ public partial class Main
         SeatsOut(dt); if (args.ContainsKey("seats")) SeatsTest(dt); if (args.ContainsKey("seatpic")) SeatsPic();
     }
     /// nobody at the wheel, nor anybody who'll be back to it
-    bool Empty(Car c) => c != car && c.SeatOf(0) == null && CopOf(c) is not { Do: not Beat.Taken };
+    bool Empty(Car c) => c != car && jack?.C != c && c.SeatOf(0) == null && CopOf(c) is not { Do: not Beat.Taken };
 
     // ---------------------------------------------------------------- a look at them
     // --seatpic=SORT,TURN,UP,FAR[,ROW[,WHO]] stands one in the road, full, and looks at it from there (add --shot=FILE.png). More than one with ; between them: all on one sheet, three across. --bare: without the car, --alone: only the driver, --steer=1, --zoom=.5 how much of the middle of each is kept

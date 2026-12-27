@@ -106,7 +106,7 @@ public partial class Main
         var f = new Vector3((float)Math.Cos(face), 0, (float)Math.Sin(face)); var r = new Vector3(-f.Z, 0, f.X); var top = (Rag.Joint(m, Rag.ArL, Rag.SL) + Rag.Joint(m, Rag.ArR, Rag.SR)) / 2; float k = u >= 1 ? 0 : (float)Math.Sin(Math.PI * Math.Pow(u, .7)); foreach (int s in new[] { -1, 1 }) { bool hit = s > 0 == right; var guard = top + f * (5.2f + low * .6f) + r * (s * (1.9f + low * .5f)) + Vector3.Down * (1.2f + low); var o = top + f * 11.5f + r * (s * .3f) + Vector3.Up * (float)(1.2 - low * .8 - down * 11); Rag.Reach(m, s > 0, hit ? guard.Lerp(o, k) : guard, Vector3.Down + r * (s * .55f)); Rag.Fist(m, s > 0, 1); }
     }
     void Hurt(double n, Vector3 way, float shove) { if (meRag != null) return; life -= n; Blow(px, py, false); Grunt(); hurtT = t; double g = feel.Ground(px, py); blood.Burst(px, g + 22, py, way, 5, 90, 35, .8f); if (life > 0) { px += way.X * shove * .03; py += way.Z * shove * .03; Push(ref px, ref py, 7, true); return; } Floor(way * 90 + Vector3.Up * 40); }
-    void Floor(Vector3 v) { double g = feel.Ground(px, py); me.Cut(false); meRag = new Rag(feel, me.Take(), px, g, py, v, .7f, .2f) { Thump = Thumped }; meRag.Alive(.55f); me.Wound(new Vector3(.09f, 1.6f, 0), .1f); meDownT = t; gun.Visible = false; dot.Visible = false; Say("Yer bate, hi"); }
+    void Floor(Vector3 v) { var m = JackFell() ?? me.Take(); double g = feel.Ground(px, py); me.Cut(false); meRag = new Rag(feel, m, px, g, py, v, .7f, .2f) { Thump = Thumped }; meRag.Alive(.55f); me.Wound(new Vector3(.09f, 1.6f, 0), .1f); meDownT = t; gun.Visible = false; dot.Visible = false; Say("Yer bate, hi"); }
     /// true while he's on the ground
     bool Floored(double dt)
     {
@@ -138,7 +138,7 @@ public partial class Main
 
     // ---------------------------------------------------------------- --gore: a set piece, the same every time with --fixed-fps 60
     /// --near=2: a look at one of them from close by
-    void Near() { if (args.TryGetValue("fall", out var fk) && fk is "trip" or "back" or "car" or "blast" or "dead") { FallStrip(fk); return; } GardaLook(); GunLook(); SeatsLook(); if (cast == null || !args.TryGetValue("near", out var v)) return; var w = cast[int.Parse(v)]; var at = Base(w) + (w.Rag?.Mid ?? Vector3.Up * 20); double a = args.TryGetValue("round", out var q) ? double.Parse(q) : 2.2, far = args.TryGetValue("far", out var z) ? double.Parse(z) : 34; var from = at + new Vector3((float)(Math.Cos(a) * far), (float)(far * .75), (float)(Math.Sin(a) * far)); cam.LookAtFromPosition(from / U, at / U, Vector3.Up); }
+    void Near() { JackLook(); if (args.TryGetValue("fall", out var fk) && fk is "trip" or "back" or "car" or "blast" or "dead") { FallStrip(fk); return; } GardaLook(); GunLook(); SeatsLook(); if (cast == null || !args.TryGetValue("near", out var v)) return; var w = cast[int.Parse(v)]; var at = Base(w) + (w.Rag?.Mid ?? Vector3.Up * 20); double a = args.TryGetValue("round", out var q) ? double.Parse(q) : 2.2, far = args.TryGetValue("far", out var z) ? double.Parse(z) : 34; var from = at + new Vector3((float)(Math.Cos(a) * far), (float)(far * .75), (float)(Math.Sin(a) * far)); cam.LookAtFromPosition(from / U, at / U, Vector3.Up); }
     int goreN; double goreT; Walker[] cast; float worst; int stuck, lost, stray;
     void Gore(double dt)
     {

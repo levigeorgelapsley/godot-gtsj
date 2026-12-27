@@ -22,11 +22,11 @@ public partial class Main
     {
         if (menuOpen) { MenuPad(b); return; } if (BigPad(b)) return; if (b == JoyButton.Start) { paused = !paused; if (!paused) Input.MouseMode = Input.MouseModeEnum.Captured; return; } if (paused) { if (!jobsOff && BookPad(b)) return; if (b == JoyButton.Back) GetTree().Quit(); return; }
         if (PartsPad(b)) return;
-        if (b == JoyButton.Y) InOut(); if (b == JoyButton.X) { if (car == null) lmb = true; else Horn(car); } if (b == JoyButton.RightStick) FirstOn(!first); if (b == JoyButton.Back) hour = nightTo > 0.5 ? 13 : 23; if (b == JoyButton.DpadUp) Tier((tier + 1) % 4); if (b == JoyButton.DpadDown) Mute();
+        if (b == JoyButton.Y) Climb(); if (b == JoyButton.X) { if (car == null) lmb = true; else Horn(car); } if (b == JoyButton.RightStick) FirstOn(!first); if (b == JoyButton.Back) hour = nightTo > 0.5 ? 13 : 23; if (b == JoyButton.DpadUp) Tier((tier + 1) % 4); if (b == JoyButton.DpadDown) Mute();
     }
 
     // --pad: every stick and button, sent the way the engine sends them, from a second controller so that finding the right one is tried too
-    int padN, padBad; double padA, padB; void PadTest()
+    int padWait, padN, padBad; double padA, padB; void PadTest()
     {
         void A(JoyAxis a, float v) => Input.ParseInputEvent(new InputEventJoypadMotion { Device = 3, Axis = a, AxisValue = v }); void D(JoyButton b, bool on) => Input.ParseInputEvent(new InputEventJoypadButton { Device = 3, ButtonIndex = b, Pressed = on }); void Tap(JoyButton b) { D(b, true); D(b, false); } void Is(string what, bool ok) { GD.Print($"  {what}: {(ok ? "yes" : "NO")}"); if (!ok) padBad++; } double V() => Math.Sqrt(pvx * pvx + pvy * pvy);
         switch (padN++)
@@ -55,14 +55,15 @@ public partial class Main
             case 414: Is("bottom button puts a pin in it", wayOn); Tap(JoyButton.X); break;
             case 416: Is("left button takes it out", !wayOn); Tap(JoyButton.LeftShoulder); break;
             case 420: Is("left shoulder folds it up", !bigOpen && t > padA); px = mine.Sim.X + Math.Sin(mine.Sim.Angle) * 30; py = mine.Sim.Y - Math.Cos(mine.Sim.Angle) * 30; Tap(JoyButton.Y); break;
-            case 424: Is("top button gets in", car != null); A(JoyAxis.TriggerRight, .5f); break;
+            // (he goes to the door and climbs in now, Jack.cs: given three seconds to do it)
+            case 424: if (car == null && ++padWait < 180) { padN--; break; } Is("top button gets in", car != null); A(JoyAxis.TriggerRight, .5f); break;
             case 438: padA = car?.Sim.Speed ?? 0; Is("right trigger half way drives", padA > 10); A(JoyAxis.TriggerRight, 1); D(JoyButton.B, true); break;
             case 444: Is("right button boosts", car?.Sim.Boosting ?? false); D(JoyButton.B, false); padB = car?.Sim.Angle ?? 0; A(JoyAxis.LeftX, .9f); break;
             case 474: Is("left stick steers right", CarSim.WrapA((car?.Sim.Angle ?? 0) - padB) > .05); A(JoyAxis.LeftX, 0); A(JoyAxis.TriggerRight, 0); padA = Math.Abs(car?.Sim.Speed ?? 0); D(JoyButton.A, true); break;
             case 500: Is("bottom button is the handbrake", Math.Abs(car?.Sim.Speed ?? 999) < padA * .8); D(JoyButton.A, false); A(JoyAxis.TriggerLeft, 1); break;
             case 680: Is("left trigger brakes, then goes back", (car?.Sim.Speed ?? 0) < -5); A(JoyAxis.TriggerLeft, 0); D(JoyButton.A, true); break;
             case 860: D(JoyButton.A, false); Tap(JoyButton.Y); break;
-            case 866: Is("top button gets out", car == null); GD.Print(padBad == 0 ? "pad: all as it should be" : $"pad: {padBad} WRONG"); GetTree().Quit(); break;
+            case 866: Is("top button gets out", car == null && jack is { Step: Go.Out }); GD.Print(padBad == 0 ? "pad: all as it should be" : $"pad: {padBad} WRONG"); GetTree().Quit(); break;
         }
     }
 }

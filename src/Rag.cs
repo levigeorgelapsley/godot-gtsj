@@ -149,6 +149,13 @@ public class Rag
         int r = right ? 1 : 0; float s = right ? 1 : -1, w = .2f * s; Transform3D Turn(Vector3 at, Vector3 axis, float a) { var b = new Basis(axis, a); return new Transform3D(b, at - b * at); }
         m[20 + r] = m[HaL + r] * Turn(new(.012f, .793f, w), Vector3.Right, s * 1.45f * k); m[22 + r] = m[20 + r] * Turn(new(.016f, .755f, w), Vector3.Right, s * 1.6f * k); m[24 + r] = m[HaL + r] * Turn(new(.026f, .862f, w), new Vector3(.5f, .85f, 0).Normalized(), s * 1.35f * k);
     }
+    /// a leg put where it's wanted: the ankle to a spot, the knee out that way, the foot as flat as it was
+    public static void Leg(Transform3D[] m, bool right, Vector3 to, Vector3 pole)
+    {
+        int th = right ? ThR : ThL, sh = right ? ShR : ShL, ft = right ? FtR : FtL, toe = right ? 27 : 26; var H = Joint(m, th, right ? HR : HL); var K = Joint(m, th, right ? KR : KL); var F = Joint(m, sh, right ? FR : FL); float a = K.DistanceTo(H), b = F.DistanceTo(K); if (a + b < 2) return;
+        var d = to - H; float l = Math.Clamp(d.Length(), Math.Abs(a - b) + 2f, (a + b) * .998f); d = d.Normalized(); float along = (a * a + l * l - b * b) / (2 * l), off = (float)Math.Sqrt(Math.Max(0, a * a - along * along)); pole -= d * pole.Dot(d); if (pole.LengthSquared() < 1e-4f) pole = d.Cross(Vector3.Up).LengthSquared() > .01f ? d.Cross(Vector3.Up) : Vector3.Right; pole = pole.Normalized(); var K2 = H + d * along + pole * off; var F2 = H + d * l;
+        m[th] = About(new Basis(Arc(K - H, K2 - H)), H, H) * m[th]; m[sh] = About(new Basis(Arc(F - K, F2 - K2)), K, K2) * m[sh]; m[ft].Origin += F2 - F; m[toe].Origin += F2 - F;
+    }
     /// an arm put where it's wanted: the wrist to a spot, the elbow hanging down and out
     public static void Reach(Transform3D[] m, bool right, Vector3 to, Vector3 pole)
     {

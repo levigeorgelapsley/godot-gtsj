@@ -38,7 +38,7 @@ public partial class Main
     void PartsMake() { keeps["money"] = (() => money.ToString(), s => money = int.Parse(s)); GunsMake(); SeatsMake(); RoomsMake(); JobsMake(); }
     void PartsOn(double dt)
     {
-        offerFar = 1e9; offer = ""; offerAct = null; Watch.At = "guns"; GunsOn(dt); Watch.At = "people in cars"; SeatsOn(dt); Watch.At = "rooms"; RoomsOn(dt); Watch.At = "jobs"; JobsOn(dt); offerNow = meRag == null && liftT < 0 ? offer : ""; offerDo = offerNow == "" ? null : offerAct;
+        offerFar = 1e9; offer = ""; offerAct = null; Watch.At = "guns"; GunsOn(dt); Watch.At = "people in cars"; SeatsOn(dt); Watch.At = "rooms"; RoomsOn(dt); Watch.At = "jobs"; JobsOn(dt); offerNow = meRag == null && liftT < 0 && jack == null ? offer : ""; offerDo = offerNow == "" ? null : offerAct;
     }
     bool PartsKey(Key k) => k == Key.E && Use() || GunsKey(k) || RoomsKey(k) || JobsKey(k);
     bool PartsPad(JoyButton b) => b == JoyButton.DpadRight && car == null && Use() || GunsPad(b) || RoomsPad(b) || JobsPad(b);
