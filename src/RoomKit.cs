@@ -82,6 +82,16 @@ public class Kit
             for (int k = 0; k < seg; k++) { int t = from + k * 2; if (r0 > 0) F(t, t + 2, t + 1); if (r1 > 0) F(t + 1, t + 2, t + 3); }
         }
     }
+    /// how much is in it, and back to that: what was put in since is out again, though the dice stay thrown
+    public (int p, int i) Mark => (P.Count, I.Count); public void Undo((int p, int i) m) { int n = P.Count - m.p; P.RemoveRange(m.p, n); N.RemoveRange(m.p, n); T.RemoveRange(m.p, n); C.RemoveRange(m.p, n); K.RemoveRange(m.p, n); I.RemoveRange(m.i, I.Count - m.i); }
+    /// something made elsewhere: eight figures to a corner (where, which way it looks, where on the picture)
+    public void Model(float[] v, int[] f, M m) { Part(); float s = global::Photo.Size(global::Photo.Of(m)); int from = P.Count; for (int i = 0; i < v.Length; i += 8) V(new(v[i], v[i + 1], v[i + 2]), new(v[i + 3], v[i + 4], v[i + 5]), new(v[i + 6] / s, v[i + 7] / s), m); for (int i = 0; i < f.Length; i += 3) F(from + f[i], from + f[i + 1], from + f[i + 2]); }
+    /// a round picture, that fills its square of the sheet. u, v: right and up on it. rings: how far out, and how far it stands up there (told which way round)
+    public void Round(Vector3 o, Vector3 u, Vector3 v, Rect2 art, float whole, int seg, M m, params (float r, Func<float, float> up)[] rings)
+    {
+        var n = u.Cross(v); int from = P.Count; var mid = art.GetCenter(); V(o + n * rings[0].up(0), n, mid, m); foreach (var (r, up) in rings) for (int k = 0; k < seg; k++) { float a = k * MathF.Tau / seg, c = MathF.Cos(a), d = MathF.Sin(a); V(o + (u * c + v * d) * r + n * up(a), n, mid + new Vector2(c * art.Size.X, -d * art.Size.Y) * r / whole / 2, m); }
+        for (int k = 0; k < seg; k++) { int j = (k + 1) % seg; F(from, from + 1 + k, from + 1 + j); for (int i = 1; i < rings.Length; i++) { int a = from + 1 + (i - 1) * seg, b = a + seg; F(a + k, b + k, b + j); F(a + k, b + j, a + j); } }
+    }
     public void Post(float x, float y, float z, float r0, float r1, float h, M m, int seg = 10) => Turned(x, y, z, m, seg, 0, 0, r0, 0, r1, h, 0, h);
     public void Ball(float x, float y, float z, float r, M m, int seg = 10) { int e = r > 1.9f ? 12 : 6; if (r > 1.9f) seg = Math.Max(seg, 22); var p = new float[e * 2 + 2]; for (int i = 0; i <= e; i++) { float a = -MathF.PI / 2 + i * MathF.PI / e; p[i * 2] = i == 0 || i == e ? 0 : MathF.Cos(a) * r; p[i * 2 + 1] = MathF.Sin(a) * r; } Turned(x, y, z, m, seg, p); }
     /// a pipe bent through these places

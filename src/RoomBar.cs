@@ -3,19 +3,19 @@ using System;
 using System.Collections.Generic;
 using static Kit;
 
-/// Bottles, glasses and tap handles for the rooms made of photographs (RoomPhoto.cs): turned from their real measurements, in cm, 15 units to the metre.
+/// Bottles, glasses, taps and beer mats for the rooms made of photographs (RoomPhoto.cs): turned from their real measurements, in cm, 15 units to the metre.
 /// The glass goes in shapes of its own (B the bottles, G the glasses: shaders/pubglass.gdshader looks through it, pubshine.gdshader is the light on it); what's in it, the labels and the caps go in with the room (K)
 public partial class Room
 {
     /// a few of them that stand near one another. K: labels, caps, foam, stout, handles; G: glass; Ale: drink that's seen through
-    public class Lot { public readonly Kit K = new() { Photo = true }, G = new() { Photo = true }, Ale = new() { Photo = true }; /* close up, or from over the room */ public bool Fine; public Vector3 Mid; public void Go(Transform3D at) => K.At = G.At = Ale.At = at; public int Tris => K.Tris + G.Tris + Ale.Tris; }
+    public class Lot { public readonly Kit K = new() { Photo = true }, G = new() { Photo = true }, Ale = new() { Photo = true }, /* badges and beer mats, off a sheet of their own */ Print = new() { Photo = true }; /* close up, or from over the room */ public bool Fine; public Vector3 Mid; public void Go(Transform3D at) => K.At = G.At = Ale.At = Print.At = at; public int Tris => K.Tris + G.Tris + Ale.Tris + Print.Tris; }
     readonly List<(Transform3D at, Vector3 where, Action<Lot> on)> props = new(); public readonly List<(Lot fine, Lot far)> Lots = new(); /* all of them, for their shadows */ public Lot Shades; public const float Close = 40;
     void Prop(float x, float y, float z, Action<Lot> on) => props.Add((K.At, K.At * new Vector3(x, y, z), on));
     /// everything on the shelves and tables made, in lots, each of them twice over. On any thread
     public Room Stock()
     {
         if (props.Count == 0) return this; var by = new Dictionary<(int, int), List<int>>(); for (int i = 0; i < props.Count; i++) { var w = props[i].where; var k = ((int)MathF.Floor(w.X / 28), (int)MathF.Floor(w.Z / 28)); if (!by.TryGetValue(k, out var l)) by[k] = l = new(); l.Add(i); }
-        Lot Make(IEnumerable<int> l, bool fine, bool dark = false) { var q = new Lot { Fine = fine }; foreach (int i in l) { q.Go(props[i].at); props[i].on(q); q.Mid += props[i].where; } if (!dark) { q.G.Ready(); q.Ale.Ready(); } q.K.Ready(); return q; }
+        Lot Make(IEnumerable<int> l, bool fine, bool dark = false) { var q = new Lot { Fine = fine }; foreach (int i in l) { q.Go(props[i].at); props[i].on(q); q.Mid += props[i].where; } if (!dark) { q.G.Ready(); q.Ale.Ready(); } q.K.Ready(); q.Print.Ready(); return q; }
         foreach (var l in by.Values) Lots.Add((Make(l, true), Make(l, false))); Shades = Make(System.Linq.Enumerable.Range(0, props.Count), false, true); return this;
     }
     // how many sides, and no more rings than it takes: a line goes if it's within that many cm of the ones beside it
@@ -28,7 +28,7 @@ public partial class Room
     const float Cm = .15f; readonly Random br = new(23); int lastSort = -1, lastFill = -1; readonly Queue<int> lastLabels = new(); float Br(float a, float b) => a + (b - a) * br.NextSingle();
     /// no photograph on it: paper, foam, stout
     public static M Bare(string c, float gloss = 0) => Of(100 + Photo.None, c, gloss);
-    static readonly M Chrome = Of(100 + Photo.Handle + Photo.Bare, "d2d6da", .88f), Gold = Of(100 + Photo.Handle + Photo.Bare, "d9ac52", .84f);
+    static readonly M Chrome = Of(100 + Photo.Handle + Photo.Bare, "d2d6da", .88f);
     static M Clear(string perCm) => new(0, new Color(perCm), 0, .3f, 8);
 
     // body: how far out, how high the shoulder starts and the neck does, how far out the neck is, how high it all is, how deep the hollow under it; dome: round-shouldered; bulb: a swelling in the neck
@@ -92,5 +92,21 @@ public partial class Room
     static readonly Vector2[] TumblerOut = { new(0, .2f), new(2.6f, .16f), new(3.1f, 0), new(3.5f, .08f), new(3.68f, .5f), new(3.72f, 1.4f), new(3.9f, 5), new(4.05f, 8.4f) }, TumblerIn = { new(4.05f, 8.4f), new(4, 8.54f), new(3.9f, 8.58f), new(3.8f, 8.52f), new(3.77f, 8.38f), new(3.62f, 5), new(3.45f, 2.2f), new(3.1f, 1.7f), new(2, 1.52f), new(0, 1.5f) };
     static void RealTumbler(Lot q, float x, float y, float z) { Shell(q, x, y, z, Sides(q, 36), TumblerOut, TumblerIn); q.Ale.Turned(x, y, z, new M(0, new Color(.96f, .85f, .52f), .85f, 3.4f, 7), Sides(q, 36), Rings(q, new() { new(0, 1.56f), new(2, 1.58f), new(3.02f, 1.75f), new(3.4f, 2.25f), new(3.46f, 3.4f), new(3.3f, 3.32f), new(0, 3.32f) })); }
     // a handle of brass or chrome, and a collar on it that says which beer
-    static void Handle(Lot l, float x, float y, float z, int i, string c) { var K = l.K; int n = Sides(l, 28); var (m, o) = i % 2 == 0 ? (Gold, Chrome) : (Chrome, Gold); K.Turned(x, y, z, o, n, .3f, 0, .42f, .08f, .42f, .5f, .32f, .62f); K.Turned(x, y, z, m, n, .32f, .6f, .36f, 1, .46f, 1.9f, .57f, 2.8f, .62f, 3.3f); K.Turned(x, y, z, Bare(c, .75f), n, .62f, 3.3f, .69f, 3.36f, .72f, 3.7f, .72f, 4.1f, .69f, 4.44f, .61f, 4.5f); K.Turned(x, y, z, m, n, .61f, 4.5f, .6f, 4.8f, .53f, 5.15f, .4f, 5.45f, .22f, 5.63f, 0, 5.7f); }
+    // ---- the taps: four badges on one chrome foot, made in Blender (tools/pub-taps.py), and what's printed (tools/pub-prints.mjs: badges, a row of squares; mats, two; strips for the handles)
+    static (float[] v, int[] f)[][] taps; static readonly object tapGate = new();
+    static (float[] v, int[] f)[][] Taps(byte[] packed)
+    {
+        lock (tapGate) { if (taps != null) return taps; packed ??= Godot.FileAccess.GetFileAsBytes("res://data/pub-taps.gz"); using var z = new System.IO.Compression.GZipStream(new System.IO.MemoryStream(packed), System.IO.Compression.CompressionMode.Decompress); using var r = new System.IO.BinaryReader(z); var all = new (float[], int[])[2][]; for (int k = 0; k < 2; k++) { all[k] = new (float[], int[])[6]; for (int i = 0; i < 6; i++) { var v = new float[r.ReadInt32() * 8]; var f = new int[r.ReadInt32()]; for (int j = 0; j < v.Length; j++) v[j] = r.ReadSingle(); for (int j = 0; j < f.Length; j++) f[j] = r.ReadInt32(); all[k][i] = (v, f); } } return taps = all; }
+    }
+    static readonly M[] TapStuff = { Chrome, Bare("0c0b0b", .7f), Bare("ebe6da", .7f), Bare("e6dfcf", .05f), Of(100 + Photo.Handle + Photo.Bare, "c67a50", .84f), Of(100 + Photo.Handle + Photo.Bare, "9b9fa3", .7f) };
+    static Rect2 Square(int x, int y) => new(x / 4f, y / 4f, .25f, .25f); static Rect2 Strip(int i) => new((i * 128 + 2) / 2048f, 1538 / 2048f, 124 / 2048f, 508 / 2048f);
+    static void RealTaps(Lot q)
+    {
+        var parts = Taps(null)[q.Fine ? 0 : 1]; for (int i = 0; i < parts.Length; i++) q.K.Model(parts[i].v, parts[i].f, TapStuff[i]);
+        const float Y = 4.2f, Top = Y + 1.4f; for (int i = 0; i < 4; i++) { float z = (1.5f - i) * 2.1f; q.Print.Round(new(.85f, Y, z), Vector3.Forward, Vector3.Up, Square(i, 0), .755f, Sides(q, 40), new M(0, Colors.White, .85f, .42f, 4), (.4f, a => .02f), (.75f, a => 0)); }
+        q.Print.Card(.306f, Top + 1.5f, 3.15f, .4f, 1.6f, 0, Strip(0), 0, .7f); q.Print.Wrap(.1f, Top, 1.05f, .315f, .5f, 2.1f, 0, 1.27f, Strip(1), .7f); q.Print.Card(.206f, Top + 1.85f, -3.15f, .34f, 1.36f, 0, Strip(3), 0, .7f);
+    }
+    // a beer mat: 94 mm across and 1.4 thick, a bit curled. written: for a pint, that leaves the edge of it to be read
+    readonly Random mats = new(31); int lastMat = -1;
+    void RealMat(float x, float y, float z, bool written) { int k; do k = written ? mats.Next(5) : 5 + mats.Next(3); while (k == lastMat); lastMat = k; float turn = mats.NextSingle() * MathF.Tau, curl = mats.NextSingle() * .07f, way = mats.NextSingle() * 6; Prop(x, y, z, q => { var u = new Vector3(MathF.Cos(turn), 0, MathF.Sin(turn)); var v = Vector3.Up.Cross(u); var o = new Vector3(x, y, z); float Up(float a) => (.14f + curl * (1 + MathF.Cos(2 * a + way)) / 2) * Cm; int n = Sides(q, 44); var m = new M(0, Colors.White, 0, 0, 4); q.Print.Round(o, u, v, Square(k % 4, 1 + k / 4), 5.01f * Cm, n, m, (3.4f * Cm, a => .14f * Cm), (4.6f * Cm, Up), (4.7f * Cm, a => Up(a) - .03f * Cm)); q.K.Turned(x, y, z, Bare("b9ab8c"), n, 4.68f * Cm, 0, 4.7f * Cm, .11f * Cm); }); }
 }

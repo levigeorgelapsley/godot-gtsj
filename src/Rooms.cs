@@ -45,7 +45,8 @@ public partial class Main
     void Shelves(Room r, Node3D n, ShaderMaterial m)
     {
         const float U = World.U; void Add(Kit k, Material a, int part) { if (!k.Any) return; var i = new MeshInstance3D { Mesh = k.Mesh(), MaterialOverride = a, CastShadow = part == 2 ? GeometryInstance3D.ShadowCastingSetting.ShadowsOnly : GeometryInstance3D.ShadowCastingSetting.Off }; if (part == 0) i.VisibilityRangeEnd = global::Room.Close / U; else if (part == 1) i.VisibilityRangeBegin = global::Room.Close / U; n.AddChild(i); k.Drop(); }
-        foreach (var (fine, far) in r.Lots) { Add(fine.K, m, 0); Add(far.K, m, 1); Add(fine.G, Tumblers(), 0); Add(far.G, Tumblers(false), 1); Add(fine.Ale, Drink(), 0); Add(far.Ale, Drink(), 1); } if (r.Shades != null) Add(r.Shades.K, m, 2); r.Lots.Clear(); r.Shades = null;
+        var print = (ShaderMaterial)m.Duplicate(); if (DisplayServer.GetName() != "headless") print.SetShaderParameter("art", GD.Load<Texture2D>("res://textures/pub_prints.jpg"));
+        foreach (var (fine, far) in r.Lots) { Add(fine.K, m, 0); Add(far.K, m, 1); Add(fine.Print, print, 0); Add(far.Print, print, 1); Add(fine.G, Tumblers(), 0); Add(far.G, Tumblers(false), 1); Add(fine.Ale, Drink(), 0); Add(far.Ale, Drink(), 1); } if (r.Shades != null) Add(r.Shades.K, m, 2); r.Lots.Clear(); r.Shades = null;
     }
     // glass: what's behind it bent (close to), then what's in it, then its colour, then the light on it
     ShaderMaterial tumblers, tinted, drink; ShaderMaterial Tumblers(bool near = true) { tinted ??= new ShaderMaterial { Shader = world.Sh("pubtint"), RenderPriority = 3, NextPass = new ShaderMaterial { Shader = world.Sh("pubshine"), RenderPriority = 4 } }; return near ? tumblers ??= new ShaderMaterial { Shader = world.Sh("pubglass"), RenderPriority = 1, NextPass = tinted } : tinted; } ShaderMaterial Drink() => drink ??= new ShaderMaterial { Shader = world.Sh("pubdrink"), RenderPriority = 2 };

@@ -16,6 +16,8 @@ All photographed, from [Poly Haven](https://polyhaven.com/textures), CC0. `node 
 | [poly_wool_herringbone](https://polyhaven.com/a/poly_wool_herringbone) | colormass, Rico Cilliers | sofas, coats, towels (colour taken out) |
 | [slate_floor](https://polyhaven.com/a/slate_floor) | Dimitrios Savva | hearth, coal |
 | [grey_plaster_02](https://polyhaven.com/a/grey_plaster_02) | Rob Tuytel | dirt over everything (colour taken out) |
-| [metal_plate_02](https://polyhaven.com/a/metal_plate_02) | Rob Tuytel | tap handles: how rough they are |
+| [metal_plate_02](https://polyhaven.com/a/metal_plate_02) | Rob Tuytel | taps: how rough they are |
 
-Foam, stout, beer mats and the labels have no photograph on them; the labels are drawn in `src/RoomBar.cs`.
+Foam, stout and the bottle labels have no photograph on them; the labels are drawn in `src/RoomBar.cs`.
+
+`pub_prints.jpg` (badges on the taps, beer mats) is drawn by `tools/pub-prints.mjs`, made-up names all, over a photograph of board: [Cardboard004](https://ambientcg.com/view?id=Cardboard004), ambientCG, CC0.
