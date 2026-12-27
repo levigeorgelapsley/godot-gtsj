@@ -11,7 +11,7 @@ public partial class Main
     Jacking jack; Transform3D[] jackM, mixM = new Transform3D[34], mixM2; readonly Transform3D[] seatM = new Transform3D[34]; readonly Random jackDice = new(53);
     const double FastOnFoot = 128, Slip = 290;   // (he runs to it; and what's left he's slid, too quick to see)
     // where a hand goes on each: along from the middle, how high, how far out from the side
-    static Vector3 HandleOf(Car c) => c.Kind.Name switch { "polo" => new(-1.8f, 16.6f, 0), "micra" => new(-1.1f, 16.7f, 0), "subaru" => new(-.1f, 14.9f, 0), "van" => new(1, 18.2f, 0), "tractor" => new(4, 24, -3), _ => new(-2, 16, .2f) };
+    static Vector3 HandleOf(Car c) => c.Kind.Name switch { "polo" => new(-1.8f, 16.6f, 0), "micra" => new(-1.1f, 16.7f, 0), "subaru" => new(-.1f, 14.9f, 0), "van" => new(1, 18.2f, 0), "tractor" => new(4, 24, -3), _ => Showroom.Of(c.Kind.Name) is { } f ? new(f.Hip.X + 1.5f, f.Hip.Y + 3, .2f) : new(-2, 16, .2f) };
     static Transform3D Shell(Car c) => c.Root.Transform * c.Body.Transform;
     static (double x, double y) OnCar(CarSim c, double lx, double ly) { double k = Math.Cos(c.Angle), s = Math.Sin(c.Angle); return (c.X + lx * k - ly * s, c.Y + lx * s + ly * k); }
     static (double x, double y) OffCar(CarSim c, double x, double y) { double k = Math.Cos(c.Angle), s = Math.Sin(c.Angle), dx = x - c.X, dy = y - c.Y; return (dx * k + dy * s, -dx * s + dy * k); }

@@ -32,7 +32,7 @@ public partial class Main
     /// the one he has out goes in, and this one comes out where it stood, or there
     void Bring(int i, (double x, double y, double a)? at = null)
     {
-        i = Math.Clamp(i, 0, owned.Count - 1); if (car == mine) return; var o = owned[i]; ownI = i; ownShown = o; var old = mine; var s = old.Sim; var c = OwnMake(o); c.Sim.Player = true; Clear(old, true); Mend(old); if (knownCar == old) knownCar = null; if (cameIn == old) cameIn = null; int k = cars.IndexOf(old), j = sims.IndexOf(s); if (k >= 0) cars[k] = c; else cars.Add(c); if (j >= 0) sims[j] = c.Sim; else sims.Add(c.Sim); mine = c; old.Root.QueueFree(); var p = at ?? (s.X, s.Y, s.Angle); SetCar(c, p.x, p.y, p.a);
+        i = Math.Clamp(i, 0, owned.Count - 1); if (car == mine) return; var o = owned[i]; ownI = i; ownShown = o; var old = mine; var s = old.Sim; var c = OwnMake(o); c.Sim.Player = true; Clear(old, true); Mend(old); if (knownCar == old) knownCar = null; if (cameIn == old) cameIn = null; int k = cars.IndexOf(old), j = sims.IndexOf(s); if (k >= 0) cars[k] = c; else cars.Add(c); if (j >= 0) sims[j] = c.Sim; else sims.Add(c.Sim); mine = c; if (old.Hold is { } h && !Burnt(old)) { int n = Math.Min(h.N, Holds(o.Kind)); c.Hold = new Car.Haul { What = h.What, N = n, Paid = h.Paid * n / h.N, Job = h.Job, Was = h.Was }; Weigh(c); if (n < h.N) Note($"There was only room for {n} o' the drums"); } old.Root.QueueFree(); var p = at ?? (s.X, s.Y, s.Angle); SetCar(c, p.x, p.y, p.a);
     }
     void OwnRead(string s)
     {
@@ -55,8 +55,8 @@ public partial class Main
         if (ownShown != owned[ownI] && car != mine) Bring(ownI);
         // burnt out, and he's away from it: what's left goes to Hughie, and he has the oul' one again
         if (ownI > 0 && car != mine && wrecks.TryGetValue(mine, out var w) && w.Dead > 12 && w.Unseen > 8) { var o = owned[ownI]; o.Burnt = true; var h = JobPlace("home"); Bring(0, KerbCar(h.x, h.y)); Note($"Hughie has what's left o' {CarSaid(o.Kind)}. Yer own one's outside the house"); }
-        if (args.ContainsKey("jobs")) return; var g = JobPlace("garage"); double d = Far(px, py, g.x, g.y); hughieT -= dt;
-        if (hughie == null) { if (hughieT <= 0 && d < 1500 && d > 300 && run == null && indoors == null) HughieOut(YardSpot("garage")); } else if (d > 2100 || run != null || hughie.Mood == Mood.Dead && d > 700) { Unstand(hughie); hughie = null; hughieT = 4; }
+        if (args.ContainsKey("jobs")) return; var g = JobPlace("garage"); var (hx, hy) = Street(); double d = Far(hx, hy, g.x, g.y); hughieT -= dt;
+        if (hughie == null) { if (hughieT <= 0 && d < 1500 && (d > 300 || !Seen(g.x, g.y)) && run == null && indoors == null) HughieOut(YardSpot("garage")); } else if (d > 2100 || run != null || hughie.Mood == Mood.Dead && d > 700) { Unstand(hughie); hughie = null; hughieT = 4; }
         if (car != null || run != null || inRoom != null || hughie == null || hughie.Mood != Mood.Calm) return; double n = Far(px, py, hughie.X, hughie.Y); if (n < 34) Offer(stars > 0 ? "Hughie's shut (get rid o' the guards)" : "See Hughie about a car", n, () => { if (stars > 0) Note("\"Not wi' THEM after ye! Come back when ye're quiet\""); else Yard(); });
     }
     void HughieOut((double x, double y, double face) g) { hughie = new Walker { B = people.Make(root, 4, spareDice.NextDouble()), Stays = true, X = g.x, Y = g.y, Face = g.face, StayX = g.x, StayY = g.y, StayFace = g.face, A = Near(g.x, g.y) }; hughie.To = traffic.ND[hughie.A].To[0]; folk.Add(hughie); }
@@ -72,6 +72,7 @@ public partial class Main
     }
     void Yard()
     {
+        if (ownI > 0 && car != mine && Burnt(mine)) { owned[ownI].Burnt = true; Bring(0, YardKerb()); }   // (burnt out just now: he can't sell it whole)
         var l = new List<(string words, int price, Action pick)>(); if (Hot() is { } c) { int n = Offered(c); l.Add(($"Sell {(CopOf(c) != null ? "the GARDA CAR. God" : CarSaid(c.Kind.Name))}: he'll give ye €{n}", 0, () => SellHot(c))); }
         l.Add(("What are ye after the day?", 0, () => { var b = Board(); Note($"\"Half price for these: {CarSaid(b[0])}, {CarSaid(b[1])}, or {CarSaid(b[2])}. A fifth for the rest\""); })); l.Add(("Buy a car", 0, BuyCar)); l.Add(($"Yer own cars ({owned.Count})", 0, MyCars)); var o = owned[ownI]; if (Showroom.From.ContainsKey(o.Kind)) l.Add(($"Spray {CarSaid(o.Kind)}", 0, Spray)); Trading("garage", l, Yard); Menu("HUGHIE'S", l);
     }

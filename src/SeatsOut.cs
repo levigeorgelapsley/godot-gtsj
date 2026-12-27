@@ -121,7 +121,7 @@ public partial class Main
     bool Homing(Walker w, double dt)
     {
         var e = w.Ex; if (e.Do == 0 || e.Of == null) { e.Do = 0; return false; } var c = e.Of; e.T += dt; double d = Far(w.X, w.Y, c.Sim.X, c.Sim.Y); var h = Him(); double hd = Far(w.X, w.Y, h.x, h.y); void Stop(double to) { w.Speed *= Math.Max(0, 1 - dt * 9); w.Face += CarSim.WrapA(to - w.Face) * Math.Min(1, dt * 8); } void Done() { e.Do = 0; e.Of = null; w.Ga = -2; if (ranter == w) ranter = null; }
-        if (e.Do == 3) { if (c != car || e.T > 7 || d > 700) { Done(); if (hd < 600) Shout("\"Ach, it was failin' the NCT anyway\"", .5, w); return false; } Run(w, Math.Atan2(c.Sim.Y - w.Y, c.Sim.X - w.X), d > 45 ? 112 : 0, dt); return true; }
+        if (e.Do == 3) { if (c != car && jack?.C != c || e.T > 7 || d > 700) { Done(); if (hd < 600) Shout("\"Ach, it was failin' the NCT anyway\"", .5, w); return false; } Run(w, Math.Atan2(c.Sim.Y - w.Y, c.Sim.X - w.X), d > 45 ? 112 : 0, dt); return true; }
         if (e.R.Seat != 0 && c.Held == null && c.Has == null) { Done(); return false; }
         if (c.Crew != e.Crew || c == car || c.Ablaze || !cars.Contains(c) || d > 1700 || e.T > 60) { bool his = c == car; if (his && hd < 700) { Shout(AnyOf(Robbed), .2, w); e.Do = 3; e.T = 0; return true; } Done(); return false; }
         e.Asks = false; if (e.Do == 2)

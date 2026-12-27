@@ -5,7 +5,8 @@ using System.Collections.Generic;
 /// Over the border and back with something in the boot: kerosene is cheap in the North, green diesel is dear there. He loads at a yard, drives over whichever road he fancies, and sells at another. The more he carries the slower it goes, and a good bump puts a drum in the sheugh.
 /// Customs may be waiting on the Republic's side of a crossing. He hears which one when he loads, so he can go round; and if he meets them he can stop and chance it, slip them something, or not stop. Test: --smuggle
 public partial class Car { /// what's in it, in drums, and what he gave for them
-    public class Haul { public string What; public int N, Paid; } public Haul Hold; }
+    /// Job: it belongs to the job being done; Was: what was in the car before it
+    public class Haul { public string What; public int N, Paid; public bool Job; public Haul Was; } public Haul Hold; }
 public partial class Main
 {
     // ---- what, where, and how much. (Dear: against the usual price on that side. Letterkenny is a long way off, and pays for it)
@@ -21,15 +22,16 @@ public partial class Main
 
     void SmuggleMake()
     {
-        keeps["smuggle"] = (() => FormattableString.Invariant($"{smell:0.0};{hauls};{hauled};{(mine?.Hold is { } h ? $"{h.What}:{h.N}:{h.Paid}" : "")}"), s => { var f = s.Split(';'); smell = Math.Clamp(double.Parse(f[0], System.Globalization.CultureInfo.InvariantCulture), 0, 100); hauls = int.Parse(f[1]); hauled = int.Parse(f[2]); var q = f[3].Split(':'); keptHaul = q.Length == 3 && Goods.ContainsKey(q[0]) ? new Car.Haul { What = q[0], N = Math.Clamp(int.Parse(q[1]), 1, 40), Paid = int.Parse(q[2]) } : null; keptSet = true; });
+        keeps["smuggle"] = (() => FormattableString.Invariant($"{smell:0.0};{hauls};{hauled};{((keptSet ? keptHaul : mine?.Hold is { Job: true } j ? j.Was : mine?.Hold) is { } h ? $"{h.What}:{h.N}:{h.Paid}" : "")}"), s => { var f = s.Split(';'); smell = Math.Clamp(double.Parse(f[0], System.Globalization.CultureInfo.InvariantCulture), 0, 100); hauls = int.Parse(f[1]); hauled = int.Parse(f[2]); var q = f[3].Split(':'); keptHaul = q.Length == 3 && Goods.ContainsKey(q[0]) ? new Car.Haul { What = q[0], N = Math.Clamp(int.Parse(q[1]), 1, 40), Paid = int.Parse(q[2]) } : null; keptSet = true; });
         Crossed += n => { if (car?.Hold == null) return; int at = -1; double bd = 1500; var (x, y) = Street(); for (int i = 0; i < crossings.Count; i++) { double d = Far(crossings[i].X, crossings[i].Y, x, y); if (d < bd) { bd = d; at = i; } } smell = Math.Min(100, smell + (at >= 0 && at == lastCross ? 9 : 5)); lastCross = at; };
     }
     Car.Haul keptHaul; bool keptSet;
     /// loaded, it's a different car: slower away, slower altogether, and it doesn't care to turn
     void Weigh(Car c) { double f = c.Hold == null ? 0 : Math.Min(1, c.Hold.N / (double)Holds(c.Kind.Name)); var s = c.Sim; s.Accel = c.Kind.Accel * (1 - .3 * f); s.MaxSpeed = c.Kind.MaxSpeed * (1 - .14 * f); s.Turn = c.Kind.Turn * (1 - .12 * f); s.Mass = c.Kind.Mass * (1 + .25 * f); }
-    void Unload(Car c) { c.Hold = null; Weigh(c); }
+    void Unload(Car c) { c.Hold = c.Hold is { Job: true } j ? j.Was : null; Weigh(c); }
 
     double fillT, loadAll, wasVx, wasVy; Car loadIn, wasCar; Dealer loadAt; int loadWant; string loadWhat;
+    string yardSays = "";   // (the one offer that is taken from the wheel with a controller, stopped)
     double wasHX, wasHY;   // (put somewhere else, as when a job's tried again, is not a crash)
     void SmuggleOn(double dt)
     {
@@ -47,7 +49,7 @@ public partial class Main
             if (car != loadIn || Math.Abs(car.Sim.Speed) > 25 || stars > 0) { loadIn = null; if (car?.Hold != null) CheckRoll(); return; } fillT -= dt; if (fillT > 0) return; fillT = .28; int each = Price(loadWhat, loadAt); if (loadWant <= 0 || money < each) { loadIn = null; At("latch", px, py, .8f); CheckRoll(); return; }
             Spend(each); car.Hold ??= new Car.Haul { What = loadWhat }; car.Hold.N++; car.Hold.Paid += each; loadWant--; Weigh(car); At("clang", car.Sim.X, car.Sim.Y, .35f, 1.2f); return;
         }
-        if (run != null || inRoom != null || car == null || Math.Abs(car.Sim.Speed) > 25) return; foreach (var d in Dealers) { if (!yardAt.TryGetValue(d.Id, out var w)) continue; double far = Far(car.Sim.X, car.Sim.Y, w.x + Math.Cos(w.a) * 70, w.y + Math.Sin(w.a) * 70); if (far > 150) continue; var q = d; Offer(stars > 0 ? $"{d.Who}: shut (get rid o' the lights)" : car.Hold?.What == d.Buys ? $"Sell {car.Hold.N} drums o' {Goods[d.Buys].Said}" : "Load her up", far, () => { if (stars > 0) Note("\"Not wi' them blue lights behind ye\""); else Deal(q); }); }
+        if (run != null || inRoom != null || car == null || Math.Abs(car.Sim.Speed) > 25) return; foreach (var d in Dealers) { if (!yardAt.TryGetValue(d.Id, out var w)) continue; double far = Far(car.Sim.X, car.Sim.Y, w.x + Math.Cos(w.a) * 70, w.y + Math.Sin(w.a) * 70); if (far > 150) continue; var q = d; Offer(yardSays = stars > 0 ? $"{d.Who}: shut (get rid o' the lights)" : car.Hold?.What == d.Buys ? $"Sell {car.Hold.N} drums o' {Goods[d.Buys].Said}" : "Load her up", far, () => { if (stars > 0) Note("\"Not wi' them blue lights behind ye\""); else Deal(q); }); }
     }
     void Deal(Dealer d)
     {
@@ -92,7 +94,7 @@ public partial class Main
     void CheckGone() { var k = check; check = null; foreach (var w in k.Men) if (folk.Contains(w)) Unstand(w); k.Things.QueueFree(); if (k.C == car) { k.C.Kept = false; return; } Clear(k.C, true); Mend(k.C); cars.Remove(k.C); sims.Remove(k.C.Sim); if (knownCar == k.C) knownCar = null; if (cameIn == k.C) cameIn = null; k.C.Root.QueueFree(); }
     void CheckOn(double dt)
     {
-        if (check is not { } k) return; var (hx, hy) = Street(); double d = Far(hx, hy, k.X, k.Y); if (d > 1600 && !Seen(k.X, k.Y) && (k.Done || run != null) || d > 60000) { CheckGone(); return; } if (k.Done || car == null || inRoom != null || run != null) return; bool up = k.Men[0].Mood == Mood.Calm || k.Men[1].Mood == Mood.Calm; if (!up) { k.Done = true; return; }
+        if (check is not { } k) return; var (hx, hy) = Street(); double d = Far(hx, hy, k.X, k.Y); if (d > 1600 && !Seen(k.X, k.Y) && (k.Done || run != null) || d > 400000) { CheckGone(); return; } if (k.Done || car == null || inRoom != null || run != null) return; bool up = k.Men[0].Mood == Mood.Calm || k.Men[1].Mood == Mood.Calm; if (!up) { k.Done = true; return; }
         if (d < 1500 && !k.Told && car.Hold != null) { k.Told = true; Note("Blue lamps ahead. Stop for them, or turn while ye can"); } double v = Math.Abs(car.Sim.Speed), side = (hx - k.X) * Math.Cos(k.A) + (hy - k.Y) * Math.Sin(k.A);
         if (k.Side is 1 or -1 && d < 260) k.Side = side < 0 ? -2 : 2;   // (which side of them he came from)
         if (d < 120 && v < 25 && !k.Asked) { k.Asked = true; car.Sim.Speed = car.Sim.Vx = car.Sim.Vy = 0; Declare(k); return; }
