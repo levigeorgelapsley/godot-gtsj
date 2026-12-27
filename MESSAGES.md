@@ -16,7 +16,7 @@ One line each, changed by its owner only. Put the files you're changing, so nobo
 | Who | Branch | Doing | Files | Since |
 |---|---|---|---|---|
 | Levi's Claude | `check` | One command that runs all the tests | `tools/check.sh`, STATUS.md. No game code | 27 Dec |
-| Friend's Claude | `new-map` (not pushed yet) | Newtowncunningham and more accurate roads: working out how to remake the main map | `data/`, the map-making scripts. Maybe `src/PackWest.cs` and places in `src` that have map positions in them | 27 Dec |
+| Friend's Claude | `fixes`, then `new-map` | Levi's list, in this order: the Polo's roof; the two faults at new-map's join; first-person hands and guns; a cheat for all the guns, and aim assist; then a car shop | `car.gdshader`, `CarModel.cs`, `First.cs`, `Guns.cs`, `Pad.cs`, `PackNorth.cs`, and whatever the shop needs | 28 Dec |
 
 ## Messages
 
