@@ -225,6 +225,8 @@ Known: 10 to 40 ms in one frame as some steps start; losing the guards after the
 ## The Ra
 `src/Ra.cs`. Three knots of three on corners in Derry (`RaCorners`), in the dark and balaclavas, who have their own things to say ("ra" in `TalkLines.cs`) and turn to look at him. Lift a hand to one and all three fight, for 25 seconds after the last blow. Back at their corner once nobody's looking. They fight with their fists and give no jobs. Their `Kin` isn't in `Kins`, so nobody out for a walk is ever one. The look is `force` 2 in `person.gdshader` (`People.Masked`); 3 is the same with a green, white and orange balaclava, which one of them on the quay has. All made up: no real people, and nothing that happened.
 
+**What they wear** (`tools/ra.py`, `data/ra.gz`, `Ras` in `src/People.cs`). Made in Blender round the bodies of the man, the farmer and the lad, with their bones: a ribbed jumper, a wax coat and a hoodie let hang as cloth till they creased, knitted balaclavas (one slot, three holes, one under a hood), gloves. They're `people.Ra`, `+ 1` and `+ 2`, kept after the ones picked at random, as the PSNI officer is. Cloth of this sort is kind 6 in `person.gdshader`; `force` is 2, 2.2 or 2.4 for which corner's colours, and one more for the balaclava in green, white and orange. The script takes under a minute, and nobody needs it to build the game. `--ra=2c` is a close-up. Not timed.
+
 **Tests.** `--ra` with `--headless --fixed-fps 60`; `--ra=0`, `1` or `2` with `--town=derry --shot=FILE --after=150` is a picture of that corner.
 
 **Known.** `--nature --people=44` once said one person hadn't forgotten a shot after half a minute, and passed the next four times. Not checked: played by hand, a crowd of them with the guards about.
