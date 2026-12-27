@@ -137,18 +137,7 @@ public partial class Main
         if (r.Kind == "pub" && k.NextDouble() < .1) { Synth(Sound.Wave.Sine, 2600 + k.Next(900), 2300, .16f, .02f, x, y); Synth(Sound.Wave.Sine, 4100, 3900, .1f, .012f, x, y); } if (r.Kind is "pub" or "home" && k.NextDouble() < .5) Synth(Sound.Wave.Hiss, 3200, 900, .03f, .05f, r.X, r.Y - r.D * .3); if (r.Kind == "chipper") Synth(Sound.Wave.Hiss, 5200, 4200, .5f, .02f, r.X, r.Y - r.D / 2);
     }
 
-    // ---------------------------------------------------------------- what they say, over their heads
-    class Chatter { public Walker W; public string S; public double T; public Piece P; public float Wide; } readonly List<Chatter> chats = new(); readonly List<Piece> chatP = new();
-    /// somebody in there says something: it's written over his head
-    void Chat(Walker w, string s, double secs) { if (w == null) return; chats.RemoveAll(c => c.W == w); if (chats.Count > 2) chats.RemoveAt(0); chats.Add(new Chatter { W = w, S = s, T = secs }); }
-    void Chats(double dt)
-    {
-        for (int i = chats.Count - 1; i >= 0; i--) { var c = chats[i]; if ((c.T -= dt) < 0 || c.W.Rag != null || !c.W.B.Root.Visible || !folk.Contains(c.W)) chats.RemoveAt(i); }
-        while (chatP.Count < 3) { int k = chatP.Count; var p = new Piece { Visible = false }; p.On = q => { if (k >= chats.Count) return; string s = chats[k].S; int z = 23; var l = Broken(s, z, 380); float w = 0; foreach (var o in l) w = Math.Max(w, Piece.Wide(Piece.Bold, o, z)); w += 34; float h = l.Count * 29 + 17; q.Plate(new Rect2(-w / 2 + 3, -h - 11, w, h), new Color(0, 0, 0, .3f), 9); q.DrawColoredPolygon(new Vector2[] { new(-9, -17), new(9, -17), new(0, 0) }, Stamp.Ink); q.Plate(new Rect2(-w / 2, -h - 15, w, h), Stamp.Ink, 9, 2, Stamp.Cream); for (int i = 0; i < l.Count; i++) q.Text(Piece.Bold, l[i], 0, -h - 15 + 31 + i * 29, z, Stamp.Cream, .5f); }; face.AddChild(p); face.MoveChild(p, 0); chatP.Add(p); }
-        for (int i = 0; i < 3; i++) { var p = chatP[i]; if (i >= chats.Count || inRoom == null || !hud.Visible) { p.Visible = false; continue; } var c = chats[i]; var at = P(c.W.X, Feel.RoomZ + (c.W.Pose != null && c.W.Do == Inn.How.Sit ? c.W.High + 19.5 : 33), c.W.Y); bool see = !cam.IsPositionBehind(at); p.Visible = see; if (!see) continue; var q = cam.UnprojectPosition(at) / scale; p.Position = new Vector2(Math.Clamp(q.X, 210, page.X - 210), Math.Clamp(q.Y, 130, page.Y - 90)).Round(); p.Modulate = new Color(1, 1, 1, (float)Math.Clamp(c.T * 4, 0, 1)); p.Say(c.S.GetHashCode()); }
-    }
-    static List<string> Broken(string s, int z, float wide) { var l = new List<string>(); string at = ""; foreach (var w in s.Split(' ')) { string n = at == "" ? w : at + " " + w; if (at != "" && Piece.Wide(Piece.Bold, n, z) > wide) { l.Add(at); at = w; } else at = n; } l.Add(at); return l; }
-
+    // ---------------------------------------------------------------- what they say (Talk.cs writes it over their heads)
     static T One<T>(T[] l, Random r) => l[r.Next(l.Length)];
     string Greet(Room r) => One(r.Kind switch
     {
