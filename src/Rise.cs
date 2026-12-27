@@ -74,10 +74,11 @@ public partial class Main
     }
     static readonly string[] UpSay = { "\"Me back! Me GOOD back!\"", "\"Right. That's me for the day\"", "\"I'm away to me bed\"" }; readonly Random riseDice = new(61);
     // Dezzie. Down: he can't do anything yet, whether he's lying or half way up
-    bool MeDown => meRag != null || meUp != null && Far(px, py, meUp.X, meUp.Y) < 30;
+    // (60: from a car's roof the nearest spot he can stand on is a good bit off. Further than that, and somebody has put him somewhere else)
+    bool MeDown => meRag != null || meUp != null && Far(px, py, meUp.X, meUp.Y) < 60; void UpOff() { if (meUp == null) return; meUp = null; me.Cut(first); }
     bool MeRising(double dt)
     {
-        if (meUp is not { } u) return false; if (car != null || Far(px, py, u.X, u.Y) >= 30) { meUp = null; return false; } var (f, r) = Stick(); bool push = f * f + r * r > .1; pvx = pvy = 0; lmb = false; double g = feel.Ground(u.X, u.Y); me.Show(u.X, u.Y, g, pface, 0, dt); bool up = RiseOn(u, me.Take(meTo), dt * (push ? 1.36 : 1)); me.Lay(u.M, u.X, g, u.Y); (px, py) = RiseAt(u); if (up) { meUp = null; me.Cut(first); } return true;
+        if (meUp is not { } u) return false; if (car != null || Far(px, py, u.X, u.Y) >= 60) { UpOff(); return false; } PadLook(dt); var (f, r) = Stick(); bool push = f * f + r * r > .1; pvx = pvy = 0; lmb = false; double g = feel.Ground(u.X, u.Y); me.Show(u.X, u.Y, g, pface, 0, dt); bool up = RiseOn(u, me.Take(meTo), dt * (push ? 1.36 : 1)); me.Lay(u.M, u.X, g, u.Y); (px, py) = RiseAt(u); if (up) UpOff(); return true;
     }
     readonly Transform3D[] meTo = new Transform3D[34];
 }
