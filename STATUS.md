@@ -1,7 +1,7 @@
 # Where things are
 
 ## Being worked on
-Nobody. **Not merged: `friend-hands`, which has all of `first-hands` in it. See "Handover" under "His hands and guns, through his own eyes".** (27 December 2026: guns, rooms, jobs, people in cars, Letterkenny, sounds, vehicles, money, smuggling, businesses, the border, taking a car, street talk and tempers all went into `main` as v0.2.0. `IDEAS.md` has what is wanted next.)
+Levi's Claude is on Levi's list, below, one thing at a time (from 28 December 2026, 4 am). (27 December 2026: guns, rooms, jobs, people in cars, Letterkenny, sounds, vehicles, money, smuggling, businesses, the border, taking a car, street talk and tempers all went into `main` as v0.2.0. `IDEAS.md` has what is wanted next.)
 
 The owner asked for these next (26 December 2026), **one at a time, each finished, merged and pushed before the next is begun**:
 
@@ -14,6 +14,27 @@ The owner asked for these next (26 December 2026), **one at a time, each finishe
 7. Guns, people in the cars, buildings to walk into, jobs, Letterkenny: written on five branches and joined on `gd-join`. **Not in `main` yet: the owner to say**
 
 What's wanted after that is in [IDEAS.md](IDEAS.md).
+
+## Levi's list, 28 December 2026
+**One at a time: each on its own branch, tested, looked at, merged to `main` and pushed before the next is begun.** Levi's own numbers. Ticked here when it's in `main`.
+
+- [x] 1. First person: shooting, reloading, all the hand animations, with no clipping (done)
+- [x] 2. St Johnston's tagline: "A land worth fighting for - King James II" (done)
+- [x] 3. Dezzie says "it creeps up on ye" when he has alcohol (done)
+- [x] 4. Dezzie always insists on two teabags in his tea (done)
+- [x] 5. Newtowncunningham mended and in (the friend's Claude, merged before this list was begun)
+- [ ] 6. Whatever else is asked for in MESSAGES.md and nobody else is on
+- [x] 7. Not so busy at night, and no hearses at night (done)
+- [ ] 8. Far more kinds of people, and people queueing, smoking and so on
+- [x] 9. The guards not too hard to get away from (done)
+- [x] 10. The dual carriageway to Letterkenny a real dual carriageway (done)
+- [x] 11. Day and night changing less suddenly (done)
+- [x] 12. The lighting a bit more fitting (done)
+- [x] 13. The use button shown as the right of the D-pad, not the word "Right" (done)
+- [x] 14. More than one save file, picked at the start (done)
+- [x] 15. Seeing further, or simpler plants far off: on Ultra they still pop up while driving (done)
+- [ ] 16. Swimming in the Foyle, and a few jet skis and boats left about
+- [ ] 17. Only when all the rest are in: build the .exe and publish it
 
 ## To run it
 Double-click `play.bat`. It wants Godot 4.8 (.NET) in `../godot-tools/godot/` and the .NET 10 SDK in `../godot-tools/dotnet/` (unzipped there, nothing installed). `env.sh` in that folder sets the same up for a Git Bash window: `export DOTNET_ROOT=(that dotnet folder)`, put it on PATH, `GODOT=(the _console.exe)`.
@@ -98,29 +119,7 @@ Known: **Ultra in Derry is under 60 frames a second** on this card. Flat trees t
 
 Tests: `--first=TURN,DOWN` (radians) starts him in it, and works with `--play`, `--drive`, `--shot`. `--mine=van` (micra, subaru, tractor) changes the car he has.
 
-Known: the mirrors are plain glass with nothing in them; window edges are ragged close up (the car's picture is too small). Not checked: a controller.
-
-His hands and sleeves at the wheel are sculpted in Blender: `blender -b --python tools/hands.py` writes `data/hands.gz`, `src/Hands.cs` reads it. On foot his eyes go with his neck (`Eyes`), as it used to come up in front of him when he ran. `--eyes` (`src/Spare.cs`) measures how near his arms, his gun and his neck come to his eyes, for every gun (`--eyes=old` with his eyes left where they were, `--eyegun=ID`, `--eyepic=HOW,FILE` for eight pictures).
-
-**His hands and guns, through his own eyes** (27 December 2026, `src/FirstHands.cs`; `--hands` tries them all).
-- Hands and gun are put where they're wanted in the picture (ahead, up and right of his eyes), and the arms are taken off his shoulders and brought up to them from the bottom corners (`Rag.Lend`). `Guns.cs` still does it for when he's seen from behind.
-- Aiming puts the sights on the middle of the screen (`sights`: how high they are over the hand, for each gun) and brings it 14 degrees closer. Guns trail behind a turn, move as he walks, are carried across him when he runs, and come up from below when they're taken out.
-- A hand is turned by which way its palm should look (`Arm`). Fists come up when he hits, or when somebody near is fighting, and go like pistons when he runs.
-- The thumb was put right in `Rag.Fist`, for everybody: it stuck straight out of a shut hand.
-- `--firstsheet=FILE,rest,aim,fire,load,swing,run,down,up`: a sheet of all twelve for each of those. Start Godot with `--disable-vsync` for pictures over a remote screen: without it, it draws about 3 a second.
-- A bottle leaves his hand short of whatever he is up against (`LetGo`), and a gun carried across him comes up before it goes off (`UpNow`).
-- Known: he sees no hands when there's nothing in them and he's standing or walking; a gun can go through a wall he's right up against.
-- In his own hands the guns are their right size (`trueSize`: they are made up to twice too big, to be seen from behind). Each grip is a `Hold` in `grips` and `others`, its numbers worked out by `--handfit=solve:pistol,shotgun` (all of them takes 3 to 4 minutes) and put in by hand. `--handfit=pistol,shotgun` measures how much of each hand is inside the gun; its `load .65` is 35% of the way through, and a big depth beside 0% to 2% is a miscount. When loading, his left hand brings the cartridge, round or magazine (`Feed`, `Pinch`).
-
-**The two joined, 28 December 2026: branch `friend-hands`, NOT merged.** On foot it's all `first-hands`; from `friend-hands` come his hands at the wheel, his eyes going with his neck, and `--eyes`. What `friend-hands` had for holding guns off his face is gone: `FirstHands.cs` puts them where they're wanted to begin with. Pass on it: `--hands --eyes --guns --aim --pad --brawl --jack --hudkeys --rooms --tune --talk --nature`; `--seats` runs to the end. Pictures of him stood, aiming, loading and running looked at. Nobody has played it by hand. The word on merging is still Levi's.
-
-**Handover, 27 December 2026: branch `first-hands`, NOT merged.** Levi looked at the first pictures and said there was bad clipping on the pistols and when reloading the shotgun. Merge only when Levi has seen new pictures and says so.
-- Done: every grip done over; the pistol hand went from 76% inside the gun to about 1%.
-- **`--handfit` only looks at the hand, not the arm.** It said 0% for the shotgun reload while his forearm filled the screen, and in the sawn-off's the camera was inside his sleeve. Put right: for the two shotguns and the revolver his hand comes in level from the lower left (`from` and `lift` in `Feed`), and the two broken guns are held a bit lower. `--hands` now watches both arms for the whole of every reload ("his sleeves keep out of his eyes"); the old version fails it on those two guns.
-- `--handfit` looks at 13 moments of a reload now, not 5. The shotgun is at 0% in all of them, the sawn-off at 1% at most, everything else at 4% or less.
-- Run on this version, all passing: `--hands --aim --guns --pad --jack --seats --hudkeys --rooms --nature --talk --brawl`. `src/HandFit.cs.uid` is in.
-- Not checked: nobody has played it with these grips, or seen the reload moving.
-- Next: Levi looks at the pictures (`build/shop/for-levi-1-pistols.png` and `for-levi-2-loading.png` on the owner's machine) and says about merging. No new release till Levi says.
+Known: the mirrors are plain glass with nothing in them; window edges are ragged close up (the car's picture is too small); his hands are simple shapes. Not checked: a controller.
 
 ## Derry
 The middle of the city, joined to the valley by the roads from Killea, Carrigans and Newbuildings: the walled city, the quays, both sides of the river, Craigavon Bridge. Names of shops and people are made up. 7549 roads and 26,202 pieces of building in the whole map now, `data/valley` 554 MB.
@@ -236,6 +235,61 @@ Known: 10 to 40 ms in one frame as some steps start; losing the guards after the
 
 **Known faults:** the doors don't open, so they go through them. Garda cars with guards in them are still taken in an instant. A car hit hard by another in the middle of it is knocked out of his hands. A bag in the driver's hand swings about wildly. Nobody has looked at it in first person, or at Dezzie himself getting up.
 
+## How busy it is, by the hour
+`src/Quiet.cs`. All the cars and people are out from 8 or 9 till 6; at half eight in the evening about half; by 11 a quarter; from 1 to 5 one car in seven and one person in ten. The table is `Abroad`. Whoever isn't out is off the map, and goes and comes where he can't see. No hearse or ice cream van from half six in the evening till eight.
+
+**Test:** `--quiet` with `--headless --fixed-fps 60` (half a minute; `--town=derry --cars=40 --people=60` as well).
+
+## Day into night
+`src/Dusk.cs`, `shaders/dusk.gdshaderinc`. The sun goes over from east to west and down; three hours of the clock (three minutes) at each end of the day for the light to go or come, with a red sky, lamps, windows and headlights coming on a few at a time, and the moon after it. It was three seconds. What's drawn goes by `shown`, which runs after the clock at two hours a second when N or Back turns it on (about 5 seconds), and at once after a sleep. `nightTo` is still plain day or night, for whoever asks. The sun's place at 1.30 is where it always was.
+
+**Tests:** `--dusk` (headless) steps through a day looking for jumps. `--hourpics=FOLDER,6,13,20.5 --shot=no --after=99999999` takes the same picture at each of those hours. **Timed** on High, 1920x1080, St Johnston, GTX 1650: the card takes 8.9 ms at noon, 10.2 at sunset, 9.7 at night.
+
+**Night, made more like night** (28 December 2026): the moon no longer shines on the roads as if they were ice (`v_shine` in `light.gdshaderinc`), the lamps light the ground near them and not the whole street, the moon isn't so blue, and it's a bit darker all over (exposure 1.75, was 1.9). Day is as it was.
+
+## Getting away from the guards
+Made easier on 28 December 2026 (Levi: they shouldn't be too hard to escape). Their cars were quicker than his, pulled away harder and turned tighter. Now they're a bit slower than the polo till five stars, ease off now and then, box him in only from four stars, see less far (100 to 150 m, it was 173), and forget him in about two thirds of the time. Nobody having seen him yet, they're told where he is for 20 seconds (`Told_`); after that it's 3 seconds from losing sight of him. It takes a guard a bit longer to lift him.
+
+| Stars | Lost them before | Now |
+|---|---|---|
+| 1 | 4 in 6 | 5 in 6, in about 22 s |
+| 2 | 5 in 6, 64 s | 5 in 6, 42 s |
+| 3 | 0 in 6 | 4 in 6 (9 in 12 on a longer go), about 1 minute |
+| 4 | 0 in 6 | 4 in 6, 53 s |
+| 5 | not measured | 1 in 6 |
+
+**Test:** `--escape=STARS --goes=6 --mute` with `--headless --fixed-fps 60`: a plain getaway driver, no boost, short cuts or hiding. **Not checked:** a person trying it.
+
+## Three saved games
+`src/Slots.cs`. The loading card asks which of three to play (A and D and Enter, the mouse, or the cross and the bottom button), saying the money, jobs and when it was last played; it can be picked while the valley is still loading. The first is `gtsj.json`, the file there always was, so an older save is game 1 as it stands; the others are `gtsj-2.json` and `gtsj-3.json`. Delete (or the top button) twice throws one out: the file is only renamed, with `.thrown` on the end. With any test or picture switch nothing is asked, and nothing read or written, as before.
+
+**Test:** `--slots` (headless), with files of its own; `--slots=FILE.png [--aspad] [--sure]` is a picture. **Not checked:** by hand, with a real mouse or controller.
+
+## His hands and guns, through his own eyes
+Done afresh, 28 December 2026 (branch `viewmodel`; `first-hands` and `friend-hands` are not used). As other first-person games do it: **each gun and the hands on it are one piece that never changes shape**, shown only to him. `src/InHand.cs` moves the piece about (held, walking, running, aiming, kicking, swinging, throwing). It's drawn as if right at his eye (`Z_CLIP_SCALE` in `shaders/inhand.gdshader`), with a width of view of its own, so it goes through no wall. His body's own arms and gun aren't seen while it's up; his shadow keeps them, and the view from behind is as it was.
+- **Reloads:** it all goes down out of the picture, is heard being loaded, and comes back up.
+- **The hands** are made by `src/HandMaker.cs` into `data/inhand.gz` (4 MB): `--headless -- --grips=make [--only=shotgun,pistol]`, about 8 seconds a hand. The palm is laid where the table `InHands` says, every finger is closed a joint at a time till it touches the gun's real surface, and one skin is made over the lot. **Change a gun's shape in `Armoury.cs` and its hands have to be made again.** To shift a grip, change its line in the table and make that one again.
+- **At the wheel** he has hands made the same way (class `Cabin` in `First.cs`): the wheel slides through them. Out of the car window it's the same piece with one hand.
+
+**Tests and pictures.** `--inhand` (headless) plays every weapon through and measures every frame: no cut end of a sleeve in the picture, nothing cut open before his eye, no jumps, sights in the middle, no second pair of arms. It can't say how it looks. For that: `--griplook=FOLDER --firstonly=shotgun,pump` (from six sides), `--film=FOLDER/x- --firstonly=shotgun [--few]` (every moment), `--carlook=FOLDER`. `--oldhands` is the way it was.
+
+**Looked at:** about 50 moments of every weapon by day, four of them at night, in small and the holding, running and aiming of each big; and another Claude, not told what was fixed, went over them hunting for clipping and found none (it found bent thumbs, hidden sights and a stray flame, since mended). **Not looked at:** in motion, by anybody; indoors; Levi hasn't seen it. **Known:** looking straight down with nothing in his hands shows his body's own arms, with the old loose cuffs. The deer rifle's bolt works itself. When he's sick, getting up or taking a car it's still his body's arms.
+
+## The dual carriageway to Letterkenny
+`src/Dual.cs`. The map always had its two sides, 4.2 km of them from the roundabout at the edge of Letterkenny nearly to Manorcunningham, but traffic went both ways on each and there was nothing between. The two are found by their shape when the game starts (`Dual`), and each is one way, keeping left. Drivers have a slow lane and a fast one, go half as fast again on it, and pull out to pass. Between the two, where their tar meets, there's a kerb, grass and a steel barrier, with a gap at every junction and one to turn in now and then; where they're further apart the hedge that was there stays. Lane lines, arrows, and no-entry signs at the ends. His pin's way goes by the right side. The guards may still go up the wrong side after him.
+
+**Tests:** `--dual=drive --cars=24 --people=0 --town=manorcunningham --nojobs` with `--headless --fixed-fps 60`; `--dual` says what was found. `--drive=letterkenny,manorcunningham` and back both arrive, never put back on the road. **Not checked:** driven by hand, at night, timed.
+
+## Plants that don't spring up in front of him
+(Levi, 28 December 2026: even on Ultra they popped up near him while driving.) Tall plants were thick only within 77 m, and grew out of the ground between 40 and 77 m while the thinner far ones shrank away. Now (`Quality` in `src/Grass.cs`) there's a third ring of tall plants only, a plant that's up stays up, and each comes in dot by dot over a long stretch (`seen` in `grass.gdshader`), hardly growing at all.
+
+| Tall plants reach | Low | Medium | High | Ultra |
+|---|---|---|---|---|
+| Thickly, before / now | 38 / 51 m | 38 / 102 m | 64 / 179 m | 77 / 282 m |
+| Thinly, before / now | none | 115 / 158 m | 200 / 243 m | 286 / 329 m |
+
+**Timed** along the same road at up to 860 km/h, GTX 1650, 1920x1080: High 8.7 ms a frame (was 8.3), Ultra 16.7 (was 15.8), about the same memory. Round trees still give way to flat ones at 360 m on High and 440 on Ultra. **Not checked:** by a person driving; Low and Medium by picture.
+
 ## Drink, and fewer guards
 **Drink** (`src/Boke.cs`). Three pints and he falls over now and then when he walks, sooner if he runs; four and he stops, bends over and is sick, twice, which leaves a puddle and sobers him up some. Not in a car, a list, a job's hands or a guard's. It wears off at about two thirds of the speed it did; tay still mends it. `mess` is a second `Blood` in another colour (`sick` in `stain.gdshader`). `Floor(way, false)` puts him down without a cut or "Yer bate".
 
@@ -309,13 +363,13 @@ Nineteen kinds on the road. `src/Showroom.cs` has a line for each: what it's cal
 - A long lorry bumps in three parts (`CarSim.Along`), so its tail doesn't go through walls.
 - Not painted: the hiace, ice cream van, hearse, ambulance, army lorry and Garda jeep.
 
-**The Polo up close** (28 December 2026, branch `real-car`, NOT merged; it's on top of `friend-hands`). Made in Blender; nobody needs it to build the game.
+**The Polo up close** (28 December 2026, branch `real-car`, NOT merged; `main` as of 98f6c90 is in it, with `main`'s own hands on the wheel). Made in Blender; nobody needs it to build the game.
 - **Its own sheet,** `textures/polo_colour.png` and `polo_shape.png` (which way each spot leans, how shiny, how shut in), four times as fine as the shared one: `tools/polo-sheet.py`, about two minutes. Lamps, grilles and badge are modelled and lit; the gaps, glass and trim are drawn. It's laid on flat from the side, front and back, by the numbers at the top of that file.
-- **Its wheels, dash, dials, steering wheel, front passenger's seat, doors and mirror** are real shapes: `tools/polo-parts.py` writes `data/polo.gz` and `textures/polo_dials.png`; `src/Polo.cs` and `shaders/cabin.gdshader` show them. The wheels are only there within 260 units; past that it's the old ones. In first person the seats and dash moulded into the old model are left out. The rev counter goes by his speed, not by an engine.
+- **Its wheels, dash, dials, steering wheel, front passenger's seat, doors and mirrors** are real shapes: `tools/polo-parts.py` writes `data/polo.gz` and `textures/polo_dials.png`; `src/Polo.cs` and `shaders/cabin.gdshader` show them. The wheels are only there within 260 units; past that it's the old ones. In first person the seats and dash moulded into the old model are left out, and so are its door mirrors everywhere but far away. The rev counter goes by his speed, not by an engine.
 - **Every car's paint** shows the sky there really is, with one real place's hedges and road in front (`shaders/round.gdshaderinc`; `textures/car_round.png`, by `tools/car-round.mjs`), and has flakes in it and dirt along the bottom. The Polo's mirrors use it too: they show that place, not what's behind him.
 - `--sprayed=2c5a40` starts him with his car that colour.
-- **Timed** on a laptop's built-in AMD Radeon, 1920x1080, High, `--bench=14 --hour=13 --town=derry --cars=70`, average whole frame: 42.0 and 42.9 ms before; 43.6, 43.0 and 43.5 after, so about 1 ms dearer (a fourth, straight after a build, said 47.6). Not timed on the GTX 1650.
-- `--seats --check` finish clean, and `--tune --purse --jack --showroom --hands --eyes --guns --brawl --border` are all as they should be. Looked at in pictures: day, night, sprayed green, from inside, and the Micra, Subaru and van.
+- **Timed** on a laptop's built-in AMD Radeon, 1920x1080, High, `--bench=14 --hour=13 --town=derry --cars=70`, average whole frame: 42.0 and 42.9 ms before; 43.6, 43.0 and 43.5 after, so about 1 ms dearer (a fourth, straight after a build, said 47.6). That was before the door mirrors and before `main` was joined in. Not timed on the GTX 1650.
+- `--seats --check` finish clean, and `--tune --purse --jack --showroom --guns --brawl --border --aim --inhand --quiet --rooms` are all as they should be. Looked at in pictures: day, night, sprayed green, from inside, and the Micra, Subaru and van.
 - Known: the other cars have the old sheet, wheels and dash. Not checked: played by hand, Low and Medium.
 
 Tests: `--showroom` (`--oneround` is the old way of bumping, to compare), `--paints`.

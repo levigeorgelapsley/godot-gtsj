@@ -59,7 +59,7 @@ public partial class Main
     void Off(Cop q) { if (q.C == car) return; q.Do = Beat.Off; q.Sees = false; q.In = 0; Show(q, false); Blue(q, false); q.C.Sim.X = q.C.Sim.Y = 1e7; foreach (var w in law) if (w.Law.Of == q) w.Law.Of = null; }
     void Stand(Cop q, double x, double y, double a, double v) { var c = q.C.Sim; c.X = x; c.Y = y; c.Angle = a; c.Speed = v; c.Vx = q.PVx = Math.Cos(a) * v; c.Vy = q.PVy = Math.Sin(a) * v; c.Steer = 0; c.Player = false; q.Stuck = q.Back = q.RoadT = q.WayT = q.Dodge = q.Still = q.T = q.OutT = 0; q.Wedged = 0; q.Near = 1e9; q.SpotT = 0; q.WatchT = 0; q.At = 0; q.Sees = false; }
     /// one put on a road out of sight, that comes to him. The roads are followed outwards from where he is, so there's always a way. False if there's nowhere
-    bool Lost => stars > 0 && !hunted && unseen >= 5;
+    bool Lost => stars > 0 && !hunted && unseen >= Told_;
     bool Send(Cop q, (double x, double y, double vx, double vy, double v) h, double from, double to)
     {
         if (Lost) h = (seekX, seekY, 0, 0, 0);   // (they are sent to where they think he is, not to where he is)
@@ -86,7 +86,7 @@ public partial class Main
         {
             copT -= dt; int want = Wants[stars]; if (chasing < want) foreach (var q in cops) if (q.F == Here && q.Do is Beat.Patrol or Beat.Leave or Beat.Line && q.In > 0 && Far(q.C.Sim.X, q.C.Sim.Y, h.x, h.y) < 1900) { Again(q); chasing++; break; }
             if (copT <= 0 && chasing < want && (hunted || coolK < .6)) { copT = .4; foreach (var q in cops) if (q.F == Here && q.Do == Beat.Off) { if (Send(q, h, met ? 1200 : 1400, 2900)) copT = Gaps[stars]; break; } }
-            blockT -= dt; if (stars >= 3 && blockT <= 0 && car != null && hunted && h.v > 170) { blockT = 1.2; if (Block(h)) blockT = stars == 3 ? 24 : 15; }
+            blockT -= dt; if (stars >= 3 && blockT <= 0 && car != null && hunted && h.v > 170) { blockT = 1.2; if (Block(h)) blockT = stars == 3 ? 45 : stars == 4 ? 30 : 18; }
         }
         // one out for a dander when all's quiet
         else if (liftT < 0 && (patrolT -= dt) < 0) { patrolT = Dice(70, 150); int n = 0; foreach (var q in cops) if (q.Do == Beat.Patrol) n++; if (n < 2) foreach (var q in cops) if (q.F == Here && q.Do == Beat.Off) { int i = Ahead(h.x, h.y, 1600, true); if (i >= 0) { q.C.Sim.MaxSpeed = 560; q.D.V0 = 190; Stand(q, 0, 0, 0, 0); traffic.Put(q.D, i); q.In = 2; q.Do = Beat.Patrol; Show(q, true); } else patrolT = 1; break; } }
@@ -108,7 +108,7 @@ public partial class Main
     }
     void Chasing(Cop q, (double x, double y, double vx, double vy, double v) h, double d, double dt)
     {
-        var c = q.C.Sim; c.MaxSpeed = Math.Min(q.Top, Tops[stars] * (d > 800 ? 1.25 : 1)); if (liftT >= 0) return; if (d < 300) q.Near = d;
+        var c = q.C.Sim; c.MaxSpeed = Math.Min(q.Top, Tops[stars] * (d > 800 ? 1.1 : 1)); c.Accel = (q.Top < 1e8 ? 200 : 215) + 18 * stars; c.Turn = 1.95 + .1 * stars; if (liftT >= 0) return; if (d < 300) q.Near = d;
         if (q.In == 0) { q.OutT += dt; int about = 0; foreach (var w in law) if (w.Law.Of == q && w.B.Root.Visible && w.Mood != Mood.Dead) about++; if (about == 0 && q.OutT > 4 && d > 900 && !Seen(c.X, c.Y)) Off(q); return; }
         // out they get: he's on foot and they're near, or he's stopped, or this is as near as the road goes
         q.Still = hunted && (car == null ? d < 260 : h.v < 45 && d < 190) || q.Wedged > 3 && d < 900 && hunted && car == null ? q.Still + dt : 0; if (q.Still > (car == null ? .15 : .6) && Math.Abs(c.Speed) < 60) { Out(q, 2); return; }
@@ -148,7 +148,7 @@ public partial class Main
     {
         var c = q.C.Sim; var h = Him(); double d = Far(c.X, c.Y, h.x, h.y), v, st; if (liftT >= 0 || MeDown && d < 300) { q.Want = 0; return Whoa(c); } if (q.Back > 0) { q.Back -= dt; return new Pedals { Down = true, DownAmt = 1, Steer = q.BackS }; } q.RoadT -= dt;
         double ca = Math.Cos(c.Angle), sa = Math.Sin(c.Angle), look = 90 + Math.Max(0, c.Speed) * .3; if (feel.Wet(c.X + ca * look, c.Y + sa * look, -5) || c.Speed > -10 && Past(q.F, c.X + ca * look, c.Y + sa * look)) { if (Math.Abs(c.Speed) < 30) { q.Back = 1; q.BackS = q.Role % 2 * 2 - 1; q.RoadT = 3; } q.Want = 0; return Whoa(c); }   // (not in after him, thanks)
-        q.WayT -= dt; bool know = hunted || unseen < 5, near = know && q.RoadT <= 0 && d < (car == null ? 420 : 620); if ((q.OutT -= dt) <= 0) { q.OutT = .25; q.Straight = near && (d < 80 || Open(c.X, c.Y, h.x, h.y, true, 14)); }
+        q.WayT -= dt; bool know = hunted || unseen < Told_, near = know && q.RoadT <= 0 && d < (car == null ? 420 : 620); if ((q.OutT -= dt) <= 0) { q.OutT = .25; q.Straight = near && (d < 80 || Open(c.X, c.Y, h.x, h.y, true, 14)); }
         if (near && q.Straight)
         {
             // straight at him
@@ -156,16 +156,16 @@ public partial class Main
             else if (h.v < 40 && d < 120) v = 0;
             else
             {
-                bool ram = q.Ram < 1.1; if ((q.Ram -= dt) < 0) q.Ram = Dice(5.5, 9) - stars * .9; var p = stars < 2 ? (x: -30.0, y: 0.0) : Places[q.Role % Places.Length]; double k = ram ? 0 : Math.Clamp(h.v / 320, .1, 1), cb = Math.Cos(car.Sim.Angle), sb = Math.Sin(car.Sim.Angle), lead = Math.Clamp(d / 550, 0, .5); tx = h.x + h.vx * lead + (cb * p.x - sb * p.y) * k; ty = h.y + h.vy * lead + (sb * p.x + cb * p.y) * k;
-                v = stars < 2 && !ram ? Math.Max(150, h.v + (d - 95) * .9) : Math.Max(170, h.v + (ram ? 90 + stars * 18 : 50) + d * .3);
+                bool ram = q.Ram < 1.1; if ((q.Ram -= dt) < 0) q.Ram = Dice(5.5, 9) - stars * .9; var p = stars < 4 ? (x: -30.0 - q.Role * 75, y: 0.0) : Places[q.Role % Places.Length]; double k = ram ? 0 : Math.Clamp(h.v / 320, .1, 1), cb = Math.Cos(car.Sim.Angle), sb = Math.Sin(car.Sim.Angle), lead = Math.Clamp(d / 550, 0, .5); tx = h.x + h.vx * lead + (cb * p.x - sb * p.y) * k; ty = h.y + h.vy * lead + (sb * p.x + cb * p.y) * k;
+                v = stars < 2 && !ram ? Math.Max(150, h.v + (d - 95) * .9) : Math.Max(170, h.v + (ram ? 50 + stars * 18 : 5 + stars * 8) + d * .2);
                 // (once he is slowing they only lean on him: shoved at full tilt he would be pushed across half the county and never stop)
                 if (d < 170 && (h.v < 130 || !car.Sim.Gas)) v = Math.Min(v, h.v * (h.v < 160 ? .7 : .97));
                 // (nobody keeps his foot down for ever, but at the top: that's when to lose them)
-                if (stars < 4 && (q.Keen -= dt) < 0) { v = Math.Min(v, Math.Max(150, h.v * .74)); if (q.Keen < -3) q.Keen = Dice(8, 14); }
+                if (stars < 5 && (q.Keen -= dt) < 0) { v = Math.Min(v, Math.Max(150, h.v * .7)); if (q.Keen < -4.4 + stars * .5) q.Keen = Dice(4, 8) + stars; }
             }
             double to = Math.Atan2(ty - c.Y, tx - c.X), df = CarSim.WrapA(Clearest(c, to, d) - c.Angle); st = df * 2.6; if (Math.Abs(df) > 1) v = Math.Min(v, 140); return Going(q, c, st, v, 12, dt);
         }
-        double gx = seekX, gy = seekY, top = Tops[stars] * 1.2; if (know) { gx = h.x; gy = h.y; }
+        double gx = seekX, gy = seekY, top = Tops[stars] * 1.1; if (know) { gx = h.x; gy = h.y; }
         else
         {
             // lost him: where he was, then all round it, in a circle that gets smaller

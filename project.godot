@@ -28,6 +28,7 @@ textures/default_filters/anisotropic_filtering_level=2
 g_sky={"type": "vec3", "value": Vector3(0.35, 0.42, 0.53)}
 g_ground={"type": "vec3", "value": Vector3(0.15, 0.17, 0.08)}
 g_fog={"type": "vec4", "value": Vector4(0.56, 0.71, 0.85, 1)}
+g_dusk={"type": "vec4", "value": Vector4(0, 1, 0, 0)}
 g_night={"type": "float", "value": 0.0}
 g_time={"type": "float", "value": 0.0}
 g_sun={"type": "vec3", "value": Vector3(0, 1, 0)}

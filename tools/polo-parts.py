@@ -175,6 +175,21 @@ for j in range(5): F += [(j * k + i, j * k + (i + 1) % k, (j + 1) * k + (i + 1) 
 shape(V, F + [tuple(range(5 * k, 6 * k))], soft, angle=70); turned([(.40, 0), (.40, .06), (.35, .09), (.32, .05), (.001, .04)], [satin, satin, satin, piano], 32, at=(-.05, .33, 0), turn=(-math.pi / 2, 0, 0)); tube([(-.30, .385, 0), (.04, .385, 0)], .035, satin, 6); box((.15, .385, 0), (.24, .05, .24), satin, .02)
 lumps.append(lump('steer', 1.5, .2))
 
+# ---------------------------------------------------------------- the mirror on the right door (the left one is this turned about), where it is on the car. A painted shell, a black frame rolled in round the back of it, and the glass sunk in that and turned a bit towards him
+paint = mat('paint', (1., .15, 0), 1., .3, 3.); frame = mat('frame', (.012, .012, .013), .5); K = 56; toe = .13; Mc = Vector((9.25, 18.62, 15.32)); Mf, Mo = Vector((math.cos(toe), 0, math.sin(toe))), Vector((-math.sin(toe), 0, math.cos(toe)))
+def round_(s, f):   # a ring: how big, how far forward
+    P = []
+    for i in range(K):
+        a = i / K * math.tau; c, q = math.cos(a), math.sin(a); z = math.copysign(abs(c) ** .62, c); y = math.copysign(abs(q) ** .66, q); P.append(Mc + Mo * (z * 1.66 * s - .10 * f) + Mf * f + Vector((0, (y * (.98 + .07 * z * (1 if y < 0 else -1) * -1) + .10 * z) * s - .05 * f, 0)))
+    return P
+def rings(Rs, m, shut=False, **k): V = [p for r in Rs for p in r]; F = [(j * K + i, j * K + (i + 1) % K, (j + 1) * K + (i + 1) % K, (j + 1) * K + i) for j in range(len(Rs) - 1) for i in range(K)]; return shape(V, F + ([tuple(range((len(Rs) - 1) * K, len(Rs) * K))] if shut else []), m, **k)
+def out_(o, at=Mc + Mf * .8):   # open, so which way is out is told by where the middle is
+    me = o.data; b = bmesh.new(); b.from_mesh(me); sum((f.calc_center_median() - at).dot(f.normal) for f in b.faces) < 0 and bmesh.ops.reverse_faces(b, faces=b.faces); b.to_mesh(me); b.free()
+deep = 1.85; out_(rings([round_(.985, -.03)] + [round_((1 - (t / 14) ** 2.6) ** (1 / 2.3) if t < 14 else .02, t / 14 * deep) for t in range(15)], paint, shut=True, angle=70))
+rings([round_(.985, -.03), round_(.955, -.075), round_(.915, -.06), round_(.895, .0), round_(.885, .28)], frame, angle=60, out=tuple(-Mf)); shape([p + Mf * ((p.y - Mc.y) * .10) for p in round_(.89, .10)], [tuple(range(K))], mirror, out=tuple(-Mf))
+tube([(10.75, 16.35, 12.5), (10.62, 16.75, 13.1), (10.40, 17.25, 13.75), (10.2, 17.85, 14.35), (10.1, 18.3, 14.7)], [.74, .60, .52, .58, .6], frame, 18); box((10.7, 16.45, 12.62), (2.3, 1.0, .5), frame, .2, (.5, 0, 0), 3)
+lumps.append(lump('side', 1.2, .35))
+
 out = D and os.path.join(D, 'polo.gz') or os.path.join(HERE, 'data', 'polo.gz')
 # each: how many points and corners; the points (x, y, z; facing; colour, by its root; how shiny over 2.5, metal, grain over 4); the corners, anticlockwise from outside (World.Lump turns them)
 with gzip.GzipFile(out, 'wb', 9, mtime=0) as z:

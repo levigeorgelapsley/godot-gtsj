@@ -5,10 +5,10 @@ using System.Collections.Generic;
 /// Seeing it through his own eyes. V, or the right stick pressed in, goes in and out of it
 public partial class Main
 {
-    bool first, bobbing; double eyeOn, eyeUp; readonly Transform3D[] eyeM = new Transform3D[34]; double gaze, headY, headP = 0.05, headT, eyeZ, ffov = 66; Cabin cabin; readonly Dictionary<string, Cabin> cabins = new();
+    bool first, bobbing; double gaze, headY, headP = 0.05, headT, eyeZ, ffov = 66; Cabin cabin; readonly Dictionary<string, Cabin> cabins = new();
     void FirstOn(bool on)
     {
-        first = on; fpAim = fpRun = fpGuard = 0; ffov = 66; cinit = chase = false; eyeZ = double.NaN; headY = 0; headP = 0.05; gaze = 0; cam.Near = on ? 0.02f : 0.25f; me.Cut(on); if (cabin != null) { car?.Lining(false); cabin.GetParent()?.RemoveChild(cabin); cabin = null; }
+        SeenHide(); first = on; cinit = chase = false; eyeZ = double.NaN; headY = 0; headP = 0.05; gaze = 0; cam.Near = on ? 0.05f : 0.25f; me.Cut(on); if (cabin != null) { car?.Lining(false); cabin.GetParent()?.RemoveChild(cabin); cabin = null; }
     }
     /// the mouse or the right stick, in radians. True if it was used up here
     bool Look(double x, double y)
@@ -20,9 +20,7 @@ public partial class Main
     void Eyes(double dt)
     {
         double g = feel.Ground(px, py); if (double.IsNaN(eyeZ)) eyeZ = g; eyeZ += (g - eyeZ) * Math.Min(1, dt * 14); double v = Math.Sqrt(pvx * pvx + pvy * pvy), k = Math.Min(1, v / 122), a = me.Step * Math.Tau, bob = Math.Sin(a * 2) * 0.45 * k, sway = Math.Sin(a) * 0.3 * k, cy = Math.Cos(yaw), sy = Math.Sin(yaw), on = 2.2 + 1.2 * Math.Max(0, gaze);
-        // his eyes go with his neck: he leans into a run and goes up and down in it, and with them left where they were it came up in front of him
-        if (!eyesOld) { var n = me.Take(eyeM)[Rag.Neck] * new Vector3(-.02f, 1.475f, 0); double q = Math.Min(1, dt * 20); double lean = Math.Max(0, n.X * cy + n.Z * sy - .2) * 1.12 + .35 * k; eyeOn += (lean - eyeOn) * (lean > eyeOn ? Math.Min(1, dt * 45) : q * .5); eyeUp += ((n.Y - me.Eye - .6) * .5 - eyeUp) * q; on += eyeOn; bob = eyeUp; }
-        cam.Transform = new Transform3D(new Basis(Vector3.Up, (float)(-yaw - Math.PI / 2)) * new Basis(Vector3.Right, (float)-gaze), P(px + cy * on - sy * sway, eyeZ + me.Eye + bob, py + sy * on + cy * sway)); ffov += (66 + (v > 80 ? 5 : 0) - 14 * fpAim - ffov) * Math.Min(1, dt * 5); cam.Fov = (float)ffov;
+        cam.Transform = new Transform3D(new Basis(Vector3.Up, (float)(-yaw - Math.PI / 2)) * new Basis(Vector3.Right, (float)-gaze), P(px + cy * on - sy * sway, eyeZ + me.Eye + bob, py + sy * on + cy * sway)); ffov += (66 + (v > 80 ? 5 : 0) - ffov) * Math.Min(1, dt * 5); cam.Fov = (float)ffov;
     }
     // his eyes, at the wheel
     void Wheel(double dt)
@@ -40,7 +38,7 @@ public partial class Main
 /// What's in front of him in a car: the dash, the clock, the wheel, and his own two arms. Only there while he's looking out of his own eyes
 public partial class Cabin : Node3D
 {
-    public Vector3 Eye; readonly Node3D wheel = new(), needle = new(), revs = new(); readonly MeshInstance3D[] upper = new MeshInstance3D[2], fore = new MeshInstance3D[2], hand = new MeshInstance3D[2]; readonly Vector3 hub; readonly Basis tilt; readonly ShaderMaterial glass; double rev = .85; float dark = -1; const float Rim = 2.9f; float turn;
+    public Vector3 Eye; readonly Node3D wheel = new(), needle = new(), revs = new(); double rev = .85; readonly MeshInstance3D[] upper = new MeshInstance3D[2], fore = new MeshInstance3D[2], cuff = new MeshInstance3D[2], hand = new MeshInstance3D[2]; readonly Vector3 hub; readonly Basis tilt; readonly ShaderMaterial glass; float dark = -1; public const float Rim = 2.9f; /* his hands on it, made round it (HandMaker.cs) */ public static (Mesh L, Mesh R, Material M) Grips; readonly MeshInstance3D[] grip = new MeshInstance3D[2]; float turn;
     /// his right arm is out the window
     public bool OneHand; public static readonly Dictionary<string, Vector3> Eyes = new() { ["polo"] = new(-9.5f, 21.8f, 6.2f), ["micra"] = new(-8.5f, 22.8f, 5.9f), ["van"] = new(-4, 28, 6.5f), ["subaru"] = new(-10, 20.8f, 6.2f), ["tractor"] = new(-16, 36, 0) };
     static ShaderMaterial Mat(World w, float r, float g, float b, Texture2D map = null, float glow = 0) { var m = new ShaderMaterial { Shader = w.Sh("plain") }; m.SetShaderParameter("col", new Vector4(r, g, b, 1)); m.SetShaderParameter("grain", 0f); if (map != null) { m.SetShaderParameter("map", map); m.SetShaderParameter("has_map", true); } if (glow > 0) m.SetShaderParameter("glow", Vector3.One * glow); return m; }
@@ -55,7 +53,7 @@ public partial class Cabin : Node3D
     public Cabin(World w, CarKind k)
     {
         Eye = Eyes.GetValueOrDefault(k.Name, Showroom.Of(k.Name)?.Eye ?? new Vector3(-9, 23, 7)); bool tractor = k.Name == "tractor"; float wide = tractor ? 12 : k.Wid - 5; hub = Eye + new Vector3(8.6f, -5.7f, 0); var axis = new Vector3(-1, 0.42f, 0).Normalized(); tilt = new Basis(axis.Cross(Vector3.Back), axis, Vector3.Back);
-        var black = Mat(w, 0.022f, 0.022f, 0.025f); var grey = Mat(w, 0.05f, 0.05f, 0.055f); var trim = Mat(w, 0.16f, 0.16f, 0.17f); var wool = Mat(w, 0.085f, 0.064f, 0.112f); var his = Mat(w, 1, 1, 1); his.SetShaderParameter("vc", true); float mid = tractor ? Eye.Z : 0;
+        var black = Mat(w, 0.022f, 0.022f, 0.025f); var grey = Mat(w, 0.05f, 0.05f, 0.055f); var trim = Mat(w, 0.16f, 0.16f, 0.17f); var wool = Mat(w, 0.035f, 0.032f, 0.095f); var shirt = Mat(w, 0.42f, 0.52f, 0.62f); var skin = Mat(w, 0.52f, 0.29f, 0.2f); float mid = tractor ? Eye.Z : 0;
         AddChild(wheel); wheel.Position = hub;
         if (k.Name == "polo")
         {
@@ -78,7 +76,7 @@ public partial class Cabin : Node3D
             Put(wheel, new TorusMesh { InnerRadius = Rim - 0.26f, OuterRadius = Rim + 0.26f, Rings = 40, RingSegments = 12 }, black, Vector3.Zero); Put(wheel, new CylinderMesh { TopRadius = 0.85f, BottomRadius = 1.05f, Height = 0.6f }, grey, new(0, -0.15f, 0)); foreach (float a in new[] { 1.45f, -1.45f, Mathf.Pi }) Put(wheel, new BoxMesh { Size = new(Rim, 0.22f, 0.6f) }, grey, new(Mathf.Cos(a) * Rim / 2, -0.1f, Mathf.Sin(a) * Rim / 2), new(0, -a, 0));
             Put(this, new CylinderMesh { TopRadius = 0.7f, BottomRadius = 0.7f, Height = 5 }, black, hub - axis * 2.8f).Basis = tilt;
         }
-        for (int i = 0; i < 2; i++) { upper[i] = Put(this, new CapsuleMesh { Radius = 1.05f, Height = 7 }, wool, Vector3.Zero); fore[i] = Put(this, Hands.Of(2), his, Vector3.Zero); hand[i] = Put(this, Hands.Of(i), his, Vector3.Zero); }
+        for (int i = 0; i < 2; i++) { upper[i] = Put(this, new CapsuleMesh { Radius = 1.05f, Height = 7 }, wool, Vector3.Zero); fore[i] = Put(this, new CylinderMesh { TopRadius = 0.66f, BottomRadius = 1, Height = 1 }, wool, Vector3.Zero); cuff[i] = Put(this, new CylinderMesh { TopRadius = 0.55f, BottomRadius = 0.6f, Height = 0.7f }, shirt, Vector3.Zero); hand[i] = Put(this, new CapsuleMesh { Radius = 0.56f, Height = 1.9f }, skin, Vector3.Zero); if ((i == 0 ? Grips.L : Grips.R) is { } own) { grip[i] = Put(this, own, Grips.M, Vector3.Zero); upper[i].Visible = fore[i].Visible = cuff[i].Visible = hand[i].Visible = false; } }
     }
     static void Between(MeshInstance3D m, Vector3 a, Vector3 b, float len) { var y = b - a; float l = y.Length(); y /= l; var x = y.Cross(Vector3.Back).Normalized(); m.Transform = new Transform3D(new Basis(x, y * (l / len), x.Cross(y)), (a + b) / 2); }
     public void Show(double steer, double kmh, float night)
@@ -87,12 +85,10 @@ public partial class Cabin : Node3D
         turn += ((float)steer * 1.25f - turn) * 0.35f; wheel.Basis = tilt * new Basis(Vector3.Up, -turn); needle.Rotation = new Vector3(0, 0, Mathf.DegToRad((float)(135 - Math.Min(kmh, 225) / 220 * 270))); { double lo = 0, hi = 22; foreach (double g in new[] { 22.0, 42, 66, 95, 240 }) { hi = g; if (kmh < g) break; lo = g; } double r = kmh < 1 ? .85 : Math.Max(.85, 1.5 + 2.6 * (kmh - lo) / (hi - lo)); rev += (r - rev) * .12; revs.Rotation = new Vector3(0, 0, Mathf.DegToRad((float)(135 - rev / 7 * 270))); }
         for (int i = 0; i < 2; i++)
         {
-            int s = i == 0 ? -1 : 1; float a = s * 1.25f + turn; var on = tilt.X * Mathf.Cos(a) + tilt.Z * Mathf.Sin(a); var rim = hub + on * Rim;
-            var elbow = Eye + new Vector3(1.6f, -8.8f, s * 6.6f);
-            // the hand goes round with the rim, his thumb up it, and turns on it as far as a wrist would to face his elbow; the sleeve comes from there and swallows the wrist
-            var B = new Basis(on, tilt.Y, on.Cross(tilt.Y)); var to = B.Inverse() * (elbow - rim); B *= new Basis(Vector3.Back, Mathf.Clamp(Mathf.Atan2(to.Y, to.X) - 1.13f, -.75f, .75f)); to = B.Inverse() * (elbow - rim); B *= new Basis(new Vector3(.9f, -.43f, 0).Normalized(), Mathf.Clamp(Mathf.Atan2(to.Z, new Vector2(to.X, to.Y).Length()), -.62f, .62f));
-            hand[i].Transform = new Transform3D(B, rim); var wrist = rim + B * new Vector3(1.24f, 2.15f, 0); var y = wrist - elbow; var x = y.Cross(Vector3.Back).Normalized(); fore[i].Transform = new Transform3D(new Basis(x, y, x.Cross(y).Normalized()), elbow); Between(upper[i], Eye + new Vector3(-1.5f, -5.4f, s * 4.4f), elbow, 7);
+            int s = i == 0 ? -1 : 1; float a = s * 1.25f + (grip[i] != null ? turn * .32f : turn); var on = tilt.X * Mathf.Cos(a) + tilt.Z * Mathf.Sin(a); var rim = hub + on * Rim; var along = -tilt.X * Mathf.Sin(a) + tilt.Z * Mathf.Cos(a);
+            if (grip[i] != null) { var x = s > 0 ? -along : along; grip[i].Transform = new Transform3D(new Basis(x, on, x.Cross(on)).Orthonormalized().Scaled(Vector3.One * .15f), rim); continue; } var elbow = Eye + new Vector3(3, -8.6f, s * 5.4f); var wrist = rim + tilt.Y * 0.75f + on * 0.25f; wrist += (elbow - wrist).Normalized() * 0.7f; var sleeve = wrist + (elbow - wrist).Normalized() * 0.55f;
+            Between(upper[i], Eye + new Vector3(-1.5f, -5.4f, s * 4.4f), elbow, 7); Between(fore[i], elbow, sleeve, 1); Between(cuff[i], sleeve, wrist, 0.7f); Between(hand[i], rim + tilt.Y * 0.3f - along * 0.8f, rim + tilt.Y * 0.3f + along * 0.8f, 1.9f);
         }
-        if (hand[1].Visible == OneHand) upper[1].Visible = fore[1].Visible = hand[1].Visible = !OneHand;
+        if (grip[1] != null) grip[1].Visible = !OneHand; else if (hand[1].Visible == OneHand) upper[1].Visible = fore[1].Visible = cuff[1].Visible = hand[1].Visible = !OneHand;
     }
 }

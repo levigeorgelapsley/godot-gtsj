@@ -4,14 +4,14 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Threading.Tasks;
 
-/// What's kept from one go to the next: every entry of keeps (Parts.cs), in user://gtsj.json, with the one before it beside it as gtsj.json.old. Written after each job, every minute or so if anything has changed, and on the way out.
+/// What's kept from one go to the next: every entry of keeps (Parts.cs), in user://gtsj.json (or whichever of the three he picked: Slots.cs), with the one before it beside it as gtsj.json.old. Written after each job, every minute or so if anything has changed, and on the way out.
 /// With any test or picture switch on the command line nothing is read or written, but for --jobs, which has a file of its own, and --save=NAME
 public partial class Main
 {
     string keepFile = ""; string keptWas = ""; double keepT; Task keepJob; readonly object keepLock = new(); string keepSaid = "";
     void KeepMake()
     {
-        foreach (var (k, v) in keeps) blank[k] = v.get(); bool test = false; foreach (var k in args.Keys) test |= k is not ("q" or "mute"); keepFile = args.TryGetValue("save", out var f) && f != "" ? f : args.ContainsKey("jobs") ? "" : test ? "" : "gtsj.json"; if (keepFile != "") KeepRead();
+        foreach (var (k, v) in keeps) blank[k] = v.get(); bool test = false; foreach (var k in args.Keys) test |= k is not ("q" or "mute"); keepFile = args.TryGetValue("save", out var f) && f != "" ? f : ""; if (keepFile != "") KeepRead(); else if (!test) SlotsOpen("gtsj");   // (a real game: which of the three is picked on the loading card, and read then)
     }
     readonly Dictionary<string, string> blank = new(); string KeepPath => ProjectSettings.GlobalizePath("user://" + keepFile);
     void KeepOn(double dt) { if (keepFile == "" || (keepT += dt) < 60 || run != null) return; keepT = 0; KeepNow(); }
