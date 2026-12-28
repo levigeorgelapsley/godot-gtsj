@@ -44,3 +44,13 @@ public partial class Main
     }
     async void ClShot(string n) { await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw); GetViewport().GetTexture().GetImage().SavePng($"{args["carlook"]}/{n}.png"); }
 }
+/// --cast=FILE.png: one of each sort of person there is, in rows, for looking at (--from=N: beginning there)
+public partial class Main
+{
+    int csN; readonly List<Walker> castP = new(); void CastPic()
+    {
+        if (!ready || t < 1) return; if (csN++ == 0) { hud.Visible = false; int from = int.Parse(args.GetValueOrDefault("from", "0")); foreach (var w in folk) { w.X = w.Y = 1e7; w.Stays = true; w.StayX = w.StayY = 1e7; } var n = traffic.ND[Near(px, py)]; var m = traffic.ND[n.To[0]]; double a = Math.Atan2(m.Y - n.Y, m.X - n.X); for (int i = 0; i < 24 && from + i < people.All; i++) { double u = (i % 12 - 5.5) * 15, v = 110 + i / 12 * 34; double x = n.X + Math.Cos(a) * v - Math.Sin(a) * u, y = n.Y + Math.Sin(a) * v + Math.Cos(a) * u; var w = Stand(from + i, x, y, a + Math.PI + .25); castP.Add(w); GD.Print($"cast {from + i}: {people.NameOf(from + i)}"); } csX = n.X; csY = n.Y; csA = a; foreach (var c in cars) { c.Sim.X += 1e6; } drivers.Clear(); if (car == null) { px = n.X - Math.Cos(a) * 200; py = n.Y - Math.Sin(a) * 200; } }
+        double g = feel.Ground(csX + Math.Cos(csA) * 130, csY + Math.Sin(csA) * 130); cam.Position = P(csX, g + 42, csY); cam.LookAt(P(csX + Math.Cos(csA) * 130, g + 11, csY + Math.Sin(csA) * 130)); cam.Fov = 44; if (csN == 40) CallDeferred(nameof(CastShot));
+    }
+    double csX, csY, csA; async void CastShot() { await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw); GetViewport().GetTexture().GetImage().SavePng(args["cast"]); GetTree().Quit(); }
+}

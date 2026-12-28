@@ -298,6 +298,16 @@ Done afresh, 28 December 2026 (branch `viewmodel`; `first-hands` and `friend-han
 
 **Tests:** `--foyle` with `--headless --fixed-fps 60` (add `--jetty=stjohnston`); `--foyle=FOLDER` in a window takes pictures of it all. **Not checked:** by hand, with a controller, what the engine sounds like, night, other settings, timed. **Known:** the spray is only puffs, there's no wake on the water, and a boat can be driven under a bridge but the camera isn't kept out of the piers.
 
+## The people in the street
+
+- **44 more sorts of people** (`src/Cast.cs`), so 52 to pick from where there were 8. They're made when the game starts (half a second) out of the ones there were: one's head, another's top, a third's trousers, in other colours, with other hair and skin, fatter and thinner, taller and shorter, and with hats, beards, scarves, backpacks, skirts, hoops and hi-vis of their own. Always the same 44. They count as men, women, lads, farmers and grannies, so all that's said and done by those is said and done by them. `--cast=FILE.png --from=N` draws them in rows. When somebody new comes out for a walk he's never the spit of anybody already about, if it can be helped.
+- **They've things to do** (`src/Idle.cs`): a smoke outside the pubs and bookies, a queue at the chippers, the post office and the bingo that shuffles up as the first goes in (and he comes out again), a phone call, a back against the wall with a foot up, two stood talking. It goes by the hour. Those walking by stop for a call or a smoke too. A fright sends them off like anybody else. Whoever has a bag in his right hand smokes with the left.
+- They're out of the same people as are walking (38 now, 30 before), 15 at most, and nobody's put there where Dezzie can see it. `--idlers` tests it, `--idlepic=FILE.png --place=pub_derry --hour=21` draws it.
+- What it costs: from St Johnston to Carrigans 8.2 ms a frame on the card with 38 people or with 1; half a millisecond on the processor.
+- New lines in `src/TalkLines.cs`: `any.smoke` (5) and `any.queue` (6). None of the old ones touched.
+- Not looked at: it moving, by a person. The faces are still the same seven underneath.
+
+
 ## Drink, and fewer guards
 **Drink** (`src/Boke.cs`). Three pints and he falls over now and then when he walks, sooner if he runs; four and he stops, bends over and is sick, twice, which leaves a puddle and sobers him up some. Not in a car, a list, a job's hands or a guard's. It wears off at about two thirds of the speed it did; tay still mends it. `mess` is a second `Blood` in another colour (`sick` in `stain.gdshader`). `Floor(way, false)` puts him down without a cut or "Yer bate".
 

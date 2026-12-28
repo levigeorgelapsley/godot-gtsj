@@ -28,7 +28,7 @@ public partial class Main
         k ??= AnyKin(BodyOf(w)); w.Kin = k; w.KinBody = w.B.Kind; double V() => .8 + .4 * kinDice.NextDouble(); w.Grit = k.Grit * V(); w.Bile = k.Bile * V(); w.Pocket = Math.Max(1, (int)(k.Cash * (.5 + kinDice.NextDouble()))); w.Sore = w.Fear = 0; w.Bumps = 0; Unmind(w); if (!fresh) return; w.Hard = kinDice.NextDouble() < w.Bile; w.Want = (26 + 14 * kinDice.NextDouble()) * k.Pace;
     }
     /// somebody else comes out for a walk: whoever would be about at that hour
-    void Reborn(Walker w) { if (natureOff) return; var k = AnyKin(null); int n = 0, to = -1; for (int i = 1; i < people.Kinds; i++) if (i != gardaKind && people.NameOf(i) is var s && !s.StartsWith("garda") && Suits(k, BodyNamed(s)) && kinDice.Next(++n) == 0) to = i; if (to < 0) return; w.B.Become(to); Natured(w, true, k); }
+    void Reborn(Walker w) { Unidle(w); if (natureOff) return; var k = AnyKin(null); int n = 0, to = -1; /* (nobody the spit of somebody else that's about, if it can be helped) */ var about = new HashSet<int>(); foreach (var o in folk) if (o != w && o.B.Root.Visible && o.X < 9e6) about.Add(o.B.Kind); for (int go = 0; go < 2 && to < 0; go++) for (int i = 1; i < people.Kinds; i++) if (i != gardaKind && (go > 0 || !about.Contains(i)) && people.NameOf(i) is var s && !s.StartsWith("garda") && Suits(k, BodyNamed(s)) && kinDice.Next(++n) == 0) to = i; if (to < 0) return; w.B.Become(to); Natured(w, true, k); }
     static string BodyNamed(string n) { foreach (var s in Bodies6) if (n.StartsWith(s)) return s; return "man"; }
 
     // ---------------------------------------------------------------- something happens
@@ -44,7 +44,7 @@ public partial class Main
     void Stung(Walker w) { if (!Plain(w) || w.Mood == Mood.Dead) return; w.Sore = Math.Min(3, w.Sore + 1); if (w.Rag == null) Quip(w, w.Mood == Mood.Fight ? "brave" : "hit", w.Mood == Mood.Fight ? .9 : .6); }
     int Gawkers() { int n = 0; foreach (var w in folk) if (w.Act == Act.Gawk) n++; return n; }
     void Do_(Walker w, Act a, double secs) { w.Act = a; w.ActT = secs; w.Bolts = false; w.Snaps = false; w.Ga = -2; }
-    void Unmind(Walker w) { if (w.Act == Act.None && w.FeltAt < 0 && w.PoseK <= 0) return; if (w.Act != Act.None) w.Ga = -2; w.Act = Act.None; w.FeltAt = -1; w.PoseK = 0; w.Pose = null; w.Bolts = false; if (w.Prop != null) w.Prop.Visible = false; }
+    void Unmind(Walker w) { if (w.Idle != null) Unidle(w); if (w.Act == Act.None && w.FeltAt < 0 && w.PoseK <= 0) return; if (w.Act != Act.None) w.Ga = -2; w.Act = Act.None; w.FeltAt = -1; w.PoseK = 0; w.Pose = null; w.Bolts = false; if (w.Prop != null) w.Prop.Visible = false; }
     void Bolt(Walker w, double secs) { double x = w.FeltX, y = w.FeltY; Unmind(w); w.Mood = Mood.Flee; w.T = secs; w.FromX = x; w.FromY = y; }
     // his moment's thought is over: what's he going to do?
     void Decide(Walker w)
@@ -70,7 +70,7 @@ public partial class Main
     // ---------------------------------------------------------------- doing it. Called for everybody, every frame, before anything else is asked of them. True: that's him seen to
     bool Minded(Walker w, double dt)
     {
-        if (w.Mood != Mood.Calm || !Plain(w) || w.Rag != null) { Unmind(w); if (w.Prop is { Visible: true }) w.Prop.Visible = false; return false; } if (w.Prop is { Visible: true } && w.Act == Act.None) w.Prop.Visible = false;
+        if (w.Mood != Mood.Calm || !Plain(w) || w.Rag != null) { Unmind(w); if (w.Prop is { Visible: true }) w.Prop.Visible = false; return false; } if (w.Prop is { Visible: true } && w.Act == Act.None && w.Idle == null) w.Prop.Visible = false;
         if (w.FeltAt >= 0 && t >= w.FeltAt) { Decide(w); if (w.Mood != Mood.Calm) return false; } if (w.Act == Act.None) { if (w.Speed > 5 && !w.Stays && w.Kin?.Id == "drunk") w.Face += Math.Sin(t * 1.3 + w.Off * 3) * 2.2 * dt; return false; }
         w.ActT -= dt; var h = Him(); double x = w.FeltX, y = w.FeltY, d = Far(w.X, w.Y, x, y), to = Math.Atan2(y - w.Y, x - w.X), pace = w.Kin?.Pace ?? 1; bool back = false;
         void Stand(double face, double turn = 7) { w.Speed *= Math.Max(0, 1 - dt * 9); w.Face += CarSim.WrapA(face - w.Face) * Math.Min(1, dt * turn); Room(w, dt, out _); Push(ref w.X, ref w.Y, 6, true); } void Go(double gx, double gy, double v) => Run(w, Way(w.Legs, w.X, w.Y, gx, gy, 6, dt), v, dt);
@@ -104,7 +104,7 @@ public partial class Main
         {
             case Act.Cower: Sat(p, w.Face, 3.2f, .62f, 0); foreach (int s in new[] { -1, 1 }) { var head = Rag.Joint(p, Rag.Head, Rag.HD); Rag.Reach(p, s > 0, head + Vector3.Up * (1.5f + shake) - f * .4f + r * (s * 1.3f), r * s + f * .7f); } break;
             case Act.Hands: foreach (int s in new[] { -1, 1 }) { var a = Rag.Joint(p, s > 0 ? Rag.ArR : Rag.ArL, s > 0 ? Rag.SR : Rag.SL); Rag.Reach(p, s > 0, a + Vector3.Up * (7.4f + slow * .3f + shake) + r * (s * 3.4f) + f * 1.2f, r * s); } break;
-            case Act.Gawk: { var head = Rag.Joint(p, Rag.Head, Rag.HD); var at = head + f * 5.6f + Vector3.Up * (.2f + slow * .15f); foreach (int s in new[] { -1, 1 }) { Rag.Reach(p, s > 0, at + r * (s * .95f) - Vector3.Up * .5f, Vector3.Down + r * (s * .5f)); Rag.Fist(p, s > 0, .5f); } phone = w.PoseK > .5; if (phone) { var q = Holds(w); q.Transform = new Transform3D(new Basis(f, Vector3.Up, r), at + Vector3.Up * .5f + f * .5f); q.Visible = true; } if (phone && (int)((t + w.Off) / 2.3) != (int)((t - dt + w.Off) / 2.3)) At("tick", w.X, w.Y, .5f, 1.7f); break; }
+            case Act.Gawk: { var head = Rag.Joint(p, Rag.Head, Rag.HD); var at = head + f * 5.6f + Vector3.Up * (.2f + slow * .15f); foreach (int s in new[] { -1, 1 }) { Rag.Reach(p, s > 0, at + r * (s * .95f) - Vector3.Up * .5f, Vector3.Down + r * (s * .5f)); Rag.Fist(p, s > 0, .5f); } phone = w.PoseK > .5; if (phone) { var q = Holds(w); q.Mesh = phoneMesh; q.Transform = new Transform3D(new Basis(f, Vector3.Up, r), at + Vector3.Up * .5f + f * .5f); q.Visible = true; } if (phone && (int)((t + w.Off) / 2.3) != (int)((t - dt + w.Off) / 2.3)) At("tick", w.X, w.Y, .5f, 1.7f); break; }
             case Act.Bless: { var a = Rag.Joint(p, Rag.ArR, Rag.SR); Rag.Reach(p, true, a + f * 5.2f + Vector3.Up * (1.4f + (float)Math.Sin(t * 2.4) * 1.3f) + r * ((float)Math.Cos(t * 1.2) * 1.5f), Vector3.Down + r); break; }
             case Act.Square: Boxing(p, w.Face, 1, true, 0); break;
         }

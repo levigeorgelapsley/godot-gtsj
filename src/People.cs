@@ -6,7 +6,7 @@ using System.Text.Json;
 /// The people, out of data/people.gz. The bones of every step are in one picture, so a person is three shapes (near, middling, far) and a couple of numbers
 public partial class People
 {
-    internal record struct Clip(int Row, int N, float Secs, float V); internal class Kind { public string Name; public Mesh[] Lod = new Mesh[3]; public Clip Stand, Walk, Run; public int Sit; /* a guard's shape in the PSNI's colours */ public bool Green; } readonly List<Kind> kinds = new(); ShaderMaterial mat; /* the ones to pick somebody out of at random; the PSNI's officer comes after them, and is never one of them */ public int Kinds => Psni; public int All => kinds.Count; public int Psni { get; private set; } static readonly StringName forceN = "force"; public string NameOf(int k) => kinds[k].Name;
+    internal record struct Clip(int Row, int N, float Secs, float V); internal class Kind { public string Name; public Mesh[] Lod = new Mesh[3]; public Clip Stand, Walk, Run; public int Sit; /* how tall, against the way he was made (Cast.cs) */ public float Tall = 1; /* has something in the right hand (Cast.cs) */ public bool Bag; /* a guard's shape in the PSNI's colours */ public bool Green; } readonly List<Kind> kinds = new(); ShaderMaterial mat; /* the ones to pick somebody out of at random; the PSNI's officer comes after them, and is never one of them */ public int Kinds => Psni; public int All => kinds.Count; public int Psni { get; private set; } static readonly StringName forceN = "force"; public string NameOf(int k) => kinds[k].Name;
     static Mesh Shape(Pack p, JsonElement g)
     {
         float[] P = p.Floats(g.GetProperty("p")), Q = p.Floats(g.GetProperty("nor")), T = p.Floats(g.GetProperty("uv")), W = p.Floats(g.GetProperty("bw")); int n = P.Length / 3; var V = new Vector3[n]; var N = new Vector3[n]; var U = new Vector2[n]; var C = new Color[n]; for (int i = 0; i < n; i++) { V[i] = new(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); N[i] = new Vector3(Q[i * 4], Q[i * 4 + 1], Q[i * 4 + 2]).Normalized(); U[i] = new(T[i * 2], T[i * 2 + 1]); C[i] = new(W[i * 4] / 255, W[i * 4 + 1] / 255, W[i * 4 + 2] / 255, W[i * 4 + 3] / 255); }
@@ -29,7 +29,7 @@ public partial class People
         }
         // the same bones where the processor can get at them; and rows of a second picture for whoever is moved by hand: fighting, falling, dead
         Sits(all, ref row, tw);   // (sat in a car: Seats.cs)
-        Psni = kinds.Count; { var g = kinds.Find(k => k.Name == "garda") ?? kinds[^1]; kinds.Add(new Kind { Name = "psni", Lod = g.Lod, Stand = g.Stand, Walk = g.Walk, Run = g.Run, Sit = g.Sit, Green = true }); } Ras();
+        Casting((p.Tex(Pack.I(p.J, "map")) as Texture2D)?.GetImage()); Psni = kinds.Count; { var g = kinds.Find(k => k.Name == "garda") ?? kinds[^1]; kinds.Add(new Kind { Name = "psni", Lod = g.Lod, Stand = g.Stand, Walk = g.Walk, Run = g.Run, Sit = g.Sit, Green = true }); } Ras();
         half = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, Half>(all.ToArray()).ToArray(); TW = tw; hand = new float[tw * 4 * Rows]; for (int i = Rows - 1; i >= 0; i--) free.Push(i); byHand = ImageTexture.CreateFromImage(Image.CreateFromData(tw, Rows, false, Image.Format.Rgbaf, new byte[hand.Length * 4]));
         mat = new ShaderMaterial { Shader = w.Sh("person") }; mat.SetShaderParameter("by_hand", byHand); meat = new ShaderMaterial { Shader = w.Sh("meat") }; mat.SetShaderParameter("bones", ImageTexture.CreateFromImage(Image.CreateFromData(tw, row, false, Image.Format.Rgbah, all.ToArray()))); mat.SetShaderParameter("map", p.Tex(Pack.I(p.J, "map"))); mat.SetShaderParameter("cloth", p.Tex(Pack.I(p.J, "cloth"))); mat.SetShaderParameter("face", p.Tex(Pack.I(p.J, "face")));
     }
@@ -71,13 +71,13 @@ public partial class People
         public void Bleed(float dt) { for (int k = 0; k < 4; k++) if (wound[k].W < grow[k]) { wound[k].W = Math.Min(grow[k], wound[k].W + dt * (grow[k] - wound[k].W + .02f) * .8f); foreach (var m in M) m?.SetInstanceShaderParameter(woundN[k], wound[k]); } }
         /// good as new
         public void Mend() { Drop(); Gone = 0; wounds = 0; foreach (var c in caps) c.m.QueueFree(); caps.Clear(); for (int k = 0; k < 4; k++) { wound[k] = default; grow[k] = 0; } foreach (var m in M) if (m != null) { m.SetInstanceShaderParameter(goneN, 0); m.SetInstanceShaderParameter(onlyN, 0); foreach (var n in woundN) m.SetInstanceShaderParameter(n, Vector4.Zero); } }
-        public void Free() { Drop(); Root.QueueFree(); } public int Kind; public string Name => K.Name;
+        public void Free() { Drop(); Root.QueueFree(); } public int Kind; public string Name => K.Name; public bool Bag => K.Bag;
         static readonly StringName clipA = "clip_a", clipB = "clip_b";   // (made once: a new one each time is something to tidy up, thousands a second)
         public Node3D Root = new(); internal Kind K; internal MeshInstance3D[] M = new MeshInstance3D[3]; double stand, step;
         /// how fast he's going says what his legs do
         public void Show(double x, double y, double z, double face, double speed, double dt, bool back = false)
         {
-            Root.Transform = new Transform3D(way = new Basis(Vector3.Up, (float)-face), new Vector3((float)x, (float)z, (float)y)); stand = (stand + dt / K.Stand.Secs) % 1; double lw = K.Walk.V * K.Walk.Secs, lr = K.Run.V * K.Run.Secs, t = Math.Clamp((speed - K.Walk.V) / (K.Run.V - K.Walk.V), 0, 1); step = (step + (back ? -1 : 1) * dt * speed / (lw + (lr - lw) * t)) % 1; if (step < 0) step++; bool slow = speed < K.Walk.V;
+            Root.Transform = new Transform3D(way = new Basis(Vector3.Up, (float)-face).Scaled(Vector3.One * K.Tall), new Vector3((float)x, (float)z, (float)y)); stand = (stand + dt / K.Stand.Secs) % 1; double lw = K.Walk.V * K.Walk.Secs, lr = K.Run.V * K.Run.Secs, t = Math.Clamp((speed - K.Walk.V) / (K.Run.V - K.Walk.V), 0, 1); step = (step + (back ? -1 : 1) * dt * speed / (lw + (lr - lw) * t)) % 1; if (step < 0) step++; bool slow = speed < K.Walk.V;
             var A = slow ? K.Stand : K.Walk; var B = slow ? K.Walk : K.Run; var a = new Vector4(A.Row, A.N, (float)(slow ? stand : step), 0); var b = new Vector4(B.Row, B.N, (float)step, (float)(slow ? Math.Clamp(speed / 24, 0, 1) : t)); Drop(); la = a; lb = b; foreach (var m in M) if (m != null) { m.SetInstanceShaderParameter(clipA, a); m.SetInstanceShaderParameter(clipB, b); }
         }
         /// how far through a step he is, how high his eyes are, and the head off him so he can see past it (his shadow keeps it)

@@ -79,7 +79,7 @@ public partial class Main
         if ((idleT -= .12) > 0 || yarn != null || talk.Count > 0 || !foot && h.v > 90) return; idleT = 1.6 + talkDice.NextDouble() * 3.4; Walker best = null; int n = 0; foreach (var w in folk) if (Idling(w) && !Busy(w) && Far(w.X, w.Y, h.x, h.y) < 135 && Seen(w.X, w.Y) && talkDice.Next(++n) == 0) best = w; if (best == null) return;
         Walker other = null; double od = 48; foreach (var w in folk) if (w != best && Idling(w) && !Busy(w)) { double d = Far(w.X, w.Y, best.X, best.Y); if (d < od && d > 9) { od = d; other = w; } }
         if (other != null && !best.Stays && !other.Stays && talkDice.NextDouble() < .7 && !feel.OnTar(best.X, best.Y, 0) && !feel.OnTar(other.X, other.Y, 0) && Shows(best.X, best.Y) && Shows(other.X, other.Y)) { for (int go = 0; go < 8; go++) { var l = Late && talkDice.NextDouble() < .5 ? AnyYarn(Nights) : AnyYarn(Yarns); if (spokenS.Contains(l[0])) continue; foreach (var s in l) Told(s); yarn = new Yarn { A = best, B = other, L = l, T = t + .7 }; return; } }
-        Quip(best, Late && talkDice.NextDouble() < .35 ? "night" : talkDice.NextDouble() < .25 && BodyOf(best) != "priest" ? "phone" : "mutter", 1, 0, true);
+        Quip(best, best.Idle is { There: true, Do: not Doing.Lean } bi ? bi.Do switch { Doing.Phone => "phone", Doing.Smoke => "smoke", Doing.Queue => "queue", _ => "mutter" } : Late && talkDice.NextDouble() < .35 ? "night" : talkDice.NextDouble() < .25 && BodyOf(best) != "priest" ? "phone" : "mutter", 1, 0, true);
     }
     string[] AnyYarn(string[][] l) => l[talkDice.Next(l.Length)];
     /// taken up with something that has happened (Nature.cs)
