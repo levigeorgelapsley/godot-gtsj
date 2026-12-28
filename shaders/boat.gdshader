@@ -16,7 +16,7 @@ void fragment() {
 	vec3 T = vec3(1.0, 0.0, 0.0), B = vec3(0.0, 0.0, 1.0); vec2 q = vp.xz; if (a.x > a.y && a.x > a.z) { q = vp.zy; T = vec3(0.0, 0.0, 1.0); B = vec3(0.0, 1.0, 0.0); } else if (a.z > a.y) { q = vp.xy; B = vec3(0.0, 1.0, 0.0); }
 	if (sort > 3.0) {
 		float o = vc.r + vc.g + vc.b, s = vp.z > 0.0 ? 1.0 : -1.0, f = textureLod(g_noise, q * 0.013, 1.0).r, fine = textureLod(g_noise, q * vec2(0.21, 0.035), 0.0).g; vec3 white = vec3(0.78, 0.77, 0.72);
-		if (racing) { c = paint * (0.96 + 0.08 * f); c = mix(c, vec3(0.012), word(vec2(s * (abs(vp.x) - 33.0) * sign(vp.x) / 12.5, (vp.y - 0.80) / 1.4)) * smoothstep(0.0, 0.15, n.z * s) * step(a.y, 0.8)); c = mix(c, c * vec3(0.80, 0.80, 0.62), smoothstep(0.35, -0.5, vp.y + 0.4 * fine) * 0.35); }
+		if (racing) { c = paint * (0.96 + 0.08 * f); c = mix(c, vec3(0.012), word(vec2(s * (abs(vp.x) - 33.0) * sign(vp.x) / 11.0, (vp.y - 0.66) / 1.15)) * smoothstep(0.0, 0.15, n.z * s) * step(a.y, 0.8)); c = mix(c, c * vec3(0.80, 0.80, 0.62), smoothstep(0.35, -0.5, vp.y + 0.4 * fine) * 0.35); }
 		else if (vc.r > max(vc.g, vc.b)) { // its colour, a white line where the water comes to, and what keeps the weed off under that
 			float h = vp.y - top(vp.x); c = paint * (0.9 + 0.2 * f); c = mix(c, white, edge(abs(h + 2.2) - 0.16) * step(-37.9, vp.x)); c = mix(c, white, edge(abs(vp.y - 0.1) - 0.42)); c = mix(c, vec3(0.16, 0.030, 0.022), edge(vp.y + 0.32));
 			c = mix(c, white, word(vec2(s * (vp.x - 20.0) / 13.0, (vp.y - 7.3 - 0.07 * (vp.x - 20.0)) / 3.25)) * smoothstep(0.0, 0.15, n.z * s));

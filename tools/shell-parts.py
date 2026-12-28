@@ -8,7 +8,7 @@ WIDE = sp([(-62.3, .10), (-50, .85), (-30, 1.78), (-8, 2.28), (10, 2.32), (30, 1
 C0, C1 = -14., 15.5
 def section(x):   # round underneath, near straight up at the side
     w, k, t = WIDE(x), KEEL(x), TOP(x); P = []
-    for i in range(15): a = i / 14 * math.pi / 2; q = math.sin(a) ** .92; P.append((k + (min(t - .3, .55) - k) * (1 - math.cos(a)) ** 1.02, w * .965 * q))
+    for i in range(15): a = i / 14 * math.pi / 2; q = math.sin(a) ** .92; P.append((k + (min(t - .3, .12) - k) * (1 - math.cos(a)) ** 1.02, w * .985 * q))
     return P + [(t - .16, w), (t - .05, w), (t, w - .06)]
 XS = [-62.3, -62, -61.5, -60.5] + [-59 + i * 2 for i in range(60)] + [60.5, 61.5, 62.1, 62.4]; n = len(section(0))
 for s in (-1, 1): V = [(x, y, s * z) for x in XS for y, z in section(x)]; shape(V, [(i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j) for i in range(len(XS) - 1) for j in range(n - 1)], yellow, out=(0, -.3, s), angle=50)
@@ -17,17 +17,26 @@ for x, o in ((-62.3, -1), (62.4, 1)): P = section(x); V = [(x, y, z) for y, z in
 SD = [i / 5 - 1 for i in range(11)]; k = len(SD)
 def deck(X, m): V = [(x, TOP(x) + .42 * (1 - s * s) * min(1, WIDE(x) / 1.6), s * (WIDE(x) - .06)) for x in X for s in SD]; shape(V, [(i * k + j, i * k + j + 1, (i + 1) * k + j + 1, (i + 1) * k + j) for i in range(len(X) - 1) for j in range(k - 1)], m, out=(0, 1, 0), angle=50)
 deck([x for x in XS if x < C0] + [C0], yellow); deck([C1] + [x for x in XS if x > C1], yellow)
+# the black lines: along the edge, where the hull and the canvas join, and a thin one in from it on the canvas
+line = mat('line', (.006, .006, .007), 1.9); XL = [-62.2 + i * .8 for i in range(156)] + [62.3]
+def ribbon(X, f, m, out): V = [p for x in X for p in f(x)]; shape(V, [(i * 2, i * 2 + 1, i * 2 + 3, i * 2 + 2) for i in range(len(X) - 1)], m, out=out, angle=60)
+for s in (-1, 1):
+    ribbon(XL, lambda x: ((x, TOP(x) - .24, s * (WIDE(x) + .015)), (x, TOP(x) + .004, s * (WIDE(x) + .015))), line, (0, 0, s)); ribbon(XL, lambda x: ((x, TOP(x) + .012, s * (WIDE(x) + .015)), (x, TOP(x) + .06, s * max(0, WIDE(x) - .13))), line, (0, 1, 0))
+    for a, b in ((-56, C0), (C1, 56)):
+        def thin(x, s=s): w = WIDE(x) - .06; return tuple((x, TOP(x) + .42 * (1 - (z / w) ** 2) * min(1, WIDE(x) / 1.6) + .035, s * z) for z in (w - .36, w - .27))
+        ribbon([a + (b - a) * i / 56 for i in range(57)], thin, line, (0, 1, 0))
+# (the floor of it is over the water he sits in, or the river's drawn through it)
 XI = [C0 + i * (C1 - C0) / 24 for i in range(25)]
-for s in (-1, 1): V = [(x, y, s * z) for x in XI for y, z in ((TOP(x), WIDE(x) - .06), (TOP(x) + .02, WIDE(x) - .26), (.9, WIDE(x) - .34), (-.35, WIDE(x) - .9), (-.55, 0))]; shape(V, [(i * 5 + j, i * 5 + j + 1, i * 5 + 6 + j, i * 5 + 5 + j) for i in range(24) for j in range(4)], inside, out=(0, 1, -s), angle=50)
-for x, o in ((C0, 1), (C1, -1)): shape([(x, -.55, 0)] + [(x, TOP(x) + .42 * (1 - s * s), s * (WIDE(x) - .06)) for s in SD], [tuple(range(k + 1))], inside, out=(o, 0, 0))
+for s in (-1, 1): V = [(x, y, s * z) for x in XI for y, z in ((TOP(x), WIDE(x) - .06), (TOP(x) + .02, WIDE(x) - .26), (1.0, WIDE(x) - .32), (.72, WIDE(x) - .5), (.62, 0))]; shape(V, [(i * 5 + j, i * 5 + j + 1, i * 5 + 6 + j, i * 5 + 5 + j) for i in range(24) for j in range(4)], inside, out=(0, 1, -s), angle=50)
+for x, o in ((C0, 1), (C1, -1)): shape([(x, .55, -WIDE(x) + .5), (x, .55, WIDE(x) - .5)][::-1] + [(x, TOP(x) + .42 * (1 - s * s), s * (WIDE(x) - .06)) for s in SD], [tuple(range(k + 2))], inside, out=(o, 0, 0))
 tube([(C1 + 4.2, TOP(C1 + 4) + .55, 0), (C1 + 2, TOP(C1 + 2) + .75, .9), (C1 + .2, TOP(C1) + .55, 1.75), (C1 - 1.5, TOP(C1) + .12, 2.18)], .13, black, 8); tube([(C1 + 4.2, TOP(C1 + 4) + .55, 0), (C1 + 2, TOP(C1 + 2) + .75, -.9), (C1 + .2, TOP(C1) + .55, -1.75), (C1 - 1.5, TOP(C1) + .12, -2.18)], .13, black, 8)
 for x in (-38, 38): turned([(.62, 0), (.62, .07), (.5, .12), (.001, .13)], black, 20, at=(x, TOP(x) + .36, 0), turn=(-math.pi / 2, 0, 0))   # (the hatches that let it dry)
 turned([(.001, -.5), (.3, -.42), (.46, -.1), (.46, .15), (.3, .43), (.001, .52)], white_, 18, at=(62.6, .62, 0), turn=(0, math.pi / 2, 0)); box((-36, -1.95, 0), (2.6, 1.6, .10), black, .04, (0, 0, .25)); box((61.2, 1.42, 0), (.12, 1.1, .75), white_, .03)
 # what the seat runs on, and what his feet are strapped to
-for s in (-1, 1): box((6.2, 1.18, s * .85), (15.4, .16, .30), alloy, .05); box((6.2, .55, s * .85), (15.0, 1.2, .10), inside, .03); [box((x, 1.36, s * .85), (.3, .3, .34), black, .05) for x in (-1.4, 13.8)]
+for s in (-1, 1): box((6.2, 1.18, s * .85), (15.4, .16, .30), alloy, .05); box((6.2, .88, s * .85), (15.0, .55, .10), inside, .03); [box((x, 1.36, s * .85), (.3, .3, .34), black, .05) for x in (-1.4, 13.8)]
 Q = Matrix.Rotation(-.80, 3, 'Z').to_euler(); t = Vector((-math.sin(.80), math.cos(.80), 0)); f = Vector((math.cos(.80), math.sin(.80), 0))   # (up the board, and out of the face of it, to him)
-o0 = Vector((-3.3, -.15, 0)); u = Vector((-.72, .70, 0)); nrm = Vector((.70, .72, 0)); tilt = (0, 0, math.atan2(u.y, u.x))
-box(o0 + u * 2.0, (4.6, .16, 3.5), weave, .05, tilt); tube([(-6.6, 1.55, -2.0), (-6.6, 1.55, 2.0)], .12, alloy, 8)
+o0 = Vector((-3.3, .55, 0)); u = Vector((-.72, .70, 0)); nrm = Vector((.70, .72, 0)); tilt = (0, 0, math.atan2(u.y, u.x))
+box(o0 + u * 2.0, (4.6, .16, 3.5), weave, .05, tilt); tube([(-6.0, 1.75, -2.0), (-6.0, 1.75, 2.0)], .12, alloy, 8)
 for s in (-1, 1): box(o0 + u * 2.0 + nrm * .16 + Vector((0, 0, s * .88)), (3.7, .22, 1.25), shoe, .1, tilt); box(o0 + u * .35 + nrm * .62 + Vector((0, 0, s * .88)), (.5, 1.1, 1.25), shoe, .18, tilt, 3); [box(o0 + u * d + nrm * 1.3 + Vector((0, 0, s * .88)), (.42, .10, 1.42), strap, .04, tilt) for d in (2.0, 2.9)]
 # the wing: across behind his back, then out and round to the pins
 def wing(P, m, deep=.16, sec=16):
