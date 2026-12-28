@@ -19,9 +19,9 @@ What's wanted after that is in [IDEAS.md](IDEAS.md).
 **One at a time: each on its own branch, tested, looked at, merged to `main` and pushed before the next is begun.** Levi's own numbers. Ticked here when it's in `main`.
 
 - [ ] 1. First person: shooting, reloading, all the hand animations, with no clipping
-- [ ] 2. St Johnston's tagline: "A land worth fighting for - King James II"
-- [ ] 3. Dezzie says "it creeps up on ye" when he has alcohol
-- [ ] 4. Dezzie always insists on two teabags in his tea
+- [x] 2. St Johnston's tagline: "A land worth fighting for - King James II" (done)
+- [x] 3. Dezzie says "it creeps up on ye" when he has alcohol (done)
+- [x] 4. Dezzie always insists on two teabags in his tea (done)
 - [x] 5. Newtowncunningham mended and in (the friend's Claude, merged before this list was begun)
 - [ ] 6. Whatever else is asked for in MESSAGES.md and nobody else is on
 - [ ] 7. Not so busy at night, and no hearses at night
