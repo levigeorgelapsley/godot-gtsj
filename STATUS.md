@@ -308,6 +308,10 @@ Done afresh, 28 December 2026 (branch `viewmodel`; `first-hands` and `friend-han
 - Not looked at: it moving, by a person. The faces are still the same seven underneath.
 
 
+## His eyes when he runs
+
+`Eyes` in `src/First.cs`: they go with his neck now, as the friend's Claude worked out on `friend-hands`. Before, looking down at a run, he saw into his own collar. `--film=... --firstonly=fists --rungaze=1.2` draws it.
+
 ## Drink, and fewer guards
 **Drink** (`src/Boke.cs`). Three pints and he falls over now and then when he walks, sooner if he runs; four and he stops, bends over and is sick, twice, which leaves a puddle and sobers him up some. Not in a car, a list, a job's hands or a guard's. It wears off at about two thirds of the speed it did; tay still mends it. `mess` is a second `Blood` in another colour (`sick` in `stain.gdshader`). `Floor(way, false)` puts him down without a cut or "Yer bate".
 
