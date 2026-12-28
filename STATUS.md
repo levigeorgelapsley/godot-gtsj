@@ -33,7 +33,7 @@ What's wanted after that is in [IDEAS.md](IDEAS.md).
 - [x] 13. The use button shown as the right of the D-pad, not the word "Right" (done)
 - [x] 14. More than one save file, picked at the start (done)
 - [x] 15. Seeing further, or simpler plants far off: on Ultra they still pop up while driving (done)
-- [ ] 16. Swimming in the Foyle, and a few jet skis and boats left about
+- [x] 16. Swimming in the Foyle, and a few jet skis and boats left about (done)
 - [ ] 17. Only when all the rest are in: build the .exe and publish it
 
 ## To run it
