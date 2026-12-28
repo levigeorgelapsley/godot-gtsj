@@ -235,6 +235,11 @@ Known: 10 to 40 ms in one frame as some steps start; losing the guards after the
 
 **Known faults:** the doors don't open, so they go through them. Garda cars with guards in them are still taken in an instant. A car hit hard by another in the middle of it is knocked out of his hands. A bag in the driver's hand swings about wildly. Nobody has looked at it in first person, or at Dezzie himself getting up.
 
+## How busy it is, by the hour
+`src/Quiet.cs`. All the cars and people are out from 8 or 9 till 6; at half eight in the evening about half; by 11 a quarter; from 1 to 5 one car in seven and one person in ten. The table is `Abroad`. Whoever isn't out is off the map, and goes and comes where he can't see. No hearse or ice cream van from half six in the evening till eight.
+
+**Test:** `--quiet` with `--headless --fixed-fps 60` (half a minute; `--town=derry --cars=40 --people=60` as well).
+
 ## Drink, and fewer guards
 **Drink** (`src/Boke.cs`). Three pints and he falls over now and then when he walks, sooner if he runs; four and he stops, bends over and is sick, twice, which leaves a puddle and sobers him up some. Not in a car, a list, a job's hands or a guard's. It wears off at about two thirds of the speed it did; tay still mends it. `mess` is a second `Blood` in another colour (`sick` in `stain.gdshader`). `Floor(way, false)` puts him down without a cut or "Yer bate".
 
