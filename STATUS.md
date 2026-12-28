@@ -23,7 +23,7 @@ What's wanted after that is in [IDEAS.md](IDEAS.md).
 - [x] 3. Dezzie says "it creeps up on ye" when he has alcohol (done)
 - [x] 4. Dezzie always insists on two teabags in his tea (done)
 - [x] 5. Newtowncunningham mended and in (the friend's Claude, merged before this list was begun)
-- [ ] 6. Whatever else is asked for in MESSAGES.md and nobody else is on
+- [x] 6. Whatever else is asked for in MESSAGES.md and nobody else is on (done)
 - [x] 7. Not so busy at night, and no hearses at night (done)
 - [x] 8. Far more kinds of people, and people queueing, smoking and so on (done)
 - [x] 9. The guards not too hard to get away from (done)
