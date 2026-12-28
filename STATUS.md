@@ -429,6 +429,10 @@ Test: `--trade`; `--trade=look` for a picture. Not made: trouble at them (rent, 
 
 `export UseSharedCompilation=false` before `export.sh` stops it hanging at the end: a minute and a half.
 
+**v0.4.0** (28 December 2026, from `main` with all 16 of Levi's list in it). On the .exe itself, GTX 1650: 30 starts drawing (every setting, day, evening and night, five places) and about 45 test runs without a window. None crashed. On `main`, 26 of the 27 in `tools/check.sh` passed; the other is `--jobs=1/2`, where the test's own driver rams walls in Lifford till the dinners spill. `main` from before the list failed it 5 times in 8, for the same reason. `--nature` said "1 haven't" (forgotten a fright) in 2 of 5 runs of the .exe, somebody still running away.
+
+**It hung for good on closing, the first time on any PC** (v0.3.1 as well: 4 first starts in 4, the two versions together). With nothing kept by the graphics driver yet, the engine stops inside its own closing if the game's shut within a few seconds: no window, but still running. `Watch.Close` ends it from outside after five seconds, by when the save is long written. After: 2 such starts gone in 5 to 6 s. After 1,500 frames it closed by itself. To try it, the .exe and .pck have to be given a name the driver hasn't seen.
+
 Not checked: another PC. It isn't signed, so Windows may warn about it.
 
 ## Sound
