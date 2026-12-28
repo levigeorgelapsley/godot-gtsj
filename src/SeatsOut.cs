@@ -23,7 +23,7 @@ public partial class Main
     void Gone(Walker w) { Mended(w); w.B.Root.Visible = false; w.X = w.Y = 1e7; w.Ex.Of = null; w.Ex.R = null; w.Ex.Do = 0; if (ranter == w) ranter = null; }
     (Walker w, double side) Beside(Car c, Rider r)
     {
-        var w = Spare(); if (w == null) return (null, 1); Mended(w); w.B.Become(r.Kind); w.Life = r.Life; w.Hard = r.Off < .42 && people.NameOf(r.Kind) is not ("granny" or "priest"); var (at, _) = Chair(c, r.Seat); double side = at.Z >= 0 ? 1 : -1; if (Room(c).Seats == 1) side = 1; if (feel.Inside(Door(c, side).x, Door(c, side).y, 5)) side = -side;
+        var w = Spare(); if (w == null) return (null, 1); Mended(w); w.B.Become(r.Kind); w.Life = r.Life; w.Hard = r.Off < .42 && people.NameOf(r.Kind) is not ("granny" or "priest"); var (at, _) = Chair(c, r.Seat); double side = at.Z >= 0 ? 1 : -1; if (Room(c).Seats == 1) side = 1; if (feel.Inside(Door(c, side).x, Door(c, side).y, 5) || Tight(c.Sim, Door(c, side).x, Door(c, side).y) && !Tight(c.Sim, Door(c, -side).x, Door(c, -side).y)) side = -side;
         double back = r.Seat > 1 ? -9 : 0; (w.X, w.Y) = Door(c, side); w.X += Math.Cos(c.Sim.Angle) * back; w.Y += Math.Sin(c.Sim.Angle) * back; w.Face = c.Sim.Angle + side * Math.PI / 2; w.Speed = 0; w.Ga = -2; w.Wait = 0; w.B.Root.Visible = true; w.B.Show(w.X, w.Y, feel.Ground(w.X, w.Y), w.Face, 0, .016); if (r.Wounds != null) foreach (var (a, to) in r.Wounds) w.B.Wound(a, to); var e = w.Ex; e.Of = null; e.R = r; e.Do = 0; e.T = 0; e.Said = 0; return (w, side);
     }
     /// on his feet beside it

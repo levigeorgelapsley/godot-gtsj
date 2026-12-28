@@ -50,7 +50,7 @@ public partial class Main
     void Duty(Walker w, double dt)
     {
         if (RoomDuty(w, dt)) return; var g = w.Law; int stars = g.F == Here ? this.stars : 0; /* (he's nothing to do with them once he's over the line) */ var h = HimFor(w); double x0 = w.X, y0 = w.Y, dx = h.x - w.X, dy = h.y - w.Y, d = Math.Sqrt(dx * dx + dy * dy), ground = feel.Ground(w.X, w.Y); g.Cd -= dt; g.Swing += dt; g.Reach = false; g.Lit -= dt; bool gunUp = false;
-        void Stand(double to) { w.Speed *= Math.Max(0, 1 - dt * 9); w.X += Math.Cos(w.Face) * w.Speed * dt; w.Y += Math.Sin(w.Face) * w.Speed * dt; w.Face += CarSim.WrapA(to - w.Face) * Math.Min(1, dt * 9); Push(ref w.X, ref w.Y, 6, true); }
+        void Stand(double to) { if (Over(ref w.Over, ref w.X, ref w.Y, w.B, dt)) return; w.Speed *= Math.Max(0, 1 - dt * 9); w.X += Math.Cos(w.Face) * w.Speed * dt; w.Y += Math.Sin(w.Face) * w.Speed * dt; w.Face += CarSim.WrapA(to - w.Face) * Math.Min(1, dt * 9); Push(ref w.X, ref w.Y, 6, true); }
         void Go(double x, double y, double v) => Run(w, Way(g.Go, w.X, w.Y, x, y, 6, dt), w.Hit > 0 ? v * .25 : v, dt);
         // his car coming at him: out of the road
         double off = -dx * h.vy + dy * h.vx; if (car != null && h.v > 160 && d < 60 + h.v * .5 && -(dx * h.vx + dy * h.vy) > 0 && Math.Abs(off) / h.v < 34) { double a = Math.Atan2(h.vy, h.vx) + (off > 0 ? -1 : 1) * Math.PI / 2; Run(w, a, 120, dt); }
@@ -85,7 +85,7 @@ public partial class Main
                 var top = (Rag.Joint(m, Rag.ArL, Rag.SL) + Rag.Joint(m, Rag.ArR, Rag.SR)) / 2; var way = new Vector3((float)dx, (float)(feel.Ground(h.x, h.y) + 17 - ground) - top.Y, (float)dy).Normalized(); var r = way.Cross(Vector3.Up).Normalized(); var n = r.Cross(way); var at = top + way * 4.8f + r * 1.9f; Rag.Reach(m, true, at - way * .8f, Vector3.Down + r * .8f); Rag.Reach(m, false, at + way * 3.6f - n * .5f, Vector3.Down - r * .5f); Rag.Fist(m, true, .85f); Rag.Fist(m, false, .7f); g.Gun.Transform = new Transform3D(new Basis(way, n, r), at); g.Flash.Transform = new Transform3D(new Basis(n, way, -r), at + way * 9.6f + n * 1.35f);
             }
             else { double u = g.Swing < .34 ? g.Swing / .34 : 1; Boxing(m, w.Face, u, true, 0); var a = Rag.Joint(m, Rag.FoR, Rag.WR); var f = new Vector3((float)Math.Cos(w.Face), 0, (float)Math.Sin(w.Face)); var y = (u < 1 ? f + Vector3.Up * (float)(1.4 - 2.4 * u) : f * .5f + Vector3.Up).Normalized(); var z = new Vector3(-f.Z, 0, f.X); g.Stick.Transform = new Transform3D(new Basis(y.Cross(z).Normalized(), y, z), a + y * 3); }
-            w.B.Lay(m, w.X, ground, w.Y);
+            w.B.Lay(m, w.X, ground + w.B.Up, w.Y);
         }
         g.Stick.Visible = stick; g.Gun.Visible = gunUp; g.Flash.Visible = gunUp && g.Lit > 0;
 

@@ -26,15 +26,17 @@ public partial class Main
         Car best = null, fast = null; double bd = 62, fd = 62; foreach (var c in cars) { if (JobDriven(c) || Burnt(c)) continue; double d = Far(c.Sim.X, c.Sim.Y, px, py); bool quick = Math.Abs(c.Sim.Speed) > 90; if (quick ? d < fd : d < bd) if (quick) { fd = d; fast = c; } else { bd = d; best = c; } }
         if (best == null) { if (fast != null) Say("Ye'd need to stop it first"); return; }
         if (CopOf(best) is { Do: not Beat.Taken }) { Evict(best); Nick(best); GetIn(best); return; }
-        var s = best.Sim; var (lx, ly) = OffCar(s, px, py); var h = HandleOf(best); double side = Room(best).Seats > 1 && best.In.Count == 0 && ly < 0 ? -1 : 1; bool Shut(double q) { var (x, y) = OnCar(s, h.X, q * Stood(best)); return feel.Inside(x, y, 4); } if (Shut(side) && !Shut(-side) && (side > 0 || Room(best).Seats > 1)) side = -side;
+        var s = best.Sim; var (lx, ly) = OffCar(s, px, py); var h = HandleOf(best); double side = Room(best).Seats > 1 && best.In.Count == 0 && ly < 0 ? -1 : 1; bool Shut(double q) { var (x, y) = OnCar(s, h.X, q * Stood(best)); return feel.Shut(x, y, 4); } if (Shut(side) && !Shut(-side) && (side > 0 || Room(best).Seats > 1)) side = -side;
         var (f, r) = Stick(); jack = new Jacking { C = best, Side = side, Hx = h.X - 3.5, Turn = lx + h.X > 0 ? 1 : -1, WasX = px, WasY = py, Pushing = f * f + r * r > .1, Dir = yaw + Math.Atan2(r, f), Lit = Alight(best) }; aiming = false; gun.Visible = dot.Visible = false;
     }
     static (double f, double r) Stick() => ((K(Key.W) || K(Key.Up) ? 1 : 0) - (K(Key.S) || K(Key.Down) ? 1 : 0) - Curve(Axis(JoyAxis.LeftY), .2, 1), (K(Key.D) || K(Key.Right) ? 1 : 0) - (K(Key.A) || K(Key.Left) ? 1 : 0) + Curve(Axis(JoyAxis.LeftX), .18, 1.7));
     // the right stick looks about, whatever he's at
     void PadLook(double dt) { double lx = Curve(Axis(JoyAxis.RightX), .2, 1), ly = Curve(Axis(JoyAxis.RightY), .2, 1); if (lx == 0 && ly == 0 || wheelOpen || Look(lx * 2.8 * dt, ly * 1.8 * dt)) return; yaw += lx * 2.6 * dt; pitch = Math.Clamp(pitch + ly * 1.4 * dt, -.05, .9); lookT = t; }
+    /// is there no room to stand there, or a wall between that and the car
+    bool Tight(CarSim s, double x, double y) => feel.Shut(x, y, 5) || feel.LowBetween(s.X, s.Y, x, y, 6);
     void ClimbOut()
     {
-        var c = car; InOut(); if (car != null) return; var s = c.Sim; if (c.SeatOf(0) is { Me: true } r) Leave(c, r); double hx = c.Doored ? Aside(c) : HandleOf(c).X - 2, side = 0; foreach (int q in new[] { 1, -1 }) { var (x, y) = OnCar(s, hx, q * (Stood(c) + 1)); if (side == 0 && !feel.Inside(x, y, 5)) side = q; }
+        var c = car; InOut(); if (car != null) return; var s = c.Sim; if (c.SeatOf(0) is { Me: true } r) Leave(c, r); double hx = c.Doored ? Aside(c) : HandleOf(c).X - 2, side = 0; foreach (int q in new[] { 1, -1 }) { var (x, y) = OnCar(s, hx, q * (Stood(c) + 1)); if (side == 0 && !Tight(s, x, y)) side = q; } if (side == 0) foreach (int q in new[] { 1, -1 }) { var (x, y) = OnCar(s, hx, q * (Stood(c) + 1)); if (side == 0 && !feel.Inside(x, y, 5)) side = q; }
         if (side == 0) { var (ax, ay) = OffCar(s, px, py); hx = ax; side = ay < 0 ? -1 : 1; } (px, py) = OnCar(s, hx, side * (Stood(c) + 1)); pface = s.Angle + side * .9; jack = new Jacking { C = c, Side = side, Hx = hx, Step = Go.Out, WasX = px, WasY = py, Lit = true }; camK = 0; if (Opens(c, side, 1.2)) jack.T = -.15; else At("bump", s.X, s.Y, .3f, 1.5f);   // (the door first)
     }
     /// it stops here, whatever he was at: on his feet, beside it
