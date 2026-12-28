@@ -260,6 +260,11 @@ Made easier on 28 December 2026 (Levi: they shouldn't be too hard to escape). Th
 
 **Test:** `--escape=STARS --goes=6 --mute` with `--headless --fixed-fps 60`: a plain getaway driver, no boost, short cuts or hiding. **Not checked:** a person trying it.
 
+## Three saved games
+`src/Slots.cs`. The loading card asks which of three to play (A and D and Enter, the mouse, or the cross and the bottom button), saying the money, jobs and when it was last played; it can be picked while the valley is still loading. The first is `gtsj.json`, the file there always was, so an older save is game 1 as it stands; the others are `gtsj-2.json` and `gtsj-3.json`. Delete (or the top button) twice throws one out: the file is only renamed, with `.thrown` on the end. With any test or picture switch nothing is asked, and nothing read or written, as before.
+
+**Test:** `--slots` (headless), with files of its own; `--slots=FILE.png [--aspad] [--sure]` is a picture. **Not checked:** by hand, with a real mouse or controller.
+
 ## Drink, and fewer guards
 **Drink** (`src/Boke.cs`). Three pints and he falls over now and then when he walks, sooner if he runs; four and he stops, bends over and is sick, twice, which leaves a puddle and sobers him up some. Not in a car, a list, a job's hands or a guard's. It wears off at about two thirds of the speed it did; tay still mends it. `mess` is a second `Blood` in another colour (`sick` in `stain.gdshader`). `Floor(way, false)` puts him down without a cut or "Yer bate".
 
