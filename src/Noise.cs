@@ -43,7 +43,7 @@ public partial class Main
         double x = r.Ax + r.X[i].X, y = r.Ay + r.X[i].Z; if (t - r.Told > .1 || r.Told > t) { r.Told = t; r.Hits = 0; } if (r.Hits++ > 2) return; float g = Math.Clamp(v / 380, .12f, .9f); bool hard = y < Feel.RoomY || feel.OnRoad(x, y);
         if (i is Rag.HD or Rag.KL or Rag.KR or Rag.EL or Rag.ER) { if (v > 190) At("bone", x, y, g * .8f, 1, 0, .08); At("flop", x, y, g * .6f, 1.25f, 0, .05); } else if (i is Rag.WL or Rag.WR or Rag.FL or Rag.FR) At(hard ? "slap" : "flop", x, y, g * .5f, hard ? 1 : 1.4f, 0, .05); else At("flop", x, y, g, hard ? 1 : .85f, 0, .05);
     }
-    void Horn(Car c, float g = 1, float rate = 1) { if (c == car) hornAtT = t; var m = MakeOf(c.Kind.Name); At(m.Horn, c.Sim.X, c.Sim.Y, g, rate * m.HornRate, 0, .3); }
+    void Horn(Car c, float g = 1, float rate = 1) { if (c == car) hornAtT = t; if (OwnHorn(c, g)) return; var m = MakeOf(c.Kind.Name); At(m.Horn, c.Sim.X, c.Sim.Y, g, rate * m.HornRate, 0, .3); }
     void Tread(double x, double y, float loud)
     {
         bool road = y < Feel.RoomY || feel.OnRoad(x, y) || feel.OnSide(x, y, 4), deck = feel.Deck(x, y) > -1e8; var (f0, f1, s, g, low) = blood.Wet(x, y) ? (700f, 1600f, .17f, .08f, 0f) : deck ? (2200, 700, .055f, .055f, 150) : road ? (1700, 500, .06f, .05f, 120) : (900, 1900, .1f, .035f, 0); float k = .85f + .3f * rnd2.NextSingle(); Synth(Sound.Wave.Hiss, f0 * k, f1 * k, s, g * loud, x, y); if (low > 0) Synth(Sound.Wave.Sine, low * k, low * .6f, .05f, g * loud * 1.1f, x, y);

@@ -140,6 +140,11 @@ Eleven things to carry besides his fists: the good hurl, the slash hook, the wee
 
 **Using them.** Q or RB for the next one; hold it for the wheel, and the world slows down. The mouse wheel and 1 to 9 pick too. R loads (B on the controller). In a car, what fits goes out the window: Q changes it and the right stick looks round. The sign at the bottom right shows what's in his hand, what's in it and what's in his pocket.
 
+**Aim help and every gun at once** (27 December 2026, `src/Aim.cs`; `--aim` tries it all).
+- **Aim help is for the controller only.** Pulling the left trigger swings the aim onto the nearest person he can see, within about 20 degrees of the middle; anybody fighting him, or the guards when they're after him, comes before a passer-by. After that it goes along with them, and the stick goes at about half speed over them. A hard push of the stick breaks it. Not through the scope, indoors, or from a car (which has the wee bit of help it always had). Houses, walls, trees and cars hide people from it.
+- **Turning it off:** right on the cross while the game's stopped. It's on the card, and it's saved. Off, it also stops the old help that bent shots towards people on foot.
+- Not checked: how it feels with a real controller in somebody's hands. The numbers to change are at the top of `HelpAim`: .34 how wide it looks, 12 how fast it swings, .55 how much slower the stick goes.
+
 **How it works.** `Armoury.cs` has the numbers and makes every model in code. `Guns.cs` is carrying, picking, firing, loading, the poses, the scope and the car window. `Burn.cs` is where a shot lands, cars (smoke, then fire, then up she goes, then a burnt-out car nobody can drive), petrol and explosions. `GunWheel.cs` is the wheel, sign, cross and scope. `Lying.cs` is what lies about (105 things, all 12 towns, back after three minutes) and what guards drop. `Reek.cs` draws smoke, sparks, flames, marks and bits, each kind in one go. Guards fire the same SMG through `TheirShot`. What he carries is saved as `keeps["guns"]`.
 
 Smoke is drawn twice: the second pass (`smokehaze`) writes how much shows through into the picture's alpha, and `look.glsl` thins the haze by that. Without it smoke in front of a far hill gets the hill's haze.
@@ -156,12 +161,12 @@ Everybody driving is really there: hands on a wheel that turns, a look about now
 - `src/SeatPose.cs`: 15 ways of sitting, worked out once at load and put on the end of the bones picture. Somebody sat costs what a walker does and uses none of the 48 hand-moved rows.
 - `src/SeatsOut.cs`: out of the car, and why. F drags the driver out and the rest run. A shot can kill whoever is behind the glass; with the driver dead the car rolls to a stop. Shooting makes them speed off, or get out and run, and they walk back if the car is untouched. Crashes stun them or put them through the windscreen. After a bump he may get out and look for EUR 20 (the use key; with a controller, get out of the car to him first). An abandoned car goes back into the traffic once it is out of sight (`Orphans`).
 - For the rest of the game: `PutIn(car, kind)`, `TakeOut`, `HitRider(car, from, way, hurt, his)`, `OnFire(car)`, `Blown(car)`, `Evict`, `Bail`, `Empty(car)`. In a car that is neither his nor anybody's, the first one put in drives it. `Car.Kept` keeps a job's car from being tidied away.
-- To see them from behind, seat backs in the polo, micra and subaru are let down (`LowSeats`). Car glass is clearer from the front and more of a mirror from the side.
+- To see them from behind, the polo and micra have a tinted sunroof over the front seats (`sunroof` in `car.gdshader`, set in `CarModel.cs`). It was nearly the whole roof, and so clear that it looked as if the roof was off (made smaller and darker 27 December 2026). And and seat backs in the polo, micra and subaru are let down (`LowSeats`). Car glass is clearer from the front and more of a mirror from the side.
 - `Offer()` only works from inside `PartsOn`. Made any earlier in the frame (from `Folk`, say) it is wiped before anybody sees it.
 
 Tests: `--seats` with `--headless --fixed-fps 60`, about a minute; try it with `--town=derry --cars=40` too. `--seatpic=SORT,TURN,UP,FAR` with `--shot` is a picture of one from close by; put `;` between several for one sheet (sorts: polo, micra, subaru, van, tractor, garda, his). `--noseats` leaves them all out, to time it without.
 
-Timed 26 December 2026 in Derry with 40 cars, other copies running: no difference to be seen with and without. (The polo and micra had a glass roof for a while, to see him through. It looked like no roof at all, so it's gone.)
+Timed 26 December 2026 in Derry with 40 cars, other copies running: no difference to be seen with and without. Not timed again since the roof glass was changed.
 
 Known: nobody can be seen from behind in the van; only its front two seats are drawn; guards from behind are mostly dark backs; people blown up in a car look unburnt. Not checked: the .exe with this in, a clean timing, a real controller, Low, Medium and Ultra by picture.
 
@@ -291,6 +296,10 @@ Tests: `--showroom` (`--oneround` is the old way of bumping, to compare), `--pai
 
 Test: `--purse`; `--purse=look` for a picture.
 
+**The People's Garage** (`src/Tune.cs`; Levi asked for a garage that does cars up, where the real one is): the sheds at the bend in Carrigans, on the front of one that was there already (`TuneWall` in `src/RoomFront.cs`). He drives up in a car of his own and presses E. Engine, tyres, brakes, turbo and armour in steps, and paint, horns, lights underneath and a wing. A stolen car isn't touched: that's Hughie's trade. The sums are put on after the load's (`Weigh` calls `Tuned`). What's been done is in the save under "tuned", beside "cars", so an older game still reads its cars. It's PARTS on the big map. **Upgrades only: nothing on a car wears out or wants replacing, and it's to stay that way (Levi, 27 December 2026).**
+
+Test: `--tune`. Pictures, with `--shot`: `--tune=look`, `--tune=car` (`--mods=3.3.3.2.3.2.4.1 --tunecam=TURN,UP,FAR`), `--tune=menu --hud`. `--tune=walls` lists the walls about there.
+
 ## Smuggling
 `src/Smuggle.cs`. Kerosene is cheap at Near Enough Fuels in the North, green diesel is cheap in the South, and three yards buy. A car, van, lorry or tanker holds so many drums (`Holds`), goes slower and turns wider with them, and a bad knock leaves some in the sheugh. Selling a lot in one place brings the price down. Customs stop him now and then on the Republic's side: open up and pay, slip them something, or go through them for two stars. Back roads are quieter. The first run is a job, NEAR ENOUGH, from Big Packie.
 
@@ -317,6 +326,10 @@ Test: `--trade`; `--trade=look` for a picture. Not made: trouble at them (rent, 
 "Handle is not initialized" is logged after the closing now and then: 1 run in 16 of `--hudkeys`, the same in v0.2.0. High, 1920x1080, `--bench=14`: 8.2 ms a frame in the country and 10.1 in Derry, as in v0.2.0.
 
 **If `export.sh` seems to hang after `[ DONE ] savepack`,** it's waiting on the C# compiler it started (`VBCSCompiler`), which stays running. Stop that and it finishes. `UseSharedCompilation=false` in the environment ought to prevent it; not tried.
+
+**v0.3.1** (27 December 2026, from 03cb376: the Wee Cannon and the liquid in it, `new-map` and the Ra's clothes not). On the .exe itself, GTX 1650: 62 starts, 30 of them drawing, and one more out of the zip. None crashed. Of the tests, `--jobs=1/2` ("written down") and `--rooms` (the 47 things) failed as in v0.3.0, and `--jobs=2/2` passed on its second go. "Handle is not initialized" in 5 runs of 62, always after the closing. **Inside the Wee Cannon,** High, 1920x1080: 8.5 to 10.3 ms a frame; it was 7.2 to 8.1 in v0.3.0.
+
+`export UseSharedCompilation=false` before `export.sh` stops it hanging at the end: a minute and a half.
 
 Not checked: another PC. It isn't signed, so Windows may warn about it.
 

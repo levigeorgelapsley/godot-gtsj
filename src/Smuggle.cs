@@ -27,7 +27,7 @@ public partial class Main
     }
     Car.Haul keptHaul; bool keptSet;
     /// loaded, it's a different car: slower away, slower altogether, and it doesn't care to turn
-    void Weigh(Car c) { double f = c.Hold == null ? 0 : Math.Min(1, c.Hold.N / (double)Holds(c.Kind.Name)); var s = c.Sim; s.Accel = c.Kind.Accel * (1 - .3 * f); s.MaxSpeed = c.Kind.MaxSpeed * (1 - .14 * f); s.Turn = c.Kind.Turn * (1 - .12 * f); s.Mass = c.Kind.Mass * (1 + .25 * f); }
+    void Weigh(Car c) { double f = c.Hold == null ? 0 : Math.Min(1, c.Hold.N / (double)Holds(c.Kind.Name)); var s = c.Sim; s.Accel = c.Kind.Accel * (1 - .3 * f); s.MaxSpeed = c.Kind.MaxSpeed * (1 - .14 * f); s.Turn = c.Kind.Turn * (1 - .12 * f); s.Mass = c.Kind.Mass * (1 + .25 * f); Tuned(c); }
     void Unload(Car c) { c.Hold = c.Hold is { Job: true } j ? j.Was : null; Weigh(c); }
 
     double fillT, loadAll, wasVx, wasVy; Car loadIn, wasCar; Dealer loadAt; int loadWant; string loadWhat;

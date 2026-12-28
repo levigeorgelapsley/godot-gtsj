@@ -112,7 +112,7 @@ public partial class Main
     // a thumb on a stick is a coarse thing: near enough to somebody is let count as on him
     Vector3 Helped(Vector3 from, Vector3 way)
     {
-        if (aimAt != null || scopeK > .5 || !byPad && car == null) return way; float best = car != null ? .075f : aiming ? .035f : .05f; var to = way; void Try(Vector3 at) { var d = at - from; float l = d.Length(); if (l < 25 || l > 1300) return; d /= l; float a = d.DistanceTo(way); if (a < best) { best = a; to = d; } } foreach (var w in folk) if (w.B.Root.Visible && w.Mood != Mood.Dead) Try(Base(w) + (w.Rag?.Mid ?? Vector3.Up * 16)); if (car != null) foreach (var c in cars) if (c != car && c.Root.Visible && !Burnt(c)) Try(c.Root.Position + Vector3.Up * 12); return to;
+        if (aimAt != null || scopeK > .5 || (!byPad || !aimHelp) && car == null) return way; float best = car != null ? .075f : aiming ? .035f : .05f; var to = way; void Try(Vector3 at) { var d = at - from; float l = d.Length(); if (l < 25 || l > 1300) return; d /= l; float a = d.DistanceTo(way); if (a < best) { best = a; to = d; } } foreach (var w in folk) if (w.B.Root.Visible && w.Mood != Mood.Dead) Try(Base(w) + (w.Rag?.Mid ?? Vector3.Up * 16)); if (car != null) foreach (var c in cars) if (c != car && c.Root.Visible && !Burnt(c)) Try(c.Root.Position + Vector3.Up * 12); return to;
     }
 
     // ---------------------------------------------------------------- bottles in the air

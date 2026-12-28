@@ -3,7 +3,7 @@ render_mode diffuse_lambert, specular_disabled, ambient_light_disabled, cull_dis
 #define OWN_LIGHT
 #include "light.gdshaderinc"
 // real/car-paint.js of the browser game. The sheet's alpha says what a spot is: over 0.7 solid or a groove, about 0.5 glass, about 0.25 a lamp. CUSTOM1: gloss, metal, and glass (or what part of a wheel)
-uniform sampler2D map : source_color, filter_linear_mipmap_anisotropic; uniform vec3 from_c = vec3(0.0); uniform vec3 to_c = vec3(0.0);
+uniform sampler2D map : source_color, filter_linear_mipmap_anisotropic; uniform vec3 from_c = vec3(0.0); uniform vec3 to_c = vec3(0.0); uniform vec4 sunroof = vec4(0.0);
 instance uniform vec4 lamp = vec4(0.0); instance uniform float tail = 0.05; instance uniform vec3 lined = vec3(0.0); instance uniform vec3 eye = vec3(0.0); instance uniform vec3 paint = vec3(-1.0); instance uniform float garda = 0.0; instance uniform float burnt = 0.0; uniform sampler2D badge : filter_linear_mipmap_anisotropic, hint_default_black, repeat_disable; varying vec3 vno;
 varying vec3 vm; varying vec3 vp; varying vec3 vc; varying float v_gloss; varying vec3 v_r;
 vec3 car_sky(vec3 d) {
@@ -13,7 +13,10 @@ vec3 car_sky(vec3 d) {
 void vertex() { vm = CUSTOM1.xyz; vp = VERTEX; vc = CUSTOM0.rgb; vno = NORMAL; }
 void fragment() {
 	vec4 t = texture(map, UV); float ta = t.a, lampk = 1.0 - smoothstep(0.32, 0.4, ta), glassk = (1.0 - lampk) * (1.0 - smoothstep(0.58, 0.66, ta)), near = 1.0 - smoothstep(260.0, 420.0, -VERTEX.z * U);
+	// a glass panel in the roof: from behind, it's all that shows who is in it. (where its middle is along the car, half its length, half its width; how high the roof starts)
+	float pane = 0.0; if (sunroof.y > 0.0 && vp.y > sunroof.w && vno.y > 0.6 && vm.z < 0.1) { vec2 e = abs(vec2(vp.x - sunroof.x, vp.z)) - sunroof.yz; float o = length(max(e + 1.5, 0.0)) - 1.5; pane = o < 0.0 ? 2.0 : o < 0.45 ? 1.0 : 0.0; if (pane > 0.5) { lampk = 0.0; glassk = pane - 1.0; } }
 	vec3 c = t.rgb * vc; float gloss = vm.x, metalk = vm.y, wheelk = step(0.2, vm.z) * step(vm.z, 0.6), paintk = step(0.88, gloss) * (1.0 - step(1.16, gloss)) * (1.0 - lampk) * (1.0 - glassk) * (1.0 - wheelk);
+	if (pane == 1.0) { c = vec3(0.01); gloss = 0.4; metalk = 0.0; paintk = 0.0; ta = 1.0; }
 	if (lined.x > 0.5) { vec3 q = vp - eye; if (q.x > -13.0 && q.y < 2.0 && q.y > -17.0 && (q.y > -4.5 ? q.x < 5.0 && abs(q.z) < 3.6 : q.x < 16.0 && abs(q.z) < 6.2)) discard; }   // (and the driver that is moulded into some of them, now that he is the driver)
 	if (lined.x > 0.5 && FRONT_FACING && vp.x < lined.y && abs(vp.z) < lined.z) discard;   // (he is sitting in it: some of them have painted sheets across the inside)
 	if (!FRONT_FACING) { if (glassk > 0.5) discard; c = lined.x > 0.5 ? mix(vec3(0.05, 0.05, 0.055), vec3(0.3, 0.29, 0.27), smoothstep(18.0, 21.0, vp.y)) * (1.0 - 0.8 * g_night) : vec3(0.022, 0.022, 0.025); gloss = 0.0; metalk = 0.0; paintk = 0.0; }
@@ -24,7 +27,7 @@ void fragment() {
 #else
 	if (glassk > 0.5 && vm.z < 0.5) discard;
 #endif
-	if (glassk > 0.5) { c = vec3(0.012, 0.017, 0.02); gloss = 2.4; metalk = 0.0; }
+	if (glassk > 0.5) { c = vec3(0.012, 0.017, 0.02); gloss = pane > 1.5 ? 1.5 : 2.4; metalk = 0.0; }
 	if (fl > 0.0 && toc.r >= 0.0) { float dl = c.r + c.g + c.b, same = (1.0 - smoothstep(0.08, 0.17, distance(c / max(dl, 0.001), from_c / fl))) * smoothstep(0.0, 0.02, dl) * (1.0 - lampk) * (1.0 - glassk); c = mix(c, toc * min(dl / fl, 1.6), same); }
 	// a Garda car (1): white, with yellow and blue blocks down the sides and its name on it. The PSNI's (2) has one low row of long ones; and so has their wagon (3), that was the post's
 	if (garda > 2.5 && glassk < 0.5 && lampk < 0.5 && wheelk < 0.5 && abs(vno.z) > 0.6 && vp.y > 16.0 && vp.x < -1.0 && max(abs(c.r - c.b), abs(c.g - c.b)) > 0.04) { paintk = 1.0; gloss = 1.0; metalk = 0.0; }
@@ -43,7 +46,7 @@ void fragment() {
 	float low = wheelk < 0.5 ? mix(0.62, 1.0, smoothstep(1.5, 9.0, vp.y)) : 1.0; vec3 v = normalize(-VERTEX), r = (INV_VIEW_MATRIX * vec4(reflect(-v, NORMAL), 0.0)).xyz; float nv = clamp(dot(NORMAL, v), 0.0, 1.0), fr = min(1.0, (0.05 + 0.95 * pow(1.0 - nv, 4.0)) * gloss), chrome = smoothstep(0.92, 1.0, metalk);
 	float keep = low * (1.0 - 0.7 * fr) * (1.0 - 0.6 * chrome) * (paintk > 0.5 ? 1.0 + metalk * (0.55 * nv * nv - 0.28) : 1.0); ALBEDO = c * keep; EMISSION = lampc; LIT if (gloss > 0.01) EMISSION += car_sky(r) * (fr * 0.95 + c * metalk * 0.8 + 0.62 * chrome);
 #ifdef GLASS
-	ALPHA = max(clamp(0.3 + fr * 0.7, 0.0, 0.94), dim);   // (seen through from the front, and more of a mirror from the side)
+	ALPHA = max(clamp((pane > 1.5 ? 0.55 : 0.3) + fr * 0.7, 0.0, 0.94), dim);   // (seen through from the front, and more of a mirror from the side)
 #endif
 	v_gloss = gloss; v_r = r;
 }
