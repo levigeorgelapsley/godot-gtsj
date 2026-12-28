@@ -1,7 +1,7 @@
 # Where things are
 
 ## Being worked on
-Levi's Claude: `shun-join`, Shun's Polo, boats and eight pints going into `main`; after it hold to aim, car doors, and solid walls and hedges, one at a time. Salmon poaching is in `main`. Smuggling by river is put by till Levi wants it (28 December 2026): `river-run` has `src/RiverRun.cs`, both quays, the drums, the customs launch, all written and none of it tried. It doesn't build: `Emptied` is a name `TalkTest.cs` has already, and `RiverTest` isn't written. Levi's list before that is done and is out as v0.4.0. (28 December 2026). (27 December 2026: guns, rooms, jobs, people in cars, Letterkenny, sounds, vehicles, money, smuggling, businesses, the border, taking a car, street talk and tempers all went into `main` as v0.2.0. `IDEAS.md` has what is wanted next.)
+Levi's Claude: `car-doors`, car doors that open; after it, solid walls and hedges. (Shun's Polo, boats and eight pints, and hold to aim, are in `main`.) Salmon poaching is in `main`. Smuggling by river is put by till Levi wants it (28 December 2026): `river-run` has `src/RiverRun.cs`, both quays, the drums, the customs launch, all written and none of it tried. It doesn't build: `Emptied` is a name `TalkTest.cs` has already, and `RiverTest` isn't written. Levi's list before that is done and is out as v0.4.0. (28 December 2026). (27 December 2026: guns, rooms, jobs, people in cars, Letterkenny, sounds, vehicles, money, smuggling, businesses, the border, taking a car, street talk and tempers all went into `main` as v0.2.0. `IDEAS.md` has what is wanted next.)
 
 The owner asked for these next (26 December 2026), **one at a time, each finished, merged and pushed before the next is begun**:
 
