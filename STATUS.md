@@ -1,7 +1,7 @@
 # Where things are
 
 ## Being worked on
-Nobody. **Half done: branch `first-hands`, see "Handover" under "His hands and guns, through his own eyes".** (27 December 2026: guns, rooms, jobs, people in cars, Letterkenny, sounds, vehicles, money, smuggling, businesses, the border, taking a car, street talk and tempers all went into `main` as v0.2.0. `IDEAS.md` has what is wanted next.)
+Nobody. **Branch `first-hands` was not approved (still clipping) and is left as it is: see "Handover" under "His hands and guns, through his own eyes".** (27 December 2026: guns, rooms, jobs, people in cars, Letterkenny, sounds, vehicles, money, smuggling, businesses, the border, taking a car, street talk and tempers all went into `main` as v0.2.0. `IDEAS.md` has what is wanted next.)
 
 The owner asked for these next (26 December 2026), **one at a time, each finished, merged and pushed before the next is begun**:
 
@@ -116,7 +116,7 @@ Known: the mirrors are plain glass with nothing in them; window edges are ragged
 - `--handfit` looks at 13 moments of a reload now, not 5. The shotgun is at 0% in all of them, the sawn-off at 1% at most, everything else at 4% or less.
 - Run on this version, all passing: `--hands --aim --guns --pad --jack --seats --hudkeys --rooms --nature --talk --brawl`. `src/HandFit.cs.uid` is in.
 - Not checked: nobody has played it with these grips, or seen the reload moving.
-- Next: Levi looks at the pictures (`build/shop/for-levi-1-pistols.png` and `for-levi-2-loading.png` on the owner's machine) and says about merging. No new release till Levi says.
+- **Not approved (Levi, 28 December 2026): "still so much clipping". It is NOT to be merged as it is, and not to be gone on with.** Every test above passed and it still clipped, so the measuring is not proof of anything. A new approach is on another branch, `viewmodel`: forearms and hands made as one piece with each gun, for his own eyes only. This branch is kept as it is, for its parts.
 
 ## Derry
 The middle of the city, joined to the valley by the roads from Killea, Carrigans and Newbuildings: the walled city, the quays, both sides of the river, Craigavon Bridge. Names of shops and people are made up. 7549 roads and 26,202 pieces of building in the whole map now, `data/valley` 554 MB.
