@@ -7,7 +7,7 @@ void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz * U; VERTEX = (MODEL
 float lace(vec2 p, float T) { float a = textureLod(g_noise, p / 41.0 + T * 0.006, 0.0).b, b = textureLod(g_noise, p.yx / 17.0 - T * 0.011, 0.0).b, c = textureLod(g_noise, p / 7.3, 0.0).b; return a * 0.42 + b * 0.36 + c * 0.22; }
 void fragment() {
 	float f = 0.0, solid = 0.0, n = lace(wp.xz, g_time);
-	if (skirt) { float x = UV.x, w = 5.3 * sqrt(max(0.0, 1.0 - pow(max(x - 1.0, 0.0) / 17.0, 2.0))), d = max(abs(UV.y) - w, max(x - 17.0, -19.0 - x)), front = 1.0 - going * smoothstep(3.0 - 6.0 * going, 9.0 - 6.0 * going, x); d += sin(g_time * 1.7 + x * 0.35) * 0.4;
+	if (skirt) { float x = UV.x, w = 5.8 * sqrt(max(0.0, 1.0 - pow(max(x - 1.0, 0.0) / 17.0, 2.0))), d = max(abs(UV.y) - w, max(x - 17.0, -19.0 - x)), front = 1.0 - going * smoothstep(3.0 - 6.0 * going, 9.0 - 6.0 * going, x); d += sin(g_time * 1.7 + x * 0.35) * 0.4;
 		f = smoothstep(2.0 + 5.0 * going, 0.0, d) * front * (0.42 + 0.55 * going); solid = smoothstep(0.5 + 2.6 * going, -0.4, d) * front * going; }
 	else { float age = UV2.x, k = UV2.y, off = abs(UV.x), half_ = 5.0 + 30.0 * age, churn = 4.2 + 5.5 * age, e = exp(-age * 0.75), arm = 1.4 + 2.6 * age;
 		f = k * max(exp(-pow(off / churn, 2.0)) * (0.35 + 0.75 * e), smoothstep(arm * 1.7, 0.0, abs(off - half_ * 0.86)) * 0.85 * exp(-age * 0.95)) * (1.0 - smoothstep(3.2, 4.4, age)); solid = k * exp(-pow(off / (churn * 0.62), 2.0)) * exp(-age * 2.0); }
