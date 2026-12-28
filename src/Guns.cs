@@ -10,7 +10,7 @@ public partial class Main
     /// what's in the one in his hands
     int shells { get => loaded[weapon]; set { if (weapon != 0) loaded[weapon] = value; } }
     Tool Now => arms[weapon]; bool Ranged => Now.Grip is Grip.Long or Grip.Short or Grip.Throw;
-    double hot, clickT, throwT = -1, hitT = -9, rackT = -9, scopeK, zoom = 9; bool hitDead, threw, trigOn, wasOne; int shownArm = -1; Vector3 throwTo;
+    double hot, clickT, throwT = -1, hitT = -9, rackT = -9, scopeK, zoom = 9, sightK, letT = -9; bool aimWas, carAim, hitDead, threw, trigOn, wasOne; int shownArm = -1; Vector3 throwTo;
     /// how many he has fired, for whoever wants to know
     int fired; event Action<string> GotGun;
 
@@ -37,7 +37,7 @@ public partial class Main
     void GunsOn(double dt) { hot = Math.Max(0, hot - dt * 1.7); if (scopeK > 0 && (car != null || meRag != null || liftT >= 0 || jack != null)) { scopeK = 0; me.Root.Visible = car == null; } if (throwT >= 0 && (car != null || meRag != null || liftT >= 0 || jack != null)) throwT = -1; if (car == null && outK > 0) { outK = outT = 0; if (sleeve != null) sleeve.Visible = false; } Loadin(dt); Posed(); Flying((float)dt); LyingOn(dt); BurnOn((float)dt); if (args.ContainsKey("guns")) GunTest(dt); }
 
     // ---------------------------------------------------------------- picking one
-    void Take(int i) { if (!has[i] || i == weapon) return; weapon = i; loadT = 0; throwT = -1; aimK = 0; hot = 0; fireT = Math.Min(fireT, t - .25); At("tick", px, py, 1); if (Now.Grip is Grip.Long or Grip.Short) Click(700, .03, .1f); Say(Now.Name); if (shells == 0 && Now.Clip > 0) Load(); }
+    void Take(int i) { if (!has[i] || i == weapon) return; weapon = i; loadT = 0; throwT = -1; aimK = sightK = 0; hot = 0; fireT = Math.Min(fireT, t - .25); At("tick", px, py, 1); if (Now.Grip is Grip.Long or Grip.Short) Click(700, .03, .1f); Say(Now.Name); if (shells == 0 && Now.Clip > 0) Load(); }
     void Change(int by = 1) { int n = RoundThem.Length, at = Array.IndexOf(RoundThem, weapon); for (int k = 1; k < n; k++) { int i = RoundThem[((at + by * k) % n + n) % n]; if (has[i] && (car == null || arms[i].Window)) { Take(i); return; } } }
     void PickKey(int key) { int n = RoundThem.Length, at = Array.IndexOf(RoundThem, weapon); for (int k = Now.Key == key ? 1 : 0; k < n; k++) { int i = RoundThem[(Now.Key == key ? at + k : k) % n]; if (arms[i].Key == key && has[i] && (car == null || arms[i].Window)) { if (i != weapon) Take(i); return; } } if (Now.Key != key) { foreach (var a in arms) if (a.Key == key && !has[Array.IndexOf(arms, a)]) { Say(car != null && has[Array.IndexOf(arms, a)] ? "Ye'd never work that out a car window" : $"Ye haven't got {(a.Id == "bomb" ? "any petrol bombs" : a.Name.StartsWith("The") ? "t" + a.Name[1..] : a.Name)}"); return; } } }
     bool GunsKey(Key k)
@@ -130,9 +130,10 @@ public partial class Main
     }
 
     // ---------------------------------------------------------------- in his hands
+    // Aiming lasts as long as the button is held (Levi, 28 December 2026). sightK: the sights at his eye, and only the button does that. aimK: his arms up, which a shot from the hip does as well, for a moment
     void Hands(double dt)
     {
-        bool pull = Axis(JoyAxis.TriggerRight) > .4, aim = Axis(JoyAxis.TriggerLeft) > .4 || rmb || aimAt != null; bool held = pull || Btn(JoyButton.X) || Input.IsMouseButtonPressed(MouseButton.Left); Pull(pull && !trig || lmb, held || forced); trig = pull; lmb = false; var a = Now; aiming = aim && Ranged && !wheelOpen; double g = feel.Ground(px, py); bool armed = weapon != 0, up = Ranged && (aiming || t - fireT < (a.Grip == Grip.Throw ? .3 : 1.1) && fireT > 0); aimK += ((up ? 1 : 0) - aimK) * Math.Min(1, dt * 13); swingT += dt;
+        bool pull = Axis(JoyAxis.TriggerRight) > .4, aim = Axis(JoyAxis.TriggerLeft) > .4 || rmb || aimAt != null; bool held = pull || Btn(JoyButton.X) || Input.IsMouseButtonPressed(MouseButton.Left); Pull(pull && !trig || lmb, held || forced); trig = pull; lmb = false; var a = Now; aiming = aim && Ranged && !wheelOpen; if (aimWas && !aim) letT = t; aimWas = aim; sightK += ((aiming ? 1 : 0) - sightK) * Math.Min(1, dt * 13); double g = feel.Ground(px, py); bool armed = weapon != 0, up = Ranged && (aiming || t - fireT < (a.Grip == Grip.Throw ? .3 : 1.1) && fireT > 0 && fireT >= letT); aimK += ((up ? 1 : 0) - aimK) * Math.Min(1, dt * 13); swingT += dt;
         dot.Visible = Ranged && !args.ContainsKey("shot"); gun.Visible = armed && scopeK < .5; if (gun.Visible) Out(weapon);
         // wet shoes
         if (blood.Wet(px, py)) soles = 9; if (soles > 0 && Math.Sqrt(pvx * pvx + pvy * pvy) > 8) { stepT += Math.Sqrt(pvx * pvx + pvy * pvy) * dt; if (stepT > 15) { stepT = 0; soles--; int s = (int)soles % 2 * 2 - 1; blood.Ground(Blood.Sole, px - Math.Sin(pface) * s * 1.8, py + Math.Cos(pface) * s * 1.8, 2.5f, pface, 1, 120, cut: (float)(.5 - soles * .04)); } }
@@ -198,7 +199,7 @@ public partial class Main
     Walker lastHit;
 
     // ---------------------------------------------------------------- the deer rifle's scope
-    bool Scoping => weapon == Gid.Hunting && aiming && aimK > .8 && car == null && meRag == null && liftT < 0 && loadT <= 0 && (shells > 0 || t - fireT < .5);
+    bool Scoping => weapon == Gid.Hunting && aiming && sightK > .8 && car == null && meRag == null && liftT < 0 && loadT <= 0 && (shells > 0 || t - fireT < .5);
     /// how much slower the picture turns than it would: through the scope the least thing is a lot
     double Steady => scopeK > .5 ? zoom / 62 * 1.15 : aiming ? .75 : 1;
     void Scope(double dt)
@@ -228,7 +229,7 @@ public partial class Main
         if (sleeve == null) { ShaderMaterial Mat(float r, float g, float b) { var m = new ShaderMaterial { Shader = world.Sh("plain") }; m.SetShaderParameter("col", new Vector4(r, g, b, 1)); m.SetShaderParameter("grain", 0f); return m; } sleeve = new Node3D(); root.AddChild(sleeve); wool = new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = .75f, BottomRadius = 1.15f, Height = 1, RadialSegments = 12 }, MaterialOverride = Mat(.035f, .032f, .095f) }; fist = new MeshInstance3D { Mesh = new CapsuleMesh { Radius = .75f, Height = 2.3f }, MaterialOverride = Mat(.52f, .29f, .2f) }; sleeve.AddChild(wool); sleeve.AddChild(fist); }
         bool now = lmb, held = Btn(JoyButton.RightShoulder) || Input.IsMouseButtonPressed(MouseButton.Left) || forced; lmb = false; dot.Visible = false; bool wants = (now || held && trigOn || rmb) && !wheelOpen; if (!held && !now) trigOn = false;
         if (wants && !Now.Window) { int b = -1; foreach (int i in new[] { Gid.Smg, Gid.Pistol, Gid.Revolver, Gid.Sawn, Gid.Bomb }) if (has[i] && loaded[i] + spare[i] > 0) { b = i; break; } if (b < 0) { if (now) Say((toldLong = !toldLong) ? "Ye'd need somethin' ye can hold in the one hand" : "Nothin' ye have would go out a car window"); outK = 0; gun.Visible = sleeve.Visible = false; return; } Take(b); }
-        if (wants && Now.Window) outT = 2.2; else outT -= dt; bool on = outT > 0 && Now.Window && liftT < 0; outK += ((on ? 1 : 0) - outK) * Math.Min(1, dt * 14); if (cabin != null) cabin.OneHand = outK > .3; if (outK < .05) { gun.Visible = sleeve.Visible = false; return; }
+        if (wants && Now.Window) outT = 2.2; else outT -= dt; if (carAim && !rmb && !wants) outT = Math.Min(outT, .1); carAim = rmb; bool on = outT > 0 && Now.Window && liftT < 0; outK += ((on ? 1 : 0) - outK) * Math.Min(1, dt * 14); if (cabin != null) cabin.OneHand = outK > .3; if (outK < .05) { gun.Visible = sleeve.Visible = false; return; }
         var a = Now; var T = car.Root.Transform * car.Body.Transform; var B = T.Basis.Orthonormalized(); var eye = Cabin.Eyes.GetValueOrDefault(car.Kind.Name, Showroom.Of(car.Kind.Name)?.Eye ?? new Vector3(-9, 23, 7)); var from = cam.GlobalPosition * U; var look = Helped(from, Look3()); float skip = first ? 6 : Math.Max(0, new Vector3((float)car.Sim.X - from.X, 0, (float)car.Sim.Y - from.Z).Dot(look)); var aimed = Cast(from + look * skip, look, a.Grip == Grip.Throw ? 760 : a.Reach, car).At;
         // out of his own window; or over the roof, if it's the other side he wants
         float half = car.Kind.Wid / 2, left = Ease(-(B.Z.Dot(look)) * 3 + .1); var shoulder = T * (eye + new Vector3(2.5f, -3.2f, half - eye.Z - 5)); var hand = T * new Vector3(eye.X + 9, Mathf.Lerp(eye.Y - 1.6f, eye.Y + 7.5f, left), half + Mathf.Lerp(3.6f, .5f, left)); if (car.Kind.Name == "tractor") { shoulder = T * (eye + new Vector3(0, -4, 3.4f)); hand = shoulder + look * 7 + Vector3.Up * 1.5f; } if (first) hand = from + look * 9.5f + cam.GlobalTransform.Basis.X.Normalized() * 3.4f - cam.GlobalTransform.Basis.Y.Normalized() * 2.7f;

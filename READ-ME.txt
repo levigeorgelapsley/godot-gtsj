@@ -4,7 +4,7 @@ Double-click Gtsj.exe. Nothing to install. Keep everything in this folder togeth
 Windows may say it doesn't know who made it, because it isn't signed.
 
 W A S D          walk or drive          Left click    hit or fire
-Shift            run or boost           Right click   aim
+Shift            run or boost           Right click   hold to aim
 Space            handbrake              Q             guns (hold: the lot)
 F                in and out of a car    R             load
 E                talk, buy, go in doors T             bubbles or subtitles
