@@ -1,7 +1,7 @@
 # Where things are
 
 ## Being worked on
-Nobody, as far as is known here: Levi's list, below, is done and is out as v0.4.0 (28 December 2026). (27 December 2026: guns, rooms, jobs, people in cars, Letterkenny, sounds, vehicles, money, smuggling, businesses, the border, taking a car, street talk and tempers all went into `main` as v0.2.0. `IDEAS.md` has what is wanted next.)
+Levi's Claude: salmon poaching (done, in `main`), then smuggling by river (28 December 2026). Levi's list before that is done and is out as v0.4.0. (28 December 2026). (27 December 2026: guns, rooms, jobs, people in cars, Letterkenny, sounds, vehicles, money, smuggling, businesses, the border, taking a car, street talk and tempers all went into `main` as v0.2.0. `IDEAS.md` has what is wanted next.)
 
 The owner asked for these next (26 December 2026), **one at a time, each finished, merged and pushed before the next is begun**:
 
@@ -297,6 +297,16 @@ Done afresh, 28 December 2026 (branch `viewmodel`; `first-hands` and `friend-han
 - `Afloat` is asked every frame by Main, before walking: true while he's in the water or on it.
 
 **Tests:** `--foyle` with `--headless --fixed-fps 60` (add `--jetty=stjohnston`); `--foyle=FOLDER` in a window takes pictures of it all. **Not checked:** by hand, with a controller, what the engine sounds like, night, other settings, timed. **Known:** the spray is only puffs, there's no wake on the water, and a boat can be driven under a bridge but the camera isn't kept out of the piers.
+
+## Salmon
+`src/Poach.cs`, and `src/Patrol.cs` for the bailiffs. Asked for by Levi, 28 December 2026. The Gaffer stands by the jetty at St Johnston (a fish on both maps) and gives the first net for nothing. In any boat, not a jet ski: E shoots the net, and it runs out behind as he goes across the river; the corks go under as fish hit it; E at either end of it hauls it in over the back, and the fish lie in the boat till they're sold to the Gaffer.
+- Two places off every jetty where they lie (`shoals`), and they're seen leaping there. A net near one does nearly twice as well, by night three times as well as by day, and water that's been fished hard has few for a while. A heap of net in the one spot catches nothing (`NetGood`).
+- €2.10 a pound, less the more are sold at once; half price after a day of the game, next to nothing after two.
+- **The bailiffs** come more often than not, more so the more he's been at it (`wary`, 0 to 100, one off every 45 s). A launch with two men and a lamp goes to about where the net is. They lift a net with nobody beside it, stop and look round with the lamp, and come for him if they see him: 310 off in the dark, 720 in the lamp, 950 by day. Pulled up beside him, there's a list: chance it, slip them something, give them the big one, or go. Caught, he loses net, fish and a fine. Boost is faster than they are. Ashore they don't follow, but if he ran with fish they ring the guards (one star).
+- `Patrol` finds its way by squares of water (`Flood`) and knows nothing of salmon: `Launch_` is given who, where, what they'd want him for and what to do then.
+- In the save under "poach". An older save has none, and starts without a net.
+
+**Tests:** `--poach` with `--headless --fixed-fps 60` (`--half=1` the fishing, `--half=2` the bailiffs, 20 s each side by side; `--people=8 --cars=4` is quicker); `--poach=FOLDER` in a window for pictures. **Not checked:** by hand, a controller, how it sounds, timed. **Known:** the bailiffs being sent for takes one frame of about 20 ms; they can't be shot; the men are the PSNI officer's shape.
 
 ## The people in the street
 

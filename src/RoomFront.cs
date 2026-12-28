@@ -88,10 +88,11 @@ public partial class Main
 public static partial class Stamp
 {
     /// the kinds of place, for the maps and the signs
-    public static readonly string[] Kinds = { "pub", "chipper", "shop", "post", "bookies", "guns", "garda", "bingo", "home", "boat" };
+    public static readonly string[] Kinds = { "pub", "chipper", "shop", "post", "bookies", "guns", "garda", "bingo", "home", "boat", "fish" };
     static void Places(Action<string, int, (Far, Color)[]> S)
     {
         void P(string k, Color ground, params (Far, Color)[] l) { var a = new List<(Far, Color)> { (Disc(0, 0, .97f), Ink), (Disc(0, 0, .86f), Cream), (Disc(0, 0, .78f), ground) }; a.AddRange(l); S("at_" + k, 160, a.ToArray()); } var white = new Color("fbf6e8"); var stout = new Color("1c0c06");
+        P("fish", new Color("1c6a62"), (Or(Poly(.03f, -.60f, -.02f, -.34f, -.20f, .02f, -.25f, .30f, -.06f, .56f, -.30f, .48f, 0, .56f, .30f, .30f, .06f, .02f, .25f, -.34f, .20f)), white), (Disc(-.36f, -.05f, .05f), new Color("1c6a62")));
         P("boat", new Color("1f6f9a"), (Poly(.03f, -.56f, .12f, .56f, .12f, .34f, .46f, -.34f, .46f), white), (Poly(.02f, -.04f, -.52f, -.04f, .02f, .40f, .02f), white), (Bar(-.10f, -.55f, -.10f, .1f, .035f), white));
         P("pub", new Color("8a2a1c"), (Poly(.03f, -.30f, -.46f, .30f, -.46f, .22f, .54f, -.22f, .54f), white), (Poly(.02f, -.25f, -.18f, .25f, -.18f, .185f, .49f, -.185f, .49f), stout), (Box(0, -.32f, .31f, .13f, .08f), white), (But(Disc(.34f, .02f, .23f), Disc(.34f, .02f, .13f)), white));
         P("chipper", new Color("1c5a8a"), (Or(Bar(-.24f, -.5f, -.18f, .1f, .07f), Bar(-.05f, -.58f, -.05f, .1f, .07f), Bar(.14f, -.52f, .1f, .1f, .07f), Bar(.31f, -.42f, .24f, .1f, .07f)), new Color("ffd040")), (Poly(.03f, -.42f, -.12f, .42f, -.12f, .28f, .54f, -.28f, .54f), white), (Bar(-.2f, .2f, .2f, .2f, .06f), Red));
