@@ -15,5 +15,7 @@ void fragment() {
 	NORMAL = normalize((VIEW_MATRIX * MODEL_MATRIX * vec4(n, 0.0)).xyz); float nv = clamp(dot(NORMAL, v), 0.0, 1.0), sh = min(gloss, 1.0) * 0.8, fr = (0.04 + 0.96 * pow(1.0 - nv, 5.0)) * gloss; vec3 r = normalize((INV_VIEW_MATRIX * vec4(reflect(-v, NORMAL), 0.0)).xyz);
 	ALBEDO = c * (1.0 - 0.7 * vm.y); EMISSION = vec3(0.0); if (sort > 2.5) EMISSION = c * (0.6 + 1.1 * g_night);
 	LIT
-	if (sort > 1.5 && sort < 2.5) { ALBEDO = vec3(0.0); vec2 q = abs(vec2(vp.z + 6.2, vp.y - 2.72)) / vec2(1.72, 0.46); float win = smoothstep(1.04, 0.98, pow(pow(q.x, 5.0) + pow(q.y, 5.0), 0.2)); EMISSION = mix(vec3(0.02, 0.02, 0.022) * (g_sky + 0.05), car_sky(r, P, 0.0) * 0.75, win); }   // (what's behind him: the back window, and the dark round it) else if (gloss > 0.02) EMISSION += car_sky(r, P, clamp(1.1 - gloss * 0.6, 0.0, 0.9)) * (fr * 0.35 + c * vm.y * 0.75);
+	// (a mirror: what's behind him, the back window and the dark round it)
+	if (sort > 1.5 && sort < 2.5) { ALBEDO = vec3(0.0); vec2 q = abs(vec2(vp.z + 6.2, vp.y - 2.72)) / vec2(1.72, 0.46); float win = smoothstep(1.04, 0.98, pow(pow(q.x, 5.0) + pow(q.y, 5.0), 0.2)); EMISSION = mix(vec3(0.02, 0.02, 0.022) * (g_sky + 0.05), car_sky(r, P, 0.0) * 0.75, win); }
+	else if (gloss > 0.02) EMISSION += car_sky(r, P, clamp(1.1 - gloss * 0.6, 0.0, 0.9)) * (fr * 0.35 + c * vm.y * 0.75);
 }
