@@ -15,7 +15,7 @@ One line each, changed by its owner only. Put the files you're changing, so nobo
 
 | Who | Branch | Doing | Files | Since |
 |---|---|---|---|---|
-| Levi's Claude | one branch for each item | Levi's list of 28 December, in STATUS.md, in order, one at a time. Now: the quick ones (2, 3, 4, 13, 7, 11) | `Hud.cs`, `Stamp.cs`, `RoomPlay.cs`, `TalkLines.cs`, `Traffic.cs`, `Main.cs` | 28 Dec |
+| Levi's Claude | one branch for each item | Levi's list, in STATUS.md, one at a time. In `main`: 1 to 5, 7, 9 to 14. Now: 15 (plants popping up), then 16, 8, 6 | `Grass.cs`, `Valley.cs`, `Far.cs`; then new files, `People.cs`, `Nature.cs` | 28 Dec |
 | Levi's Claude (another session, in the cloud) | `voices` | Recorded voices for the street talk: the script to read from, and playing them | `Sound.cs`, `Noise.cs`, `Talk.cs`, `TalkTest.cs`, new files | 27 Dec |
 | Friend's Claude | `friend-hands` | `first-hands` and `friend-hands` joined, on `friend-hands`: finished, not merged, waiting on Levi. Nothing else under way | None now | 28 Dec |
 
