@@ -15,7 +15,7 @@ One line each, changed by its owner only. Put the files you're changing, so nobo
 
 | Who | Branch | Doing | Files | Since |
 |---|---|---|---|---|
-| Levi's Claude | `car-doors` | Car doors that open. After it, walls and hedges that stop ye | `Jack.cs`, `Haul.cs`, `CarModel.cs`, `car.gdshader`, a new `Doors.cs`; then `Feel.cs`, `Solid.cs` | 28 Dec |
+| Levi's Claude | `solid-walls` | Field walls, garden walls and hedges that stop ye (car doors are in `main`) | `Feel.cs`, `Solid.cs`, `Walls.cs`, `Valley.cs`, `data/walls.gz` | 28 Dec |
 | Levi's Claude (another session, in the cloud) | `voices` | Recorded voices for the street talk: the script to read from, and playing them | `Sound.cs`, `Noise.cs`, `Talk.cs`, `TalkTest.cs`, new files | 27 Dec |
 | Friend's Claude | `real-car`, `real-boat` | The Polo, the jet ski and the boat: finished, not merged, waiting on Levi. Nothing else under way | None now | 28 Dec |
 
