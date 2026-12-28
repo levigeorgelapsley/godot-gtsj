@@ -29,7 +29,7 @@ What's wanted after that is in [IDEAS.md](IDEAS.md).
 - [ ] 9. The guards not too hard to get away from
 - [ ] 10. The dual carriageway to Letterkenny a real dual carriageway
 - [x] 11. Day and night changing less suddenly (done)
-- [ ] 12. The lighting a bit more fitting
+- [x] 12. The lighting a bit more fitting (done)
 - [x] 13. The use button shown as the right of the D-pad, not the word "Right" (done)
 - [ ] 14. More than one save file, picked at the start
 - [ ] 15. Seeing further, or simpler plants far off: on Ultra they still pop up while driving
