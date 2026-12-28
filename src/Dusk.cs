@@ -26,7 +26,8 @@ public partial class Main
         // the hour that's drawn goes after the clock: forward, unless it's only a wee bit back
         if (shown < 0 || now) shown = hour; else { double on = ((hour - shown) % 24 + 24) % 24, step = Math.Min(dt, .1) * 2.2; if (on > 20) on -= 24; shown = Math.Abs(on) <= step ? hour : shown + Math.Sign(on) * step; shown = (shown % 24 + 24) % 24; }
         float n = (float)Darkness(shown); if (inRoom != null) { if (Math.Abs(n - night) > .01f || now) { night = n; roomHour = null; } shownWas = -1; return; }
-        if (shown == shownWas && !refog && !now) return; shownWas = shown; refog = false; night = n; noonL ??= LitOf("13"); midL ??= LitOf("23"); var d = noonL; var e = midL; float Mix(float a, float b) => a + (b - a) * n; void G(string k, Variant v) => RenderingServer.GlobalShaderParameterSet(k, v);
+        if (shown == shownWas && !refog && !now) return; shownWas = shown; refog = false; night = n; noonL ??= LitOf("13"); if (midL == null) { midL = LitOf("23"); midL.Hemi0 = new[] { .235f, .305f, .455f }; midL.Col = new[] { .47f, .60f, .92f }; }   // (moonlight not so blue)
+        var d = noonL; var e = midL; float Mix(float a, float b) => a + (b - a) * n; void G(string k, Variant v) => RenderingServer.GlobalShaderParameterSet(k, v);
         float red = (float)Gloaming(shown), after = (float)(shown < 12 ? Ease(4.4, 5.6, shown) * (1 - Ease(6, 7, shown)) : Ease(20, 20.9, shown) * (1 - Ease(21.3, 22.6, shown)));   // (after: the light there still is with the sun just gone)
         var (to, high) = SunAt(shown); bool up = high > -.01; double deg = high * 57.3;
         // the light from the sky and off the ground
@@ -38,7 +39,7 @@ public partial class Main
         // the haze, which takes the colour of the sky low down
         var fog = V3(d.Fog).Lerp(V3(e.Fog), n).Lerp(new Vector3(.66f, .44f, .36f), red * .42f); G("g_fog", new Vector4(fog.X, fog.Y, fog.Z, 1));
         var A = new float[d.G.Length]; for (int i = 0; i < A.Length; i++) A[i] = Mix(d.G[i], e.G[i]); Vector4 Q(float[] v, int i) => new(v[i], v[i + 1], v[i + 2], v[i + 3]); var glow = Q(d.Air, 4).Lerp(Q(e.Air, 4), n).Lerp(new Vector4(.98f, .56f, .27f, .75f), red);
-        G("g_k", new Vector4(A[4], A[5], A[6], landK)); G("g_cloud", Q(A, 8)); G("g_win", Q(A, 12)); look.Now = new Look.Hour { Fog = new(fog.X, fog.Y, fog.Z, 0), FogAt = Haze(Mix(d.Fog[3], e.Fog[3]), Mix(d.Fog[4], e.Fog[4]), n, A[12], A[13]), Sun = new(to.X, to.Y, to.Z, 0), Haze = glow, Darks = Q(A, 32), Lights = Q(A, 36), Exposure = Mix(d.Exposure, e.Exposure), Night = n };
+        G("g_k", new Vector4(A[4], A[5], A[6], landK)); G("g_cloud", Q(A, 8)); G("g_win", Q(A, 12)); look.Now = new Look.Hour { Fog = new(fog.X, fog.Y, fog.Z, 0), FogAt = Haze(Mix(d.Fog[3], e.Fog[3]), Mix(d.Fog[4], e.Fog[4]), n, A[12], A[13]), Sun = new(to.X, to.Y, to.Z, 0), Haze = glow, Darks = Q(A, 32), Lights = Q(A, 36), Exposure = Mix(d.Exposure, 1.75f), Night = n };
     }
 }
 /// --hourpics=FOLDER,6,13,20.5 with --cam or a place to stand: the same picture at each of those hours, and how long the card took over it. --after=99999999 --shot=no with it

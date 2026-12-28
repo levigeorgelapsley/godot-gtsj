@@ -245,6 +245,8 @@ Known: 10 to 40 ms in one frame as some steps start; losing the guards after the
 
 **Tests:** `--dusk` (headless) steps through a day looking for jumps. `--hourpics=FOLDER,6,13,20.5 --shot=no --after=99999999` takes the same picture at each of those hours. **Timed** on High, 1920x1080, St Johnston, GTX 1650: the card takes 8.9 ms at noon, 10.2 at sunset, 9.7 at night.
 
+**Night, made more like night** (28 December 2026): the moon no longer shines on the roads as if they were ice (`v_shine` in `light.gdshaderinc`), the lamps light the ground near them and not the whole street, the moon isn't so blue, and it's a bit darker all over (exposure 1.75, was 1.9). Day is as it was.
+
 ## Drink, and fewer guards
 **Drink** (`src/Boke.cs`). Three pints and he falls over now and then when he walks, sooner if he runs; four and he stops, bends over and is sick, twice, which leaves a puddle and sobers him up some. Not in a car, a list, a job's hands or a guard's. It wears off at about two thirds of the speed it did; tay still mends it. `mess` is a second `Blood` in another colour (`sick` in `stain.gdshader`). `Floor(way, false)` puts him down without a cut or "Yer bate".
 
