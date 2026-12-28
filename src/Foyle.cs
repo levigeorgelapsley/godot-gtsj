@@ -13,7 +13,7 @@ public partial class Main
     double Wade { get { double d = Depth(px, py, out _); return d < 3 ? 1 : 1 - .6 * Math.Min(1, d / Afoot); } }
 
     // ---- the boats
-    sealed class Craft { public bool Ski; public double X, Y, A, V, Vx, Vy, Z, Roll, Pitch, Steer, Len, Wid, HomeX, HomeY, HomeA; public Node3D Root; public Node3D Helm; public float Deck, Foot, Hold; public Sound.Engine Hum; public Wake Wake; public Node3D Pole; public double Up; public Oars Row; public string Said => Row != null ? "the rowing boat" : Ski ? "the jet ski" : "the boat"; }
+    sealed class Craft { public bool Ski; public double X, Y, A, V, Vx, Vy, Z, Roll, Pitch, Steer, Len, Wid, HomeX, HomeY, HomeA; public Node3D Root; public Node3D Helm; public float Deck, Foot, Hold; public Sound.Engine Hum; public Wake Wake; public Node3D Pole; public double Up; public Oars Row; /* room in it for a net */ public bool Nets => !Ski && Row == null; public string Said => Row != null ? "the rowing boat" : Ski ? "the jet ski" : "the boat"; }
     readonly List<Craft> craft = new(); readonly List<(double x, double y, double a, double z)> jetties = new(); static float[] putter;
 
     /// every jetty and stage as a boat meets it: the bank end, which way it runs, how long, and half its width
@@ -112,6 +112,8 @@ public partial class Main
             if (least <= 0) continue; c.X += nx * least; c.Y += ny * least; double inn = -(c.Vx * nx + c.Vy * ny); if (inn <= 0) continue; if (inn > 40 && c == boat) At("bump", c.X, c.Y, (float)Math.Min(1, inn / 260), .8f); c.Vx += inn * nx * 1.25; c.Vy += inn * ny * 1.25; c.V = c.Vx * hx + c.Vy * hy;
         }
     }
+    /// how far a spot is from the nearest boards
+    double ToDock(double x, double y) { double b = 1e9; foreach (var d in docks) { double X = x - d.x, Y = y - d.y, u = Math.Clamp(X * d.dx + Y * d.dy, -8, d.len); b = Math.Min(b, Far(X, Y, d.dx * u, d.dy * u) - d.hw); } return b; }
     void Drift(Craft c, Pedals p, double dt)
     {
         if (c.Row != null) Rowed(c, p, dt); else {
