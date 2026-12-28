@@ -105,7 +105,7 @@ public partial class Main
             foreach (var r in c.In) { bool on = near && r.Seat < shown && !(r.Me && first); if (on != (r.At != null)) { if (on) Sit(c, r); else Unsit(r); } if (on && (d2 < 300 * 300 || (seatFrame + i) % 5 == 0)) Posed(c, r, d2 < 300 * 300 ? dt : dt * 5); }
         }
         foreach (var s in satAll) if (s.Of != null && !s.In.Root.Visible) Unsit(s.Of);
-        SeatsOut(dt); if (args.ContainsKey("seats")) SeatsTest(dt); if (args.ContainsKey("seatpic")) SeatsPic();
+        SeatsOut(dt); DoorsStep(dt); if (args.ContainsKey("seats")) SeatsTest(dt); if (args.ContainsKey("seatpic")) SeatsPic();
     }
     /// nobody at the wheel, nor anybody who'll be back to it
     bool Empty(Car c) => c != car && jack?.C != c && c.SeatOf(0) == null && CopOf(c) is not { Do: not Beat.Taken };
@@ -124,7 +124,7 @@ public partial class Main
             else { picCar = kinds[seatPic[0]].Make(root, feel, new Color(.35f, .02f, .03f)); picCar.Kept = true; Add(picCar); Seat(picCar, 0, seatPic.Length > 5 ? int.Parse(seatPic[5]) : seatPic[0] == "tractor" ? NamedKind("farmer") : 1 + picI % (people.Kinds - 1)); if (!args.ContainsKey("alone")) for (int k = 1; k < Room(picCar).Shown; k++) Seat(picCar, k, 1 + (k * 3 + picI) % (people.Kinds - 1)); foreach (var r in picCar.In) r.Off = r.Seat * .25; }
             var s = picCar.Sim; s.X = n.X; s.Y = n.Y; s.Angle = a; picCar.WasX = s.X; picCar.WasY = s.Y; if (args.ContainsKey("bare")) foreach (var b in picCar.Bits) b.Visible = false;
         }
-        picCar.Sim.Speed = picCar.Sim.Vx = picCar.Sim.Vy = 0; if (args.TryGetValue("steer", out var st)) picCar.Sim.Steer = SeatNum(st);
+        picCar.Sim.Speed = picCar.Sim.Vx = picCar.Sim.Vy = 0; if (args.TryGetValue("steer", out var st)) picCar.Sim.Steer = SeatNum(st); if (args.ContainsKey("open")) { Opens(picCar, 1, 1); Opens(picCar, -1, 1); }
     }
     // (after the game's own cameras have had their say)
     void SeatsLook()
