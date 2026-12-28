@@ -1,7 +1,7 @@
 # Where things are
 
 ## Being worked on
-Nobody. (27 December 2026: guns, rooms, jobs, people in cars, Letterkenny, sounds, vehicles, money, smuggling, businesses, the border, taking a car, street talk and tempers all went into `main` as v0.2.0. `IDEAS.md` has what is wanted next.)
+Nobody. **Not merged: `friend-hands`, which has all of `first-hands` in it. See "Handover" under "His hands and guns, through his own eyes".** (27 December 2026: guns, rooms, jobs, people in cars, Letterkenny, sounds, vehicles, money, smuggling, businesses, the border, taking a car, street talk and tempers all went into `main` as v0.2.0. `IDEAS.md` has what is wanted next.)
 
 The owner asked for these next (26 December 2026), **one at a time, each finished, merged and pushed before the next is begun**:
 
@@ -100,7 +100,27 @@ Tests: `--first=TURN,DOWN` (radians) starts him in it, and works with `--play`, 
 
 Known: the mirrors are plain glass with nothing in them; window edges are ragged close up (the car's picture is too small). Not checked: a controller.
 
-His hands and sleeves at the wheel are sculpted in Blender: `blender -b --python tools/hands.py` writes `data/hands.gz`, `src/Hands.cs` reads it. On foot his eyes go with his neck (`Eyes`), as it used to come up in front of him when he ran; `src/Spare.cs` holds his arms and guns off his face. `--eyes` measures how near they come, for every gun (`--eyes=old` without the arms and neck put right, `--eyegun=ID`, `--eyepic=HOW,FILE` for eight pictures). Nobody has played it by hand.
+His hands and sleeves at the wheel are sculpted in Blender: `blender -b --python tools/hands.py` writes `data/hands.gz`, `src/Hands.cs` reads it. On foot his eyes go with his neck (`Eyes`), as it used to come up in front of him when he ran. `--eyes` (`src/Spare.cs`) measures how near his arms, his gun and his neck come to his eyes, for every gun (`--eyes=old` with his eyes left where they were, `--eyegun=ID`, `--eyepic=HOW,FILE` for eight pictures).
+
+**His hands and guns, through his own eyes** (27 December 2026, `src/FirstHands.cs`; `--hands` tries them all).
+- Hands and gun are put where they're wanted in the picture (ahead, up and right of his eyes), and the arms are taken off his shoulders and brought up to them from the bottom corners (`Rag.Lend`). `Guns.cs` still does it for when he's seen from behind.
+- Aiming puts the sights on the middle of the screen (`sights`: how high they are over the hand, for each gun) and brings it 14 degrees closer. Guns trail behind a turn, move as he walks, are carried across him when he runs, and come up from below when they're taken out.
+- A hand is turned by which way its palm should look (`Arm`). Fists come up when he hits, or when somebody near is fighting, and go like pistons when he runs.
+- The thumb was put right in `Rag.Fist`, for everybody: it stuck straight out of a shut hand.
+- `--firstsheet=FILE,rest,aim,fire,load,swing,run,down,up`: a sheet of all twelve for each of those. Start Godot with `--disable-vsync` for pictures over a remote screen: without it, it draws about 3 a second.
+- A bottle leaves his hand short of whatever he is up against (`LetGo`), and a gun carried across him comes up before it goes off (`UpNow`).
+- Known: he sees no hands when there's nothing in them and he's standing or walking; a gun can go through a wall he's right up against.
+- In his own hands the guns are their right size (`trueSize`: they are made up to twice too big, to be seen from behind). Each grip is a `Hold` in `grips` and `others`, its numbers worked out by `--handfit=solve:pistol,shotgun` (all of them takes 3 to 4 minutes) and put in by hand. `--handfit=pistol,shotgun` measures how much of each hand is inside the gun; its `load .65` is 35% of the way through, and a big depth beside 0% to 2% is a miscount. When loading, his left hand brings the cartridge, round or magazine (`Feed`, `Pinch`).
+
+**The two joined, 28 December 2026: branch `friend-hands`, NOT merged.** On foot it's all `first-hands`; from `friend-hands` come his hands at the wheel, his eyes going with his neck, and `--eyes`. What `friend-hands` had for holding guns off his face is gone: `FirstHands.cs` puts them where they're wanted to begin with. Pass on it: `--hands --eyes --guns --aim --pad --brawl --jack --hudkeys --rooms --tune --talk --nature`; `--seats` runs to the end. Pictures of him stood, aiming, loading and running looked at. Nobody has played it by hand. The word on merging is still Levi's.
+
+**Handover, 27 December 2026: branch `first-hands`, NOT merged.** Levi looked at the first pictures and said there was bad clipping on the pistols and when reloading the shotgun. Merge only when Levi has seen new pictures and says so.
+- Done: every grip done over; the pistol hand went from 76% inside the gun to about 1%.
+- **`--handfit` only looks at the hand, not the arm.** It said 0% for the shotgun reload while his forearm filled the screen, and in the sawn-off's the camera was inside his sleeve. Put right: for the two shotguns and the revolver his hand comes in level from the lower left (`from` and `lift` in `Feed`), and the two broken guns are held a bit lower. `--hands` now watches both arms for the whole of every reload ("his sleeves keep out of his eyes"); the old version fails it on those two guns.
+- `--handfit` looks at 13 moments of a reload now, not 5. The shotgun is at 0% in all of them, the sawn-off at 1% at most, everything else at 4% or less.
+- Run on this version, all passing: `--hands --aim --guns --pad --jack --seats --hudkeys --rooms --nature --talk --brawl`. `src/HandFit.cs.uid` is in.
+- Not checked: nobody has played it with these grips, or seen the reload moving.
+- Next: Levi looks at the pictures (`build/shop/for-levi-1-pistols.png` and `for-levi-2-loading.png` on the owner's machine) and says about merging. No new release till Levi says.
 
 ## Derry
 The middle of the city, joined to the valley by the roads from Killea, Carrigans and Newbuildings: the walled city, the quays, both sides of the river, Craigavon Bridge. Names of shops and people are made up. 7549 roads and 26,202 pieces of building in the whole map now, `data/valley` 554 MB.

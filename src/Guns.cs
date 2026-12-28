@@ -32,9 +32,9 @@ public partial class Main
     void GunsMake()
     {
         has[0] = has[Gid.Shotgun] = true; loaded[Gid.Shotgun] = 2; spare[Gid.Shotgun] = 22;
-        keeps["guns"] = (() => { var l = new List<string> { arms[weapon].Id }; for (int i = 1; i < Gid.All; i++) if (has[i]) l.Add($"{arms[i].Id}:{loaded[i]}:{spare[i]}"); return string.Join(" ", l); }, s => { var l = s.Split(' ', StringSplitOptions.RemoveEmptyEntries); if (l.Length == 0) return; for (int i = 1; i < Gid.All; i++) { has[i] = false; loaded[i] = spare[i] = 0; } for (int k = 1; k < l.Length; k++) { var q = l[k].Split(':'); int i = GunNo(q[0]); if (i < 1 || q.Length < 3) continue; has[i] = true; loaded[i] = Math.Clamp(int.Parse(q[1]), 0, arms[i].Clip); spare[i] = Math.Clamp(int.Parse(q[2]), 0, arms[i].Most); } int w = GunNo(l[0]); weapon = w >= 0 && has[w] ? w : 0; loadT = 0; }); LyingMake(); GunArgs();
+        keeps["endless"] = (() => endless ? "yes" : "no", s => endless = s == "yes"); keeps["guns"] = (() => { var l = new List<string> { arms[weapon].Id }; for (int i = 1; i < Gid.All; i++) if (has[i]) l.Add($"{arms[i].Id}:{loaded[i]}:{spare[i]}"); return string.Join(" ", l); }, s => { var l = s.Split(' ', StringSplitOptions.RemoveEmptyEntries); if (l.Length == 0) return; for (int i = 1; i < Gid.All; i++) { has[i] = false; loaded[i] = spare[i] = 0; } for (int k = 1; k < l.Length; k++) { var q = l[k].Split(':'); int i = GunNo(q[0]); if (i < 1 || q.Length < 3) continue; has[i] = true; loaded[i] = Math.Clamp(int.Parse(q[1]), 0, arms[i].Clip); spare[i] = Math.Clamp(int.Parse(q[2]), 0, arms[i].Most); } int w = GunNo(l[0]); weapon = w >= 0 && has[w] ? w : 0; loadT = 0; }); LyingMake(); GunArgs();
     }
-    void GunsOn(double dt) { hot = Math.Max(0, hot - dt * 1.7); if (scopeK > 0 && (car != null || meRag != null || liftT >= 0 || jack != null)) { scopeK = 0; me.Root.Visible = car == null; } if (throwT >= 0 && (car != null || meRag != null || liftT >= 0 || jack != null)) throwT = -1; if (car == null && outK > 0) { outK = outT = 0; if (sleeve != null) sleeve.Visible = false; } Loadin(dt); Posed(); Flying((float)dt); LyingOn(dt); BurnOn((float)dt); if (args.ContainsKey("guns")) GunTest(dt); if (args.ContainsKey("eyes")) EyesTest(dt); }
+    void GunsOn(double dt) { fpAim += ((first && aiming && car == null && meRag == null && meUp == null && liftT < 0 ? 1 : 0) - fpAim) * Math.Min(1, dt * 13); hot = Math.Max(0, hot - dt * 1.7); if (scopeK > 0 && (car != null || meRag != null || liftT >= 0 || jack != null)) { scopeK = 0; me.Root.Visible = car == null; } if (throwT >= 0 && (car != null || meRag != null || liftT >= 0 || jack != null)) throwT = -1; if (car == null && outK > 0) { outK = outT = 0; if (sleeve != null) sleeve.Visible = false; } Loadin(dt); Endless(); Posed(); BringOff(); Flying((float)dt); LyingOn(dt); BurnOn((float)dt); if (args.ContainsKey("guns")) GunTest(dt); if (args.ContainsKey("eyes")) EyesTest(dt); }
 
     // ---------------------------------------------------------------- picking one
     void Take(int i) { if (!has[i] || i == weapon) return; weapon = i; loadT = 0; throwT = -1; aimK = 0; hot = 0; fireT = Math.Min(fireT, t - .25); At("tick", px, py, 1); if (Now.Grip is Grip.Long or Grip.Short) Click(700, .03, .1f); Say(Now.Name); if (shells == 0 && Now.Clip > 0) Load(); }
@@ -67,7 +67,7 @@ public partial class Main
     void Rack() { rackT = t; Click(520, .05, .26f); Synth(Sound.Wave.Band, 2300, 1100, .07f, .22f, px, py, .05); Click(780, .21, .3f); Synth(Sound.Wave.Band, 1700, 2600, .06f, .22f, px, py, .2); }
     void Click(float f, double wait, float g) { double x = car?.Sim.X ?? px, y = car?.Sim.Y ?? py; Synth(Sound.Wave.Square, f, f * .6f, .035f, g, x, y, wait); Synth(Sound.Wave.Band, 4200, 2600, .03f, g * .9f, x, y, wait); }
     void Cases(int n) { var at = gun.Transform * new Vector3(1.5f, 1.5f, .8f); var side = gun.Transform.Basis.Z; for (int i = 0; i < n; i++) Case(at, side, -Vector3.Up * .4f, Now); }
-    void Case(Vector3 at, Vector3 side, Vector3 up, Tool a) => reek.Chunk(at, (side + up) * Rn(35, 70) + new Vector3(Rn(-12, 12), Rn(10, 30), Rn(-12, 12)), a.N > 1 ? new Vector3(1.4f, .5f, .5f) : a.Grip == Grip.Long ? new Vector3(1.25f, .3f, .3f) : new Vector3(.7f, .28f, .28f), a.N > 1 ? new Color(.42f, .03f, .02f, .2f) : new Color(.55f, .33f, .08f, .8f), 14);
+    void Case(Vector3 at, Vector3 side, Vector3 up, Tool a) => reek.Chunk(at, (side.Normalized() + up) * Rn(35, 70) + new Vector3(Rn(-12, 12), Rn(10, 30), Rn(-12, 12)), a.N > 1 ? new Vector3(1.4f, .5f, .5f) : a.Grip == Grip.Long ? new Vector3(1.25f, .3f, .3f) : new Vector3(.7f, .28f, .28f), a.N > 1 ? new Color(.42f, .03f, .02f, .2f) : new Color(.55f, .33f, .08f, .8f), 14);
 
     /// the noise of it going off: a crack, a thump, and a tail off the houses or the hills
     void Report(Tool a, double x, double y)
@@ -85,7 +85,7 @@ public partial class Main
     {
         if (car != null || meRag != null || liftT >= 0) return; var a = Now; if (a.Grip is Grip.Fists or Grip.Swing) { if (swingT > a.Rate) { swingT = 0; swung = false; swingSide ^= 1; if (a.Grip == Grip.Fists) Whoosh(px, py); else { Synth(Sound.Wave.Band, 300, 1300, .26f, .3f, px, py, .08); At("bump", px, py, .14f, 1.3f); } } return; }
         if (!Ready(a)) return; if (a.Grip == Grip.Throw) { throwT = 0; threw = false; fireT = t; return; }
-        var way = Look3(); var from = cam.GlobalPosition * U; if (aimAt != null) from = new Vector3((float)px, (float)feel.Ground(px, py) + 24, (float)py); way = Helped(from, way); float skip = Math.Max(0, new Vector3((float)px - from.X, 0, (float)py - from.Z).Dot(way)) + 4; var end = gun.Visible && shownArm == weapon ? gun.Transform * a.End : from + way * 14; Shoot(a, from, way, skip, end, null);
+        UpNow(); var way = Look3(); var from = cam.GlobalPosition * U; if (aimAt != null) from = new Vector3((float)px, (float)feel.Ground(px, py) + 24, (float)py); way = Helped(from, way); float skip = Math.Max(0, new Vector3((float)px - from.X, 0, (float)py - from.Z).Dot(way)) + 4; var end = gun.Visible && shownArm == weapon ? gun.Transform * a.End : from + way * 14; Shoot(a, from, way, skip, end, null);
         yaw += Rn(-.012, .012) * a.Kick; double up = (a.Auto ? .017 : .021) * a.Kick * (scopeK > .5 ? .45 : 1); if (first) gaze = Math.Clamp(gaze - up * 2.2, -1.4, 1.35); else pitch = Math.Clamp(pitch - up, -.5, .9);
     }
     // is it ready to go off? If it's empty, he sets about loading it
@@ -136,8 +136,8 @@ public partial class Main
         dot.Visible = Ranged && !args.ContainsKey("shot"); gun.Visible = armed && scopeK < .5; if (gun.Visible) Out(weapon);
         // wet shoes
         if (blood.Wet(px, py)) soles = 9; if (soles > 0 && Math.Sqrt(pvx * pvx + pvy * pvy) > 8) { stepT += Math.Sqrt(pvx * pvx + pvy * pvy) * dt; if (stepT > 15) { stepT = 0; soles--; int s = (int)soles % 2 * 2 - 1; blood.Ground(Blood.Sole, px - Math.Sin(pface) * s * 1.8, py + Math.Cos(pface) * s * 1.8, 2.5f, pface, 1, 120, cut: (float)(.5 - soles * .04)); } }
-        bool idle = !armed && swingT > .9; if (idle && !first) return; var m = me.Take(); if (idle) { if (Spared(m, dt)) me.Lay(m, px, g, py); return; }
-        if (!armed) { var low = folk.Find(w => w.Rag != null && Math.Abs(w.X - px) < 20 && Math.Abs(w.Y - py) < 20); Boxing(m, pface, swingT / .34, swingSide == 1, low != null ? 1 : 0, first ? 2.6f : 0); if (!swung && swingT > .11) { swung = true; Land(); } } else Held(m, a, new Vector3((float)px, (float)g, (float)py), dt); Spared(m, dt); me.Lay(m, px, g, py);
+        if (!armed && !first && swingT > .9) return; if (!armed && first) { if (!swung && swingT is > .11 and < .9) { swung = true; Land(); } var q = me.Take(); if (FistsFirst(q, new Vector3((float)px, (float)g, (float)py), dt)) me.Lay(q, px, g, py); HowNear(q); return; } var m = me.Take();
+        if (!armed) { var low = folk.Find(w => w.Rag != null && Math.Abs(w.X - px) < 20 && Math.Abs(w.Y - py) < 20); Boxing(m, pface, swingT / .34, swingSide == 1, low != null ? 1 : 0, first ? 2.6f : 0); if (!swung && swingT > .11) { swung = true; Land(); } } else Held(m, a, new Vector3((float)px, (float)g, (float)py), dt); HowNear(m); me.Lay(m, px, g, py);
     }
     bool trig, forced;
     /// that one, and no other, is what's seen
@@ -151,6 +151,7 @@ public partial class Main
     static float Ease(double k) { k = Math.Clamp(k, 0, 1); return (float)(k * k * (3 - 2 * k)); }
     void Held(Transform3D[] m, Tool a, Vector3 b, double dt)
     {
+        if (first) { HeldFirst(m, a, b, dt); return; }
         var look = Look3(); var f = new Vector3((float)Math.Cos(pface), 0, (float)Math.Sin(pface)); var r = new Vector3(-f.Z, 0, f.X); var up = Vector3.Up; var top = (Rag.Joint(m, Rag.ArL, Rag.SL) + Rag.Joint(m, Rag.ArR, Rag.SR)) / 2; float k = (float)aimK, kick = (float)Math.Exp(-(t - fireT) * (a.Auto ? 24 : 11)) * 1.6f * a.Kick * .62f; if (fireT < 0) kick = 0; double lo = loadT > 0 ? Math.Sin(Math.Min(1, loadT / a.Load) * Math.PI) : 0; Vector3 at, way, n, side; Vector3? left = null; var pole = -up;
         if (a.Grip == Grip.Long || weapon == Gid.Smg)
         {
@@ -177,7 +178,7 @@ public partial class Main
             }
             else if (first) at += f * 2.4f + r * .9f; if (first) at += f * 1.6f - up * 1.2f; var plane = f.Cross(way); side = way.Cross(up); side = side.LengthSquared() < .02f ? r : side.Normalized(); if (u < 1.25) side = -up * s; n = side.Cross(way).Normalized(); if (n.LengthSquared() < .5f) n = f; side = way.Cross(n).Normalized(); left = at + way * a.Off.X;
         }
-        side = way.Cross(n).Normalized(); n = side.Cross(way).Normalized(); { var by = HeldOff(at, way, n, side, dt); at += by; if (left != null) left += by; } var elbow = (at - top).Normalized(); Rag.Reach(m, true, at - way * (a.Grip is Grip.Long ? .8f : a.Grip == Grip.Short ? 1.1f : 0) - (a.Grip is Grip.Swing or Grip.Throw ? elbow * 1.1f : n * .5f), pole + r * .8f); if (left is { } to) Rag.Reach(m, false, to, -up - r * .5f); Rag.Fist(m, true, a.Grip is Grip.Swing or Grip.Throw ? 1 : .85f); if (left != null) Rag.Fist(m, false, a.Grip == Grip.Swing ? 1 : .62f); gun.Transform = new Transform3D(new Basis(way, n, side), b + at); Works(weapon);
+        side = way.Cross(n).Normalized(); n = side.Cross(way).Normalized(); var elbow = (at - top).Normalized(); Rag.Reach(m, true, at - way * (a.Grip is Grip.Long ? .8f : a.Grip == Grip.Short ? 1.1f : 0) - (a.Grip is Grip.Swing or Grip.Throw ? elbow * 1.1f : n * .5f), pole + r * .8f); if (left is { } to) Rag.Reach(m, false, to, -up - r * .5f); Rag.Fist(m, true, a.Grip is Grip.Swing or Grip.Throw ? 1 : .85f); if (left != null) Rag.Fist(m, false, a.Grip == Grip.Swing ? 1 : .62f); gun.Transform = new Transform3D(new Basis(way, n, side), b + at); Works(weapon);
     }
     bool threwNow => threw && throwT >= 0; float PartX() { double r = t - rackT; return r is > .04 and < .34 ? -2.6f * (float)Math.Sin(Math.PI * (r - .04) / .3) : 0; }
     void ThrowIt(Vector3 from) { var way = Look3(); var o = aimAt != null ? from : cam.GlobalPosition * U; float skip = Math.Max(0, new Vector3((float)px - o.X, 0, (float)py - o.Z).Dot(way)) + 12; var h = Cast(o + way * skip, way, 760); Hurl(from, h.Is == What.Air ? h.At - Vector3.Up * 20 : h.At, new Vector3((float)pvx, 0, (float)pvy) * .3f); }

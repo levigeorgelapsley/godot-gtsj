@@ -8,7 +8,7 @@ public partial class Main
     bool first, bobbing; double eyeOn, eyeUp; readonly Transform3D[] eyeM = new Transform3D[34]; double gaze, headY, headP = 0.05, headT, eyeZ, ffov = 66; Cabin cabin; readonly Dictionary<string, Cabin> cabins = new();
     void FirstOn(bool on)
     {
-        first = on; cinit = chase = false; eyeZ = double.NaN; headY = 0; headP = 0.05; gaze = 0; cam.Near = on ? 0.02f : 0.25f; me.Cut(on); if (cabin != null) { car?.Lining(false); cabin.GetParent()?.RemoveChild(cabin); cabin = null; }
+        first = on; fpAim = fpRun = fpGuard = 0; ffov = 66; cinit = chase = false; eyeZ = double.NaN; headY = 0; headP = 0.05; gaze = 0; cam.Near = on ? 0.02f : 0.25f; me.Cut(on); if (cabin != null) { car?.Lining(false); cabin.GetParent()?.RemoveChild(cabin); cabin = null; }
     }
     /// the mouse or the right stick, in radians. True if it was used up here
     bool Look(double x, double y)
@@ -21,8 +21,8 @@ public partial class Main
     {
         double g = feel.Ground(px, py); if (double.IsNaN(eyeZ)) eyeZ = g; eyeZ += (g - eyeZ) * Math.Min(1, dt * 14); double v = Math.Sqrt(pvx * pvx + pvy * pvy), k = Math.Min(1, v / 122), a = me.Step * Math.Tau, bob = Math.Sin(a * 2) * 0.45 * k, sway = Math.Sin(a) * 0.3 * k, cy = Math.Cos(yaw), sy = Math.Sin(yaw), on = 2.2 + 1.2 * Math.Max(0, gaze);
         // his eyes go with his neck: he leans into a run and goes up and down in it, and with them left where they were it came up in front of him
-        if (!spareOld) { var n = me.Take(eyeM)[Rag.Neck] * new Vector3(-.02f, 1.475f, 0); double q = Math.Min(1, dt * 20); double lean = Math.Max(0, n.X * cy + n.Z * sy - .2) * 1.12 + .35 * k; eyeOn += (lean - eyeOn) * (lean > eyeOn ? Math.Min(1, dt * 45) : q * .5); eyeUp += ((n.Y - me.Eye - .6) * .5 - eyeUp) * q; on += eyeOn; bob = eyeUp + Math.Max(aimK * .35 + (weapon != 0 ? 2.1 * Math.Max(0, -gaze) : 0), Now.Grip == Grip.Swing ? .6 * Math.Clamp((1 - swingT) * 4, 0, 1) : 0); /* (and his chin comes up off his arm when he aims at the sky) */ }
-        cam.Transform = new Transform3D(new Basis(Vector3.Up, (float)(-yaw - Math.PI / 2)) * new Basis(Vector3.Right, (float)-gaze), P(px + cy * on - sy * sway, eyeZ + me.Eye + bob, py + sy * on + cy * sway)); ffov += (66 + (v > 80 ? 5 : 0) - ffov) * Math.Min(1, dt * 5); cam.Fov = (float)ffov;
+        if (!eyesOld) { var n = me.Take(eyeM)[Rag.Neck] * new Vector3(-.02f, 1.475f, 0); double q = Math.Min(1, dt * 20); double lean = Math.Max(0, n.X * cy + n.Z * sy - .2) * 1.12 + .35 * k; eyeOn += (lean - eyeOn) * (lean > eyeOn ? Math.Min(1, dt * 45) : q * .5); eyeUp += ((n.Y - me.Eye - .6) * .5 - eyeUp) * q; on += eyeOn; bob = eyeUp; }
+        cam.Transform = new Transform3D(new Basis(Vector3.Up, (float)(-yaw - Math.PI / 2)) * new Basis(Vector3.Right, (float)-gaze), P(px + cy * on - sy * sway, eyeZ + me.Eye + bob, py + sy * on + cy * sway)); ffov += (66 + (v > 80 ? 5 : 0) - 14 * fpAim - ffov) * Math.Min(1, dt * 5); cam.Fov = (float)ffov;
     }
     // his eyes, at the wheel
     void Wheel(double dt)

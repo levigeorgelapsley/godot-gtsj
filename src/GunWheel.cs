@@ -86,7 +86,7 @@ public partial class Main
     // the last word on where it's looked at from
     void GunLook()
     {
-        if (args.TryGetValue("gunsheet", out var dir)) { Sheet(dir); return; } if (picGun == null && scene == null) return; sceneN++; if (picAt == null || car != null) return; var at = new Vector3((float)px, (float)feel.Ground(px, py) + 19, (float)py); double a = pface + picAt[0]; cam.LookAtFromPosition((at + new Vector3((float)Math.Cos(a) * picAt[2], picAt[1], (float)Math.Sin(a) * picAt[2])) / U, at / U, Vector3.Up); cam.Fov = 40;
+        if (args.TryGetValue("gunsheet", out var dir)) { Sheet(dir); return; } if (args.TryGetValue("firstsheet", out var fs)) { FirstSheet(fs); return; } if (picGun == null && scene == null) return; sceneN++; if (picAt == null || car != null) return; var at = new Vector3((float)px, (float)feel.Ground(px, py) + 19, (float)py); double a = pface + picAt[0]; cam.LookAtFromPosition((at + new Vector3((float)Math.Cos(a) * picAt[2], picAt[1], (float)Math.Sin(a) * picAt[2])) / U, at / U, Vector3.Up); cam.Fov = 40;
     }
     // --gunsheet=FILE,HOW,TURN,UP,FAR,WIDE: all eleven of them one after another on the one sheet, and quits
     Image sheet; void Sheet(string how)
