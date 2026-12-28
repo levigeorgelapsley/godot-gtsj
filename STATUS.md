@@ -25,7 +25,7 @@ What's wanted after that is in [IDEAS.md](IDEAS.md).
 - [x] 5. Newtowncunningham mended and in (the friend's Claude, merged before this list was begun)
 - [ ] 6. Whatever else is asked for in MESSAGES.md and nobody else is on
 - [x] 7. Not so busy at night, and no hearses at night (done)
-- [ ] 8. Far more kinds of people, and people queueing, smoking and so on
+- [x] 8. Far more kinds of people, and people queueing, smoking and so on (done)
 - [x] 9. The guards not too hard to get away from (done)
 - [x] 10. The dual carriageway to Letterkenny a real dual carriageway (done)
 - [x] 11. Day and night changing less suddenly (done)
