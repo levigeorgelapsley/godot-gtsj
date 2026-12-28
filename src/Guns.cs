@@ -66,8 +66,8 @@ public partial class Main
     }
     void Rack() { rackT = t; Click(520, .05, .26f); Synth(Sound.Wave.Band, 2300, 1100, .07f, .22f, px, py, .05); Click(780, .21, .3f); Synth(Sound.Wave.Band, 1700, 2600, .06f, .22f, px, py, .2); }
     void Click(float f, double wait, float g) { double x = car?.Sim.X ?? px, y = car?.Sim.Y ?? py; Synth(Sound.Wave.Square, f, f * .6f, .035f, g, x, y, wait); Synth(Sound.Wave.Band, 4200, 2600, .03f, g * .9f, x, y, wait); }
-    void Cases(int n) { var at = gun.Transform * new Vector3(1.5f, 1.5f, .8f); var side = gun.Transform.Basis.Z; for (int i = 0; i < n; i++) Case(at, side, -Vector3.Up * .4f, Now); }
-    void Case(Vector3 at, Vector3 side, Vector3 up, Tool a) => reek.Chunk(at, (side + up) * Rn(35, 70) + new Vector3(Rn(-12, 12), Rn(10, 30), Rn(-12, 12)), a.N > 1 ? new Vector3(1.4f, .5f, .5f) : a.Grip == Grip.Long ? new Vector3(1.25f, .3f, .3f) : new Vector3(.7f, .28f, .28f), a.N > 1 ? new Color(.42f, .03f, .02f, .2f) : new Color(.55f, .33f, .08f, .8f), 14);
+    void Cases(int n) { var at = GunAt * new Vector3(1.5f, 1.5f, .8f); var side = GunAt.Basis.Z.Normalized(); for (int i = 0; i < n; i++) Case(at, side, -Vector3.Up * .4f, Now); }
+    void Case(Vector3 at, Vector3 side, Vector3 up, Tool a) => reek.Chunk(at, (side + up) * Rn(35, 70) + new Vector3(Rn(-12, 12), Rn(10, 30), Rn(-12, 12)), (a.N > 1 ? new Vector3(1.4f, .5f, .5f) : a.Grip == Grip.Long ? new Vector3(1.25f, .3f, .3f) : new Vector3(.7f, .28f, .28f)) * (SeenOn ? .38f : 1), a.N > 1 ? new Color(.42f, .03f, .02f, .2f) : new Color(.55f, .33f, .08f, .8f), 14);
 
     /// the noise of it going off: a crack, a thump, and a tail off the houses or the hills
     void Report(Tool a, double x, double y)
@@ -85,7 +85,7 @@ public partial class Main
     {
         if (car != null || meRag != null || liftT >= 0) return; var a = Now; if (a.Grip is Grip.Fists or Grip.Swing) { if (swingT > a.Rate) { swingT = 0; swung = false; swingSide ^= 1; if (a.Grip == Grip.Fists) Whoosh(px, py); else { Synth(Sound.Wave.Band, 300, 1300, .26f, .3f, px, py, .08); At("bump", px, py, .14f, 1.3f); } } return; }
         if (!Ready(a)) return; if (a.Grip == Grip.Throw) { throwT = 0; threw = false; fireT = t; return; }
-        var way = Look3(); var from = cam.GlobalPosition * U; if (aimAt != null) from = new Vector3((float)px, (float)feel.Ground(px, py) + 24, (float)py); way = Helped(from, way); float skip = Math.Max(0, new Vector3((float)px - from.X, 0, (float)py - from.Z).Dot(way)) + 4; var end = gun.Visible && shownArm == weapon ? gun.Transform * a.End : from + way * 14; Shoot(a, from, way, skip, end, null);
+        var way = Look3(); var from = cam.GlobalPosition * U; if (aimAt != null) from = new Vector3((float)px, (float)feel.Ground(px, py) + 24, (float)py); way = Helped(from, way); float skip = Math.Max(0, new Vector3((float)px - from.X, 0, (float)py - from.Z).Dot(way)) + 4; var end = gun.Visible && shownArm == weapon ? GunAt * a.End : from + way * 14; Shoot(a, from, way, skip, end, null);
         yaw += Rn(-.012, .012) * a.Kick; double up = (a.Auto ? .017 : .021) * a.Kick * (scopeK > .5 ? .45 : 1); if (first) gaze = Math.Clamp(gaze - up * 2.2, -1.4, 1.35); else pitch = Math.Clamp(pitch - up, -.5, .9);
     }
     // is it ready to go off? If it's empty, he sets about loading it
@@ -107,7 +107,7 @@ public partial class Main
         {
             int z = 0; for (int i = 1; i < 9; i++) if (g.zones[i] > g.zones[z]) z = i; int off = a.N > 1 ? z == 0 && g.zones[0] >= 4 && g.far < 110 || z > 1 && g.zones[z] >= 3 && g.far < 150 ? z : -1 : a.Dmg > 100 ? z is 0 or 2 or 3 or 4 or 5 or 7 or 8 ? z : -1 : z == 0 && a.Dmg > 28 && g.n >= w.Life && rnd2.NextDouble() < .35 ? 0 : -1; bool was = w.Mood == Mood.Dead; Harm(w, g.n, way, a.N > 1 ? 167 : a.Dmg > 100 ? 190 : 45 + a.Dmg * 1.2f, g.hits, off, true); hitT = t; hitDead = !was && w.Mood == Mood.Dead;
         }
-        Fright(x, y, a.Loud, 1); Crime(x, y, a.Crime); Flash(end, (from + way * 900 - end).Normalized(), a.N > 1 ? 1.35f : a.Dmg > 100 ? 1.3f : a.Grip == Grip.Long ? 1 : .8f); if (weapon is not (Gid.Shotgun or Gid.Sawn or Gid.Revolver or Gid.Hunting) && not == null && gun.Visible) Case(gun.Transform * new Vector3(1.4f, 1.6f, .7f), gun.Transform.Basis.Z, Vector3.Up * .7f, a);
+        Fright(x, y, a.Loud, 1); Crime(x, y, a.Crime); if (!(scopeK > .5 && not == null)) Flash(end, (from + way * 900 - end).Normalized(), a.N > 1 ? 1.35f : a.Dmg > 100 ? 1.3f : a.Grip == Grip.Long ? 1 : .8f); if (weapon is not (Gid.Shotgun or Gid.Sawn or Gid.Revolver or Gid.Hunting) && not == null && gun.Visible) Case(GunAt * new Vector3(1.4f, 1.6f, .7f), GunAt.Basis.Z.Normalized(), Vector3.Up * .7f, a);
     }
     // a thumb on a stick is a coarse thing: near enough to somebody is let count as on him
     Vector3 Helped(Vector3 from, Vector3 way)
@@ -165,7 +165,7 @@ public partial class Main
         else if (a.Grip == Grip.Throw)
         {
             float back = Ease(k), go = throwT >= 0 ? Ease(throwT / .2) : 0; if (throwT >= 0) { throwT += dt; if (!threw && throwT > .16) { threw = true; ThrowIt(b + top + f * 5 + r * 2.4f + up * 4); } if (throwT > .42) throwT = -1; } at = (top + r * 3.6f + f * 3.4f - up * 6).Lerp(top + r * 4.2f - f * 3.2f + up * 4.4f, Math.Max(back, throwT >= 0 ? 1 : 0)); way = f; if (throwT >= 0) { at = at.Lerp(top + r * 1.2f + f * 8.4f + up * 1.5f, go); } if (first && throwT < 0) at += f * (10.4f * back) - up * (5.2f * back) - r * (.6f * back) + (f * 4.2f + up * 1.9f) * (1 - back); side = r; n = (up - f * (.5f * back)).Normalized(); way = n.Cross(-side).Normalized(); way = side.Cross(-n).Normalized(); pole = r * .6f - up * .5f; arms[weapon].Shown.Visible = shells > 0 && !(throwT >= 0 && threw);
-            if (shells > 0 && (k > .3f || throwT >= 0) && !threwNow) { var neck = b + at + n * 3.6f + way * .5f; reek.Flame(neck, 2.6f, 4.2f, 1, .3f); if (rnd2.NextDouble() < dt * 14) reek.Smoke(neck + up * 3, up * 22, .8f, 4, .7f, cGrey); }
+            if (shells > 0 && (k > .3f || throwT >= 0) && !threwNow && !SeenOn) { var neck = b + at + n * 3.6f + way * .5f; reek.Flame(neck, 2.6f, 4.2f, 1, .3f); if (rnd2.NextDouble() < dt * 14) reek.Smoke(neck + up * 3, up * 22, .8f, 4, .7f, cGrey); }
         }
         else
         {
@@ -233,8 +233,8 @@ public partial class Main
         // out of his own window; or over the roof, if it's the other side he wants
         float half = car.Kind.Wid / 2, left = Ease(-(B.Z.Dot(look)) * 3 + .1); var shoulder = T * (eye + new Vector3(2.5f, -3.2f, half - eye.Z - 5)); var hand = T * new Vector3(eye.X + 9, Mathf.Lerp(eye.Y - 1.6f, eye.Y + 7.5f, left), half + Mathf.Lerp(3.6f, .5f, left)); if (car.Kind.Name == "tractor") { shoulder = T * (eye + new Vector3(0, -4, 3.4f)); hand = shoulder + look * 7 + Vector3.Up * 1.5f; } if (first) hand = from + look * 9.5f + cam.GlobalTransform.Basis.X.Normalized() * 3.4f - cam.GlobalTransform.Basis.Y.Normalized() * 2.7f;
         var way = (aimed - hand).Normalized(); outWay = Along(outWay, way, (float)Math.Min(1, dt * 22)); float kick = fireT < 0 ? 0 : (float)Math.Exp(-(t - fireT) * 16) * a.Kick; var to = hand - outWay * kick * .9f; if (first) shoulder = to - outWay * 5 - cam.GlobalTransform.Basis.Y.Normalized() * 5.5f + cam.GlobalTransform.Basis.X.Normalized() * 2.5f; to = shoulder.Lerp(to, (float)outK); way = (outWay + Vector3.Up * kick * .09f).Normalized(); var side = way.Cross(Vector3.Up).Normalized(); var n = side.Cross(way); if (a.Grip == Grip.Throw) (way, n) = (side.Cross(-Vector3.Up).Normalized(), Vector3.Up);
-        gun.Transform = new Transform3D(new Basis(way, n, way.Cross(n).Normalized()), to); gun.Visible = sleeve.Visible = true; Out(weapon); Works(weapon); a.Shown.Visible = a.Grip != Grip.Throw || shells > 0; if (a.Grip == Grip.Throw && shells > 0) reek.Flame(to + n * 3.6f, 2.6f, 4.2f, 1, .3f); var arm = to - shoulder; float l = Math.Max(.5f, arm.Length() - 1.4f); arm = arm.Normalized(); var x = arm.Cross(Vector3.Up).Normalized(); wool.Transform = new Transform3D(new Basis(x, arm * l, x.Cross(arm)), shoulder + arm * (l / 2)); fist.Transform = new Transform3D(new Basis(side, n, -way), to - n * .1f);
-        if (now) trigOn = true; if (outK < .55 && !now || !(now || held && trigOn && a.Auto) || wheelOpen || !Ready(a)) return; var also = new Vector3((float)car.Sim.Vx, 0, (float)car.Sim.Vy); if (a.Grip == Grip.Throw) { Hurl(to, aimed, also * .35f); return; } var end = gun.Transform * a.End; if (outK < .8) end = hand + outWay * a.End.X; Shoot(a, end, (aimed - end).Normalized(), 0, end, car);
+        gun.Transform = new Transform3D(new Basis(way, n, way.Cross(n).Normalized()), to); gun.Visible = sleeve.Visible = true; Out(weapon); Works(weapon); a.Shown.Visible = a.Grip != Grip.Throw || shells > 0; if (a.Grip == Grip.Throw && shells > 0) reek.Flame(SeenOn ? GunAt * new Vector3(.2f, 3.9f, 0) : to + n * 3.6f, SeenOn ? 1.5f : 2.6f, SeenOn ? 2.4f : 4.2f, 1, .3f); var arm = to - shoulder; float l = Math.Max(.5f, arm.Length() - 1.4f); arm = arm.Normalized(); var x = arm.Cross(Vector3.Up).Normalized(); wool.Transform = new Transform3D(new Basis(x, arm * l, x.Cross(arm)), shoulder + arm * (l / 2)); fist.Transform = new Transform3D(new Basis(side, n, -way), to - n * .1f); if (SeenInCar(dt)) sleeve.Visible = false;
+        if (now) trigOn = true; if (outK < .55 && !now || !(now || held && trigOn && a.Auto) || wheelOpen || !Ready(a)) return; var also = new Vector3((float)car.Sim.Vx, 0, (float)car.Sim.Vy); if (a.Grip == Grip.Throw) { Hurl(to, aimed, also * .35f); return; } var end = GunAt * a.End; if (outK < .8) end = hand + outWay * a.End.X; Shoot(a, end, (aimed - end).Normalized(), 0, end, car);
     }
 
     // ---------------------------------------------------------------- the guards have them too

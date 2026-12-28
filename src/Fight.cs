@@ -16,7 +16,7 @@ public partial class Main
 
     void Arm()
     {
-        blood = new Blood(world, feel); root.AddChild(blood); mess = new Blood(world, feel, true); root.AddChild(mess); gush = new Gush(world, feel, mess); root.AddChild(gush); gun = new Node3D { Visible = false }; root.AddChild(gun); Forged(); BurnMake();
+        blood = new Blood(world, feel); root.AddChild(blood); mess = new Blood(world, feel, true); root.AddChild(mess); gush = new Gush(world, feel, mess); root.AddChild(gush); gun = new Node3D { Visible = false }; root.AddChild(gun); Forged(); SeenMake(); BurnMake();
         dot = new ColorRect { Color = new Color(1, 1, 1, .8f), Size = new Vector2(4, 4), Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore }; dot.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.Center, Control.LayoutPresetMode.KeepSize); AddChild(dot);
     }
     // what a shot meets first. Zones: 0 the head, 1 the body, 2 3 upper arms, 4 5 below the elbow, 6 the thighs, 7 8 below the knee (left, right)
