@@ -8,7 +8,7 @@ public partial class Main
     bool first, bobbing; double gaze, headY, headP = 0.05, headT, eyeZ, ffov = 66; Cabin cabin; readonly Dictionary<string, Cabin> cabins = new();
     void FirstOn(bool on)
     {
-        first = on; cinit = chase = false; eyeZ = double.NaN; headY = 0; headP = 0.05; gaze = 0; cam.Near = on ? 0.05f : 0.25f; me.Cut(on); if (cabin != null) { car?.Lining(false); cabin.GetParent()?.RemoveChild(cabin); cabin = null; }
+        SeenHide(); first = on; cinit = chase = false; eyeZ = double.NaN; headY = 0; headP = 0.05; gaze = 0; cam.Near = on ? 0.05f : 0.25f; me.Cut(on); if (cabin != null) { car?.Lining(false); cabin.GetParent()?.RemoveChild(cabin); cabin = null; }
     }
     /// the mouse or the right stick, in radians. True if it was used up here
     bool Look(double x, double y)
@@ -38,7 +38,7 @@ public partial class Main
 /// What's in front of him in a car: the dash, the clock, the wheel, and his own two arms. Only there while he's looking out of his own eyes
 public partial class Cabin : Node3D
 {
-    public Vector3 Eye; readonly Node3D wheel = new(), needle = new(); readonly MeshInstance3D[] upper = new MeshInstance3D[2], fore = new MeshInstance3D[2], cuff = new MeshInstance3D[2], hand = new MeshInstance3D[2]; readonly Vector3 hub; readonly Basis tilt; readonly ShaderMaterial glass; float dark = -1; const float Rim = 2.9f; float turn;
+    public Vector3 Eye; readonly Node3D wheel = new(), needle = new(); readonly MeshInstance3D[] upper = new MeshInstance3D[2], fore = new MeshInstance3D[2], cuff = new MeshInstance3D[2], hand = new MeshInstance3D[2]; readonly Vector3 hub; readonly Basis tilt; readonly ShaderMaterial glass; float dark = -1; public const float Rim = 2.9f; /* his hands on it, made round it (HandMaker.cs) */ public static (Mesh L, Mesh R, Material M) Grips; readonly MeshInstance3D[] grip = new MeshInstance3D[2]; float turn;
     /// his right arm is out the window
     public bool OneHand; public static readonly Dictionary<string, Vector3> Eyes = new() { ["polo"] = new(-9.5f, 21.8f, 6.2f), ["micra"] = new(-8.5f, 22.8f, 5.9f), ["van"] = new(-4, 28, 6.5f), ["subaru"] = new(-10, 20.8f, 6.2f), ["tractor"] = new(-16, 36, 0) };
     static ShaderMaterial Mat(World w, float r, float g, float b, Texture2D map = null, float glow = 0) { var m = new ShaderMaterial { Shader = w.Sh("plain") }; m.SetShaderParameter("col", new Vector4(r, g, b, 1)); m.SetShaderParameter("grain", 0f); if (map != null) { m.SetShaderParameter("map", map); m.SetShaderParameter("has_map", true); } if (glow > 0) m.SetShaderParameter("glow", Vector3.One * glow); return m; }
@@ -66,7 +66,7 @@ public partial class Cabin : Node3D
         // the wheel
         AddChild(wheel); wheel.Position = hub; Put(wheel, new TorusMesh { InnerRadius = Rim - 0.26f, OuterRadius = Rim + 0.26f, Rings = 40, RingSegments = 12 }, black, Vector3.Zero); Put(wheel, new CylinderMesh { TopRadius = 0.85f, BottomRadius = 1.05f, Height = 0.6f }, grey, new(0, -0.15f, 0)); foreach (float a in new[] { 1.45f, -1.45f, Mathf.Pi }) Put(wheel, new BoxMesh { Size = new(Rim, 0.22f, 0.6f) }, grey, new(Mathf.Cos(a) * Rim / 2, -0.1f, Mathf.Sin(a) * Rim / 2), new(0, -a, 0));
         Put(this, new CylinderMesh { TopRadius = 0.7f, BottomRadius = 0.7f, Height = 5 }, black, hub - axis * 2.8f).Basis = tilt;
-        for (int i = 0; i < 2; i++) { upper[i] = Put(this, new CapsuleMesh { Radius = 1.05f, Height = 7 }, wool, Vector3.Zero); fore[i] = Put(this, new CylinderMesh { TopRadius = 0.66f, BottomRadius = 1, Height = 1 }, wool, Vector3.Zero); cuff[i] = Put(this, new CylinderMesh { TopRadius = 0.55f, BottomRadius = 0.6f, Height = 0.7f }, shirt, Vector3.Zero); hand[i] = Put(this, new CapsuleMesh { Radius = 0.56f, Height = 1.9f }, skin, Vector3.Zero); }
+        for (int i = 0; i < 2; i++) { upper[i] = Put(this, new CapsuleMesh { Radius = 1.05f, Height = 7 }, wool, Vector3.Zero); fore[i] = Put(this, new CylinderMesh { TopRadius = 0.66f, BottomRadius = 1, Height = 1 }, wool, Vector3.Zero); cuff[i] = Put(this, new CylinderMesh { TopRadius = 0.55f, BottomRadius = 0.6f, Height = 0.7f }, shirt, Vector3.Zero); hand[i] = Put(this, new CapsuleMesh { Radius = 0.56f, Height = 1.9f }, skin, Vector3.Zero); if ((i == 0 ? Grips.L : Grips.R) is { } own) { grip[i] = Put(this, own, Grips.M, Vector3.Zero); upper[i].Visible = fore[i].Visible = cuff[i].Visible = hand[i].Visible = false; } }
     }
     static void Between(MeshInstance3D m, Vector3 a, Vector3 b, float len) { var y = b - a; float l = y.Length(); y /= l; var x = y.Cross(Vector3.Back).Normalized(); m.Transform = new Transform3D(new Basis(x, y * (l / len), x.Cross(y)), (a + b) / 2); }
     public void Show(double steer, double kmh, float night)
@@ -75,10 +75,10 @@ public partial class Cabin : Node3D
         turn += ((float)steer * 1.25f - turn) * 0.35f; wheel.Basis = tilt * new Basis(Vector3.Up, -turn); needle.Rotation = new Vector3(0, 0, Mathf.DegToRad((float)(135 - Math.Min(kmh, 225) / 220 * 270)));
         for (int i = 0; i < 2; i++)
         {
-            int s = i == 0 ? -1 : 1; float a = s * 1.25f + turn; var on = tilt.X * Mathf.Cos(a) + tilt.Z * Mathf.Sin(a); var rim = hub + on * Rim; var along = -tilt.X * Mathf.Sin(a) + tilt.Z * Mathf.Cos(a);
-            var elbow = Eye + new Vector3(3, -8.6f, s * 5.4f); var wrist = rim + tilt.Y * 0.75f + on * 0.25f; wrist += (elbow - wrist).Normalized() * 0.7f; var sleeve = wrist + (elbow - wrist).Normalized() * 0.55f;
+            int s = i == 0 ? -1 : 1; float a = s * 1.25f + (grip[i] != null ? turn * .32f : turn); var on = tilt.X * Mathf.Cos(a) + tilt.Z * Mathf.Sin(a); var rim = hub + on * Rim; var along = -tilt.X * Mathf.Sin(a) + tilt.Z * Mathf.Cos(a);
+            if (grip[i] != null) { var x = s > 0 ? -along : along; grip[i].Transform = new Transform3D(new Basis(x, on, x.Cross(on)).Orthonormalized().Scaled(Vector3.One * .15f), rim); continue; } var elbow = Eye + new Vector3(3, -8.6f, s * 5.4f); var wrist = rim + tilt.Y * 0.75f + on * 0.25f; wrist += (elbow - wrist).Normalized() * 0.7f; var sleeve = wrist + (elbow - wrist).Normalized() * 0.55f;
             Between(upper[i], Eye + new Vector3(-1.5f, -5.4f, s * 4.4f), elbow, 7); Between(fore[i], elbow, sleeve, 1); Between(cuff[i], sleeve, wrist, 0.7f); Between(hand[i], rim + tilt.Y * 0.3f - along * 0.8f, rim + tilt.Y * 0.3f + along * 0.8f, 1.9f);
         }
-        if (hand[1].Visible == OneHand) upper[1].Visible = fore[1].Visible = cuff[1].Visible = hand[1].Visible = !OneHand;
+        if (grip[1] != null) grip[1].Visible = !OneHand; else if (hand[1].Visible == OneHand) upper[1].Visible = fore[1].Visible = cuff[1].Visible = hand[1].Visible = !OneHand;
     }
 }
