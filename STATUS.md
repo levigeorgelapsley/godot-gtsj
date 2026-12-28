@@ -280,6 +280,16 @@ Done afresh, 28 December 2026 (branch `viewmodel`; `first-hands` and `friend-han
 
 **Tests:** `--dual=drive --cars=24 --people=0 --town=manorcunningham --nojobs` with `--headless --fixed-fps 60`; `--dual` says what was found. `--drive=letterkenny,manorcunningham` and back both arrive, never put back on the road. **Not checked:** driven by hand, at night, timed.
 
+## Plants that don't spring up in front of him
+(Levi, 28 December 2026: even on Ultra they popped up near him while driving.) Tall plants were thick only within 77 m, and grew out of the ground between 40 and 77 m while the thinner far ones shrank away. Now (`Quality` in `src/Grass.cs`) there's a third ring of tall plants only, a plant that's up stays up, and each comes in dot by dot over a long stretch (`seen` in `grass.gdshader`), hardly growing at all.
+
+| Tall plants reach | Low | Medium | High | Ultra |
+|---|---|---|---|---|
+| Thickly, before / now | 38 / 51 m | 38 / 102 m | 64 / 179 m | 77 / 282 m |
+| Thinly, before / now | none | 115 / 158 m | 200 / 243 m | 286 / 329 m |
+
+**Timed** along the same road at up to 860 km/h, GTX 1650, 1920x1080: High 8.7 ms a frame (was 8.3), Ultra 16.7 (was 15.8), about the same memory. Round trees still give way to flat ones at 360 m on High and 440 on Ultra. **Not checked:** by a person driving; Low and Medium by picture.
+
 ## Drink, and fewer guards
 **Drink** (`src/Boke.cs`). Three pints and he falls over now and then when he walks, sooner if he runs; four and he stops, bends over and is sick, twice, which leaves a puddle and sobers him up some. Not in a car, a list, a job's hands or a guard's. It wears off at about two thirds of the speed it did; tay still mends it. `mess` is a second `Blood` in another colour (`sick` in `stain.gdshader`). `Floor(way, false)` puts him down without a cut or "Yer bate".
 
