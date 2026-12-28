@@ -16,7 +16,7 @@ public partial class Main
     readonly Dictionary<string, double> glut = new(); double smell; int hauls, hauled; int lastCross = -1; double smellT;
     static int Holds(string kind) => kind switch { "polo" or "micra" or "subaru" => 2, "van" => 6, "tractor" => 4, _ => Showroom.Of(kind)?.Load ?? 2 };
     /// a drum of it, there, today
-    int Price(string good, Dealer d) { var g = Goods[good]; bool n = d.Id == "fuels"; var r = new Random(days * 31 + d.Id.Length * 7 + good.Length * 1013 + d.Id[0]); double p = (n ? g.North : g.South) * (.92 + .16 * r.NextDouble()); if (good == d.Buys) p *= d.Dear * (1 - glut.GetValueOrDefault(d.Id)); if (d.Id == "fuels" && good == d.Sells && Owns("fuels")) p *= .85; return Math.Max(1, (int)Math.Round(p)); }
+    int Price(string good, Dealer d) { var g = Goods[good]; bool n = d.Id is "fuels" or "boatN"; var r = new Random(days * 31 + d.Id.Length * 7 + good.Length * 1013 + d.Id[0]); double p = (n ? g.North : g.South) * (.92 + .16 * r.NextDouble()); if (good == d.Buys) p *= d.Dear * (1 - glut.GetValueOrDefault(d.Id)); if (d.Id == "fuels" && good == d.Sells && Owns("fuels")) p *= .85; return Math.Max(1, (int)Math.Round(p)); }
     /// what so many would come to if they're sold there: each one lowers the price of the next a little
     int Fetch(string good, Dealer d, int n) { double was = glut.GetValueOrDefault(d.Id), sum = 0; for (int i = 0; i < n; i++) { glut[d.Id] = Math.Min(.6, was + i * .005); sum += Price(good, d); } glut[d.Id] = was; return (int)sum; }
 
