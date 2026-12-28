@@ -6,6 +6,7 @@ using System.Text.Json;
 /// What each sort of car looks like and how it drives, out of data/cars.gz. Every car of a sort shares the one set of shapes
 public class CarKind
 {
+    const float RealWheels = 260;   // how near the Polo has to be for them
     public string Name; public float Len, Wid; public double R, MaxSpeed, Accel, Turn, Mass, Off, Hold; readonly List<(Mesh m, Material mat, int lod, float far, int wheel, bool front, Vector3 at)> parts = new();
     // the seats in these stood so high that nobody could be seen over them from behind: their backs are let down to his shoulders (they are the only dark things in there that aren't black)
     static void LowSeats(string name, float[] P, float[] C) { if (C == null || name is not ("polo" or "micra" or "subaru")) return; float from = name == "subaru" ? 11.5f : 13.5f; for (int i = 0; i + 2 < P.Length; i += 3) { float top = Math.Max(C[i], Math.Max(C[i + 1], C[i + 2])); if (top > .025f && top < .3f && P[i] > -21.6f && P[i] < -5 && Math.Abs(P[i + 2]) < 11.2f && P[i + 1] > from && P[i + 1] < 23.5f) P[i + 1] = from + (P[i + 1] - from) * (name == "polo" ? .1f : .42f); } if (name == "polo" && P.Length == 14628 * 3) foreach (var (a, b) in new[] { (3620, 3728), (4864, 4876) }) for (int i = a * 9; i < b * 9; i += 3) { P[i] = -20; P[i + 1] = 9; P[i + 2] = 0; } }   // (and the lip over the back window, and the shelf under it, are gone from the polo)
@@ -16,10 +17,11 @@ public class CarKind
     static void Load(World w, Pack p, Dictionary<string, CarKind> all)
     {
         var mats = new List<Material>();
-        foreach (var m in p.J.GetProperty("mats").EnumerateArray()) { var s = new ShaderMaterial { Shader = w.Sh("car") }; var glass = new ShaderMaterial { Shader = w.Glass(), RenderPriority = 2 }; glass.SetShaderParameter("map", p.Tex(Pack.I(m, "map"))); s.NextPass = glass; s.SetShaderParameter("map", p.Tex(Pack.I(m, "map"))); foreach (var (k, u) in new[] { ("from", "from_c"), ("to", "to_c") }) if (Pack.Has(m, k)) { var f = Pack.Fs(m.GetProperty(k)); s.SetShaderParameter(u, new Vector3(f[0], f[1], f[2])); } mats.Add(s); }
+        foreach (var m in p.J.GetProperty("mats").EnumerateArray()) { var s = new ShaderMaterial { Shader = w.Sh("car") }; var glass = new ShaderMaterial { Shader = w.Glass(), RenderPriority = 2 }; glass.SetShaderParameter("map", p.Tex(Pack.I(m, "map"))); s.NextPass = glass; s.SetShaderParameter("map", p.Tex(Pack.I(m, "map"))); foreach (var (k, u) in new[] { ("from", "from_c"), ("to", "to_c") }) if (Pack.Has(m, k)) { var f = Pack.Fs(m.GetProperty(k)); s.SetShaderParameter(u, new Vector3(f[0], f[1], f[2])); } Polo.Round(w, s); Polo.Round(w, glass); mats.Add(s); }
         foreach (var c in p.J.GetProperty("cars").EnumerateArray())
         {
             double D(string k) => c.GetProperty(k).GetDouble(); var q = new CarKind { Name = Pack.S(c, "kind"), Len = Pack.F(c, "len"), Wid = Pack.F(c, "wid"), R = D("r"), MaxSpeed = D("maxSpeed"), Accel = D("accel"), Turn = D("turn"), Mass = D("mass"), Off = D("off"), Hold = D("hold") }; all[q.Name] = q;
+            if (q.Name == "polo") foreach (var m in new[] { mats[Pack.I(c.GetProperty("parts")[0], "mat")], mats[Pack.I(c.GetProperty("parts")[0], "mat")].NextPass }) Polo.Sheet((ShaderMaterial)m);
             if (q.Name is "polo" or "micra") foreach (var a in c.GetProperty("parts").EnumerateArray()) if (Pack.I(a, "wheel") < 0) foreach (var m in new[] { mats[Pack.I(a, "mat")], mats[Pack.I(a, "mat")].NextPass }) ((ShaderMaterial)m).SetShaderParameter("sunroof", q.Name == "polo" ? new Vector4(-10, 6.5f, 6.4f, 22.2f) : new Vector4(-9, 6, 5.8f, 22.6f));
             if (Showroom.From.TryGetValue(q.Name, out var own)) foreach (var a in c.GetProperty("parts").EnumerateArray()) if (Pack.I(a, "wheel") < 0) { var m = (ShaderMaterial)mats[Pack.I(a, "mat")]; m.SetShaderParameter("from_c", own); m.SetShaderParameter("to_c", -Vector3.One); }
             foreach (var a in c.GetProperty("parts").EnumerateArray())
@@ -28,7 +30,7 @@ public class CarKind
                 var e = Pack.Fs(a.GetProperty("m")); var B = new Basis(new Vector3(e[0], e[1], e[2]), new Vector3(e[4], e[5], e[6]), new Vector3(e[8], e[9], e[10])); var BN = B.Inverse().Transposed(); bool flip = B.Determinant() < 0; float[] P = p.Floats(a.GetProperty("p")), N = p.Floats(a.GetProperty("n")); int n = P.Length / 3;
                 for (int i = 0; i < n; i++) { var v = B * new Vector3(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); var d = BN * new Vector3(N[i * 3], N[i * 3 + 1], N[i * 3 + 2]); (P[i * 3], P[i * 3 + 1], P[i * 3 + 2]) = (v.X, v.Y, v.Z); (N[i * 3], N[i * 3 + 1], N[i * 3 + 2]) = (d.X, d.Y, d.Z); }
                 int[] I; if (Pack.Has(a, "i")) I = p.Ints(a.GetProperty("i")); else { I = new int[n]; for (int i = 0; i < n; i++) I[i] = i; } if (flip) for (int i = 0; i + 2 < I.Length; i += 3) (I[i + 1], I[i + 2]) = (I[i + 2], I[i + 1]);
-                float[] F(string k) => Pack.Has(a, k) ? p.Floats(a.GetProperty(k)) : null; var C = F("c"); LowSeats(q.Name, P, C); q.parts.Add((World.Lump(P, N, 3, F("uv"), C, 3, I, Paints(q.Name, a, p, P, I, F("uv"), C, F("aM")), 3), mats[Pack.I(a, "mat")], Pack.I(a, "lod"), Pack.F(a, "far"), Pack.I(a, "wheel"), Pack.B(a, "front"), new Vector3(e[12], e[13], e[14])));
+                if (q.Name == "polo" && Pack.I(a, "wheel") >= 0) q.parts.Add((Polo.Wheel(e[14] < 0), mats[Pack.I(a, "mat")], 0, RealWheels, Pack.I(a, "wheel"), Pack.B(a, "front"), new Vector3(e[12], e[13], e[14]))); float[] F(string k) => Pack.Has(a, k) ? p.Floats(a.GetProperty(k)) : null; var C = F("c"); LowSeats(q.Name, P, C); q.parts.Add((World.Lump(P, N, 3, F("uv"), C, 3, I, Paints(q.Name, a, p, P, I, F("uv"), C, F("aM")), 3), mats[Pack.I(a, "mat")], q.Name == "polo" && Pack.I(a, "wheel") >= 0 ? 1 : Pack.I(a, "lod"), Pack.I(a, "wheel") >= 0 ? RealWheels : Pack.F(a, "far"), Pack.I(a, "wheel"), Pack.B(a, "front"), new Vector3(e[12], e[13], e[14])));
             }
         }
     }
@@ -43,10 +45,10 @@ public class CarKind
     public void Badge(Texture2D word) { foreach (var p in parts) foreach (var m in new[] { p.mat, p.mat.NextPass }) ((ShaderMaterial)m).SetShaderParameter("badge", word); }
     public Car Make(Node3D to, Feel f, Color? paint = null)
     {
-        var c = new Car { Kind = this, Sim = new CarSim { F = f, Len = Len, Wid = Wid, R = R, MaxSpeed = MaxSpeed, Accel = Accel, Turn = Turn, Mass = Mass, Off = Off, Hold = Hold } }; to.AddChild(c.Root); c.Root.AddChild(c.Body); float far = 0; foreach (var p in parts) if (p.lod == 1) far = p.far * 2;
+        var c = new Car { Kind = this, Sim = new CarSim { F = f, Len = Len, Wid = Wid, R = R, MaxSpeed = MaxSpeed, Accel = Accel, Turn = Turn, Mass = Mass, Off = Off, Hold = Hold } }; to.AddChild(c.Root); c.Root.AddChild(c.Body); float far = 0; foreach (var p in parts) if (p.lod == 1 && p.wheel < 0) far = p.far * 2; float Till((Mesh m, Material mat, int lod, float far, int wheel, bool front, Vector3 at) p) => (p.wheel >= 0 ? p.far : far) / World.U;
         foreach (var p in parts)
         {
-            var i = new MeshInstance3D { Mesh = p.m, MaterialOverride = p.mat, Position = p.at }; if (far > 0 && p.lod == 0) i.VisibilityRangeEnd = far / World.U; if (p.lod == 1) i.VisibilityRangeBegin = far / World.U; if (paint is Color k) i.SetInstanceShaderParameter("paint", new Vector3(k.R, k.G, k.B)); c.Bits.Add(i);
+            var i = new MeshInstance3D { Mesh = p.m, MaterialOverride = p.mat, Position = p.at }; if (far > 0 && p.lod == 0) i.VisibilityRangeEnd = Till(p); if (p.lod == 1) i.VisibilityRangeBegin = Till(p); if (paint is Color k) i.SetInstanceShaderParameter("paint", new Vector3(k.R, k.G, k.B)); c.Bits.Add(i);
             if (p.wheel >= 0) { c.Root.AddChild(i); c.Wheels.Add((i, p.front)); } else c.Body.AddChild(i);
         }
         return c;

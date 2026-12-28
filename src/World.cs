@@ -10,7 +10,7 @@ public class World
     public Shader Sh(string n) => shaders.TryGetValue(n, out var s) ? s : shaders[n] = GD.Load<Shader>("res://shaders/" + n + ".gdshader");
     // a layer of the ground: the top one is drawn first and marks where it went, and the ones under it leave those dots alone (as the browser game does)
     Shader Laid(string n) { string k = n + " laid"; return shaders.TryGetValue(k, out var s) ? s : shaders[k] = new Shader { Code = FileAccess.GetFileAsString("res://shaders/" + n + ".gdshader").Replace("shader_type spatial;", "shader_type spatial;\nstencil_mode read, write, compare_not_equal, 1;").Replace("\"light.gd", "\"res://shaders/light.gd").Replace("render_mode ", "render_mode depth_draw_always, ").Replace("void fragment() {", "void fragment() {\n\tALPHA = 1.0;") }; }
-    public Shader Glass() => shaders.TryGetValue("car glass", out var s) ? s : shaders["car glass"] = new Shader { Code = FileAccess.GetFileAsString("res://shaders/car.gdshader").Replace("shader_type spatial;", "shader_type spatial;\n#define GLASS").Replace("\"light.gd", "\"res://shaders/light.gd") };
+    public Shader Glass() => shaders.TryGetValue("car glass", out var s) ? s : shaders["car glass"] = new Shader { Code = FileAccess.GetFileAsString("res://shaders/car.gdshader").Replace("shader_type spatial;", "shader_type spatial;\n#define GLASS").Replace("\"light.gd", "\"res://shaders/light.gd").Replace("\"round.gd", "\"res://shaders/round.gd") };
     static Vector3 V3(JsonElement e) { var f = Pack.Fs(e); return new(f[0], f[1], f[2]); }
 
     /// Points and corners into a mesh. Colours go in CUSTOM0 (they're light, and eight bits isn't enough); the corners are turned round, as Godot's fronts go the other way

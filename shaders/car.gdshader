@@ -2,22 +2,28 @@ shader_type spatial;
 render_mode diffuse_lambert, specular_disabled, ambient_light_disabled, cull_disabled;
 #define OWN_LIGHT
 #include "light.gdshaderinc"
+#include "round.gdshaderinc"
 // real/car-paint.js of the browser game. The sheet's alpha says what a spot is: over 0.7 solid or a groove, about 0.5 glass, about 0.25 a lamp. CUSTOM1: gloss, metal, and glass (or what part of a wheel)
 uniform sampler2D map : source_color, filter_linear_mipmap_anisotropic; uniform vec3 from_c = vec3(0.0); uniform vec3 to_c = vec3(0.0); uniform vec4 sunroof = vec4(0.0);
 instance uniform vec4 lamp = vec4(0.0); instance uniform float tail = 0.05; instance uniform vec3 lined = vec3(0.0); instance uniform vec3 eye = vec3(0.0); instance uniform vec3 paint = vec3(-1.0); instance uniform float garda = 0.0; instance uniform float burnt = 0.0; uniform sampler2D badge : filter_linear_mipmap_anisotropic, hint_default_black, repeat_disable; varying vec3 vno;
 varying vec3 vm; varying vec3 vp; varying vec3 vc; varying float v_gloss; varying vec3 v_r;
-vec3 car_sky(vec3 d) {
-	float y = d.y, az = atan(d.z, d.x); vec3 c = mix(g_fog.rgb * 1.1, g_sky * 0.75, smoothstep(0.0, 0.5, y)); vec2 q = d.xz / (max(y, 0.0) + 0.35);
-	float cl = sin(q.x * 3.1 + sin(q.y * 2.3) * 1.3) * sin(q.y * 2.7 + sin(q.x * 1.9)); float dayk = 1.0 - 0.94 * g_night; c = mix(c, vec3(1.0, 0.98, 0.95) * dayk, smoothstep(0.0, 0.7, cl) * 0.6 * smoothstep(0.05, 0.3, y));
-	float hedge = 0.07 + 0.05 * sin(az * 5.0) + 0.03 * sin(az * 13.0 + 1.0) + 0.015 * sin(az * 41.0); vec3 g = mix(vec3(0.115, 0.11, 0.105), vec3(0.03, 0.045, 0.025), smoothstep(-0.3, -0.02, y)); return mix(g * dayk, c, smoothstep(hedge - 0.02, hedge + 0.025, y)); }
+// the Polo's own sheet, four times as fine as the shared one (tools/polo-sheet.py): what colour, and how it leans, shines and is shut in
+uniform float own = 0.0; uniform sampler2D own_colour : source_color, filter_linear_mipmap_anisotropic, repeat_disable; uniform sampler2D own_shape : filter_linear_mipmap_anisotropic, repeat_disable;
+
 void vertex() { vm = CUSTOM1.xyz; vp = VERTEX; vc = CUSTOM0.rgb; vno = NORMAL; }
 void fragment() {
 	vec4 t = texture(map, UV); float ta = t.a, lampk = 1.0 - smoothstep(0.32, 0.4, ta), glassk = (1.0 - lampk) * (1.0 - smoothstep(0.58, 0.66, ta)), near = 1.0 - smoothstep(260.0, 420.0, -VERTEX.z * U);
 	// a glass panel in the roof: from behind, it's all that shows who is in it. (where its middle is along the car, half its length, half its width; how high the roof starts)
 	float pane = 0.0; if (sunroof.y > 0.0 && vp.y > sunroof.w && vno.y > 0.6 && vm.z < 0.1) { vec2 e = abs(vec2(vp.x - sunroof.x, vp.z)) - sunroof.yz; float o = length(max(e + 1.5, 0.0)) - 1.5; pane = o < 0.0 ? 2.0 : o < 0.45 ? 1.0 : 0.0; if (pane > 0.5) { lampk = 0.0; glassk = pane - 1.0; } }
+	// (the Polo's sheet is laid on flat, from the side, the front and the back: so which way is along it and which up is known)
+	float open_ = 1.0, sheen = 1.0; vec2 at = UV * 1024.0; bool fine = own > 0.5 && at.y > 797.0 && at.x < 979.0;
+	if (fine) { vec2 q = vec2(at.x / 980.0, (at.y - 797.0) / 227.775); t = texture(own_colour, q); vec4 s = texture(own_shape, q); ta = t.a; lampk = 1.0 - smoothstep(0.32, 0.4, ta); glassk = (1.0 - lampk) * (1.0 - smoothstep(0.58, 0.66, ta)); open_ = s.a; sheen = s.b * 2.0;
+		if (FRONT_FACING) { vec2 lean = (s.rg * 2.0 - 1.0) * near; vec3 along = at.x < 660.0 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 0.0, sign(vp.z)); NORMAL = normalize((VIEW_MATRIX * MODEL_MATRIX * vec4(normalize(normalize(vno) + along * lean.x + vec3(0.0, lean.y, 0.0)), 0.0)).xyz); } }
+	if (own > 0.5 && at.x > 870.0 && at.y > 690.0 && at.y < 790.0) t.rgb = mix(vec3(1.0), t.rgb * 0.3, 1.0 - smoothstep(0.02, 0.10, t.g));
 	vec3 c = t.rgb * vc; float gloss = vm.x, metalk = vm.y, wheelk = step(0.2, vm.z) * step(vm.z, 0.6), paintk = step(0.88, gloss) * (1.0 - step(1.16, gloss)) * (1.0 - lampk) * (1.0 - glassk) * (1.0 - wheelk);
-	if (pane == 1.0) { c = vec3(0.01); gloss = 0.4; metalk = 0.0; paintk = 0.0; ta = 1.0; }
+	if (own > 0.5 && !fine && vm.x > 1.45 && vm.x < 1.55 && vm.z < 0.1) { c = vec3(0.8); metalk = 1.0; } gloss *= sheen; if (pane == 1.0) { c = vec3(0.01); gloss = 0.4; metalk = 0.0; paintk = 0.0; ta = 1.0; }
 	if (lined.x > 0.5) { vec3 q = vp - eye; if (q.x > -13.0 && q.y < 2.0 && q.y > -17.0 && (q.y > -4.5 ? q.x < 5.0 && abs(q.z) < 3.6 : q.x < 16.0 && abs(q.z) < 6.2)) discard; }   // (and the driver that is moulded into some of them, now that he is the driver)
+	if (own > 0.5 && lined.x > 0.5 && !fine && max(vc.r, vc.g) < 0.05 && vm.z < 0.1 && vp.x > -11.0 && vp.x < 13.0 && vp.y > 9.3 && vp.y < 23.5 && abs(vp.z) < 12.2) discard;   // (and the Polo's moulded dash and front seats: it has real ones)
 	if (lined.x > 0.5 && FRONT_FACING && vp.x < lined.y && abs(vp.z) < lined.z) discard;   // (he is sitting in it: some of them have painted sheets across the inside)
 	if (!FRONT_FACING) { if (glassk > 0.5) discard; c = lined.x > 0.5 ? mix(vec3(0.05, 0.05, 0.055), vec3(0.3, 0.29, 0.27), smoothstep(18.0, 21.0, vp.y)) * (1.0 - 0.8 * g_night) : vec3(0.022, 0.022, 0.025); gloss = 0.0; metalk = 0.0; paintk = 0.0; }
 	gloss *= mix(0.3, 1.0, smoothstep(0.004, 0.03, max(c.r, max(c.g, c.b)))); vec3 toc = paint.r < 0.0 ? to_c : paint; float fl = from_c.r + from_c.g + from_c.b;
@@ -38,13 +44,21 @@ void fragment() {
 		if (q.x > 0.0 && q.x < 1.0 && q.y > 0.0 && q.y < 1.0) c = mix(c, blue, texture(badge, vec2(q.x, (q.y + (garda > 1.5 ? 1.0 : 0.0)) * 0.5)).r); }
 	if (garda > 0.5 && wheelk > 0.5) c = vec3(dot(c, vec3(0.5, 0.4, 0.1)));
 	if (paintk > 0.5) c = mix(c, c * (0.72 + 0.28 * c / (max(c.r, max(c.g, c.b)) + 0.02)), 0.75);
-	c *= 1.0 - 0.8 * metalk; float sunk = near * (1.0 - lampk) * (1.0 - glassk) * (1.0 - smoothstep(0.76, 0.97, ta)); c *= 1.0 - 0.75 * sunk; gloss *= 1.0 - 0.9 * sunk;
+	c *= 1.0 - 0.8 * metalk; float sunk = fine ? 0.0 : near * (1.0 - lampk) * (1.0 - glassk) * (1.0 - smoothstep(0.76, 0.97, ta)); c *= open_; c *= 1.0 - 0.75 * sunk; gloss *= 1.0 - 0.9 * sunk;
 	vec3 lc = c, lampc = vec3(0.0); if (lampk > 0.0) { float white = step(lc.r * 0.42, lc.b), amber = (1.0 - white) * step(lc.r * 0.11, lc.g) * step(0.3, lc.r), bl = dot(lc, vec3(0.333)), front = step(0.0, vp.x);
 		float on = white > 0.5 ? front > 0.5 ? lamp.x * (0.35 + 2.6 * bl * bl) * 2.2 : lamp.w * 1.6 : amber > 0.5 ? (vp.z > 0.0 ? lamp.z : lamp.y) * 2.6 : tail * (1.0 - front);
-		lampc = (white > 0.5 ? mix(lc, vec3(1.0, 0.95, 0.85), 0.5 * min(on, 1.0)) : amber > 0.5 ? lc : vec3(0.32, 0.007, 0.004) * lc.r * (0.4 + 0.8 * lc.r) * 3.0) * lampk * on; gloss = mix(gloss, 1.7, lampk); }
+		lampc = (white > 0.5 ? mix(lc, vec3(1.0, 0.95, 0.85), 0.5 * min(on, 1.0)) : amber > 0.5 ? lc : vec3(0.32, 0.007, 0.004) * lc.r * (0.4 + 0.8 * lc.r) * 3.0) * lampk * on; gloss = mix(gloss, fine ? 0.9 : 1.7, lampk); }
 	if (burnt > 0.5) { float n = textureLod(g_noise, vp.xz * 0.021 + vp.yy * 0.017, 0.0).r, m = textureLod(g_noise, vp.xy * 0.07 + vp.z * 0.05, 0.0).r; c = mix(vec3(0.010, 0.009, 0.008), vec3(0.075, 0.030, 0.014), smoothstep(0.52, 0.72, n)); c = mix(c, vec3(0.13, 0.125, 0.12), smoothstep(0.62, 0.8, m) * 0.5) * (0.4 + 0.6 * dot(t.rgb, vec3(0.6))); gloss = 0.0; metalk = 0.0; paintk = 0.0; lampc = vec3(0.0); }
-	float low = wheelk < 0.5 ? mix(0.62, 1.0, smoothstep(1.5, 9.0, vp.y)) : 1.0; vec3 v = normalize(-VERTEX), r = (INV_VIEW_MATRIX * vec4(reflect(-v, NORMAL), 0.0)).xyz; float nv = clamp(dot(NORMAL, v), 0.0, 1.0), fr = min(1.0, (0.05 + 0.95 * pow(1.0 - nv, 4.0)) * gloss), chrome = smoothstep(0.92, 1.0, metalk);
-	float keep = low * (1.0 - 0.7 * fr) * (1.0 - 0.6 * chrome) * (paintk > 0.5 ? 1.0 + metalk * (0.55 * nv * nv - 0.28) : 1.0); ALBEDO = c * keep; EMISSION = lampc; LIT if (gloss > 0.01) EMISSION += car_sky(r) * (fr * 0.95 + c * metalk * 0.8 + 0.62 * chrome);
+	vec3 v = normalize(-VERTEX), P = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz * U; float dirt = 0.0;
+	if (burnt < 0.5 && lined.x < 0.5) {
+		// the road it has been down: a film along the bottom, thrown up behind the wheels, and streaks run down out of it
+		float n1 = textureLod(g_noise, vp.xy * vec2(0.021, 0.034) + vp.z * 0.017, 0.0).r, n2 = textureLod(g_noise, vp.xy * vec2(0.19, 0.06) + vp.z * 0.11, 0.0).g; dirt = clamp(smoothstep(12.5, 2.5, vp.y + (n1 - 0.5) * 9.0) * 0.55 + smoothstep(0.55, 0.95, n2) * 0.10 * smoothstep(20.0, 8.0, vp.y), 0.0, 1.0) * (wheelk > 0.5 ? 0.5 : 1.0) * (1.0 - 0.6 * lampk) * (1.0 - glassk); dirt += 0.035 * max(vno.y, 0.0) * n1 * (1.0 - glassk);
+		c = mix(c, vec3(0.115, 0.095, 0.072) * (0.75 + 0.5 * n2), dirt * 0.62); gloss *= 1.0 - 0.8 * dirt;
+		// flakes of metal down in the paint, that catch the light one by one
+		if (paintk > 0.5 && metalk > 0.05 && near > 0.0) { float f = textureLod(g_noise, (abs(vno.y) > 0.6 ? vp.xz : abs(vno.x) > 0.6 ? vp.zy : vp.xy) * 0.55, 0.0).b - 0.5, k = 1.0 - smoothstep(30.0, 110.0, -VERTEX.z * U); c *= 1.0 + f * 0.30 * k; }
+	}
+	float low = wheelk < 0.5 ? mix(0.62, 1.0, smoothstep(1.5, 9.0, vp.y)) : 1.0; vec3 r = (INV_VIEW_MATRIX * vec4(reflect(-v, NORMAL), 0.0)).xyz; float nv = clamp(dot(NORMAL, v), 0.0, 1.0), fr = min(1.0, (0.045 + 0.955 * pow(1.0 - nv, 5.0)) * gloss * (0.4 + 0.6 * open_)), chrome = smoothstep(0.92, 1.0, metalk);
+	float keep = low * (1.0 - 0.7 * fr) * (1.0 - 0.6 * chrome) * (paintk > 0.5 ? 1.0 + metalk * (0.55 * nv * nv - 0.28) : 1.0); ALBEDO = c * keep; EMISSION = lampc; LIT if (gloss > 0.01) EMISSION += car_sky(normalize(r), P, clamp(0.9 - gloss, 0.0, 0.8) * (1.0 - chrome)) * (fr * 0.95 + c * metalk * 0.8 + 0.62 * chrome);
 #ifdef GLASS
 	ALPHA = max(clamp((pane > 1.5 ? 0.55 : 0.3) + fr * 0.7, 0.0, 0.94), dim);   // (seen through from the front, and more of a mirror from the side)
 #endif

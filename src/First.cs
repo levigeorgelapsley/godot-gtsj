@@ -40,7 +40,7 @@ public partial class Main
 /// What's in front of him in a car: the dash, the clock, the wheel, and his own two arms. Only there while he's looking out of his own eyes
 public partial class Cabin : Node3D
 {
-    public Vector3 Eye; readonly Node3D wheel = new(), needle = new(); readonly MeshInstance3D[] upper = new MeshInstance3D[2], fore = new MeshInstance3D[2], hand = new MeshInstance3D[2]; readonly Vector3 hub; readonly Basis tilt; readonly ShaderMaterial glass; float dark = -1; const float Rim = 2.9f; float turn;
+    public Vector3 Eye; readonly Node3D wheel = new(), needle = new(), revs = new(); readonly MeshInstance3D[] upper = new MeshInstance3D[2], fore = new MeshInstance3D[2], hand = new MeshInstance3D[2]; readonly Vector3 hub; readonly Basis tilt; readonly ShaderMaterial glass; double rev = .85; float dark = -1; const float Rim = 2.9f; float turn;
     /// his right arm is out the window
     public bool OneHand; public static readonly Dictionary<string, Vector3> Eyes = new() { ["polo"] = new(-9.5f, 21.8f, 6.2f), ["micra"] = new(-8.5f, 22.8f, 5.9f), ["van"] = new(-4, 28, 6.5f), ["subaru"] = new(-10, 20.8f, 6.2f), ["tractor"] = new(-16, 36, 0) };
     static ShaderMaterial Mat(World w, float r, float g, float b, Texture2D map = null, float glow = 0) { var m = new ShaderMaterial { Shader = w.Sh("plain") }; m.SetShaderParameter("col", new Vector4(r, g, b, 1)); m.SetShaderParameter("grain", 0f); if (map != null) { m.SetShaderParameter("map", map); m.SetShaderParameter("has_map", true); } if (glow > 0) m.SetShaderParameter("glow", Vector3.One * glow); return m; }
@@ -56,25 +56,35 @@ public partial class Cabin : Node3D
     {
         Eye = Eyes.GetValueOrDefault(k.Name, Showroom.Of(k.Name)?.Eye ?? new Vector3(-9, 23, 7)); bool tractor = k.Name == "tractor"; float wide = tractor ? 12 : k.Wid - 5; hub = Eye + new Vector3(8.6f, -5.7f, 0); var axis = new Vector3(-1, 0.42f, 0).Normalized(); tilt = new Basis(axis.Cross(Vector3.Back), axis, Vector3.Back);
         var black = Mat(w, 0.022f, 0.022f, 0.025f); var grey = Mat(w, 0.05f, 0.05f, 0.055f); var trim = Mat(w, 0.16f, 0.16f, 0.17f); var wool = Mat(w, 0.085f, 0.064f, 0.112f); var his = Mat(w, 1, 1, 1); his.SetShaderParameter("vc", true); float mid = tractor ? Eye.Z : 0;
-        // the dash: a top that slopes to the glass, a face, a shelf, a hood over the clock, two vents, a radio
-        Put(this, new BoxMesh { Size = new(9, 0.7f, wide) }, black, new(Eye.X + 16.2f, Eye.Y - 4.9f, mid), new(0, 0, -0.06f)); Put(this, new BoxMesh { Size = new(0.8f, 5, wide) }, grey, new(Eye.X + 12, Eye.Y - 7.3f, mid), new(0, 0, 0.18f)); Put(this, new CylinderMesh { TopRadius = 0.6f, BottomRadius = 0.6f, Height = wide }, black, new(Eye.X + 11.9f, Eye.Y - 4.95f, mid), new(Mathf.Pi / 2, 0, 0));
-        Put(this, new BoxMesh { Size = new(3, 0.35f, 5.4f) }, black, new(Eye.X + 11.6f, Eye.Y - 3.75f, Eye.Z), new(0, 0, 0.12f)); foreach (int s in new[] { -1, 1 }) Put(this, new BoxMesh { Size = new(2.8f, 2.4f, 0.4f) }, black, new(Eye.X + 11.7f, Eye.Y - 4.9f, Eye.Z + s * 2.6f));
-        if (!tractor) { foreach (float z in new[] { -2.2f, 2.2f }) Put(this, new BoxMesh { Size = new(0.3f, 1.3f, 3) }, trim, new(Eye.X + 11.45f, Eye.Y - 6.3f, z), new(0, 0, 0.18f)); Put(this, new BoxMesh { Size = new(0.3f, 1.7f, 6.4f) }, black, new(Eye.X + 11.1f, Eye.Y - 8.3f, 0), new(0, 0, 0.18f)); Put(this, new BoxMesh { Size = new(0.2f, 0.7f, 3) }, Mat(w, 0.2f, 0.75f, 0.35f, null, 0.5f), new(Eye.X + 10.95f, Eye.Y - 8.2f, 0), new(0, 0, 0.18f)); }
-        // the doors: a sill along under each window, with a pull on it; and the mirror
-        if (!tractor) { foreach (int s in new[] { -1, 1 }) { float z = s * (k.Wid / 2 - 2.6f); Put(this, new BoxMesh { Size = new(34, 9, 2.6f) }, grey, new(Eye.X - 2, Eye.Y - 9.6f, z)); Put(this, new CapsuleMesh { Radius = 0.6f, Height = 30 }, black, new(Eye.X - 2, Eye.Y - 5.1f, z - s * 0.9f), new(0, 0, Mathf.Pi / 2)); Put(this, new BoxMesh { Size = new(6, 0.5f, 0.8f) }, trim, new(Eye.X + 4, Eye.Y - 7, z - s * 1.6f)); }
-            Put(this, new BoxMesh { Size = new(0.5f, 1.3f, 4.6f) }, black, new(Eye.X + 9.5f, Eye.Y + 2.6f, 0), new(0, 0.25f, 0)); Put(this, new BoxMesh { Size = new(0.1f, 1.05f, 4.3f) }, glass = Mat(w, 0.2f, 0.24f, 0.28f), new(Eye.X + 9.2f, Eye.Y + 2.6f, 0.08f), new(0, 0.25f, 0)); }
-        // the clock faces him
-        var clock = new Node3D { Position = new(Eye.X + 11.05f, Eye.Y - 5.1f, Eye.Z), Basis = new Basis(Vector3.Back, Vector3.Up, Vector3.Left) * new Basis(Vector3.Right, -0.3f) }; AddChild(clock); Put(clock, new QuadMesh { Size = new(2.3f, 2.3f) }, Mat(w, 1, 1, 1, Face(), 0.35f), Vector3.Zero); clock.AddChild(needle); Put(needle, new BoxMesh { Size = new(0.09f, 0.95f, 0.05f) }, Mat(w, 0.9f, 0.08f, 0.03f, null, 0.6f), new(0, 0.4f, 0.06f));
-        // the wheel
-        AddChild(wheel); wheel.Position = hub; Put(wheel, new TorusMesh { InnerRadius = Rim - 0.26f, OuterRadius = Rim + 0.26f, Rings = 40, RingSegments = 12 }, black, Vector3.Zero); Put(wheel, new CylinderMesh { TopRadius = 0.85f, BottomRadius = 1.05f, Height = 0.6f }, grey, new(0, -0.15f, 0)); foreach (float a in new[] { 1.45f, -1.45f, Mathf.Pi }) Put(wheel, new BoxMesh { Size = new(Rim, 0.22f, 0.6f) }, grey, new(Mathf.Cos(a) * Rim / 2, -0.1f, Mathf.Sin(a) * Rim / 2), new(0, -a, 0));
-        Put(this, new CylinderMesh { TopRadius = 0.7f, BottomRadius = 0.7f, Height = 5 }, black, hub - axis * 2.8f).Basis = tilt;
+        AddChild(wheel); wheel.Position = hub;
+        if (k.Name == "polo")
+        {
+            // (built in Blender: src/Polo.cs)
+            Put(this, Polo.Inside(0), Polo.Trim(w), Eye); Put(wheel, Polo.Inside(1), Polo.Trim(w), Vector3.Zero); var faces = GD.Load<Texture2D>("res://textures/polo_dials.png"); var hot = Mat(w, .9f, .05f, .02f, null, .8f); var nub = Mat(w, .01f, .01f, .011f);
+            for (int i = 0; i < 2; i++) { var d = new Node3D { Position = Eye + new Vector3(12.0f, -5.22f, i == 0 ? -1.62f : 1.62f), Basis = new Basis(Vector3.Back, Vector3.Up, Vector3.Left) * new Basis(Vector3.Right, -0.3f) }; AddChild(d); var face = Mat(w, 1, 1, 1, faces, .5f); Put(d, new QuadMesh { Size = new(2.74f, 2.74f) }, face, Vector3.Zero); face.SetShaderParameter("part", new Vector4(i * .5f, 0, .5f, 1)); var at = i == 0 ? revs : needle; d.AddChild(at); Put(at, new BoxMesh { Size = new(.055f, 1.05f, .03f) }, hot, new(0, .42f, .10f)); Put(at, new CylinderMesh { TopRadius = .17f, BottomRadius = .2f, Height = .16f }, nub, new(0, 0, .1f), new(Mathf.Pi / 2, 0, 0)); }
+        }
+        else
+        {
+            // the dash: a top that slopes to the glass, a face, a shelf, a hood over the clock, two vents, a radio
+            Put(this, new BoxMesh { Size = new(9, 0.7f, wide) }, black, new(Eye.X + 16.2f, Eye.Y - 4.9f, mid), new(0, 0, -0.06f)); Put(this, new BoxMesh { Size = new(0.8f, 5, wide) }, grey, new(Eye.X + 12, Eye.Y - 7.3f, mid), new(0, 0, 0.18f)); Put(this, new CylinderMesh { TopRadius = 0.6f, BottomRadius = 0.6f, Height = wide }, black, new(Eye.X + 11.9f, Eye.Y - 4.95f, mid), new(Mathf.Pi / 2, 0, 0));
+            Put(this, new BoxMesh { Size = new(3, 0.35f, 5.4f) }, black, new(Eye.X + 11.6f, Eye.Y - 3.75f, Eye.Z), new(0, 0, 0.12f)); foreach (int s in new[] { -1, 1 }) Put(this, new BoxMesh { Size = new(2.8f, 2.4f, 0.4f) }, black, new(Eye.X + 11.7f, Eye.Y - 4.9f, Eye.Z + s * 2.6f));
+            if (!tractor) { foreach (float z in new[] { -2.2f, 2.2f }) Put(this, new BoxMesh { Size = new(0.3f, 1.3f, 3) }, trim, new(Eye.X + 11.45f, Eye.Y - 6.3f, z), new(0, 0, 0.18f)); Put(this, new BoxMesh { Size = new(0.3f, 1.7f, 6.4f) }, black, new(Eye.X + 11.1f, Eye.Y - 8.3f, 0), new(0, 0, 0.18f)); Put(this, new BoxMesh { Size = new(0.2f, 0.7f, 3) }, Mat(w, 0.2f, 0.75f, 0.35f, null, 0.5f), new(Eye.X + 10.95f, Eye.Y - 8.2f, 0), new(0, 0, 0.18f)); }
+            // the doors: a sill along under each window, with a pull on it; and the mirror
+            if (!tractor) { foreach (int s in new[] { -1, 1 }) { float z = s * (k.Wid / 2 - 2.6f); Put(this, new BoxMesh { Size = new(34, 9, 2.6f) }, grey, new(Eye.X - 2, Eye.Y - 9.6f, z)); Put(this, new CapsuleMesh { Radius = 0.6f, Height = 30 }, black, new(Eye.X - 2, Eye.Y - 5.1f, z - s * 0.9f), new(0, 0, Mathf.Pi / 2)); Put(this, new BoxMesh { Size = new(6, 0.5f, 0.8f) }, trim, new(Eye.X + 4, Eye.Y - 7, z - s * 1.6f)); }
+                Put(this, new BoxMesh { Size = new(0.5f, 1.3f, 4.6f) }, black, new(Eye.X + 9.5f, Eye.Y + 2.6f, 0), new(0, 0.25f, 0)); Put(this, new BoxMesh { Size = new(0.1f, 1.05f, 4.3f) }, glass = Mat(w, 0.2f, 0.24f, 0.28f), new(Eye.X + 9.2f, Eye.Y + 2.6f, 0.08f), new(0, 0.25f, 0)); }
+            // the clock faces him
+            var clock = new Node3D { Position = new(Eye.X + 11.05f, Eye.Y - 5.1f, Eye.Z), Basis = new Basis(Vector3.Back, Vector3.Up, Vector3.Left) * new Basis(Vector3.Right, -0.3f) }; AddChild(clock); Put(clock, new QuadMesh { Size = new(2.3f, 2.3f) }, Mat(w, 1, 1, 1, Face(), 0.35f), Vector3.Zero); clock.AddChild(needle); Put(needle, new BoxMesh { Size = new(0.09f, 0.95f, 0.05f) }, Mat(w, 0.9f, 0.08f, 0.03f, null, 0.6f), new(0, 0.4f, 0.06f));
+            // the wheel
+            Put(wheel, new TorusMesh { InnerRadius = Rim - 0.26f, OuterRadius = Rim + 0.26f, Rings = 40, RingSegments = 12 }, black, Vector3.Zero); Put(wheel, new CylinderMesh { TopRadius = 0.85f, BottomRadius = 1.05f, Height = 0.6f }, grey, new(0, -0.15f, 0)); foreach (float a in new[] { 1.45f, -1.45f, Mathf.Pi }) Put(wheel, new BoxMesh { Size = new(Rim, 0.22f, 0.6f) }, grey, new(Mathf.Cos(a) * Rim / 2, -0.1f, Mathf.Sin(a) * Rim / 2), new(0, -a, 0));
+            Put(this, new CylinderMesh { TopRadius = 0.7f, BottomRadius = 0.7f, Height = 5 }, black, hub - axis * 2.8f).Basis = tilt;
+        }
         for (int i = 0; i < 2; i++) { upper[i] = Put(this, new CapsuleMesh { Radius = 1.05f, Height = 7 }, wool, Vector3.Zero); fore[i] = Put(this, Hands.Of(2), his, Vector3.Zero); hand[i] = Put(this, Hands.Of(i), his, Vector3.Zero); }
     }
     static void Between(MeshInstance3D m, Vector3 a, Vector3 b, float len) { var y = b - a; float l = y.Length(); y /= l; var x = y.Cross(Vector3.Back).Normalized(); m.Transform = new Transform3D(new Basis(x, y * (l / len), x.Cross(y)), (a + b) / 2); }
     public void Show(double steer, double kmh, float night)
     {
         if (night != dark && glass != null) { dark = night; float g = 1 - 0.85f * Mathf.Clamp(night, 0, 1); glass.SetShaderParameter("col", new Vector4(0.2f * g, 0.24f * g, 0.28f * g, 1)); }
-        turn += ((float)steer * 1.25f - turn) * 0.35f; wheel.Basis = tilt * new Basis(Vector3.Up, -turn); needle.Rotation = new Vector3(0, 0, Mathf.DegToRad((float)(135 - Math.Min(kmh, 225) / 220 * 270)));
+        turn += ((float)steer * 1.25f - turn) * 0.35f; wheel.Basis = tilt * new Basis(Vector3.Up, -turn); needle.Rotation = new Vector3(0, 0, Mathf.DegToRad((float)(135 - Math.Min(kmh, 225) / 220 * 270))); { double lo = 0, hi = 22; foreach (double g in new[] { 22.0, 42, 66, 95, 240 }) { hi = g; if (kmh < g) break; lo = g; } double r = kmh < 1 ? .85 : Math.Max(.85, 1.5 + 2.6 * (kmh - lo) / (hi - lo)); rev += (r - rev) * .12; revs.Rotation = new Vector3(0, 0, Mathf.DegToRad((float)(135 - rev / 7 * 270))); }
         for (int i = 0; i < 2; i++)
         {
             int s = i == 0 ? -1 : 1; float a = s * 1.25f + turn; var on = tilt.X * Mathf.Cos(a) + tilt.Z * Mathf.Sin(a); var rim = hub + on * Rim;

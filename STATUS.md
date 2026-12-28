@@ -309,6 +309,15 @@ Nineteen kinds on the road. `src/Showroom.cs` has a line for each: what it's cal
 - A long lorry bumps in three parts (`CarSim.Along`), so its tail doesn't go through walls.
 - Not painted: the hiace, ice cream van, hearse, ambulance, army lorry and Garda jeep.
 
+**The Polo up close** (28 December 2026, branch `real-car`, NOT merged; it's on top of `friend-hands`). Made in Blender; nobody needs it to build the game.
+- **Its own sheet,** `textures/polo_colour.png` and `polo_shape.png` (which way each spot leans, how shiny, how shut in), four times as fine as the shared one: `tools/polo-sheet.py`, about two minutes. Lamps, grilles and badge are modelled and lit; the gaps, glass and trim are drawn. It's laid on flat from the side, front and back, by the numbers at the top of that file.
+- **Its wheels, dash, dials, steering wheel, front passenger's seat, doors and mirror** are real shapes: `tools/polo-parts.py` writes `data/polo.gz` and `textures/polo_dials.png`; `src/Polo.cs` and `shaders/cabin.gdshader` show them. The wheels are only there within 260 units; past that it's the old ones. In first person the seats and dash moulded into the old model are left out. The rev counter goes by his speed, not by an engine.
+- **Every car's paint** shows the sky there really is, with one real place's hedges and road in front (`shaders/round.gdshaderinc`; `textures/car_round.png`, by `tools/car-round.mjs`), and has flakes in it and dirt along the bottom. The Polo's mirrors use it too: they show that place, not what's behind him.
+- `--sprayed=2c5a40` starts him with his car that colour.
+- **Timed** on a laptop's built-in AMD Radeon, 1920x1080, High, `--bench=14 --hour=13 --town=derry --cars=70`, average whole frame: 42.0 and 42.9 ms before; 43.6, 43.0 and 43.5 after, so about 1 ms dearer (a fourth, straight after a build, said 47.6). Not timed on the GTX 1650.
+- `--seats --check` finish clean, and `--tune --purse --jack --showroom --hands --eyes --guns --brawl --border` are all as they should be. Looked at in pictures: day, night, sprayed green, from inside, and the Micra, Subaru and van.
+- Known: the other cars have the old sheet, wheels and dash. Not checked: played by hand, Low and Medium.
+
 Tests: `--showroom` (`--oneround` is the old way of bumping, to compare), `--paints`.
 
 ## Money
