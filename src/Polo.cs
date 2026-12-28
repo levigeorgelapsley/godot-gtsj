@@ -21,6 +21,17 @@ public static class Polo
     public static ArrayMesh Side(bool left) => One(3, left, .9258f, .4648f, 0);
     /// the ones that were moulded on the old body: is this corner one of theirs?
     public static bool Old(float x, float y, float z, float u, float v) => x > 8.6f && x < 11.4f && y > 16 && y < 19.8f && Math.Abs(z) > 12.3f && Math.Abs(z) < 17.1f && u > .908f && u < .928f && v > .459f && v < .488f;
+    /// the old body has rings of points all but on top of each other, each facing its own way by a few degrees, and what's shown in the paint broke along them: so the ones that are nearly the same point face the same way (its paint only; not across a real edge)
+    public static void Smooth(float[] P, float[] N, float[] M)
+    {
+        const float near = .08f; var at = new System.Collections.Generic.Dictionary<(int, int, int), System.Collections.Generic.List<(Vector3 p, Vector3 n)>>(); static (int x, int y, int z) Cell(Vector3 p) => ((int)MathF.Floor(p.X / near), (int)MathF.Floor(p.Y / near), (int)MathF.Floor(p.Z / near)); bool Paint(int i) => M[i * 3] > .88f && M[i * 3] < 1.16f && M[i * 3 + 2] < .05f; Vector3 V(float[] a, int i) => new(a[i * 3], a[i * 3 + 1], a[i * 3 + 2]);
+        for (int i = 0; i < P.Length / 3; i++) if (Paint(i)) { var p = V(P, i); var n = V(N, i).Normalized(); var c = Cell(p); if (!at.TryGetValue(c, out var l)) at[c] = l = new(); if (!l.Exists(o => o.p.DistanceSquaredTo(p) < 1e-8f && o.n.Dot(n) > .99999f)) l.Add((p, n)); }
+        for (int i = 0; i < P.Length / 3; i++) if (Paint(i))
+        {
+            var p = V(P, i); var n = V(N, i).Normalized(); var c = Cell(p); var s = Vector3.Zero; for (int x = -1; x < 2; x++) for (int y = -1; y < 2; y++) for (int z = -1; z < 2; z++) if (at.TryGetValue((c.x + x, c.y + y, c.z + z), out var l)) foreach (var o in l) if (o.p.DistanceSquaredTo(p) < near * near && o.n.Dot(n) > .85f) s += o.n;
+            s = s.Normalized(); (N[i * 3], N[i * 3 + 1], N[i * 3 + 2]) = (s.X, s.Y, s.Z);
+        }
+    }
     static ArrayMesh One(int which, bool left, float u, float v, float kind)
     {
         var (p0, n0, c, m0, t0) = All[which]; var p = (float[])p0.Clone(); var n = (float[])n0.Clone(); var m = (float[])m0.Clone(); var t = (int[])t0.Clone(); var uv = new float[p.Length / 3 * 2]; for (int i = 0; i < uv.Length; i += 2) { uv[i] = u; uv[i + 1] = v; } for (int i = 2; i < m.Length; i += 3) { if (which == 3 && Math.Abs(m[i] - 2) < .1f) (m[i - 2], m[i - 1]) = (1.5f, 1); m[i] = kind; }   // (1.5: what car.gdshader knows the glass of a mirror by)
