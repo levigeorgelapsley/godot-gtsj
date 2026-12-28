@@ -18,7 +18,7 @@ What's wanted after that is in [IDEAS.md](IDEAS.md).
 ## Levi's list, 28 December 2026
 **One at a time: each on its own branch, tested, looked at, merged to `main` and pushed before the next is begun.** Levi's own numbers. Ticked here when it's in `main`.
 
-- [ ] 1. First person: shooting, reloading, all the hand animations, with no clipping
+- [x] 1. First person: shooting, reloading, all the hand animations, with no clipping (done)
 - [x] 2. St Johnston's tagline: "A land worth fighting for - King James II" (done)
 - [x] 3. Dezzie says "it creeps up on ye" when he has alcohol (done)
 - [x] 4. Dezzie always insists on two teabags in his tea (done)
