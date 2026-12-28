@@ -5,7 +5,7 @@ using System.Collections.Generic;
 /// Seeing it through his own eyes. V, or the right stick pressed in, goes in and out of it
 public partial class Main
 {
-    bool first, bobbing; double gaze, headY, headP = 0.05, headT, eyeZ, ffov = 66; Cabin cabin; readonly Dictionary<string, Cabin> cabins = new();
+    bool first, bobbing; double eyeOn, eyeUp; readonly Transform3D[] eyeM = new Transform3D[34]; double gaze, headY, headP = 0.05, headT, eyeZ, ffov = 66; Cabin cabin; readonly Dictionary<string, Cabin> cabins = new();
     void FirstOn(bool on)
     {
         SeenHide(); first = on; cinit = chase = false; eyeZ = double.NaN; headY = 0; headP = 0.05; gaze = 0; cam.Near = on ? 0.05f : 0.25f; me.Cut(on); if (cabin != null) { car?.Lining(false); cabin.GetParent()?.RemoveChild(cabin); cabin = null; }
@@ -20,6 +20,8 @@ public partial class Main
     void Eyes(double dt)
     {
         double g = feel.Ground(px, py); if (double.IsNaN(eyeZ)) eyeZ = g; eyeZ += (g - eyeZ) * Math.Min(1, dt * 14); double v = Math.Sqrt(pvx * pvx + pvy * pvy), k = Math.Min(1, v / 122), a = me.Step * Math.Tau, bob = Math.Sin(a * 2) * 0.45 * k, sway = Math.Sin(a) * 0.3 * k, cy = Math.Cos(yaw), sy = Math.Sin(yaw), on = 2.2 + 1.2 * Math.Max(0, gaze);
+        // his eyes go with his neck: he leans into a run and goes up and down in it, and with them left where they were he saw down his own collar (the friend's Claude found it)
+        { var n = me.Take(eyeM)[Rag.Neck] * new Vector3(-.02f, 1.475f, 0); double q = Math.Min(1, dt * 20), lean = Math.Max(0, n.X * cy + n.Z * sy - .2) * 1.12 + .35 * k; eyeOn += (lean - eyeOn) * (lean > eyeOn ? Math.Min(1, dt * 45) : q * .5); eyeUp += ((n.Y - me.Eye - .6) * .5 - eyeUp) * q; on += eyeOn; bob = eyeUp; }
         cam.Transform = new Transform3D(new Basis(Vector3.Up, (float)(-yaw - Math.PI / 2)) * new Basis(Vector3.Right, (float)-gaze), P(px + cy * on - sy * sway, eyeZ + me.Eye + bob, py + sy * on + cy * sway)); ffov += (66 + (v > 80 ? 5 : 0) - ffov) * Math.Min(1, dt * 5); cam.Fov = (float)ffov;
     }
     // his eyes, at the wheel
