@@ -290,6 +290,14 @@ Done afresh, 28 December 2026 (branch `viewmodel`; `first-hands` and `friend-han
 
 **Timed** along the same road at up to 860 km/h, GTX 1650, 1920x1080: High 8.7 ms a frame (was 8.3), Ultra 16.7 (was 15.8), about the same memory. Round trees still give way to flat ones at 360 m on High and 440 on Ultra. **Not checked:** by a person driving; Low and Medium by picture.
 
+## The river
+`src/Foyle.cs`. He wades in, slower as it gets deeper, and past his chest he swims: front crawl, faster on shift or the bottom button till his wind goes, and treading water when he stops. He can't drown, and has nothing in his hands. A car that goes in is still fished out.
+- **Fifteen jetties** along the Foyle, the Mourne and the Swilly, each with a boat and a jet ski that anybody could take (Carrigans, St Johnston, Porthall, Bready, Lifford, Strabane, Newbuildings, Derry, Letterkenny). They're found by the shape of the river when the game starts (`FoyleMake`), and have a blue sail on both maps. F (or the top button) or E gets on and off; driven like a car, with boost. Off it away from land, he's in the water. One left out goes home when he's well away.
+- The guards don't come out after him. Nobody else is ever in a boat.
+- `Afloat` is asked every frame by Main, before walking: true while he's in the water or on it.
+
+**Tests:** `--foyle` with `--headless --fixed-fps 60` (add `--jetty=stjohnston`); `--foyle=FOLDER` in a window takes pictures of it all. **Not checked:** by hand, with a controller, what the engine sounds like, night, other settings, timed. **Known:** the spray is only puffs, there's no wake on the water, and a boat can be driven under a bridge but the camera isn't kept out of the piers.
+
 ## Drink, and fewer guards
 **Drink** (`src/Boke.cs`). Three pints and he falls over now and then when he walks, sooner if he runs; four and he stops, bends over and is sick, twice, which leaves a puddle and sobers him up some. Not in a car, a list, a job's hands or a guard's. It wears off at about two thirds of the speed it did; tay still mends it. `mess` is a second `Blood` in another colour (`sick` in `stain.gdshader`). `Floor(way, false)` puts him down without a cut or "Yer bate".
 

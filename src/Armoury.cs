@@ -43,6 +43,8 @@ public partial class Main
         public Forge Of(string hex, float shine) { var k = new Color(hex).SrgbToLinear(); (R, G, B, S) = (k.R, k.G, k.B, shine); return this; }
         void Tri(Vector3 a, Vector3 b, Vector3 d, Vector3 na, Vector3 nb, Vector3 nd) { var f = (b - a).Cross(d - a); if (f.LengthSquared() < 1e-12f) return; if (f.Dot(na + nb + nd) < 0) { (b, d) = (d, b); (nb, nd) = (nd, nb); } foreach (var (q, m) in new[] { (a, na), (b, nb), (d, nd) }) { p.Add(q.X); p.Add(q.Y); p.Add(q.Z); n.Add(m.X); n.Add(m.Y); n.Add(m.Z); c.Add(R); c.Add(G); c.Add(B); c.Add(S); } }
         void Quad(Vector3 a, Vector3 b, Vector3 d, Vector3 e, Vector3 na, Vector3 nb, Vector3 nd, Vector3 ne) { Tri(a, b, d, na, nb, nd); Tri(a, d, e, na, nd, ne); }
+        /// four corners of a flat bit, facing that way
+        public Forge Sheet(Vector3 a, Vector3 b, Vector3 d, Vector3 e, Vector3 faces) { void T(Vector3 x, Vector3 y, Vector3 z) { var n = (y - x).Cross(z - x); if (n.LengthSquared() < 1e-9f) return; n = n.Normalized(); if (n.Dot(faces) < 0) n = -n; Tri(x, y, z, n, n, n); } T(a, b, d); T(a, d, e); return this; }
         /// turned on a lathe: how far along and how thick, one after another
         public Forge Turned(Vector3 at, Vector3 along, params float[] xr)
         {
