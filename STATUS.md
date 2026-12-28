@@ -28,7 +28,7 @@ What's wanted after that is in [IDEAS.md](IDEAS.md).
 - [ ] 8. Far more kinds of people, and people queueing, smoking and so on
 - [ ] 9. The guards not too hard to get away from
 - [ ] 10. The dual carriageway to Letterkenny a real dual carriageway
-- [ ] 11. Day and night changing less suddenly
+- [x] 11. Day and night changing less suddenly (done)
 - [ ] 12. The lighting a bit more fitting
 - [x] 13. The use button shown as the right of the D-pad, not the word "Right" (done)
 - [ ] 14. More than one save file, picked at the start
