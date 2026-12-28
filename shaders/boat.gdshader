@@ -4,7 +4,7 @@ render_mode diffuse_lambert, specular_disabled, ambient_light_disabled, cull_bac
 #include "light.gdshaderinc"
 #include "round.gdshaderinc"
 // the boat (tools/boat-parts.py), after ski.gdshader. CUSTOM1: gloss, metal, and what sort: 0 smooth, .5 moulded plastic, 2 varnished wood (its metal says which way the grain goes: 0 along the boat, a wee bit across it), 4 painted (then CUSTOM0 says where: red the outside, green the inside, blue the console). paint: what colour it is
-uniform vec3 paint = vec3(0.4, 0.02, 0.015); uniform sampler2D words : filter_linear_mipmap_anisotropic, repeat_disable;
+uniform bool racing = false; uniform vec3 paint = vec3(0.4, 0.02, 0.015); uniform sampler2D words : filter_linear_mipmap_anisotropic, repeat_disable;
 varying vec3 vc; varying vec3 vm; varying vec3 vp; varying vec3 vno; varying float v_gloss; varying vec3 v_r;
 void vertex() { vc = CUSTOM0.rgb; vm = CUSTOM1.xyz; vp = VERTEX; vno = NORMAL; }
 float edge(float d) { float w = max(fwidth(d), 0.001); return smoothstep(w, -w, d); }                       // inside is under nought
@@ -16,7 +16,8 @@ void fragment() {
 	vec3 T = vec3(1.0, 0.0, 0.0), B = vec3(0.0, 0.0, 1.0); vec2 q = vp.xz; if (a.x > a.y && a.x > a.z) { q = vp.zy; T = vec3(0.0, 0.0, 1.0); B = vec3(0.0, 1.0, 0.0); } else if (a.z > a.y) { q = vp.xy; B = vec3(0.0, 1.0, 0.0); }
 	if (sort > 3.0) {
 		float o = vc.r + vc.g + vc.b, s = vp.z > 0.0 ? 1.0 : -1.0, f = textureLod(g_noise, q * 0.013, 1.0).r, fine = textureLod(g_noise, q * vec2(0.21, 0.035), 0.0).g; vec3 white = vec3(0.78, 0.77, 0.72);
-		if (vc.r > max(vc.g, vc.b)) { // its colour, a white line where the water comes to, and what keeps the weed off under that
+		if (racing) { c = paint * (0.96 + 0.08 * f); c = mix(c, vec3(0.012), word(vec2(s * (abs(vp.x) - 33.0) * sign(vp.x) / 12.5, (vp.y - 0.80) / 1.4)) * smoothstep(0.0, 0.15, n.z * s) * step(a.y, 0.8)); c = mix(c, c * vec3(0.80, 0.80, 0.62), smoothstep(0.35, -0.5, vp.y + 0.4 * fine) * 0.35); }
+		else if (vc.r > max(vc.g, vc.b)) { // its colour, a white line where the water comes to, and what keeps the weed off under that
 			float h = vp.y - top(vp.x); c = paint * (0.9 + 0.2 * f); c = mix(c, white, edge(abs(h + 2.2) - 0.16) * step(-37.9, vp.x)); c = mix(c, white, edge(abs(vp.y - 0.1) - 0.42)); c = mix(c, vec3(0.16, 0.030, 0.022), edge(vp.y + 0.32));
 			c = mix(c, white, word(vec2(s * (vp.x - 20.0) / 13.0, (vp.y - 7.3 - 0.07 * (vp.x - 20.0)) / 3.25)) * smoothstep(0.0, 0.15, n.z * s));
 			c = mix(c, c * vec3(0.60, 0.62, 0.50), smoothstep(1.8, -0.8, vp.y + 1.6 * fine) * 0.55); c = mix(c, c * 0.72, smoothstep(0.56, 0.74, fine) * smoothstep(-1.0, -5.0, h) * 0.5); }        // (the river's left its mark, and the rain's run down it)
