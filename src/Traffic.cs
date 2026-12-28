@@ -5,7 +5,7 @@ using System.Collections.Generic;
 public class Traffic
 {
     public record struct Node(double X, double Y, double Hw, int Code, int[] To); public readonly List<Node> ND = new(); readonly Random rnd = new(7);
-    public class Driver { public Car C; public List<int> Way = new(); /* police keep to their own side of the border */ public bool? Side; public double V0, SeeT, Gap = 1e9, Ov, Stuck, Back, Dodge, Jam; public bool Person; public double PassT, ShoveT; public CarSim What; public int No; public bool Tight; public double Veer, BadX, BadY; /* times stuck without getting far, and the bit of road he's making for since */ public int Bad, To = -1; }
+    public class Driver { /* put by for the night, off the map (Quiet.cs) */ public bool Home; public Car C; public List<int> Way = new(); /* police keep to their own side of the border */ public bool? Side; public double V0, SeeT, Gap = 1e9, Ov, Stuck, Back, Dodge, Jam; public bool Person; public double PassT, ShoveT; public CarSim What; public int No; public bool Tight; public double Veer, BadX, BadY; /* times stuck without getting far, and the bit of road he's making for since */ public int Bad, To = -1; }
     public readonly Feel.Grid<int> By = new(1000);
     readonly Feel feel;
     public Traffic(Feel f) { feel = f; foreach (var n in f.Base.J.GetProperty("nodes").EnumerateArray()) { var t = new List<int>(); foreach (var j in n[4].EnumerateArray()) t.Add(j.GetInt32()); ND.Add(new Node(n[0].GetDouble(), n[1].GetDouble(), n[2].GetDouble(), n[3].GetInt32(), t.ToArray())); } Merge(); for (int i = 0; i < ND.Count; i++) By.Put(i, ND[i].X, ND[i].Y, ND[i].X, ND[i].Y); }
