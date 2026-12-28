@@ -275,6 +275,11 @@ Done afresh, 28 December 2026 (branch `viewmodel`; `first-hands` and `friend-han
 
 **Looked at:** about 50 moments of every weapon by day, four of them at night, in small and the holding, running and aiming of each big; and another Claude, not told what was fixed, went over them hunting for clipping and found none (it found bent thumbs, hidden sights and a stray flame, since mended). **Not looked at:** in motion, by anybody; indoors; Levi hasn't seen it. **Known:** looking straight down with nothing in his hands shows his body's own arms, with the old loose cuffs. The deer rifle's bolt works itself. When he's sick, getting up or taking a car it's still his body's arms.
 
+## The dual carriageway to Letterkenny
+`src/Dual.cs`. The map always had its two sides, 4.2 km of them from the roundabout at the edge of Letterkenny nearly to Manorcunningham, but traffic went both ways on each and there was nothing between. The two are found by their shape when the game starts (`Dual`), and each is one way, keeping left. Drivers have a slow lane and a fast one, go half as fast again on it, and pull out to pass. Between the two, where their tar meets, there's a kerb, grass and a steel barrier, with a gap at every junction and one to turn in now and then; where they're further apart the hedge that was there stays. Lane lines, arrows, and no-entry signs at the ends. His pin's way goes by the right side. The guards may still go up the wrong side after him.
+
+**Tests:** `--dual=drive --cars=24 --people=0 --town=manorcunningham --nojobs` with `--headless --fixed-fps 60`; `--dual` says what was found. `--drive=letterkenny,manorcunningham` and back both arrive, never put back on the road. **Not checked:** driven by hand, at night, timed.
+
 ## Drink, and fewer guards
 **Drink** (`src/Boke.cs`). Three pints and he falls over now and then when he walks, sooner if he runs; four and he stops, bends over and is sick, twice, which leaves a puddle and sobers him up some. Not in a car, a list, a job's hands or a guard's. It wears off at about two thirds of the speed it did; tay still mends it. `mess` is a second `Blood` in another colour (`sick` in `stain.gdshader`). `Floor(way, false)` puts him down without a cut or "Yer bate".
 
