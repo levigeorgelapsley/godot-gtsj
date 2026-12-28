@@ -67,7 +67,7 @@ public partial class Main
     void Rack() { rackT = t; Click(520, .05, .26f); Synth(Sound.Wave.Band, 2300, 1100, .07f, .22f, px, py, .05); Click(780, .21, .3f); Synth(Sound.Wave.Band, 1700, 2600, .06f, .22f, px, py, .2); }
     void Click(float f, double wait, float g) { double x = car?.Sim.X ?? px, y = car?.Sim.Y ?? py; Synth(Sound.Wave.Square, f, f * .6f, .035f, g, x, y, wait); Synth(Sound.Wave.Band, 4200, 2600, .03f, g * .9f, x, y, wait); }
     void Cases(int n) { var at = GunAt * new Vector3(1.5f, 1.5f, .8f); var side = GunAt.Basis.Z.Normalized(); for (int i = 0; i < n; i++) Case(at, side, -Vector3.Up * .4f, Now); }
-    void Case(Vector3 at, Vector3 side, Vector3 up, Tool a) => reek.Chunk(at, (side + up) * Rn(35, 70) + new Vector3(Rn(-12, 12), Rn(10, 30), Rn(-12, 12)), (a.N > 1 ? new Vector3(1.4f, .5f, .5f) : a.Grip == Grip.Long ? new Vector3(1.25f, .3f, .3f) : new Vector3(.7f, .28f, .28f)) * (SeenOn ? .5f : 1), a.N > 1 ? new Color(.42f, .03f, .02f, .2f) : new Color(.55f, .33f, .08f, .8f), 14);
+    void Case(Vector3 at, Vector3 side, Vector3 up, Tool a) => reek.Chunk(at, (side + up) * Rn(35, 70) + new Vector3(Rn(-12, 12), Rn(10, 30), Rn(-12, 12)), (a.N > 1 ? new Vector3(1.4f, .5f, .5f) : a.Grip == Grip.Long ? new Vector3(1.25f, .3f, .3f) : new Vector3(.7f, .28f, .28f)) * (SeenOn ? .38f : 1), a.N > 1 ? new Color(.42f, .03f, .02f, .2f) : new Color(.55f, .33f, .08f, .8f), 14);
 
     /// the noise of it going off: a crack, a thump, and a tail off the houses or the hills
     void Report(Tool a, double x, double y)
@@ -107,7 +107,7 @@ public partial class Main
         {
             int z = 0; for (int i = 1; i < 9; i++) if (g.zones[i] > g.zones[z]) z = i; int off = a.N > 1 ? z == 0 && g.zones[0] >= 4 && g.far < 110 || z > 1 && g.zones[z] >= 3 && g.far < 150 ? z : -1 : a.Dmg > 100 ? z is 0 or 2 or 3 or 4 or 5 or 7 or 8 ? z : -1 : z == 0 && a.Dmg > 28 && g.n >= w.Life && rnd2.NextDouble() < .35 ? 0 : -1; bool was = w.Mood == Mood.Dead; Harm(w, g.n, way, a.N > 1 ? 167 : a.Dmg > 100 ? 190 : 45 + a.Dmg * 1.2f, g.hits, off, true); hitT = t; hitDead = !was && w.Mood == Mood.Dead;
         }
-        Fright(x, y, a.Loud, 1); Crime(x, y, a.Crime); Flash(end, (from + way * 900 - end).Normalized(), a.N > 1 ? 1.35f : a.Dmg > 100 ? 1.3f : a.Grip == Grip.Long ? 1 : .8f); if (weapon is not (Gid.Shotgun or Gid.Sawn or Gid.Revolver or Gid.Hunting) && not == null && gun.Visible) Case(GunAt * new Vector3(1.4f, 1.6f, .7f), GunAt.Basis.Z.Normalized(), Vector3.Up * .7f, a);
+        Fright(x, y, a.Loud, 1); Crime(x, y, a.Crime); if (!(scopeK > .5 && not == null)) Flash(end, (from + way * 900 - end).Normalized(), a.N > 1 ? 1.35f : a.Dmg > 100 ? 1.3f : a.Grip == Grip.Long ? 1 : .8f); if (weapon is not (Gid.Shotgun or Gid.Sawn or Gid.Revolver or Gid.Hunting) && not == null && gun.Visible) Case(GunAt * new Vector3(1.4f, 1.6f, .7f), GunAt.Basis.Z.Normalized(), Vector3.Up * .7f, a);
     }
     // a thumb on a stick is a coarse thing: near enough to somebody is let count as on him
     Vector3 Helped(Vector3 from, Vector3 way)

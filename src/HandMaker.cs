@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 public static class HandMaker
 {
     /// Cm: how many centimetres of him go to one unit of the gun. At: where the middle of the palm is laid (gun units). Along: from the little finger to the first. Back: the way the back of the hand faces. Elbow: in centimetres. Trig: what the first finger's tip goes to; Tip: the thumb's
-    public sealed class Grasp { public bool Left; public Vector3 At, Along, Back, Elbow; public Vector3? Trig, Tip; public float Spread = 1, Lift; public bool OnPart; }
+    public sealed class Grasp { public bool Left; public Vector3 At, Along, Back, Elbow; public Vector3? Trig, Tip; public float Spread = 1, Lift, /* how far the thumb may press into the wood, to get over it */ Press; public bool OnPart; }
     public sealed class Hold { public string Id; public float Cm = 4; public Grasp R, L; }
 
     struct Cone { public Vector3 A, B; public float Ra, Rb; public int Of; }   // Of: 0 palm, 1 to 4 fingers, 5 thumb, 6 wrist
@@ -75,7 +75,7 @@ public static class HandMaker
             p.A[f, 0] = -.25f; p.A[f, 1] = .05f; p.A[f, 2] = .02f; int free = 0; for (int i = 0; i < 400 && free < 3; i++) { bool moved = false; for (int j = free; j < 3; j++) { if (p.A[f, j] >= most[j]) continue; float was = p.A[f, j]; p.A[f, j] += .012f * rate[j]; bool hit = false; for (int k = j; k < 3; k++) if (s.Near(p.Bone(f, k)) < -.06f) { hit = true; if (k > j) { for (int q = free; q <= j; q++) { } } } if (hit) { p.A[f, j] = was; bool own = s.Near(p.Bone(f, j)) < .1f; if (own) free = Math.Max(free, j + 1); } else moved = true; } if (!moved) break; }
         }
         if (g.Trig is { } tr) Reach(s, p, 0, tr * cm);
-        Thumbed(s, p, g.Tip is { } tip ? tip * cm : null);
+        Thumbed(s, p, g.Tip is { } tip ? tip * cm : null, g.Press);
         float worst = 1e9f; string where = ""; for (int f = 0; f < 4; f++) for (int j = 0; j < 3; j++) { float d = s.Near(p.Bone(f, j)); if (d < worst) { worst = d; where = $"finger {f + 1} bone {j + 1}"; } } float th = Math.Min(s.Near(p.ThumbBone(1)), s.Near(p.ThumbBone(2))); int touch = 0; for (int f = 0; f < 4; f++) for (int j = 0; j < 3; j++) if (s.Near(p.Bone(f, j)) < .15f) touch++;
         say($"  {name}: palm {palm:0.00} cm off it; deepest finger {worst:0.00} ({where}); thumb {th:0.00}, base {s.Near(p.ThumbBone(0)):0.00}; {touch} of 12 finger bones touching" + (g.Trig is { } q2 ? $"; first finger {p.At(0, 3).DistanceTo(q2 * cm):0.0} cm from the trigger" : "")); return p;
     }
@@ -85,13 +85,13 @@ public static class HandMaker
         float best = 1e9f; var b = new float[4]; float fan0 = p.Fan[f]; for (float fan = -.35f; fan <= .36f; fan += .07f) for (float a = -.3f; a < 1.5f; a += .06f) for (float c = 0; c < 1.8f; c += .07f) { p.Fan[f] = fan; p.A[f, 0] = a; p.A[f, 1] = c; p.A[f, 2] = c * .55f; float miss = p.At(f, 3).DistanceTo(to), d = 0; for (int k = 0; k < 3; k++) d += Math.Max(0, -.04f - s.Near(p.Bone(f, k))); float cost = miss + d * 14 + Math.Abs(fan) * .5f; if (cost < best) { best = cost; b[0] = fan; b[1] = a; b[2] = c; } } p.Fan[f] = b[0]; p.A[f, 0] = b[1]; p.A[f, 1] = b[2]; p.A[f, 2] = b[2] * .55f;
     }
     static readonly Vector3 ThumbFrom = new(2.1f, -.75f, -2.0f); static readonly float[] ThumbLong = { 4.3f, 3.4f, 2.5f };
-    static void Thumbed(Solid s, Pose p, Vector3? tip)
+    static void Thumbed(Solid s, Pose p, Vector3? tip, float press)
     {
         var a = p.W(ThumbFrom); float best = 1e9f; Vector3[] got = null; var rest = new Vector3(.74f, -.28f, -.62f).Normalized(); var end = tip ?? p.W(new(8.2f, -3.4f, -3.2f));
         for (float u = -.9f; u <= .91f; u += .075f) for (float v = -1.05f; v <= 1.06f; v += .075f)
         {
             var d = (new Basis(Vector3.Up, u) * new Basis(new Vector3(.62f, 0, .74f).Normalized(), v) * rest).Normalized(); var b = a + p.V(d) * ThumbLong[0]; var w = end - b; float l = w.Length(), l1 = ThumbLong[1], l2 = ThumbLong[2]; var wn = w / Math.Max(.01f, l); float r = Math.Clamp(l, Math.Abs(l1 - l2) + 1.4f, l1 + l2 - .02f); float ca = (l1 * l1 + r * r - l2 * l2) / (2 * l1 * r), al = MathF.Acos(Math.Clamp(ca, -1, 1));
-            for (int turn = 0; turn < 8; turn++) { var side = wn.Cross(Math.Abs(wn.Y) < .9f ? Vector3.Up : Vector3.Right).Normalized().Rotated(wn, turn * MathF.Tau / 8); var c = b + wn.Rotated(side, al) * l1; var e = c + (b + wn * r - c).Normalized() * l2; var T = new[] { a, b, c, e }; float cost = Math.Abs(l - r) * 1.2f + u * u * .5f + v * v * .5f; Cone B(int j) { float[] q = { 1.55f, 1.2f, 1.08f, .92f }; return new Cone { A = T[j], B = T[j + 1], Ra = q[j], Rb = q[j + 1] }; } for (int j = 0; j < 3; j++) cost += Math.Max(0, (j == 0 ? -.3f : -.08f) - s.Near(B(j))) * 45; cost += Math.Max(0, (1 - (c - b).Normalized().Dot(p.V(d))) - .35f) * 5; float bend = (e - c).Normalized().Dot((c - b).Normalized()); cost += Math.Max(0, .35f - bend) * 5; cost += Math.Max(0, s.Near(B(2)) - .1f) * .6f; for (int f = 0; f < 2; f++) for (int j = 0; j < 3; j++) { var k = p.Bone(f, j); for (int i = 1; i < 3; i++) { var q = B(i); for (int z = 0; z <= 3; z++) cost += Math.Max(0, -.05f - (D(q.A.Lerp(q.B, z / 3f), k) - 1)) * 6; } } if (cost < best) { best = cost; got = T; } }
+            for (int turn = 0; turn < 8; turn++) { var side = wn.Cross(Math.Abs(wn.Y) < .9f ? Vector3.Up : Vector3.Right).Normalized().Rotated(wn, turn * MathF.Tau / 8); var c = b + wn.Rotated(side, al) * l1; var e = c + (b + wn * r - c).Normalized() * l2; var T = new[] { a, b, c, e }; float cost = Math.Abs(l - r) * 1.0f + (u * u + v * v) * (press > 0 ? .5f : 1.8f); Cone B(int j) { float[] q = { 1.55f, 1.2f, 1.08f, .92f }; return new Cone { A = T[j], B = T[j + 1], Ra = q[j], Rb = q[j + 1] }; } for (int j = 0; j < 3; j++) cost += Math.Max(0, (j == 0 ? -.3f : -.08f) - press - s.Near(B(j))) * 18; cost += Math.Max(0, (1 - (c - b).Normalized().Dot(p.V(d))) - .35f) * 5; float bend = (e - c).Normalized().Dot((c - b).Normalized()); cost += Math.Max(0, .35f - bend) * 5; cost += Math.Max(0, s.Near(B(2)) - .05f) * 1.2f + Math.Max(0, s.Near(B(1)) - .15f) * 1.4f + Math.Max(0, s.Near(B(0)) - .8f) * .5f; for (int f = 0; f < 2; f++) for (int j = 0; j < 3; j++) { var k = p.Bone(f, j); for (int i = 1; i < 3; i++) { var q = B(i); for (int z = 0; z <= 3; z++) cost += Math.Max(0, -.05f - (D(q.A.Lerp(q.B, z / 3f), k) - 1)) * 6; } } if (cost < best) { best = cost; got = T; } }
         }
         p.Thumb = got;
     }

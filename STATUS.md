@@ -265,6 +265,16 @@ Made easier on 28 December 2026 (Levi: they shouldn't be too hard to escape). Th
 
 **Test:** `--slots` (headless), with files of its own; `--slots=FILE.png [--aspad] [--sure]` is a picture. **Not checked:** by hand, with a real mouse or controller.
 
+## His hands and guns, through his own eyes
+Done afresh, 28 December 2026 (branch `viewmodel`; `first-hands` and `friend-hands` are not used). As other first-person games do it: **each gun and the hands on it are one piece that never changes shape**, shown only to him. `src/InHand.cs` moves the piece about (held, walking, running, aiming, kicking, swinging, throwing). It's drawn as if right at his eye (`Z_CLIP_SCALE` in `shaders/inhand.gdshader`), with a width of view of its own, so it goes through no wall. His body's own arms and gun aren't seen while it's up; his shadow keeps them, and the view from behind is as it was.
+- **Reloads:** it all goes down out of the picture, is heard being loaded, and comes back up.
+- **The hands** are made by `src/HandMaker.cs` into `data/inhand.gz` (4 MB): `--headless -- --grips=make [--only=shotgun,pistol]`, about 8 seconds a hand. The palm is laid where the table `InHands` says, every finger is closed a joint at a time till it touches the gun's real surface, and one skin is made over the lot. **Change a gun's shape in `Armoury.cs` and its hands have to be made again.** To shift a grip, change its line in the table and make that one again.
+- **At the wheel** he has hands made the same way (class `Cabin` in `First.cs`): the wheel slides through them. Out of the car window it's the same piece with one hand.
+
+**Tests and pictures.** `--inhand` (headless) plays every weapon through and measures every frame: no cut end of a sleeve in the picture, nothing cut open before his eye, no jumps, sights in the middle, no second pair of arms. It can't say how it looks. For that: `--griplook=FOLDER --firstonly=shotgun,pump` (from six sides), `--film=FOLDER/x- --firstonly=shotgun [--few]` (every moment), `--carlook=FOLDER`. `--oldhands` is the way it was.
+
+**Looked at:** about 50 moments of every weapon by day, four of them at night, in small and the holding, running and aiming of each big; and another Claude, not told what was fixed, went over them hunting for clipping and found none (it found bent thumbs, hidden sights and a stray flame, since mended). **Not looked at:** in motion, by anybody; indoors; Levi hasn't seen it. **Known:** looking straight down with nothing in his hands shows his body's own arms, with the old loose cuffs. The deer rifle's bolt works itself. When he's sick, getting up or taking a car it's still his body's arms.
+
 ## Drink, and fewer guards
 **Drink** (`src/Boke.cs`). Three pints and he falls over now and then when he walks, sooner if he runs; four and he stops, bends over and is sick, twice, which leaves a puddle and sobers him up some. Not in a car, a list, a job's hands or a guard's. It wears off at about two thirds of the speed it did; tay still mends it. `mess` is a second `Blood` in another colour (`sick` in `stain.gdshader`). `Floor(way, false)` puts him down without a cut or "Yer bate".
 
