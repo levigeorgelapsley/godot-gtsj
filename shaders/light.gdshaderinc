@@ -6,6 +6,7 @@ global uniform vec3 g_sky; global uniform vec3 g_ground; global uniform vec4 g_f
 global uniform sampler2D g_map : filter_linear, repeat_enable; global uniform sampler2D g_top : filter_linear, repeat_enable; global uniform sampler2D g_land : filter_linear, repeat_disable; global uniform sampler2D g_noise : filter_linear_mipmap, repeat_enable;
 global uniform vec4 g_land_box; global uniform vec4 g_k; global uniform vec4 g_cloud; global uniform vec4 g_win; global uniform vec4 g_far;
 const float U = 7.5;
+#include "res://shaders/dusk.gdshaderinc"
 varying float v_sun;
 vec3 from_sky(vec3 nv, mat4 iv) { float y = (iv * vec4(nv, 0.0)).y; return mix(g_ground, g_sky, y * 0.5 + 0.5); }
 float dither(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }

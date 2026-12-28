@@ -240,6 +240,11 @@ Known: 10 to 40 ms in one frame as some steps start; losing the guards after the
 
 **Test:** `--quiet` with `--headless --fixed-fps 60` (half a minute; `--town=derry --cars=40 --people=60` as well).
 
+## Day into night
+`src/Dusk.cs`, `shaders/dusk.gdshaderinc`. The sun goes over from east to west and down; three hours of the clock (three minutes) at each end of the day for the light to go or come, with a red sky, lamps, windows and headlights coming on a few at a time, and the moon after it. It was three seconds. What's drawn goes by `shown`, which runs after the clock at two hours a second when N or Back turns it on (about 5 seconds), and at once after a sleep. `nightTo` is still plain day or night, for whoever asks. The sun's place at 1.30 is where it always was.
+
+**Tests:** `--dusk` (headless) steps through a day looking for jumps. `--hourpics=FOLDER,6,13,20.5 --shot=no --after=99999999` takes the same picture at each of those hours. **Timed** on High, 1920x1080, St Johnston, GTX 1650: the card takes 8.9 ms at noon, 10.2 at sunset, 9.7 at night.
+
 ## Drink, and fewer guards
 **Drink** (`src/Boke.cs`). Three pints and he falls over now and then when he walks, sooner if he runs; four and he stops, bends over and is sick, twice, which leaves a puddle and sobers him up some. Not in a car, a list, a job's hands or a guard's. It wears off at about two thirds of the speed it did; tay still mends it. `mess` is a second `Blood` in another colour (`sick` in `stain.gdshader`). `Floor(way, false)` puts him down without a cut or "Yer bate".
 
