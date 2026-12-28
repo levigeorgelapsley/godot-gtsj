@@ -27,6 +27,11 @@ Up on the cross  graphics              Down on the cross   sound on or off
 Right on it      talk, buy, go in doors  Left on it         bubbles or subtitles
 Plug it in before or after starting, whichever.
 
+IN THE RIVER: he swims by himself. F or E gets on and off a boat or a jet ski, and they go like a car.
+
+THREE SAVED GAMES: pick one while it loads (A and D and Enter, the mouse, or the cross and B (A)).
+A game saved with an older version is game 1.
+
 TO START: follow the yellow mark on the map to whoever has work for ye, and press E.
 It saves by itself. J with the game stopped shows what ye have done.
 
