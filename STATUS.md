@@ -474,6 +474,10 @@ Test: `--trade`; `--trade=look` for a picture. Not made: trouble at them (rent, 
 
 **It hung for good on closing, the first time on any PC** (v0.3.1 as well: 3 first starts in 3, two of them v0.4.0 before it was mended). With nothing kept by the graphics driver yet, the engine stops inside its own closing if the game's shut within a few seconds: no window, but still running. `Watch.Close` ends it from outside after five seconds, by when the save is long written. After: 2 such starts gone in 5 to 6 s. After 1,500 frames it closed by itself. To try it, the .exe and .pck have to be given a name the driver hasn't seen.
 
+**v0.5.0** (28 December 2026, from e4f2589: Shun's Polo and boats, salmon, hold to aim, car doors, solid walls and hedges). On the .exe itself, GTX 1650: 30 starts drawing, one more out of the zip, and 32 test runs without a window. None crashed. Two of those failed: `--jobs=1/2` (the turnip van, as before), and `--chase` once ("a Garda car got to him"; he'd outdriven them), which then passed 6 times in 6. "Handle is not initialized" twice, after the closing.
+
+**The first go at it had no pictures on the Polo, the boats or the jet ski:** `exclude_filter` left out every .png, and those were the first the game ever used. `export.sh` now stops if anything in `textures/` is left out. Pictures of the game saved in the top folder are kept out by name, so don't save any there under longer names.
+
 Not checked: another PC. It isn't signed, so Windows may warn about it.
 
 ## Sound
