@@ -24,7 +24,7 @@ What's wanted after that is in [IDEAS.md](IDEAS.md).
 - [x] 4. Dezzie always insists on two teabags in his tea (done)
 - [x] 5. Newtowncunningham mended and in (the friend's Claude, merged before this list was begun)
 - [ ] 6. Whatever else is asked for in MESSAGES.md and nobody else is on
-- [ ] 7. Not so busy at night, and no hearses at night
+- [x] 7. Not so busy at night, and no hearses at night (done)
 - [ ] 8. Far more kinds of people, and people queueing, smoking and so on
 - [ ] 9. The guards not too hard to get away from
 - [ ] 10. The dual carriageway to Letterkenny a real dual carriageway
