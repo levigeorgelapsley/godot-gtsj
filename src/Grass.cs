@@ -24,7 +24,7 @@ public partial class Grass : Node3D
         var P = new List<float>(); var Q = new List<float>(); var T = new List<float>(); var I = new List<int>(); foreach (int a in new[] { 0, 1 }) { int b = P.Count / 3; foreach (var (x, y) in new[] { (-0.5f, 0f), (0.5f, 0f), (0.5f, 1f), (-0.5f, 1f) }) { P.AddRange(new[] { x, y, a }); Q.AddRange(new[] { 0f, 1, 0 }); T.AddRange(new[] { x + 0.5f, y }); } I.AddRange(new[] { b, b + 1, b + 2, b, b + 2, b + 3 }); } mesh = World.Lump(P.ToArray(), Q.ToArray(), 3, T.ToArray(), null, 0, I.ToArray());
         // a tuft: two dozen blades, a triangle each
         tuft = Tuft(26, 4.6, 0.13, 0.22); broad = Tuft(15, 9, 0.28, 0.5); blades = new ShaderMaterial { Shader = w.Sh("sward") };
-        mat = new ShaderMaterial { Shader = w.Sh("grass") };  foreach (var o in new[] { mat, blades }) o.SetShaderParameter("uFNz", w.Tex(N("uFNz"), true)); var g = f.Base.J.GetProperty("grass"); mat.SetShaderParameter("map", Pack.Make(g, f.Base.Bytes(g), true)); mats = new[] { (mat, blades), ((ShaderMaterial)mat.Duplicate(), (ShaderMaterial)blades.Duplicate()) };
+        mat = new ShaderMaterial { Shader = w.Sh("grass") };  foreach (var o in new[] { mat, blades }) o.SetShaderParameter("uFNz", w.Tex(N("uFNz"), true)); var g = f.Base.J.GetProperty("grass"); mat.SetShaderParameter("map", Pack.Make(g, f.Base.Bytes(g), true)); mats = new[] { (mat, blades), ((ShaderMaterial)mat.Duplicate(), (ShaderMaterial)blades.Duplicate()), ((ShaderMaterial)mat.Duplicate(), (ShaderMaterial)blades.Duplicate()) };
     }
     // a tuft: some blades, a triangle each. CUSTOM0: where the foot of the blade is, and how wide it is, so the shader can broaden it
     static Mesh Tuft(int many, double round, double thin, double thick)
@@ -37,14 +37,15 @@ public partial class Grass : Node3D
         turn++; foreach (var r in rings) { foreach (var o in r.At) o.Free(); foreach (var o in r.Low) o.Free(); } while (done.TryDequeue(out _)) { } spare.Clear(); lx = 1e9;
         rings = q switch
         {
-            0 => new[] { new Ring { Wide = 96, N = 7, K = 40 } },
-            1 => new[] { new Ring { Wide = 96, N = 7, K = 60, K2 = 196 }, new Ring { Wide = 320, N = 7, K = 90, K2 = 256 } },
-            2 => new[] { new Ring { Wide = 96, N = 11, K = 78, K2 = 289 }, new Ring { Wide = 320, N = 11, K = 160, K2 = 625 } },
-            _ => new[] { new Ring { Wide = 96, N = 13, K = 110, K2 = 400 }, new Ring { Wide = 320, N = 15, K = 200, K2 = 676 } }
+            // (the third ring is tall plants only. They used to be thick within 77 m and thin past it, and the thin ones went as the thick ones came, so at any speed the verge was always sprouting. Now a plant that is up stays up, and each ring only adds to the one outside it)
+            0 => new[] { new Ring { Wide = 96, N = 9, K = 40 } },
+            1 => new[] { new Ring { Wide = 96, N = 7, K = 24, K2 = 196 }, new Ring { Wide = 320, N = 9, K = 90, K2 = 256 }, new Ring { Wide = 192, N = 9, K = 150 } },
+            2 => new[] { new Ring { Wide = 96, N = 11, K = 20, K2 = 289 }, new Ring { Wide = 320, N = 13, K = 170, K2 = 625 }, new Ring { Wide = 192, N = 15, K = 250 } },
+            _ => new[] { new Ring { Wide = 96, N = 13, K = 24, K2 = 400 }, new Ring { Wide = 320, N = 17, K = 220, K2 = 676 }, new Ring { Wide = 192, N = 23, K = 340 } }
         };
         for (int i = 0; i < rings.Length; i++)
         {
-            var r = rings[i]; r.From = i > 0 ? rings[i - 1].Reach : 0; int c = r.N * r.N; r.Slot = new (int, int)[c]; Array.Fill(r.Slot, (1 << 30, 0)); r.Shown = new (int, int)[c]; r.Has = new int[c]; r.Drawn = new int[c]; r.At = new MultiMeshInstance3D[c]; r.Low = new MultiMeshInstance3D[r.K2 > 0 ? c : 0]; var m = mats[i]; foreach (var o in new[] { m.a, m.b }) { o.SetShaderParameter("reach", r.Reach); o.SetShaderParameter("from", r.From); }
+            var r = rings[i]; r.From = i == 1 ? rings[0].Reach : 0; int c = r.N * r.N; r.Slot = new (int, int)[c]; Array.Fill(r.Slot, (1 << 30, 0)); r.Shown = new (int, int)[c]; r.Has = new int[c]; r.Drawn = new int[c]; r.At = new MultiMeshInstance3D[c]; r.Low = new MultiMeshInstance3D[r.K2 > 0 ? c : 0]; var m = mats[i]; foreach (var o in new[] { m.a, m.b }) { o.SetShaderParameter("reach", r.Reach); o.SetShaderParameter("from", o == m.a ? 0 : r.From); }
             MultiMeshInstance3D One(Mesh s, Material a, int k) { var o = new MultiMeshInstance3D { Multimesh = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = s, InstanceCount = k, VisibleInstanceCount = 0 }, MaterialOverride = a, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Visible = false }; AddChild(o); return o; }
             for (int k = 0; k < c; k++) { r.At[k] = One(mesh, m.a, r.K); if (r.K2 > 0) r.Low[k] = One(i == 0 ? tuft : broad, m.b, r.K2); }
         }
