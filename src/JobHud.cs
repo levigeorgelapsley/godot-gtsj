@@ -44,7 +44,7 @@ public partial class Main
     }
     void FailCard(Piece p)
     {
-        if (again == null) return; var l = Wrap(Piece.Bold, failWhy, 30, 620); float w = 720, h = 128 + l.Count * 38; p.Plate(new Rect2(-w / 2 + 5, 7, w, h), new Color(0, 0, 0, .35f), 14); p.Plate(new Rect2(-w / 2, 0, w, h), Colors.White, 14, 9, Stamp.Red); p.Text(Piece.Bold, again.Value.j.Name, 0, 44, 22, new Color("6a6452"), .5f); float y = 84; foreach (var s in l) { p.Text(Piece.Bold, s, 0, y, 30, Stamp.Ink, .5f); y += 38; } string a = byPad ? car != null ? "L stick in" : "Right" : "E"; y = h - 34; float x = -w / 2 + 60; x += p.Key(a, x, y, 38) + 12; x += p.Text(Piece.Bold, "Try it again", x, y + 9, 25, Stamp.Ink) + 70; x += p.Key(byPad ? view : "Backspace", x, y, 38) + 12; p.Text(Piece.Bold, "Leave it", x, y + 9, 25, Stamp.Ink);
+        if (again == null) return; var l = Wrap(Piece.Bold, failWhy, 30, 620); float w = 720, h = 128 + l.Count * 38; p.Plate(new Rect2(-w / 2 + 5, 7, w, h), new Color(0, 0, 0, .35f), 14); p.Plate(new Rect2(-w / 2, 0, w, h), Colors.White, 14, 9, Stamp.Red); p.Text(Piece.Bold, again.Value.j.Name, 0, 44, 22, new Color("6a6452"), .5f); float y = 84; foreach (var s in l) { p.Text(Piece.Bold, s, 0, y, 30, Stamp.Ink, .5f); y += 38; } string a = byPad ? car != null ? "L stick in" : Piece.PadRight : "E"; y = h - 34; float x = -w / 2 + 60; x += p.Key(a, x, y, 38) + 12; x += p.Text(Piece.Bold, "Try it again", x, y + 9, 25, Stamp.Ink) + 70; x += p.Key(byPad ? view : "Backspace", x, y, 38) + 12; p.Text(Piece.Bold, "Leave it", x, y + 9, 25, Stamp.Ink);
     }
     // what he has done so far, with the game stopped
     void Book(Piece p)
