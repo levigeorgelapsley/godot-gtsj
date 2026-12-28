@@ -96,7 +96,7 @@ public partial class Main
                 if (w.Swing > .14 && !w.Struck) { w.Struck = true; if (d >= 22) Whoosh(w.X, w.Y); if (d < 22) Hurt((4 + rnd.NextDouble() * 5) * Weighs(w), new Vector3((float)(dx / d), 0, (float)(dy / d)), 60); } var m = w.B.Take(); Boxing(m, w.Face, w.Swing < .3 ? w.Swing / .3 : 1, (int)(t * 1.1) % 2 == 0 || BodyOf(w) == "granny", 0); w.B.Lay(m, w.X, g, w.Y); break; }
         }
     }
-    void Run(Walker w, double to, double speed, double dt) { w.Face += CarSim.WrapA(to - w.Face) * Math.Min(1, dt * 7); w.Speed += (speed - w.Speed) * Math.Min(1, dt * 6); w.X += Math.Cos(w.Face) * w.Speed * dt; w.Y += Math.Sin(w.Face) * w.Speed * dt; Push(ref w.X, ref w.Y, 6, true); }
+    void Run(Walker w, double to, double speed, double dt) { if (Over(ref w.Over, ref w.X, ref w.Y, w.B, dt)) { w.Speed = speed * .6; return; } w.Face += CarSim.WrapA(to - w.Face) * Math.Min(1, dt * 7); w.Speed += (speed - w.Speed) * Math.Min(1, dt * 6); w.X += Math.Cos(w.Face) * w.Speed * dt; w.Y += Math.Sin(w.Face) * w.Speed * dt; Push(ref w.X, ref w.Y, 6, true); if (lowHit >= 0) LeanOn(ref w.Over, w.X, w.Y, w.Face, speed > 20, .12, 6, dt); }
     // the dead are lifted when he isn't looking, and somebody else comes out for a walk
     void Mended(Walker w) { Unmind(w); w.B.Mend(); w.Rag = null; w.Rising = null; w.Mood = Mood.Calm; w.Life = 100; w.Wits = 45; w.Speed = 0; w.Pooled = false; w.Hit = 0; }
 

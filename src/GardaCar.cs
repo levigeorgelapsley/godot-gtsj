@@ -148,7 +148,7 @@ public partial class Main
     {
         var c = q.C.Sim; var h = Him(); double d = Far(c.X, c.Y, h.x, h.y), v, st; if (liftT >= 0 || MeDown && d < 300) { q.Want = 0; return Whoa(c); } if (q.Back > 0) { q.Back -= dt; return new Pedals { Down = true, DownAmt = 1, Steer = q.BackS }; } q.RoadT -= dt;
         double ca = Math.Cos(c.Angle), sa = Math.Sin(c.Angle), look = 90 + Math.Max(0, c.Speed) * .3; if (feel.Wet(c.X + ca * look, c.Y + sa * look, -5) || c.Speed > -10 && Past(q.F, c.X + ca * look, c.Y + sa * look)) { if (Math.Abs(c.Speed) < 30) { q.Back = 1; q.BackS = q.Role % 2 * 2 - 1; q.RoadT = 3; } q.Want = 0; return Whoa(c); }   // (not in after him, thanks)
-        q.WayT -= dt; bool know = hunted || unseen < Told_, near = know && q.RoadT <= 0 && d < (car == null ? 420 : 620); if ((q.OutT -= dt) <= 0) { q.OutT = .25; q.Straight = near && (d < 80 || Open(c.X, c.Y, h.x, h.y, true, 14)); }
+        q.WayT -= dt; bool know = hunted || unseen < Told_, near = know && q.RoadT <= 0 && d < (car == null ? 420 : 620); if ((q.OutT -= dt) <= 0) { q.OutT = .25; q.Straight = near && (d < 80 || Open(c.X, c.Y, h.x, h.y, true, 14) && !feel.LowBetween(c.X, c.Y, h.x, h.y, 14)); }
         if (near && q.Straight)
         {
             // straight at him
@@ -180,7 +180,7 @@ public partial class Main
     // the clear way nearest to the one he wants: a feel ahead, then to either side
     double Clearest(CarSim c, double to, double d)
     {
-        double l = Math.Min(d - 40, 60 + Math.Abs(c.Speed) * .38); if (l < 50) return to; foreach (double o in Fan) { double a = to + o, x = Math.Cos(a), y = Math.Sin(a); bool ok = true; for (double u = 45; u <= l && ok; u += 30) { double X = c.X + x * u, Y = c.Y + y * u; if (feel.Inside(X, Y, 15)) ok = false; else foreach (var q in feel.TreesBy(X, Y)) if (Math.Abs(q.X - X) < q.R * .5 + 18 && Math.Abs(q.Y - Y) < q.R * .5 + 18) { ok = false; break; } } if (ok) return a; } return to;
+        double l = Math.Min(d - 40, 60 + Math.Abs(c.Speed) * .38); if (l < 50) return to; foreach (double o in Fan) { double a = to + o, x = Math.Cos(a), y = Math.Sin(a); bool ok = true; for (double u = 45; u <= l && ok; u += 30) { double X = c.X + x * u, Y = c.Y + y * u; if (feel.Shut(X, Y, 15)) ok = false; else foreach (var q in feel.TreesBy(X, Y)) if (Math.Abs(q.X - X) < q.R * .5 + 18 && Math.Abs(q.Y - Y) < q.R * .5 + 18) { ok = false; break; } } if (ok) return a; } return to;
     } static readonly double[] Fan = { 0, .28, -.28, .6, -.6, 1, -1 };
     // by road to there
     (double steer, double v) ByRoad(Cop q, CarSim c, double tx, double ty, double top, double dt)

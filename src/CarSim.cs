@@ -32,7 +32,7 @@ public class CarSim
         Angle += eff * Turn * turnF * soft * dt * (p.Hand ? Player ? 1.45 : 1.5 : 1);
         double hx = Math.Cos(Angle), hy = Math.Sin(Angle), grip = p.Hand ? Player ? 2.4 : 1.3 : (onRoad ? 7.5 : 3.5) * (Hold > 0 ? Hold : 1), g = Math.Min(1, grip * dt);
         Vx += (hx * Speed - Vx) * g; Vy += (hy * Speed - Vy) * g; if (p.Hand) Speed *= 1 - (Player ? 0.3 : 0.7) * dt; X += Vx * dt; Y += Vy * dt; Shake = Math.Max(0, Shake - dt * 40);
-        if (Len > 90 && !OneRound) { Along(); return; } foreach (var b in F.BoxesBy(X, Y)) Hit(b); foreach (var t in F.TreesBy(X, Y)) { double dx = X - t.X, dy = Y - t.Y, d = Math.Sqrt(dx * dx + dy * dy), m = t.Trunk + R; if (d < m && d > 0.01) { X = t.X + dx / d * m; Y = t.Y + dy / d * m; Bounce(dx / d, dy / d); } }
+        if (Len > 90 && !OneRound) { Along(); return; } foreach (var b in F.BoxesBy(X, Y)) Hit(b); foreach (var t in F.TreesBy(X, Y)) { double dx = X - t.X, dy = Y - t.Y, d = Math.Sqrt(dx * dx + dy * dy), m = t.Trunk + R; if (d < m && d > 0.01) { X = t.X + dx / d * m; Y = t.Y + dy / d * m; Bounce(dx / d, dy / d); } } Low();
     }
     // a long one is three round ones in a row: each is put right by itself, and whichever end was pushed turns the whole of it
     public static bool OneRound;   // (--oneround: as if it were short, to see what the three are for)
@@ -40,18 +40,20 @@ public class CarSim
     {
         double r = R; R = Math.Min(R, Wid / 2 + 2); double far = Len / 2 - R; foreach (double at in new[] { 0, far, -far })
         {
-            double ca = Math.Cos(Angle), sa = Math.Sin(Angle), x0 = X, y0 = Y; X += ca * at; Y += sa * at; double x1 = X, y1 = Y; foreach (var b in F.BoxesBy(X, Y)) Hit(b); foreach (var t in F.TreesBy(X, Y)) { double dx = X - t.X, dy = Y - t.Y, d = Math.Sqrt(dx * dx + dy * dy), m = t.Trunk + R; if (d < m && d > 0.01) { X = t.X + dx / d * m; Y = t.Y + dy / d * m; Bounce(dx / d, dy / d); } }
+            double ca = Math.Cos(Angle), sa = Math.Sin(Angle), x0 = X, y0 = Y; X += ca * at; Y += sa * at; double x1 = X, y1 = Y; foreach (var b in F.BoxesBy(X, Y)) Hit(b); foreach (var t in F.TreesBy(X, Y)) { double dx = X - t.X, dy = Y - t.Y, d = Math.Sqrt(dx * dx + dy * dy), m = t.Trunk + R; if (d < m && d > 0.01) { X = t.X + dx / d * m; Y = t.Y + dy / d * m; Bounce(dx / d, dy / d); } } Low();
             double mx = X - x1, my = Y - y1; if (at != 0) { double side = -mx * sa + my * ca; Angle += Clamp(side / at, -.06, .06); } X = x0 + mx; Y = y0 + my;
         }
         R = r;
     }
+    // a wall, a fence or a hedge. A hedge gives a bit, so he stops in it and isn't thrown back
+    void Low() { foreach (int i in F.LowsBy(X, Y)) { ref readonly var l = ref F.LowNo(i); double d = l.Far(X, Y, out double qx, out double qy), m = R + l.Half; if (d >= m) continue; double nx, ny; if (d > .01) { nx = (X - qx) / d; ny = (Y - qy) / d; } else { double v = Math.Sqrt(Vx * Vx + Vy * Vy); (nx, ny) = v > 1 ? (-Vx / v, -Vy / v) : (-Math.Cos(Angle), -Math.Sin(Angle)); } X = qx + nx * m; Y = qy + ny * m; Bounce(nx, ny, l.T == 1); } }
     void Hit(in Feel.Box b)
     {
         double ddx = X - b.X, ddy = Y - b.Y, reach = (b.W + b.H) / 2 + 40; if (Math.Abs(ddx) > reach || Math.Abs(ddy) > reach) return; double ca = Math.Cos(b.A), sa = Math.Sin(b.A), hw = b.W / 2, hh = b.H / 2, lx = ddx * ca + ddy * sa, ly = -ddx * sa + ddy * ca, qx = Clamp(lx, -hw, hw), qy = Clamp(ly, -hh, hh), ux = lx - qx, uy = ly - qy, d = Math.Sqrt(ux * ux + uy * uy); if (d >= R) return;
         if (d < 0.01) { double a0 = lx + hw, a1 = hw - lx, a2 = ly + hh, a3 = hh - ly, m = Math.Min(Math.Min(a0, a1), Math.Min(a2, a3)); ux = m == a0 ? -1 : m == a1 ? 1 : 0; uy = ux != 0 ? 0 : m == a2 ? -1 : 1; if (ux != 0) lx = ux * hw; if (uy != 0) ly = uy * hh; } else { ux /= d; uy /= d; lx = qx; ly = qy; }
         lx += ux * R; ly += uy * R; X = b.X + lx * ca - ly * sa; Y = b.Y + lx * sa + ly * ca; Bounce(ux * ca - uy * sa, ux * sa + uy * ca);
     }
-    void Bounce(double nx, double ny) { double vn = Vx * nx + Vy * ny; if (vn >= 0) return; if (-vn > 60) Knock?.Invoke(X, Y, -vn > 330 ? "crash" : "bump", Clamp(-vn / 420, 0.25, 1.1), 0.12); Vx -= 1.5 * vn * nx; Vy -= 1.5 * vn * ny; Speed = (Vx * Math.Cos(Angle) + Vy * Math.Sin(Angle)) * 0.5; if (-vn > 125 && Player) Shake = Math.Min(25, -vn / 12.5); }
+    void Bounce(double nx, double ny, bool soft = false) { double vn = Vx * nx + Vy * ny; if (vn >= 0) return; if (-vn > 60) Knock?.Invoke(X, Y, -vn > (soft ? 560 : 330) ? "crash" : "bump", Clamp(-vn / 420, 0.25, 1.1), 0.12); double k = soft ? 1.1 : 1.5; Vx -= k * vn * nx; Vy -= k * vn * ny; Speed = (Vx * Math.Cos(Angle) + Vy * Math.Sin(Angle)) * 0.5; if (-vn > 125 && Player) Shake = Math.Min(25, -vn / 12.5); }
     // how far out the car goes that way: as round as ever in front and behind, but only as wide as it's drawn at the sides, so two can pass without touching air
     double Out(double nx, double ny) { double on = nx * Math.Cos(Angle) + ny * Math.Sin(Angle), w = Math.Min(R, Wid / 2 + 1); return Math.Sqrt(R * R * on * on + w * w * (1 - on * on)); }
     // the nearest bit of a long one's middle line to there: that's the bit that is met

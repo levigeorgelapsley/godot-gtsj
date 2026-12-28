@@ -7,7 +7,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 
 /// What is really drawn, against what is bumped into. Reads the squares in data/valley the way Valley.Make does, but only the shapes, and without the graphics card
-public class Solid
+public partial class Solid
 {
     const double Sq = 2560; readonly Feel feel; readonly string dir; readonly int NX, NY; readonly (int at, int n)[] index; readonly JsonElement mats; readonly Pack matPack;
     public Solid(Feel f, string valley) { feel = f; dir = valley; using (var r = new BinaryReader(File.OpenRead(dir + "index.bin"))) { NX = r.ReadInt32(); NY = r.ReadInt32(); index = new (int, int)[NX * NY]; for (int i = 0; i < index.Length; i++) index[i] = (r.ReadInt32(), r.ReadInt32()); } matPack = Pack.Open("mats.gz"); mats = matPack.J.GetProperty("mats"); matPack.Drop(); }

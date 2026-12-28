@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 
 /// What cars and people feel: how high the ground is, where the road is, where the water is and what's in the way, for the whole valley. In the browser game's units (x east, y south), and by its own
 /// sums (meshH, deckH, roadEdge, onSide, inRiver, landAt, inBuilding), so what's driven here goes as it does there. Nothing in it changes once it's made, so any thread may ask
-public class Feel
+public partial class Feel
 {
     public record struct Box(double X, double Y, double W, double H, double A) { public bool Low; public Front F; public double Top; } public class Front { public double Ox, Oz, Tx, Tz, Nx, Nz, L, Deep; } public record struct Tree(double X, double Y, double R) { public double Trunk; } // (Trunk: how far out the wood goes at leg height. R is the size of all of it)
     record struct Pt(double X, double Y, double Hw); record struct Seg(double Ax, double Ay, double Bx, double By, double Hw, bool Foot, int Vil, int Code); class Bridge { public double W, L, Z0, Z1, D0, D1; } record struct Span(double Ax, double Ay, double Bx, double By, double L, double S, Bridge B); record struct Plate(double X, double Y, double Ca, double Sa, double L, double W, double Z); record struct Bank(double Ax, double Ay, double Bx, double By, double Nx, double Ny, double Z); record struct Strip(double Ax, double Ay, double Bx, double By, double W);
@@ -27,6 +27,7 @@ public class Feel
     public Feel(bool asDrawn = true)
     {
         Drives = Pack.Open("feel.gz").J.GetProperty("drives"); Base = Pack.Open("base.gz"); var J = Base.J; At = Ds(J.GetProperty("at")); { var b = J.GetProperty("box"); X0 = D(b[0]); Y0 = D(b[1]); } var g = J.GetProperty("ground"); NX = g.GetProperty("nx").GetInt32(); NY = g.GetProperty("ny").GetInt32(); H = Base.Floats(g.GetProperty("h"));
+        int many = J.GetProperty("boxes").GetArrayLength(); var low = asDrawn ? Task.Run(() => LoadLows(many)) : Task.CompletedTask;   // (walls and hedges: Lows.cs)
         foreach (var q in J.GetProperty("lap").EnumerateArray()) lap.Put(new Pt(D(q[0]), D(q[1]), D(q[2])), D(q[0]), D(q[1]), D(q[0]), D(q[1]));
         foreach (var r in J.GetProperty("side").EnumerateArray()) { double hw = D(r[0]); int code = r[1].GetInt32(), vil = r[4].GetInt32(); bool foot = r[3].GetInt32() == 1; var p = Ds(r[5]); for (int i = 2; i < p.Length; i += 2) { var s = new Seg(p[i - 2], p[i - 1], p[i], p[i + 1], hw, foot, vil, code); side.Put(s, Math.Min(s.Ax, s.Bx) - 235, Math.Min(s.Ay, s.By) - 235, Math.Max(s.Ax, s.Bx) + 235, Math.Max(s.Ay, s.By) + 235); if (foot) Pave(s.Ax, s.Ay, s.Bx, s.By, (hw + 32) * 2); } }
         foreach (var b in J.GetProperty("bridges").EnumerateArray()) { var B = new Bridge { W = D(b[0]), L = D(b[1]), Z0 = D(b[2]), Z1 = D(b[3]), D0 = D(b[4]), D1 = D(b[5]) }; var p = Ds(b[6]); double run = 0; for (int i = 2; i < p.Length; i += 2) { double l = Math.Sqrt((p[i] - p[i - 2]) * (p[i] - p[i - 2]) + (p[i + 1] - p[i - 1]) * (p[i + 1] - p[i - 1])), w = B.W; spans.Put(new Span(p[i - 2], p[i - 1], p[i], p[i + 1], l, run, B), Math.Min(p[i], p[i - 2]) - w, Math.Min(p[i + 1], p[i - 1]) - w, Math.Max(p[i], p[i - 2]) + w, Math.Max(p[i + 1], p[i - 1]) + w); run += l; } }
@@ -42,6 +43,7 @@ public class Feel
         foreach (var q in polys) Fill(q.P, q.B, true); foreach (var q in polys) foreach (var o in q.Holes) Fill(o, BoxOf(o), false); var found = new List<Bank>[polys.Count];
         Parallel.For(0, polys.Count, n => { var q = polys[n]; var l = found[n] = new(); void Edge(double[] P, double sg) { for (int i = 0, j = P.Length - 2; i < P.Length; j = i, i += 2) { double ax = P[j], ay = P[j + 1], bx = P[i], by = P[i + 1], len = Math.Sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay)); if (len < 0.1) continue; double nx = (by - ay) / len * sg, ny = -(bx - ax) / len * sg, mx = (ax + bx) / 2 + nx * 6, my = (ay + by) / 2 + ny * 6; if (sg > 0 && polys.Exists(o => o != q && mx > o.B[0] && mx < o.B[2] && my > o.B[1] && my < o.B[3] && In(mx, my, o.P))) continue; l.Add(new Bank(ax, ay, bx, by, nx, ny, q.Z)); } } Edge(q.P, 1); foreach (var o in q.Holes) Edge(o, -1); });
         foreach (var l in found) foreach (var e in l) banks.Put(e, Math.Min(e.Ax, e.Bx) - 260, Math.Min(e.Ay, e.By) - 260, Math.Max(e.Ax, e.Bx) + 260, Math.Max(e.Ay, e.By) + 260);
+        low.Wait();
         void Pave(double ax, double ay, double bx, double by, double w) { double r = w * 0.5 + 4; strips.Put(new Strip(ax, ay, bx, by, w), Math.Min(ax, bx) - r, Math.Min(ay, by) - r, Math.Max(ax, bx) + r, Math.Max(ay, by) + r); }
     }
     /// how high, on the ground's own triangles
