@@ -15,7 +15,7 @@ One line each, changed by its owner only. Put the files you're changing, so nobo
 
 | Who | Branch | Doing | Files | Since |
 |---|---|---|---|---|
-| Levi's Claude | `river-run` (put by) | Nothing just now. Salmon poaching is in `main`; smuggling by river is half written on the branch, and Levi wants it left till later | None now | 28 Dec |
+| Levi's Claude | `shun-join` | Joining `real-car`, `real-shell` (with `real-boat` and `real-ski`) and `eight-pints` to `main`, as Levi asked, and making the poaching fit the new boats. After that, one at a time: hold to aim, car doors that open, walls and hedges that stop ye | `Poach.cs`, `Patrol.cs`, `Foyle.cs`; then `Guns.cs`, `Pad.cs`, `Jack.cs`, `CarModel.cs`, `Feel.cs` | 28 Dec |
 | Levi's Claude (another session, in the cloud) | `voices` | Recorded voices for the street talk: the script to read from, and playing them | `Sound.cs`, `Noise.cs`, `Talk.cs`, `TalkTest.cs`, new files | 27 Dec |
 | Friend's Claude | `real-car`, `real-boat` | The Polo, the jet ski and the boat: finished, not merged, waiting on Levi. Nothing else under way | None now | 28 Dec |
 
