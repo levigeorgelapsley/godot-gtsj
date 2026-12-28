@@ -1,7 +1,7 @@
 # Where things are
 
 ## Being worked on
-Levi's Claude: `solid-walls`, field walls, garden walls and hedges that stop ye. (Car doors, hold to aim, and Shun's Polo, boats and eight pints are in `main`.) Salmon poaching is in `main`. Smuggling by river is put by till Levi wants it (28 December 2026): `river-run` has `src/RiverRun.cs`, both quays, the drums, the customs launch, all written and none of it tried. It doesn't build: `Emptied` is a name `TalkTest.cs` has already, and `RiverTest` isn't written. Levi's list before that is done and is out as v0.4.0. (28 December 2026). (27 December 2026: guns, rooms, jobs, people in cars, Letterkenny, sounds, vehicles, money, smuggling, businesses, the border, taking a car, street talk and tempers all went into `main` as v0.2.0. `IDEAS.md` has what is wanted next.)
+Levi's Claude: nothing under way. (Solid walls and hedges, car doors, hold to aim, and Shun's Polo, boats and eight pints are in `main`.) Salmon poaching is in `main`. Smuggling by river is put by till Levi wants it (28 December 2026): `river-run` has `src/RiverRun.cs`, both quays, the drums, the customs launch, all written and none of it tried. It doesn't build: `Emptied` is a name `TalkTest.cs` has already, and `RiverTest` isn't written. Levi's list before that is done and is out as v0.4.0. (28 December 2026). (27 December 2026: guns, rooms, jobs, people in cars, Letterkenny, sounds, vehicles, money, smuggling, businesses, the border, taking a car, street talk and tempers all went into `main` as v0.2.0. `IDEAS.md` has what is wanted next.)
 
 The owner asked for these next (26 December 2026), **one at a time, each finished, merged and pushed before the next is begun**:
 
@@ -59,7 +59,14 @@ Measured: straight lines over open ground stopped by something that isn't there,
 
 Tests: `--walls`; `--folk --people=60 --cars=40 --mute` (or `--folk=derry`), with `--headless --fixed-fps 60`.
 
-Known: field walls, garden walls and hedges still aren't solid. People walk well out on the road in Derry (11 to 15 in 100 of the time). A car catches on a tight corner now and then.
+**Field walls, garden walls, hedges, fences and gates are solid** (`src/Lows.cs`, 28 December 2026). `data/lows.gz` holds all 494,944 lengths of them, read back out of the drawn shapes by `--headless -- --walls=lows` (22 s). **Run that again after any new map data**; the game says so if it doesn't match.
+- Cars stop at them. A hedge gives a bit more than a wall, but can't be burst through.
+- Dezzie climbs over by pushing on into one (0.1 s running, 0.2 s walking, not while aiming). Anybody fighting, chasing or running for their life climbs too; somebody out for a walk goes round.
+- Walls and garden walls stop shots below their height. Hedges, fences and gates don't.
+- For anything new: `feel.LowNear(x, y)` is how far to the nearest, `LowBetween` whether one's in the road, `w.Legs.Kerb = false` for somebody who'd go over sooner than round.
+- **Tests:** `--walls=stop`, `--over`. **Pictures:** `--overpic=FILE.png` (him going over a wall, a hedge and a gate), `--lowpic` with `--shot` (draws them in red as they're felt). `--nolows` plays without them.
+
+Known: the camera goes through hedges; guards see and shoot over them; the drawn gates stay shut. In 2 places of 541,605 a car keeping to its side would touch one (near -139994,-14471). People walk well out on the road in Derry (about 21 in 100 of the time, the same with `--nolows`). A car catches on a tight corner now and then.
 
 ## The Garda
 `src/Garda.cs` (heat, stars, being lifted), `GardaCar.cs`, `GardaFoot.cs`, `GardaTest.cs`; `shaders/beacon`, `beaconhalo`, and the livery in `car.gdshader`.
