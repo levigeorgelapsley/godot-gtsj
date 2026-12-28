@@ -31,7 +31,7 @@ What's wanted after that is in [IDEAS.md](IDEAS.md).
 - [x] 11. Day and night changing less suddenly (done)
 - [x] 12. The lighting a bit more fitting (done)
 - [x] 13. The use button shown as the right of the D-pad, not the word "Right" (done)
-- [ ] 14. More than one save file, picked at the start
+- [x] 14. More than one save file, picked at the start (done)
 - [ ] 15. Seeing further, or simpler plants far off: on Ultra they still pop up while driving
 - [ ] 16. Swimming in the Foyle, and a few jet skis and boats left about
 - [ ] 17. Only when all the rest are in: build the .exe and publish it
