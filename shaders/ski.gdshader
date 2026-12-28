@@ -6,7 +6,7 @@ render_mode diffuse_lambert, specular_disabled, ambient_light_disabled, cull_bac
 // the jet ski (tools/ski-parts.py). CUSTOM1: gloss, metal, and what sort: 0 smooth, .5 moulded plastic, 1 the mat he stands on, 4 painted (then CUSTOM0 says which half: red the deck, green the hull, blue neither). What's painted on it, and the water stood on it, are worked out here
 uniform sampler2D words : filter_linear_mipmap_anisotropic, repeat_disable;
 varying vec3 vc; varying vec3 vm; varying vec3 vp; varying vec3 vno; varying float v_gloss; varying vec3 v_r;
-void vertex() { vc = CUSTOM0.rgb; vm = CUSTOM1.xyz; vp = VERTEX; vno = NORMAL; }
+void vertex() { vc = CUSTOM0.rgb; vm = CUSTOM1.xyz; vp = VERTEX / 0.84; vno = NORMAL; }
 float edge(float d) { float w = max(fwidth(d), 0.001); return smoothstep(w, -w, d); }                       // inside is under nought
 float bond(float x) { return 0.42 + x * 0.052 + max(x - 12.0, 0.0) * 0.03; }   // how high the join is
 float word(vec2 q, float row) { return abs(q.x) < 0.5 && abs(q.y) < 0.5 ? smoothstep(0.36, 0.60, texture(words, vec2(q.x + 0.5, (0.5 - q.y + row) / 3.0)).r) : 0.0; }

@@ -24,7 +24,7 @@ public partial class Main
             bool first1 = no++ < town; if (n.Code > (first1 ? 3 : 2) || jetties.Count >= 16) continue; double w = feel.Water(n.X, n.Y, out double z); if (w < n.Hw + 40 || w > 250 || Math.Abs(z) > 1) continue; if (tried.Exists(q => Far(q.x, q.y, n.X, n.Y) < 1200) || jetties.Exists(q => Far(q.x, q.y, n.X, n.Y) < (first1 ? 5200 : 7000))) continue; tried.Add((n.X, n.Y));
             // out from the bank, straight off it
             var (gx, gy) = OffBank(n.X, n.Y); double bx = n.X - gx * (w - 26), by = n.Y - gy * (w - 26); if (feel.Water(bx, by, out _) is < 5 or > 60) continue; bool ok = feel.Deck(bx, by) < -1e8 && !feel.Inside(bx, by, 26); double out_ = 0; for (double r = 0; r <= 330 && ok; r += 10) { double x = bx - gx * r, y = by - gy * r; if (feel.Inside(x, y, 24) || feel.Deck(x, y) > -1e8) ok = false; if (out_ == 0 && Depth(x, y, out _) > 15) out_ = r; } if (!ok || out_ is 0 or > 190) continue; if (Depth(bx - gx * (out_ + 160), by - gy * (out_ + 160), out _) < 16 || feel.OnCars(bx, by, 4)) continue;
-            Jetty(bx, by, -gx, -gy, out_ + 34, z); jetties.Add((bx, by, Math.Atan2(-gy, -gx), z)); double ex = bx - gx * (out_ + 24), ey = by - gy * (out_ + 24), tx = -gy, ty = gx, a = Math.Atan2(gy, gx) + Math.PI; int hue = rn.Next(4); craft.Add(Boat_(false, ex + tx * 27, ey + ty * 27, a, z, hue)); craft.Add(Boat_(true, ex - tx * 19.6 - gx * -6, ey - ty * 19.6 - gy * -6, a, z, hue + 1)); spots.Add(new Spot { Id = "jetty" + jetties.Count, Name = "The jetty", Kind = "boat", Town = North(bx, by) ? "Derry" : "", X = bx, Y = by });
+            Jetty(bx, by, -gx, -gy, out_ + 34, z); jetties.Add((bx, by, Math.Atan2(-gy, -gx), z)); double ex = bx - gx * (out_ + 24), ey = by - gy * (out_ + 24), tx = -gy, ty = gx, a = Math.Atan2(gy, gx) + Math.PI; int hue = rn.Next(4); craft.Add(Boat_(false, ex + tx * 27, ey + ty * 27, a, z, hue)); craft.Add(Boat_(true, ex - tx * 17.8 - gx * -6, ey - ty * 17.8 - gy * -6, a, z, hue + 1)); spots.Add(new Spot { Id = "jetty" + jetties.Count, Name = "The jetty", Kind = "boat", Town = North(bx, by) ? "Derry" : "", X = bx, Y = by });
         }
     }
     /// the way from the water to the land there
@@ -55,7 +55,7 @@ public partial class Main
         string[] main = { "#1f5f9a", "#b3261f", "#e8e4d8", "#1d6b4a", "#d98a14" }; string M = main[hue % 5], W = "#ece8dc"; var c = new Craft { Ski = ski, X = x, Y = y, A = a, Z = z, HomeX = x, HomeY = y, HomeA = a, Root = new Node3D(), Helm = new Node3D() }; root.AddChild(c.Root); c.Root.AddChild(c.Helm); var f = new Forge(); var h = new Forge();
         if (ski)
         {
-            c.Len = 38; c.Wid = 13; c.Deck = 1.2f; c.Foot = -8; c.Hold = 7; c.Root.RemoveChild(c.Helm); c.Root.AddChild(c.Pole = new Node3D { Position = SkiHinge }); var neck = new Node3D { Position = new(-18.3f, -.75f, 0), Rotation = new(0, 0, SkiLift) }; c.Pole.AddChild(neck); neck.AddChild(c.Helm); var coat = Ski.Coat(world); c.Pole.AddChild(new MeshInstance3D { Mesh = Ski.Part(1), MaterialOverride = coat, VisibilityRangeEnd = 400 }); c.Root.AddChild(new MeshInstance3D { Mesh = Ski.Part(0), MaterialOverride = coat, VisibilityRangeEnd = 700 }); c.Helm.AddChild(new MeshInstance3D { Mesh = Ski.Part(2), MaterialOverride = coat, VisibilityRangeEnd = 120 }); c.Root.Transform = Rides(c, 0); return c;
+            c.Len = 32; c.Wid = 11; c.Deck = 1; c.Foot = -6; c.Hold = 7; c.Root.RemoveChild(c.Helm); c.Root.AddChild(c.Pole = new Node3D { Position = SkiHinge }); var neck = new Node3D { Position = new(-15.4f, -.63f, 0), Rotation = new(0, 0, SkiLift) }; c.Pole.AddChild(neck); neck.AddChild(c.Helm); var coat = Ski.Coat(world); c.Pole.AddChild(new MeshInstance3D { Mesh = Ski.Part(1), MaterialOverride = coat, VisibilityRangeEnd = 400 }); c.Root.AddChild(new MeshInstance3D { Mesh = Ski.Part(0), MaterialOverride = coat, VisibilityRangeEnd = 700 }); c.Helm.AddChild(new MeshInstance3D { Mesh = Ski.Part(2), MaterialOverride = coat, VisibilityRangeEnd = 120 }); c.Root.Transform = Rides(c, 0); return c;
         }
         else
         {
@@ -68,7 +68,7 @@ public partial class Main
         Put_(c.Root, f); Put_(c.Helm, h); c.Root.Transform = Rides(c, 0); return c;
     }
     /// what the pole swings on, and how far up it comes: it lies down along the top till somebody's on. And where a hand goes on the bars
-    static readonly Vector3 SkiHinge = new(13.3f, 5.9f, 0); const float SkiLift = .74f; static Vector3 SkiGrip(int s) => new(-1.33f, .8f, s * 4.4f);
+    static readonly Vector3 SkiHinge = new(11.17f, 4.96f, 0); const float SkiLift = 1; static Vector3 SkiGrip(int s) => new(-1.12f, .67f, s * 3.7f);
     Transform3D Rides(Craft c, double dt)
     {
         double w = t + c.HomeX * .01, v = Math.Min(1, Math.Abs(c.V) / 420), hop = v * (c.Ski ? 1.6 : 1), lift = Math.Sin(w * 1.3) * .7 + Math.Sin(w * 2.1 + 1) * .3 + Math.Sin(t * (7 + v * 6)) * .5 * hop; double pi = Math.Sin(w * 1.1) * .012 + v * (c.Ski ? .10 : .075) * Math.Sign(c.V) + Math.Sin(t * (6 + v * 5) + 1) * .018 * hop, ro = Math.Sin(w * .9 + 2) * .025 + c.Steer * v * (c.Ski ? .42 : .2); double k = dt <= 0 ? 1 : Math.Min(1, dt * 5); c.Pitch += (pi - c.Pitch) * k; c.Roll += (ro - c.Roll) * k; if (c.Ski) { c.Up += ((c == boat ? 1 : 0) - c.Up) * (dt <= 0 ? 1 : Math.Min(1, dt * 7)); c.Pole.Rotation = new Vector3(0, 0, (float)(-SkiLift * c.Up)); }

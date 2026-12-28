@@ -45,9 +45,9 @@ public partial class Wake : Node3D
     /// at: the middle of it, where the water is. k: how hard it's going, 0 to 1. eye: where it's looked at from
     public void Tick(float dt, Vector3 at, float face, Vector3 v, float k, float steer, Vector3 eye)
     {
-        now += dt; var f = new Vector3(MathF.Cos(face), 0, MathF.Sin(face)); var r = new Vector3(-f.Z, 0, f.X); skirt.Transform = new Transform3D(new Basis(f, Vector3.Up, r), at + Vector3.Up * .22f); round.SetShaderParameter("going", k);
+        now += dt; var f = new Vector3(MathF.Cos(face), 0, MathF.Sin(face)); var r = new Vector3(-f.Z, 0, f.X); skirt.Transform = new Transform3D(new Basis(f * .84f, Vector3.Up, r * .84f), at + Vector3.Up * .22f); round.SetShaderParameter("going", k);
         // the trail
-        var stern = at - f * 17 + Vector3.Up * .3f; if (k > .06f && (path.Count == 0 || path[^1].at.DistanceTo(stern) > Step)) { if (path.Count > 0) along += path[^1].at.DistanceTo(stern); path.Add((stern, r, now, Math.Min(1, k * 1.5f), along)); } int gone = 0; while (gone < path.Count && now - path[gone].t > Old) gone++; if (gone > 0) path.RemoveRange(0, gone); sheet.ClearSurfaces(); int n = path.Count; if (n > 1 && path[^1].at.DistanceTo(stern) < Step * 3)
+        var stern = at - f * 14.5f + Vector3.Up * .3f; if (k > .06f && (path.Count == 0 || path[^1].at.DistanceTo(stern) > Step)) { if (path.Count > 0) along += path[^1].at.DistanceTo(stern); path.Add((stern, r, now, Math.Min(1, k * 1.5f), along)); } int gone = 0; while (gone < path.Count && now - path[gone].t > Old) gone++; if (gone > 0) path.RemoveRange(0, gone); sheet.ClearSurfaces(); int n = path.Count; if (n > 1 && path[^1].at.DistanceTo(stern) < Step * 3)
         { n++; }
         if (n > 1)
         {
@@ -55,7 +55,7 @@ public partial class Wake : Node3D
             var a = new Godot.Collections.Array(); a.Resize((int)Mesh.ArrayType.Max); a[(int)Mesh.ArrayType.Vertex] = P; a[(int)Mesh.ArrayType.TexUV] = A; a[(int)Mesh.ArrayType.TexUV2] = B; a[(int)Mesh.ArrayType.Index] = I; sheet.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, a);
         }
         // off each side where the hull meets the water, more to the outside of a turn; and up behind, off the jet
-        if (k > .1f) { owed += dt * 860 * k; while (owed >= 1) { owed--; float back = rnd.NextSingle() * dt; if (rnd.NextSingle() < .72f) { float s = rnd.NextSingle() < .5f + steer * .3f * k ? -1 : 1, x = R(-8, 7) - 6 * k; Throw(at + f * x + r * s * 5.3f + Vector3.Up * .4f - v * back, v * R(.35f, .7f) + r * s * R(35, 95) * (.4f + .7f * k) + Vector3.Up * R(14, 52) * (.3f + .8f * k), R(1.6f, 3.4f), R(4.5f, 10), R(.3f, .7f), R(.45f, .95f)); } else Throw(at - f * 20 + r * R(-1.4f, 1.4f) + Vector3.Up * .6f - v * back, v * R(.1f, .4f) + r * R(-14, 14) + Vector3.Up * R(28, 82) * (.35f + .75f * k), R(2, 3.6f), R(7, 13), R(.4f, .9f), R(.55f, .95f)); } } else owed = 0;
+        if (k > .1f) { owed += dt * 860 * k; while (owed >= 1) { owed--; float back = rnd.NextSingle() * dt; if (rnd.NextSingle() < .72f) { float s = rnd.NextSingle() < .5f + steer * .3f * k ? -1 : 1, x = R(-7, 6) - 5 * k; Throw(at + f * x + r * s * 4.5f + Vector3.Up * .4f - v * back, v * R(.35f, .7f) + r * s * R(35, 95) * (.4f + .7f * k) + Vector3.Up * R(14, 52) * (.3f + .8f * k), R(1.6f, 3.4f), R(4.5f, 10), R(.3f, .7f), R(.45f, .95f)); } else Throw(at - f * 17 + r * R(-1.4f, 1.4f) + Vector3.Up * .6f - v * back, v * R(.1f, .4f) + r * R(-14, 14) + Vector3.Up * R(28, 82) * (.35f + .75f * k), R(2, 3.6f), R(7, 13), R(.4f, .9f), R(.55f, .95f)); } } else owed = 0;
         n = 0; for (int i = 0; i < NP; i++)
         {
             ref var b = ref bs[i]; if (b.Life <= 0) continue; b.T += dt; float q = b.T / b.Life; if (q >= 1 || b.X.Y < at.Y - 1.5f) { b.Life = 0; continue; } b.V *= Math.Max(0, 1 - 1.5f * dt); b.V.Y -= 150 * dt; b.X += b.V * dt; float s = b.S0 + (b.S1 - b.S0) * MathF.Sqrt(q), sp = b.V.Length(); var l = sp < 1 ? Vector3.Up : b.V / sp; var c = l.Cross(eye - b.X); c = c.LengthSquared() < 1e-3f ? r : c.Normalized(); float lon = 1 + Math.Min(1.1f, sp * .006f); var x = l * s * lon; var y = c * s; var z = l.Cross(c); int j = n++ * Wide;

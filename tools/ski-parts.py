@@ -138,12 +138,13 @@ box((-1.0, .85, -2.45), (1.0, 1.1, 1.1), hard, .18); turned([(.24, 0), (.24, .2)
 tube([(-1.35 - .1 * i / 60 + .22 * math.cos(i * .9), .35 - i * .035, -2.5 + .22 * math.sin(i * .9)) for i in range(64)], .065, red, 6)
 lumps.append(lump('bars', 2.5, .25))
 
-out = os.path.join(D or os.path.join(HERE, 'data'), 'ski.gz')
+# the numbers above are 38 long; a real one (2.14 m by .62) beside a man of his size is 32, so it's all written out that much smaller (ski.gdshader has the same number)
+SIZE = .84; out = os.path.join(D or os.path.join(HERE, 'data'), 'ski.gz')
 # each: how many points and corners; the points (x, y, z; facing; colour, by its root; how shiny over 2.5, metal, what sort over 4); the corners, anticlockwise from outside (World.Lump turns them)
 with gzip.GzipFile(out, 'wb', 9, mtime=0) as z:
     for name, P, ix in lumps:
         a = np.zeros(len(P), dtype=[('p', '<f4', 3), ('n', '<i2', 3), ('c', 'u1', 3), ('m', 'u1', 3)])
-        for i, (v, q, k, o) in enumerate(P): c, g, mt, gr = M[k]; a[i] = (tuple(v), tuple(round(w * 32767) for w in q), tuple(round(255 * math.sqrt(w * o)) for w in c), (round(255 * min(1, g / 2.5) * (.35 + .65 * o)), round(255 * mt), round(255 * gr / 4)))
+        for i, (v, q, k, o) in enumerate(P): c, g, mt, gr = M[k]; a[i] = (tuple(v * SIZE), tuple(round(w * 32767) for w in q), tuple(round(255 * math.sqrt(w * o)) for w in c), (round(255 * min(1, g / 2.5) * (.35 + .65 * o)), round(255 * mt), round(255 * gr / 4)))
         t = np.array(ix, '<i4').reshape(-1, 3); z.write(struct.pack('<ii', len(P), t.size)); z.write(a.tobytes()); z.write(t.tobytes())
 print('SKI file', os.path.getsize(out))
 
