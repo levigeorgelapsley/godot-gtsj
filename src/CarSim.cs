@@ -31,8 +31,13 @@ public class CarSim
         double turnF = Math.Min(1, Math.Abs(Speed) / 110) * (Speed < 0 ? -1 : 1), eff = Steer, soft = 1; if (Player) { double s = Clamp(Math.Abs(Speed) / MaxSpeed, 0, 1); soft = 1 - 0.45 * s * s; eff = Steer * (0.5 + 0.5 * Math.Abs(Steer)); }
         Angle += eff * Turn * turnF * soft * dt * (p.Hand ? Player ? 1.45 : 1.5 : 1);
         double hx = Math.Cos(Angle), hy = Math.Sin(Angle), grip = p.Hand ? Player ? 2.4 : 1.3 : (onRoad ? 7.5 : 3.5) * (Hold > 0 ? Hold : 1), g = Math.Min(1, grip * dt);
-        Vx += (hx * Speed - Vx) * g; Vy += (hy * Speed - Vy) * g; if (p.Hand) Speed *= 1 - (Player ? 0.3 : 0.7) * dt; X += Vx * dt; Y += Vy * dt; Shake = Math.Max(0, Shake - dt * 40);
-        if (Len > 90 && !OneRound) { Along(); return; } foreach (var b in F.BoxesBy(X, Y)) Hit(b); foreach (var t in F.TreesBy(X, Y)) { double dx = X - t.X, dy = Y - t.Y, d = Math.Sqrt(dx * dx + dy * dy), m = t.Trunk + R; if (d < m && d > 0.01) { X = t.X + dx / d * m; Y = t.Y + dy / d * m; Bounce(dx / d, dy / d); } } Low();
+        Vx += (hx * Speed - Vx) * g; Vy += (hy * Speed - Vy) * g; if (p.Hand) Speed *= 1 - (Player ? 0.3 : 0.7) * dt; Shake = Math.Max(0, Shake - dt * 40);
+        // (never further in one go than half the thickness of him: at a slow frame rate he'd be out the far side of a fence before it was looked at)
+        int go = Math.Max(1, (int)Math.Ceiling(Math.Sqrt(Vx * Vx + Vy * Vy) * dt / 12)); for (int k = 0; k < go; k++) { X += Vx * dt / go; Y += Vy * dt / go; if (Len > 90 && !OneRound) Along(); else Round(); }
+    }
+    void Round()
+    {
+        foreach (var b in F.BoxesBy(X, Y)) Hit(b); foreach (var t in F.TreesBy(X, Y)) { double dx = X - t.X, dy = Y - t.Y, d = Math.Sqrt(dx * dx + dy * dy), m = t.Trunk + R; if (d < m && d > 0.01) { X = t.X + dx / d * m; Y = t.Y + dy / d * m; Bounce(dx / d, dy / d); } } Low();
     }
     // a long one is three round ones in a row: each is put right by itself, and whichever end was pushed turns the whole of it
     public static bool OneRound;   // (--oneround: as if it were short, to see what the three are for)

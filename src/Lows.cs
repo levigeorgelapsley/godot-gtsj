@@ -126,7 +126,7 @@ public partial class Main
     class Hop { public double X, Y, X0, Y0, X1, Y1, Top, T, Len; public bool Soft; }
     partial class Walker { internal Hop Over; }
     /// the wall that Push last put somebody out of
-    int lowHit = -1; Hop meOver; double overUp;
+    int lowHit = -1; Hop meOver; double overUp, overU, overTo;
     static readonly string[] Heaves = { "Me hip!", "Hhhnnngh", "Up she goes", "I was a gymnast, once", "Oul' knees, don't fail me" };
 
     // pushing on against it, for long enough: over he goes. (A Hop with no length yet is only him leaning)
@@ -135,7 +135,7 @@ public partial class Main
         ref readonly var l = ref feel.LowNo(lowHit); double d = l.Far(x, y, out double qx, out double qy); if (d < .01 || !tries) { h = null; return; } double nx = (qx - x) / d, ny = (qy - y) / d; if (nx * Math.Cos(a) + ny * Math.Sin(a) < .3) { h = null; return; }
         if (h == null || (h.X - x) * (h.X - x) + (h.Y - y) * (h.Y - y) > 100) h = new Hop(); h.X = x; h.Y = y; if ((h.T += dt) < need) return;
         // the first clear ground on the other side: there may be a ditch, or another wall
-        for (double u = l.Half + r + 1; u < l.Half + 46; u += 5) { double X = qx + nx * u, Y = qy + ny * u; if (feel.Inside(X, Y, r) || feel.LowNear(X, Y) < r || !Bare(X, Y, r)) continue; if (feel.Wet(X, Y, -4)) break; h.X0 = x; h.Y0 = y; h.X1 = X; h.Y1 = Y; h.Top = l.H; h.Soft = l.T == 1; h.T = 0; h.Len = .34 + l.H * .013 + u * .004; if (h.Soft) At("bump", x, y, .12f, 1.8f); return; } h.T = -1;   // (nowhere to land: try again in a second)
+        for (double u = l.Half + r + 1; u < l.Half + 46; u += 5) { double X = qx + nx * u, Y = qy + ny * u; if (feel.Inside(X, Y, 1)) break; /* (a shed: not through that) */ if (feel.Inside(X, Y, r) || feel.LowNear(X, Y) < r || !Bare(X, Y, r)) continue; if (feel.Wet(X, Y, -4)) break; h.X0 = x; h.Y0 = y; h.X1 = X; h.Y1 = Y; h.Top = l.H; h.Soft = l.T == 1; h.T = 0; h.Len = .34 + l.H * .013 + u * .004; if (h.Soft) At("bump", x, y, .12f, 1.8f); return; } h.T = -1;   // (nowhere to land: try again in a second)
     }
     // one frame of it. False: he isn't at it (or he was knocked off it, or taken somewhere else)
     bool Over(ref Hop h, ref double x, ref double y, People.Body b, double dt)
@@ -149,8 +149,13 @@ public partial class Main
     bool MeOver(double dt)
     {
         var was = meOver; double w = was?.T ?? 0; bool go = was != null && was.Len > 0; if (go && was.T == 0) { wind = Math.Max(0, wind - .05); if (rnd2.NextDouble() < .1) Say(One(Heaves, rnd2)); else if (rnd2.NextDouble() < .4) Grunt(); }
-        if (!Over(ref meOver, ref px, ref py, me, dt)) { overUp = 0; return false; } double u = Math.Min(1, w + dt / was.Len), g = feel.Ground(px, py); overUp = Rises(was) * (u < 1 ? 1 : 0); double to = Math.Atan2(was.Y1 - was.Y0, was.X1 - was.X0); if (!first) pface += CarSim.WrapA(to - pface) * Math.Min(1, dt * 14); pvx = Math.Cos(to) * 50; pvy = Math.Sin(to) * 50;
-        me.Show(px, py, g, pface, 20, dt); if (first || u >= 1) return true; var m = me.Take(); var f = new Vector3((float)Math.Cos(to), 0, (float)Math.Sin(to)); float k = Mathf.Sin((float)Math.Min(1, u * 1.1) * Mathf.Pi); Vector3 a = Limbs.Ankle(m, false), c = Limbs.Ankle(m, true); Limbs.Stoop(m, f, .75f * k, 0, 0);
-        float k0 = Mathf.Clamp(Mathf.Sin((float)Math.Clamp(u * 1.5, 0, 1) * Mathf.Pi), 0, 1), k1 = Mathf.Clamp(Mathf.Sin((float)Math.Clamp(u * 1.5 - .5, 0, 1) * Mathf.Pi), 0, 1); Rag.Leg(m, false, a + (Vector3.Up * 7 + f * 7) * k0, f); Rag.Leg(m, true, c + (Vector3.Up * 6 - f * 3) * k1, f); me.Lay(m, px, g + overUp, py); return true;
+        if (!Over(ref meOver, ref px, ref py, me, dt)) { overUp = overU = 0; return false; } double u = Math.Min(1, w + dt / was.Len), g = feel.Ground(px, py); overUp = Rises(was) * (u < 1 ? 1 : 0); double to = overTo = Math.Atan2(was.Y1 - was.Y0, was.X1 - was.X0); overU = u < 1 ? u : 0; if (!first) pface += CarSim.WrapA(to - pface) * Math.Min(1, dt * 14); pvx = Math.Cos(to) * 50; pvy = Math.Sin(to) * 50;
+        me.Show(px, py, g, pface, 20, dt); if (first || u >= 1) return true; var m = me.Take(); Clamber(m); me.Lay(m, px, g + overUp, py); return true;
+    }
+    // his legs and his back on the way over (and the same with a gun in his hands: Guns.cs)
+    void Clamber(Transform3D[] m)
+    {
+        double u = overU, to = overTo; var f = new Vector3((float)Math.Cos(to), 0, (float)Math.Sin(to)); float k = Mathf.Sin((float)Math.Min(1, u * 1.1) * Mathf.Pi); Vector3 a = Limbs.Ankle(m, false), c = Limbs.Ankle(m, true); Limbs.Stoop(m, f, .75f * k, 0, 0);
+        float k0 = Mathf.Clamp(Mathf.Sin((float)Math.Clamp(u * 1.5, 0, 1) * Mathf.Pi), 0, 1), k1 = Mathf.Clamp(Mathf.Sin((float)Math.Clamp(u * 1.5 - .5, 0, 1) * Mathf.Pi), 0, 1); Rag.Leg(m, false, a + (Vector3.Up * 7 + f * 7) * k0, f); Rag.Leg(m, true, c + (Vector3.Up * 6 - f * 3) * k1, f);
     }
 }

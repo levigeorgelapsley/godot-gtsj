@@ -133,11 +133,11 @@ public partial class Main
     // Aiming lasts as long as the button is held (Levi, 28 December 2026). sightK: the sights at his eye, and only the button does that. aimK: his arms up, which a shot from the hip does as well, for a moment
     void Hands(double dt)
     {
-        bool pull = Axis(JoyAxis.TriggerRight) > .4, aim = Axis(JoyAxis.TriggerLeft) > .4 || rmb || aimAt != null; bool held = pull || Btn(JoyButton.X) || Input.IsMouseButtonPressed(MouseButton.Left); Pull(pull && !trig || lmb, held || forced); trig = pull; lmb = false; var a = Now; aiming = aim && Ranged && !wheelOpen; if (aimWas && !aim) letT = t; aimWas = aim; sightK += ((aiming ? 1 : 0) - sightK) * Math.Min(1, dt * 13); double g = feel.Ground(px, py); bool armed = weapon != 0, up = Ranged && (aiming || t - fireT < (a.Grip == Grip.Throw ? .3 : 1.1) && fireT > 0 && fireT >= letT); aimK += ((up ? 1 : 0) - aimK) * Math.Min(1, dt * 13); swingT += dt;
+        bool pull = Axis(JoyAxis.TriggerRight) > .4, aim = Axis(JoyAxis.TriggerLeft) > .4 || rmb || aimAt != null; bool held = pull || Btn(JoyButton.X) || Input.IsMouseButtonPressed(MouseButton.Left); Pull(pull && !trig || lmb, held || forced); trig = pull; lmb = false; var a = Now; aiming = aim && Ranged && !wheelOpen; if (aimWas && !aim) letT = t; aimWas = aim; sightK += ((aiming ? 1 : 0) - sightK) * Math.Min(1, dt * 13); double g = feel.Ground(px, py) + overUp; bool armed = weapon != 0, up = Ranged && (aiming || t - fireT < (a.Grip == Grip.Throw ? .3 : 1.1) && fireT > 0 && fireT >= letT); aimK += ((up ? 1 : 0) - aimK) * Math.Min(1, dt * 13); swingT += dt;
         dot.Visible = Ranged && !args.ContainsKey("shot"); gun.Visible = armed && scopeK < .5; if (gun.Visible) Out(weapon);
         // wet shoes
         if (blood.Wet(px, py)) soles = 9; if (soles > 0 && Math.Sqrt(pvx * pvx + pvy * pvy) > 8) { stepT += Math.Sqrt(pvx * pvx + pvy * pvy) * dt; if (stepT > 15) { stepT = 0; soles--; int s = (int)soles % 2 * 2 - 1; blood.Ground(Blood.Sole, px - Math.Sin(pface) * s * 1.8, py + Math.Cos(pface) * s * 1.8, 2.5f, pface, 1, 120, cut: (float)(.5 - soles * .04)); } }
-        if (!armed && swingT > .9) return; var m = me.Take();
+        if (!armed && (swingT > .9 || overU > 0)) return; var m = me.Take(); if (overU > 0 && !first) Clamber(m);
         if (!armed) { var low = folk.Find(w => w.Rag != null && Math.Abs(w.X - px) < 20 && Math.Abs(w.Y - py) < 20); Boxing(m, pface, swingT / .34, swingSide == 1, low != null ? 1 : 0, first ? 2.6f : 0); if (!swung && swingT > .11) { swung = true; Land(); } } else Held(m, a, new Vector3((float)px, (float)g, (float)py), dt); me.Lay(m, px, g, py);
     }
     bool trig, forced;

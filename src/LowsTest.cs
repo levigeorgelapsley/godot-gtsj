@@ -19,12 +19,12 @@ public partial class Main
     void LowsStop(Action<string> say)
     {
         int bad = 0; void Is(string what, bool ok) { say($"  {what}: {(ok ? "yes" : "NO")}"); if (!ok) bad++; } say($"{feel.Lows} of them, {feel.LowMs:0} ms to read"); Is("they're there", feel.Lows > 100000); var rn = new Random(4);
-        for (int sort = 0; sort < 5; sort++) foreach (var (what, len, wid, v) in new[] { ("a car at 60 km/h", 68.0, 34.0, 315.0), ("one flat out", 68, 34, 620), ("a lorry", 150, 46, 300) })
+        for (int sort = 0; sort < 5; sort++) foreach (var (what, len, wid, v) in new[] { ("a car at 60 km/h", 68.0, 34.0, 315.0), ("one flat out", 68, 34, 620), ("a lorry", 150, 46, 300), ("one with everything done to it, at 30 frames a second", 68, 34, 1050) })
         {
             int n = 0, through = 0; double left = 0; string eg = ""; for (int k = 0; k < (sort == 4 ? 10 : 30); k++)
             {
-                if (!LowSpot(rn, sort, sort == 4 ? 70 : 130, out int no, out double x, out double y, out double nx, out double ny)) break; double turn = (k % 3 - 1) * .5, a = Math.Atan2(ny, nx) + turn; var c = new CarSim { F = feel, Player = true, Len = len, Wid = wid, X = x - Math.Cos(a) * (sort == 4 ? 55 : 100), Y = y - Math.Sin(a) * (sort == 4 ? 55 : 100), Angle = a, Speed = v, Vx = Math.Cos(a) * v, Vy = Math.Sin(a) * v }; n++;
-                bool past = false; double least = 1e9; for (int f = 0; f < 50 && !past; f++) { c.Step(new Pedals { Up = true, UpAmt = 1 }, 1 / 60.0); double on = (c.X - x) * nx + (c.Y - y) * ny, al = Math.Abs(-(c.X - x) * ny + (c.Y - y) * nx); least = Math.Min(least, c.Speed); if (al < 20 && on > 0) past = true; if (al > 30) break; } if (past) { through++; eg += $" {x:0},{y:0}"; } left += least;
+                if (!LowSpot(rn, sort, sort == 4 ? 70 : 130, out int no, out double x, out double y, out double nx, out double ny)) break; double turn = (k % 3 - 1) * .5, back = (sort == 4 ? 55 : 100) - (v > 1000 ? k * 1.1 : 0), a = Math.Atan2(ny, nx) + turn; var c = new CarSim { F = feel, Player = true, Len = len, Wid = wid, X = x - Math.Cos(a) * back, Y = y - Math.Sin(a) * back, Angle = a, Speed = v, Vx = Math.Cos(a) * v, Vy = Math.Sin(a) * v }; n++;
+                bool past = false; double least = 1e9; for (int f = 0; f < 50 && !past; f++) { c.Step(new Pedals { Up = true, UpAmt = 1 }, v > 1000 ? .033 : 1 / 60.0); double on = (c.X - x) * nx + (c.Y - y) * ny, al = Math.Abs(-(c.X - x) * ny + (c.Y - y) * nx); least = Math.Min(least, c.Speed); if (al < 20 && on > 0) past = true; if (al > 30) break; } if (past) { through++; eg += $" {x:0},{y:0}"; } left += least;
             }
             Is($"{what} into a {LowNames[sort]}, {n} times: through it {through}, slowed to {left / Math.Max(1, n) * .19:0} km/h{eg}", n > 3 && through == 0);
         }
@@ -47,17 +47,18 @@ public partial class Main
         if (f == 0)
         {
             if (ovCase == 0) LowsClear(); if (ovW != null) { folk.Add(ovW); ovW = null; }
-            if (ovCase == 12) { GD.Print(ovBad == 0 ? "all as it should be" : $"{ovBad} WRONG"); GetTree().Quit(); return; } if (!LowSpot(ovDice, ovCase >= 10 ? ovCase == 10 ? 0 : 1 : sort, 70, out ovLow, out ovX, out ovY, out ovNx, out ovNy)) { OverIs($"somewhere with a {LowNames[sort]}", false); ovN = -1; ovCase++; return; }
-            px = ovX - ovNx * 40; py = ovY - ovNy * 40; pvx = pvy = 0; yaw = pface = Math.Atan2(ovNy, ovNx); cinit = false; ovTop = 0; ovTold = 0; life = 100; wind = 1; StandBy(px, py); foreach (var o in folk) if (Far(o.X, o.Y, px, py) < 300) o.X = 1e7;
-            if (ovCase < 10) { px = ovX - ovNx * 40; py = ovY - ovNy * 40; HoldKey(Key.W, true); if (run) HoldKey(Key.Shift, true); } else { ovW = folk[0]; folk.RemoveAt(0); Mended(ovW); ovW.B.Root.Visible = true; ovW.Stays = false; ovW.X = ovX - ovNx * 40; ovW.Y = ovY - ovNy * 40; ovW.Face = yaw; ovW.Speed = 0; px = ovX - ovNx * 90; py = ovY - ovNy * 90; if (ovCase == 11) { px = ovX + ovNx * 90; py = ovY + ovNy * 90; } }
+            if (ovCase == 13) { GD.Print(ovBad == 0 ? "all as it should be" : $"{ovBad} WRONG"); GetTree().Quit(); return; } if (!LowSpot(ovDice, ovCase >= 10 ? ovCase is 10 or 12 ? 0 : 1 : sort, 70, out ovLow, out ovX, out ovY, out ovNx, out ovNy)) { OverIs($"somewhere with a {LowNames[sort]}", false); ovN = -1; ovCase++; return; }
+            px = ovX - ovNx * 40; py = ovY - ovNy * 40; pvx = pvy = 0; yaw = pface = Math.Atan2(ovNy, ovNx); cinit = false; ovTop = 0; ovTold = 0; weapon = run ? GunNo("shotgun") : 0; life = 100; wind = 1; StandBy(px, py); foreach (var o in folk) if (Far(o.X, o.Y, px, py) < 300) o.X = 1e7;
+            if (ovCase < 10) { px = ovX - ovNx * 40; py = ovY - ovNy * 40; HoldKey(Key.W, true); if (run) HoldKey(Key.Shift, true); } else { ovW = folk[0]; folk.RemoveAt(0); Mended(ovW); ovW.B.Root.Visible = true; ovW.Stays = false; ovW.X = ovX - ovNx * 40; ovW.Y = ovY - ovNy * 40; ovW.Face = yaw; ovW.Speed = 0; px = ovX - ovNx * 90; py = ovY - ovNy * 90; if (ovCase == 12) { px = ovX + ovNx * 12.5; py = ovY + ovNy * 12.5; ovW.Foe = new Foe { Arm = "fist" }; ovW.Mood = Mood.Fight; } if (ovCase == 11) { px = ovX + ovNx * 90; py = ovY + ovNy * 90; } }
             return;
         }
         if (ovCase < 10)
         {
-            yaw = Math.Atan2(ovNy, ovNx); ovTop = Math.Max(ovTop, overUp); if (ovTold == 0 && OvSide(px, py) > 8 && meOver == null) { ovTold = f; OverIs($"{(run ? "running" : "walking")} into a {LowNames[sort]}: over it in {f / 60.0:0.0} s, his feet {ovTop:0} up", ovTop > 7 && f > 20); } if (ovTold > 0 && f == ovTold + 5) { HoldKey(Key.W, false); HoldKey(Key.Shift, false); } if (f == 20 && !run) OverIs("  and not through it", OvSide(px, py) < 0);
+            yaw = Math.Atan2(ovNy, ovNx); ovTop = Math.Max(ovTop, me.Root.Position.Y - feel.Ground(me.Root.Position.X, me.Root.Position.Z)); if (ovTold == 0 && OvSide(px, py) > 8 && meOver == null) { ovTold = f; OverIs($"{(run ? "running with a gun" : "walking")} into a {LowNames[sort]}: over it in {f / 60.0:0.0} s, his feet {ovTop:0} up", ovTop > 7 && f > 20); } if (ovTold > 0 && f == ovTold + 5) { HoldKey(Key.W, false); HoldKey(Key.Shift, false); } if (f == 20 && !run) OverIs("  and not through it", OvSide(px, py) < 0);
             if (f == 150) { if (ovTold == 0) OverIs($"over the {LowNames[sort]} ({px:0},{py:0}, {OvSide(px, py):0} from it)", false); HoldKey(Key.W, false); HoldKey(Key.Shift, false); OverIs("  back on the ground", overUp == 0 && meRag == null); ovN = -1; ovCase++; }
         }
         else if (ovCase == 10) { Run(ovW, Math.Atan2(ovNy, ovNx), 104, dt); ovTop = Math.Max(ovTop, ovW.B.Lift); ovW.B.Show(ovW.X, ovW.Y, feel.Ground(ovW.X, ovW.Y), ovW.Face, ovW.Speed, dt); if (f == 120) { OverIs($"somebody running for his life goes over a wall ({OvSide(ovW.X, ovW.Y):0} past it, {ovTop:0} up)", OvSide(ovW.X, ovW.Y) > 10 && ovTop > 7); ovN = -1; ovCase++; } }
+        else if (ovCase == 12) { var w = ovW; life = 100; px = ovX + ovNx * 12.5; py = ovY + ovNy * 12.5; FoeOn(w, dt); ovTop = Math.Max(ovTop, w.B.Root.Position.Y - feel.Ground(w.B.Root.Position.X, w.B.Root.Position.Z)); if (f == 240) { OverIs($"somebody fighting him gets over when he stands right behind it ({OvSide(w.X, w.Y):0} past it, {ovTop:0} up)", OvSide(w.X, w.Y) > 0 && ovTop > 7); w.Foe = null; w.Mood = Mood.Calm; ovN = -1; ovCase++; } }
         else { var w = ovW; w.Legs.Kerb = true; double tx = ovX + ovNx * 60, ty = ovY + ovNy * 60; double a = Way(w.Legs, w.X, w.Y, tx, ty, 6, dt); if (f == 30) { bool round = w.Legs.By.Count > 1 || w.Legs.Lost; OverIs($"somebody out for a walk looks for a way round a hedge ({w.Legs.By.Count} corners{(w.Legs.Lost ? ", and there isn't one near" : "")})", round); ovN = -1; ovCase++; } }
     }
 
