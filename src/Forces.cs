@@ -14,14 +14,14 @@ public partial class Main
     /// more of them in the South, and quicker; fewer in the North, but they shoot sooner and give up slower
     readonly Force garda = new()
     {
-        Name = "The Garda", Short = "GARDA", See = "The Garda see ye", Taken = "That's a GARDA car, ye madman", Raid = "GARDA! Nobody move! Not you, Mrs Doherty, ye're grand", Radio = Radio, Lost = LostSay, Lift = LiftSay, Out = OutSay, Wants = new[] { 0, 1, 1, 2, 3, 4 }, Tops = new double[] { 480, 500, 560, 610, 660, 700 }, Cools = new double[] { 1, 13, 18, 22, 27, 32 }, Guns = 4,
+        Name = "The Garda", Short = "GARDA", See = "The Garda see ye", Taken = "That's a GARDA car, ye madman", Raid = "GARDA! Nobody move! Not you, Mrs Doherty, ye're grand", Radio = Radio, Lost = LostSay, Lift = LiftSay, Out = OutSay, Wants = new[] { 0, 1, 1, 2, 3, 4 }, Tops = new double[] { 480, 430, 480, 540, 590, 640 }, Cools = new double[] { 1, 8, 11, 14, 19, 25 }, Guns = 4,
         Stations = new[] { "LIFFORD", "ST JOHNSTON", "CARRIGANS", "KILLEA", "PORTHALL", "BALLINDRAIT", "LETTERKENNY" },
         Line = new[] { "The guards pulled up at the line. They're wavin' at ye", "Lifford: \"He's over. Not our problem. Kettle on\"", "The guards can't follow ye there. They're ragin'" },
         Rung = new[] { "Lifford: \"PSNI on the phone. He's ours now. Lucky us\"", "The peelers rang ahead. Every guard in Donegal's up", "Lifford: \"They've chased him home till us. Typical\"" },
         Back = new[] { "Lifford: \"He's back. The cheek of him\"", "The guards never forgot ye. Ye weren't away long enough" }
     }, psni = new()
     {
-        Name = "The PSNI", Short = "PSNI", North = true, See = "The peelers see ye", Taken = "That's a POLIS car, ye header", Raid = "POLICE! Nobody move! ...Is that a fresh pint?", Wants = new[] { 0, 1, 1, 2, 2, 3 }, Tops = new double[] { 480, 490, 540, 590, 640, 680 }, Cools = new double[] { 1, 15, 21, 27, 33, 40 }, Guns = 3, Stations = new[] { "STRABANE", "DERRY", "NEWBUILDINGS" },
+        Name = "The PSNI", Short = "PSNI", North = true, See = "The peelers see ye", Taken = "That's a POLIS car, ye header", Raid = "POLICE! Nobody move! ...Is that a fresh pint?", Wants = new[] { 0, 1, 1, 2, 2, 3 }, Tops = new double[] { 480, 425, 470, 525, 575, 620 }, Cools = new double[] { 1, 9, 13, 17, 23, 30 }, Guns = 3, Stations = new[] { "STRABANE", "DERRY", "NEWBUILDINGS" },
         Radio = new[]
         {
             null,
