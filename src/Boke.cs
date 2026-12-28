@@ -1,11 +1,11 @@
 using Godot;
 using System;
 
-/// Too much drink: his legs go from under him when he walks, and past that it all comes back up. Three pints for the first, four for the second; a mug o' tay or time puts it right.
+/// Too much drink: his legs go from under him when he walks, and past that it all comes back up. Three pints for the first, eight for the second; a mug o' tay or time puts it right.
 /// --boke, with --headless --fixed-fps 60: tries both, and that he leaves neither behind him sober. Under a minute. --boke=look with --shot: a picture of him at it
 public partial class Main
 {
-    const double Legless = .8, Sick = 1.15, Topped = 1.6, BokeLong = 3.1; double bokeT = -1, queasyT = 5, tripT = 3; int bokes, tumbles; Blood mess; Gush gush; double gushMs; int gushN; readonly Random drinkDice = new(73);
+    const double Legless = .8, Sick = 2.45, Topped = 3, BokeLong = 3.1; double bokeT = -1, queasyT = 5, tripT = 3; int bokes, tumbles; Blood mess; Gush gush; double gushMs; int gushN; readonly Random drinkDice = new(73);
     double Drinks(double a, double b) => a + (b - a) * drinkDice.NextDouble();
     /// on his own two feet, with nobody else moving him about and nothing open in front of him
     bool OnHisFeet => car == null && !MeDown && liftT < 0 && jack == null && play == null && dimT < 0 && life > 0 && !menuOpen && !bigOpen && !paused;
@@ -15,7 +15,7 @@ public partial class Main
         if (bokeT >= 0 && !OnHisFeet) { bokeT = -1; gush.Cut(); } if (drunk < Legless) { tripT = Math.Max(tripT, 3); queasyT = Math.Max(queasyT, 4); return; } Gush.Ready(); if (!OnHisFeet || bokeT >= 0) return;
         if (drunk >= Sick && (queasyT -= dt) < 0) { bokeT = 0; bokes++; queasyT = Drinks(9, 16); Grunt(); return; }
         // (the faster he goes and the more he has in him, the sooner he's over)
-        double v = Math.Sqrt(pvx * pvx + pvy * pvy); if (v < 15) return; tripT -= dt * (v > 80 ? 2 : 1) * (drunk >= Sick ? 1.5 : 1); if (tripT > 0) return; tripT = Drinks(6, 13); tumbles++; Floor(new Vector3((float)(pvx * .9 + Drinks(-35, 35)), 25, (float)(pvy * .9 + Drinks(-35, 35))), false); Grunt(); Say(One(TripSay, drinkDice));
+        double v = Math.Sqrt(pvx * pvx + pvy * pvy); if (v < 15) return; tripT -= dt * (v > 80 ? 2 : 1) * (drunk >= 1.15 ? 1.5 : 1); if (tripT > 0) return; tripT = Drinks(6, 13); tumbles++; Floor(new Vector3((float)(pvx * .9 + Drinks(-35, 35)), 25, (float)(pvy * .9 + Drinks(-35, 35))), false); Grunt(); Say(One(TripSay, drinkDice));
     }
     /// true while he's bent over at it
     bool Boking(double dt)
@@ -40,9 +40,9 @@ public partial class Main
         int f = dkN++; life = Math.Max(life, 60); if (f == 0) foreach (var c in cars) c.Sim.X += 3000;   // (nobody's to run him over while he's at it)
         void Walk() { if (OnHisFeet && bokeT < 0) { pvx = Math.Cos(pface) * 58; pvy = Math.Sin(pface) * 58; } }
         if (f < 900) { drunk = .6; Walk(); } if (f == 899) DkIs("two pints: on his feet, and it stays down", tumbles == 0 && bokes == 0, $"{tumbles} falls, {bokes} times sick in 15 s");
-        if (f is >= 900 and < 2100) { drunk = 1; Walk(); } if (f == 2099) DkIs("three: he falls, and isn't sick", tumbles is > 0 and < 5 && bokes == 0, $"{tumbles} falls, {bokes} times sick in 20 s");
-        if (f == 2100) { drunk = 0; tumbles = 0; } if (f == 2500) { DkIs("up again after it", !MeDown, $"down {MeDown}"); drunk = dkFrom = 1.5; queasyT = .5; }
-        if (f == 2590) DkIs("four: bent over, and there's some of it in the air", bokeT > 0 && mess.Flying > 0 && gush.Flying > 5 && gush.Corners > 3000, $"{bokeT:0.0} s into it, {gush.Corners / 3} faces of stream, {gush.Flying} bits in it, {mess.Flying} drops"); if (f == 2760) DkIs("done, some on the ground, and the soberer for it", bokeT < 0 && bokes == 1 && mess.Live > 1 && gush.Flying == 0 && drunk < dkFrom - .35, $"{mess.Live} splashes, drunk {drunk:0.00}");
+        if (f is >= 900 and < 2100) { drunk = f < 1500 ? 1 : 2.3; Walk(); } if (f == 2099) DkIs("three, and then seven: he falls, and isn't sick", tumbles is > 0 and < 6 && bokes == 0, $"{tumbles} falls, {bokes} times sick in 20 s");
+        if (f == 2100) { drunk = 0; tumbles = 0; } if (f == 2400) { drunk = 0; for (int i = 0; i < 7; i++) Sup(0, .34, ""); double seven = drunk; Sup(0, .34, ""); DkIs("seven pints stay down and the eighth doesn't", seven < Sick && drunk > Sick + .2, $"{seven:0.00} and {drunk:0.00}, sick from {Sick:0.00}"); drunk = 0; } if (f == 2500) { DkIs("up again after it", !MeDown, $"down {MeDown}"); drunk = dkFrom = 2.7; queasyT = .5; }
+        if (f == 2590) DkIs("eight: bent over, and there's some of it in the air", bokeT > 0 && mess.Flying > 0 && gush.Flying > 5 && gush.Corners > 3000, $"{bokeT:0.0} s into it, {gush.Corners / 3} faces of stream, {gush.Flying} bits in it, {mess.Flying} drops"); if (f == 2760) DkIs("done, some on the ground, and the soberer for it", bokeT < 0 && bokes == 1 && mess.Live > 1 && gush.Flying == 0 && drunk < dkFrom - .35, $"{mess.Live} splashes, drunk {drunk:0.00}");
         if (f == 2761) { drunk = 1.5; bokeT = .2; GetIn(mine); } if (f == 2765) { DkIs("into the car half way through: it stops", car != null && bokeT < 0, $"{bokeT:0.0}"); InOut(); drunk = tumbles = bokes = 0; }
         if (f is > 2765 and < 3400) Walk(); if (f == 3400) { DkIs("sober: neither", tumbles == 0 && bokes == 0 && !float.IsNaN((float)px), $"{tumbles} falls, {bokes} times sick"); GD.Print($"  the stream takes {gushMs / Math.Max(1, gushN):0.00} ms a frame while it's in the air"); GD.Print(dkBad == 0 ? "boke: all as it should be" : $"boke: {dkBad} WRONG"); GetTree().Quit(); }
     }

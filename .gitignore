@@ -3,4 +3,5 @@ bin/
 obj/
 build/
 *.png
+!/textures/*.png
 /*.png.import

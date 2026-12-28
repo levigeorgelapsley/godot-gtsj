@@ -30,6 +30,8 @@ public static class Limbs
     public static void Shift(Transform3D[] m, Vector3 by) { for (int i = 0; i < 34; i++) m[i].Origin += by; }
     public static void All(Transform3D[] m, in Transform3D by, Transform3D[] into) { for (int i = 0; i < 34; i++) into[i] = by * m[i]; }
     public static void Turn(Transform3D[] m, int[] bones, Vector3 at, Vector3 axis, float a) { var b = new Basis(axis.Normalized(), a); var t = new Transform3D(b, at - b * at); foreach (int i in bones) m[i] = t * m[i]; }
+    /// how far along a boat and how high up the eyes are of somebody sat rowing it, with his backside so far along and him so far over
+    public static Vector3 Turned(Transform3D[] m, Basis boat, float hip, float over) { var h = boat.Inverse() * (m[Rag.Head] * new Vector3(.02f, 1.66f, 0)); return new(h.X, h.Y, 0); }
     public static Vector3 Ankle(Transform3D[] m, bool right) => Rag.Joint(m, right ? Rag.ShR : Rag.ShL, right ? Rag.FR : Rag.FL);
     /// bent over that way from the waist (lean, in radians), knees giving (drop) and his backside out (back), with his feet left where they are
     public static void Stoop(Transform3D[] m, Vector3 f, float lean, float drop, float back)

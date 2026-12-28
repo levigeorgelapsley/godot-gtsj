@@ -21,7 +21,7 @@ public partial class Main
     // ---- drink
     void Drink(double dt)
     {
-        drunk = Math.Max(0, drunk - dt / 110); TayTalk(dt); Reeling(dt); if (flask > 0 && life < 25 && life > 0 && meRag == null && liftT < 0 && car == null) { flask--; life = Math.Min(100, life + 45); drunk = Math.Min(1.25, drunk + .15); Drunk_(); Say(flask > 0 ? $"A swig out o' the flask. {flask} left in it" : "The last o' the flask"); At("tick", px, py, 1, .6f); }
+        drunk = Math.Max(0, drunk - dt / 110); TayTalk(dt); Reeling(dt); if (flask > 0 && life < 25 && life > 0 && meRag == null && liftT < 0 && car == null) { flask--; life = Math.Min(100, life + 45); drunk = Math.Max(drunk, Math.Min(1.25, drunk + .15)); Drunk_(); Say(flask > 0 ? $"A swig out o' the flask. {flask} left in it" : "The last o' the flask"); At("tick", px, py, 1, .6f); }
         if (drunk > .7 && (sipT -= dt) < 0) { sipT = 9 + rnd2.NextDouble() * 12; Say(One(new[] { Creeps, Creeps, "I love ye all. Not you", "The floor's movin'. Stop it", "I could fight a tractor", "*hic*", "Who put that wall there?" }, rnd2)); }
     }
     // the drink in him: the picture leans and wanders, and so does he
@@ -164,7 +164,7 @@ public partial class Main
         {
             if (clear && wait < .2) { clear = false; foreach (var o in stuck) o.QueueFree(); stuck.Clear(); word = who == 0 ? "Yer throw" : "Oul' Mickey's throwin'"; }
             // the mouse has moved the way he looks: take that for where he's aimin'
-            cx += (float)(CarSim.WrapA(M.yaw - yaw0) * 16 + Curve(Axis(JoyAxis.LeftX), .15, 1.4) * 8 * dt + Curve(Axis(JoyAxis.RightX), .15, 1.4) * 8 * dt + ((K(Key.D) || K(Key.Right) ? 1 : 0) - (K(Key.A) || K(Key.Left) ? 1 : 0)) * 5 * dt); cy -= (float)((M.pitch - pitch0 + M.gaze - gaze0) * 16 + Curve(Axis(JoyAxis.LeftY), .15, 1.4) * 8 * dt + Curve(Axis(JoyAxis.RightY), .15, 1.4) * 8 * dt + ((K(Key.S) || K(Key.Down) ? 1 : 0) - (K(Key.W) || K(Key.Up) ? 1 : 0)) * 5 * dt); M.yaw = yaw0; M.pitch = pitch0; M.gaze = gaze0; cx = Math.Clamp(cx, -9, 9); cy = Math.Clamp(cy, -9, 9); float w = (float)(.75 + 1.6 * M.drunk); aim = new(cx + w * (float)(Math.Sin(at * 1.7) + .5 * Math.Sin(at * 3.1 + 1)), cy + w * (float)(Math.Sin(at * 1.3 + 2) + .5 * Math.Sin(at * 2.7)));
+            cx += (float)(CarSim.WrapA(M.yaw - yaw0) * 16 + Curve(Axis(JoyAxis.LeftX), .15, 1.4) * 8 * dt + Curve(Axis(JoyAxis.RightX), .15, 1.4) * 8 * dt + ((K(Key.D) || K(Key.Right) ? 1 : 0) - (K(Key.A) || K(Key.Left) ? 1 : 0)) * 5 * dt); cy -= (float)((M.pitch - pitch0 + M.gaze - gaze0) * 16 + Curve(Axis(JoyAxis.LeftY), .15, 1.4) * 8 * dt + Curve(Axis(JoyAxis.RightY), .15, 1.4) * 8 * dt + ((K(Key.S) || K(Key.Down) ? 1 : 0) - (K(Key.W) || K(Key.Up) ? 1 : 0)) * 5 * dt); M.yaw = yaw0; M.pitch = pitch0; M.gaze = gaze0; cx = Math.Clamp(cx, -9, 9); cy = Math.Clamp(cy, -9, 9); float w = (float)(.75 + 1.6 * Math.Min(1.6, M.drunk)); aim = new(cx + w * (float)(Math.Sin(at * 1.7) + .5 * Math.Sin(at * 3.1 + 1)), cy + w * (float)(Math.Sin(at * 1.3 + 2) + .5 * Math.Sin(at * 2.7)));
             M.me.Show(M.px, M.py, Feel.RoomZ, M.pface, 0, dt); M.me.Cut(true); M.gun.Visible = M.dot.Visible = false; var e = On(new Vector2(0, -3), 31); var to = On(Vector2.Zero, 0); M.cam.Position = e / U; M.cam.LookAt(to / U); M.cam.Fov = 38; return true;
         }
         public override long Seen() => HashCode.Combine(left[0], left[1], who, thrown, word, (int)(aim.X * 40), (int)(aim.Y * 40), over >= 0);
