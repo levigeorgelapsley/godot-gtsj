@@ -1,7 +1,7 @@
 # Where things are
 
 ## Being worked on
-Levi's Claude is on Levi's list, below, one thing at a time (from 28 December 2026, 4 am). (27 December 2026: guns, rooms, jobs, people in cars, Letterkenny, sounds, vehicles, money, smuggling, businesses, the border, taking a car, street talk and tempers all went into `main` as v0.2.0. `IDEAS.md` has what is wanted next.)
+Nobody, as far as is known here: Levi's list, below, is done and is out as v0.4.0 (28 December 2026). (27 December 2026: guns, rooms, jobs, people in cars, Letterkenny, sounds, vehicles, money, smuggling, businesses, the border, taking a car, street talk and tempers all went into `main` as v0.2.0. `IDEAS.md` has what is wanted next.)
 
 The owner asked for these next (26 December 2026), **one at a time, each finished, merged and pushed before the next is begun**:
 
@@ -34,7 +34,7 @@ What's wanted after that is in [IDEAS.md](IDEAS.md).
 - [x] 14. More than one save file, picked at the start (done)
 - [x] 15. Seeing further, or simpler plants far off: on Ultra they still pop up while driving (done)
 - [x] 16. Swimming in the Foyle, and a few jet skis and boats left about (done)
-- [ ] 17. Only when all the rest are in: build the .exe and publish it
+- [x] 17. Only when all the rest are in: build the .exe and publish it (done: v0.4.0)
 
 ## To run it
 Double-click `play.bat`. It wants Godot 4.8 (.NET) in `../godot-tools/godot/` and the .NET 10 SDK in `../godot-tools/dotnet/` (unzipped there, nothing installed). `env.sh` in that folder sets the same up for a Git Bash window: `export DOTNET_ROOT=(that dotnet folder)`, put it on PATH, `GODOT=(the _console.exe)`.
@@ -431,7 +431,7 @@ Test: `--trade`; `--trade=look` for a picture. Not made: trouble at them (rent, 
 
 **v0.4.0** (28 December 2026, from `main` with all 16 of Levi's list in it). On the .exe itself, GTX 1650: 30 starts drawing (every setting, day, evening and night, five places) and about 45 test runs without a window. None crashed. On `main`, 26 of the 27 in `tools/check.sh` passed; the other is `--jobs=1/2`, where the test's own driver rams walls in Lifford till the dinners spill. `main` from before the list failed it 5 times in 8, for the same reason. `--nature` said "1 haven't" (forgotten a fright) in 2 of 5 runs of the .exe, somebody still running away.
 
-**It hung for good on closing, the first time on any PC** (v0.3.1 as well: 4 first starts in 4, the two versions together). With nothing kept by the graphics driver yet, the engine stops inside its own closing if the game's shut within a few seconds: no window, but still running. `Watch.Close` ends it from outside after five seconds, by when the save is long written. After: 2 such starts gone in 5 to 6 s. After 1,500 frames it closed by itself. To try it, the .exe and .pck have to be given a name the driver hasn't seen.
+**It hung for good on closing, the first time on any PC** (v0.3.1 as well: 3 first starts in 3, two of them v0.4.0 before it was mended). With nothing kept by the graphics driver yet, the engine stops inside its own closing if the game's shut within a few seconds: no window, but still running. `Watch.Close` ends it from outside after five seconds, by when the save is long written. After: 2 such starts gone in 5 to 6 s. After 1,500 frames it closed by itself. To try it, the .exe and .pck have to be given a name the driver hasn't seen.
 
 Not checked: another PC. It isn't signed, so Windows may warn about it.
 
