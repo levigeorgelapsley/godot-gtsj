@@ -40,7 +40,7 @@ public partial class Main
     }
     void PurseMake()
     {
-        owned.Add(new Owned { Kind = args.GetValueOrDefault("mine", "polo") }); ownShown = owned[0];
+        owned.Add(new Owned { Kind = args.GetValueOrDefault("mine", "polo"), Paint = args.TryGetValue("sprayed", out var sp) ? Convert.ToUInt32(sp, 16) : 0 }); ownShown = owned[0];
         keeps["cars"] = (() => ownI + string.Concat(owned.ConvertAll(o => $" {o.Kind}:{o.Paint}:{(o.Burnt ? 1 : 0)}")), OwnRead);
         keeps["purse"] = (() => FormattableString.Invariant($"{played:0};{pensionAt:0};{string.Join(",", held.ConvertAll(h => h.id + ":" + h.rounds))}"), s => { var f = s.Split(';'); var I = System.Globalization.CultureInfo.InvariantCulture; played = double.Parse(f[0], I); pensionAt = double.Parse(f[1], I); held.Clear(); foreach (var q in f[2].Split(',', StringSplitOptions.RemoveEmptyEntries)) { var h = q.Split(':'); if (GunNo(h[0]) > 0) held.Add((h[0], int.Parse(h[1]))); } });
     }
