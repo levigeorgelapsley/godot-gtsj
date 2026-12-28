@@ -6,7 +6,7 @@ using System.Text.Json;
 /// The people, out of data/people.gz. The bones of every step are in one picture, so a person is three shapes (near, middling, far) and a couple of numbers
 public partial class People
 {
-    internal record struct Clip(int Row, int N, float Secs, float V); internal class Kind { public string Name; public Mesh[] Lod = new Mesh[3]; public Clip Stand, Walk, Run; public int Sit; /* how tall, against the way he was made (Cast.cs) */ public float Tall = 1; /* a guard's shape in the PSNI's colours */ public bool Green; } readonly List<Kind> kinds = new(); ShaderMaterial mat; /* the ones to pick somebody out of at random; the PSNI's officer comes after them, and is never one of them */ public int Kinds => Psni; public int All => kinds.Count; public int Psni { get; private set; } static readonly StringName forceN = "force"; public string NameOf(int k) => kinds[k].Name;
+    internal record struct Clip(int Row, int N, float Secs, float V); internal class Kind { public string Name; public Mesh[] Lod = new Mesh[3]; public Clip Stand, Walk, Run; public int Sit; /* how tall, against the way he was made (Cast.cs) */ public float Tall = 1; /* has something in the right hand (Cast.cs) */ public bool Bag; /* a guard's shape in the PSNI's colours */ public bool Green; } readonly List<Kind> kinds = new(); ShaderMaterial mat; /* the ones to pick somebody out of at random; the PSNI's officer comes after them, and is never one of them */ public int Kinds => Psni; public int All => kinds.Count; public int Psni { get; private set; } static readonly StringName forceN = "force"; public string NameOf(int k) => kinds[k].Name;
     static Mesh Shape(Pack p, JsonElement g)
     {
         float[] P = p.Floats(g.GetProperty("p")), Q = p.Floats(g.GetProperty("nor")), T = p.Floats(g.GetProperty("uv")), W = p.Floats(g.GetProperty("bw")); int n = P.Length / 3; var V = new Vector3[n]; var N = new Vector3[n]; var U = new Vector2[n]; var C = new Color[n]; for (int i = 0; i < n; i++) { V[i] = new(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); N[i] = new Vector3(Q[i * 4], Q[i * 4 + 1], Q[i * 4 + 2]).Normalized(); U[i] = new(T[i * 2], T[i * 2 + 1]); C[i] = new(W[i * 4] / 255, W[i * 4 + 1] / 255, W[i * 4 + 2] / 255, W[i * 4 + 3] / 255); }
@@ -71,7 +71,7 @@ public partial class People
         public void Bleed(float dt) { for (int k = 0; k < 4; k++) if (wound[k].W < grow[k]) { wound[k].W = Math.Min(grow[k], wound[k].W + dt * (grow[k] - wound[k].W + .02f) * .8f); foreach (var m in M) m?.SetInstanceShaderParameter(woundN[k], wound[k]); } }
         /// good as new
         public void Mend() { Drop(); Gone = 0; wounds = 0; foreach (var c in caps) c.m.QueueFree(); caps.Clear(); for (int k = 0; k < 4; k++) { wound[k] = default; grow[k] = 0; } foreach (var m in M) if (m != null) { m.SetInstanceShaderParameter(goneN, 0); m.SetInstanceShaderParameter(onlyN, 0); foreach (var n in woundN) m.SetInstanceShaderParameter(n, Vector4.Zero); } }
-        public void Free() { Drop(); Root.QueueFree(); } public int Kind; public string Name => K.Name;
+        public void Free() { Drop(); Root.QueueFree(); } public int Kind; public string Name => K.Name; public bool Bag => K.Bag;
         static readonly StringName clipA = "clip_a", clipB = "clip_b";   // (made once: a new one each time is something to tidy up, thousands a second)
         public Node3D Root = new(); internal Kind K; internal MeshInstance3D[] M = new MeshInstance3D[3]; double stand, step;
         /// how fast he's going says what his legs do

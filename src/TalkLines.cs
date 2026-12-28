@@ -43,6 +43,9 @@ public partial class Main
         ["nightout.mutter"] = new[] { "WHOOOO!", "Me feet are KILLIN' me!", "Who took the cone? ...I'm wearin' it.", "I'm only havin' the one. The one o'clock one.", "Sing it! SING IT!", "Curry chip. Curry chip. Curry chip." },
         ["ra.mutter"] = new[] { "Who brought the biscuits? It was yer turn.", "Me ma wants me in by ten.", "I'd tell ye, but it's a secret. I forget it anyway.", "That fella's an informer. Or a postman.", "The meetin's moved. Nobody'll say where." },
         ["any.mutter"] = new[] { "Ach, sure.", "It'd be a grand country if ye could roof it.", "I mind when this was all fields. Last week.", "Smell that? That's either rain or the river.", "Best seat in Donegal, if there was a seat.", "Somebody should fix that. Not me." },
+        // (stood outside with a smoke, and in a queue: Idle.cs)
+        ["any.smoke"] = new[] { "This is me last one. Of this box.", "I gave them up. Twice the day.", "It's the only fresh air I get.", "Don't tell the wife. She's inside, smokin'.", "Have ye a light? ...No, I've a light. Have ye a smoke?" },
+        ["any.queue"] = new[] { "Is this the queue, or are yous just standin'?", "One man servin'. ONE man.", "I only came in for a stamp.", "If she tells him about her hip, we're here till Friday.", "Here, no skippin'. I know yer mother.", "I've forgot what I wanted." },
         ["any.night"] = new[] { "That's a dark dark.", "Is the chipper open? Tell me it's open.", "Who's that? ...Oh. It's a hedge.", "Home, and not a word to anybody.", "Stars out. That'll be frost.", "It's either very late or very early." },
 
         // ---- something happens
