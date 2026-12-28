@@ -247,6 +247,19 @@ Known: 10 to 40 ms in one frame as some steps start; losing the guards after the
 
 **Night, made more like night** (28 December 2026): the moon no longer shines on the roads as if they were ice (`v_shine` in `light.gdshaderinc`), the lamps light the ground near them and not the whole street, the moon isn't so blue, and it's a bit darker all over (exposure 1.75, was 1.9). Day is as it was.
 
+## Getting away from the guards
+Made easier on 28 December 2026 (Levi: they shouldn't be too hard to escape). Their cars were quicker than his, pulled away harder and turned tighter. Now they're a bit slower than the polo till five stars, ease off now and then, box him in only from four stars, see less far (100 to 150 m, it was 173), and forget him in about two thirds of the time. Nobody having seen him yet, they're told where he is for 20 seconds (`Told_`); after that it's 3 seconds from losing sight of him. It takes a guard a bit longer to lift him.
+
+| Stars | Lost them before | Now |
+|---|---|---|
+| 1 | 4 in 6 | 5 in 6, in about 22 s |
+| 2 | 5 in 6, 64 s | 5 in 6, 42 s |
+| 3 | 0 in 6 | 4 in 6 (9 in 12 on a longer go), about 1 minute |
+| 4 | 0 in 6 | 4 in 6, 53 s |
+| 5 | not measured | 1 in 6 |
+
+**Test:** `--escape=STARS --goes=6 --mute` with `--headless --fixed-fps 60`: a plain getaway driver, no boost, short cuts or hiding. **Not checked:** a person trying it.
+
 ## Drink, and fewer guards
 **Drink** (`src/Boke.cs`). Three pints and he falls over now and then when he walks, sooner if he runs; four and he stops, bends over and is sick, twice, which leaves a puddle and sobers him up some. Not in a car, a list, a job's hands or a guard's. It wears off at about two thirds of the speed it did; tay still mends it. `mess` is a second `Blood` in another colour (`sick` in `stain.gdshader`). `Floor(way, false)` puts him down without a cut or "Yer bate".
 
