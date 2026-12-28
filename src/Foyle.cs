@@ -16,6 +16,9 @@ public partial class Main
     sealed class Craft { public bool Ski; public double X, Y, A, V, Vx, Vy, Z, Roll, Pitch, Steer, Len, Wid, HomeX, HomeY, HomeA; public Node3D Root; public Node3D Helm; public float Deck, Foot, Hold; public Sound.Engine Hum; public Wake Wake; public Node3D Pole; public double Up; public Oars Row; public string Said => Row != null ? "the rowing boat" : Ski ? "the jet ski" : "the boat"; }
     readonly List<Craft> craft = new(); readonly List<(double x, double y, double a, double z)> jetties = new(); static float[] putter;
 
+    /// every jetty and stage as a boat meets it: the bank end, which way it runs, how long, and half its width
+    readonly List<(double x, double y, double dx, double dy, double len, double hw)> docks = new();
+
     /// where the roads come nearest the river, well apart, with deep water off them and room for a jetty
     void FoyleMake()
     {
@@ -34,7 +37,7 @@ public partial class Main
     MeshInstance3D Put_(Node3D on, Forge f, Vector3 at = default) { var i = new MeshInstance3D { Mesh = f.Mesh(), MaterialOverride = gunMat, Position = at, VisibilityRangeEnd = 700 }; on.AddChild(i); return i; }
     void Jetty(double x, double y, double dx, double dy, double len, double z, bool low = false)
     {
-        double g = feel.Ground(x, y); float up = low ? 2.6f : 7; float drop = (float)(g + .6 - (z + up)); var f = new Forge(); float L = (float)len; var r = new Random((int)x); float H(float u) => u < 60 ? drop * (1 - u / 60) : 0; for (float u = -8; u < L; u += 5.4f) { float h = H(Math.Max(0, u)); int s = 118 + r.Next(26); f.Of($"#{s + 8:x2}{s:x2}{s - 18:x2}", .06f).Box(u, h - 1.3f, u + 5, h, (low ? 5.8f : 11) + (float)r.NextDouble() * (low ? .6f : 1), .15f); }
+        docks.Add((x, y, dx, dy, len, low ? 6.3 : 11.5)); double g = feel.Ground(x, y); float up = low ? 2.6f : 7; float drop = (float)(g + .6 - (z + up)); var f = new Forge(); float L = (float)len; var r = new Random((int)x); float H(float u) => u < 60 ? drop * (1 - u / 60) : 0; for (float u = -8; u < L; u += 5.4f) { float h = H(Math.Max(0, u)); int s = 118 + r.Next(26); f.Of($"#{s + 8:x2}{s:x2}{s - 18:x2}", .06f).Box(u, h - 1.3f, u + 5, h, (low ? 5.8f : 11) + (float)r.NextDouble() * (low ? .6f : 1), .15f); }
         for (float u = 14; u < L; u += 38) foreach (int s in new[] { -1, 1 }) f.Of("#5b5142", .05f).Tube(new(u, -48, s * (low ? 5.1f : 10.2f)), new(u, H(u) + (low ? .3f : u + 38 >= L ? 9 : 2.5f), s * (low ? 5.1f : 10.2f)), 1.5f); f.Of("#4b4336", .05f); foreach (int s in new[] { -1, 1 }) f.Tube(new(-6, H(0) - 2.4f, s * (low ? 4 : 8)), new(60, -2.4f, s * (low ? 4 : 8)), 1).Tube(new(60, -2.4f, s * (low ? 4 : 8)), new(L, -2.4f, s * (low ? 4 : 8)), 1);
         var n = new Node3D { Transform = new Transform3D(new Basis(Vector3.Up, (float)-Math.Atan2(dy, dx)), new Vector3((float)x, (float)(z + up), (float)y)) }; root.AddChild(n); Put_(n, f); feel.Flag(x - dx * 40, y - dy * 40, x + dx * len, y + dy * len, 34); feel.Add(x - dx * 8, y - dy * 8, x + dx * 60, y + dy * 60, low ? 6.3 : 11.5, g + .6, z + up); feel.Add(x + dx * 58, y + dy * 58, x + dx * len, y + dy * len, low ? 6.3 : 11.5, z + up, z + up);
     }
@@ -99,6 +102,16 @@ public partial class Main
     // a two-stroke, going round without a join
     static float[] Putter(float sr) { int beat = (int)(sr / 74), n = beat * 24; var d = new float[n]; var r = new Random(3); for (int i = 0; i < n; i++) { int k = i % beat; float a = (float)k / beat, hit = MathF.Exp(-a * 7) * MathF.Sin(a * MathF.Tau * 2.3f), rough = ((float)r.NextDouble() - .5f) * MathF.Exp(-a * 4) * .5f; d[i] = (hit * (i / beat % 2 == 0 ? 1 : .82f) + rough) * .7f; } return d; }
 
+    /// the jetties are only boards to walk on as far as the ground knows, so the boats are kept out of them here: the whole hull against the whole jetty, and out by the shortest way
+    void OffDocks(Craft c)
+    {
+        double hx = Math.Cos(c.A), hy = Math.Sin(c.A), hl = c.Len / 2, hb = c.Row != null ? 3.9 : c.Wid / 2; foreach (var d in docks)
+        {
+            double half = (d.len + 8) / 2, X = c.X - d.x - d.dx * (half - 8), Y = c.Y - d.y - d.dy * (half - 8); if (X * X + Y * Y > (half + hl + 40) * (half + hl + 40)) continue; double least = 1e9, nx = 0, ny = 0;
+            foreach (var (ax, ay) in new[] { (d.dx, d.dy), (-d.dy, d.dx), (hx, hy), (-hy, hx) }) { double at = X * ax + Y * ay, o = half * Math.Abs(d.dx * ax + d.dy * ay) + d.hw * Math.Abs(-d.dy * ax + d.dx * ay) + hl * Math.Abs(hx * ax + hy * ay) + hb * Math.Abs(-hy * ax + hx * ay) - Math.Abs(at); if (o <= 0) { least = 0; break; } if (o < least) { least = o; int s = at < 0 ? -1 : 1; nx = ax * s; ny = ay * s; } }
+            if (least <= 0) continue; c.X += nx * least; c.Y += ny * least; double inn = -(c.Vx * nx + c.Vy * ny); if (inn <= 0) continue; if (inn > 40 && c == boat) At("bump", c.X, c.Y, (float)Math.Min(1, inn / 260), .8f); c.Vx += inn * nx * 1.25; c.Vy += inn * ny * 1.25; c.V = c.Vx * hx + c.Vy * hy;
+        }
+    }
     void Drift(Craft c, Pedals p, double dt)
     {
         if (c.Row != null) Rowed(c, p, dt); else {
@@ -106,7 +119,7 @@ public partial class Main
         double u = Math.Abs(c.V), g = Math.Min(1, (c.Ski ? 2.1 : 1.3) * dt), hx = Math.Cos(c.A), hy = Math.Sin(c.A); c.Vx += (hx * c.V - c.Vx) * g; c.Vy += (hy * c.V - c.Vy) * g; double ox = c.X, oy = c.Y; c.X += c.Vx * dt; c.Y += c.Vy * dt; if (u < .5 && c != boat) { Wakes(c, dt); return; }
         // the bank, whichever end of it gets there first; and whatever stands in the water
         foreach (double e in c.Row != null ? new[] { c.Len * .48, c.Len * .25, 0, -c.Len * .25, -c.Len * .48 } : new[] { c.Len * .42, 0, -c.Len * .4 }) { double x = c.X + hx * e, y = c.Y + hy * e, w = feel.Water(x, y, out _); double dp = Depth(x, y, out double z); if (z != 0 || dp > 0) c.Z += (z - c.Z) * Math.Min(1, dt * 2); if (dp > 5 || w < -40) continue; var (gx, gy) = OffBank(x, y); if (gx == 0 && gy == 0) { c.X = ox; c.Y = oy; c.V *= -.2; c.Vx = c.Vy = 0; break; } double inn = c.Vx * gx + c.Vy * gy; if (inn > 0) { if (inn > 70 && c == boat) At("bump", x, y, (float)Math.Min(1, inn / 260), .8f); c.Vx -= inn * gx * 1.25; c.Vy -= inn * gy * 1.25; c.V = (c.Vx * hx + c.Vy * hy) * .92; } c.X -= gx * Math.Min(6, (6 - dp) * .5 + .4); c.Y -= gy * Math.Min(6, (6 - dp) * .5 + .4); }
-        double qx = c.X, qy = c.Y; foreach (double e in c.Row != null ? new[] { c.Len * .45, 0, -c.Len * .45 } : new[] { 0.0 }) { double ax = c.X + hx * e, ay = c.Y + hy * e, bx = ax, by = ay; foreach (var b in feel.BoxesBy(ax, ay)) if (!b.Low) Feel.PushOut(ref ax, ref ay, b.X, b.Y, b.W / 2, b.H / 2, b.A, c.Row != null ? 4 : c.Wid * .55); c.X += ax - bx; c.Y += ay - by; } if (qx != c.X || qy != c.Y) { c.V *= .9; } foreach (var o in craft) if (o != c) { double dx = c.X - o.X, dy = c.Y - o.Y, m = (c.Wid + o.Wid) * .62, d = Math.Sqrt(dx * dx + dy * dy); if (d < m && d > .1) { dx /= d; dy /= d; c.X += dx * (m - d) * .5; c.Y += dy * (m - d) * .5; o.X -= dx * (m - d) * .5; o.Y -= dy * (m - d) * .5; o.Vx = o.V = o.Vy = 0; c.V *= .97; } }
+        double qx = c.X, qy = c.Y; foreach (double e in c.Row != null ? new[] { c.Len * .45, 0, -c.Len * .45 } : new[] { 0.0 }) { double ax = c.X + hx * e, ay = c.Y + hy * e, bx = ax, by = ay; foreach (var b in feel.BoxesBy(ax, ay)) if (!b.Low) Feel.PushOut(ref ax, ref ay, b.X, b.Y, b.W / 2, b.H / 2, b.A, c.Row != null ? 4 : c.Wid * .55); c.X += ax - bx; c.Y += ay - by; } if (qx != c.X || qy != c.Y) { c.V *= .9; } foreach (var o in craft) if (o != c) { double dx = c.X - o.X, dy = c.Y - o.Y, m = (c.Wid + o.Wid) * .62, d = Math.Sqrt(dx * dx + dy * dy); if (d < m && d > .1) { dx /= d; dy /= d; c.X += dx * (m - d) * .5; c.Y += dy * (m - d) * .5; o.X -= dx * (m - d) * .5; o.Y -= dy * (m - d) * .5; o.Vx = o.V = o.Vy = 0; c.V *= .97; OffDocks(o); } } OffDocks(c);
         Wakes(c, dt);
     }
 

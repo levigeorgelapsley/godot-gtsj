@@ -22,8 +22,27 @@ public partial class Main
                     if (f > 180) { rowMiss = Math.Max(rowMiss, c.Row.Miss); foMost = Math.Max(foMost, c.V); } if (f == 700) { Is($"the oars keep off the boards ({c.Row.Clear:0.0} over them at the least)", c.Row.Clear > .2f); Is($"it goes ({foMost * .19:0} km/h, {Far(c.X, c.Y, foX, foY) / 7.5:0} m)", foMost > 75 && Far(c.X, c.Y, foX, foY) > 300); Shot("10-row"); FmKey(Key.W, false); FmKey(Key.D, true); foX = c.A; } if (f == 1000) { Is($"and turns ({Math.Abs(c.A - foX) * 57.3:0} degrees)", Math.Abs(c.A - foX) > .5); FmKey(Key.D, false); FmKey(Key.S, true); } if (f == 1500) { Is($"and backs ({c.V * .19:0.0} km/h)", c.V < -4); Is($"his hands never leave it (at most {rowMiss:0.00} off)", rowMiss < .35); FmKey(Key.S, false); boat = null; Next(); }
                 }
                 break;
-            case 6: if (f == 0) { px = traffic.ND[Near(px, py)].X; py = traffic.ND[Near(px, py)].Y; GetIn(mine); mine.Sim.X = j.x + ca * 500; mine.Sim.Y = j.y + sa * 500; } if (f == 10) { Is("a car in the river is still fished out", car == mine && !feel.Wet(mine.Sim.X, mine.Sim.Y, 0)); GD.Print(foBad == 0 ? "foyle: all as it should be" : $"foyle: {foBad} WRONG"); GetTree().Quit(); } break;
+            case 6: DocksTest(Is); Next(); break;
+            case 7: if (f == 0) { px = traffic.ND[Near(px, py)].X; py = traffic.ND[Near(px, py)].Y; GetIn(mine); mine.Sim.X = j.x + ca * 500; mine.Sim.Y = j.y + sa * 500; } if (f == 10) { Is("a car in the river is still fished out", car == mine && !feel.Wet(mine.Sim.X, mine.Sim.Y, 0)); GD.Print(foBad == 0 ? "foyle: all as it should be" : $"foyle: {foBad} WRONG"); GetTree().Quit(); } break;
         }
     }
+    /// each sort of boat driven hard at every jetty and the stage: from either side, on the slant and turning, and straight at the end of it. No part of it may get in among the boards, nor out the far side
+    void DocksTest(Action<string, bool> Is)
+    {
+        var was = craft.ConvertAll(c => (c.X, c.Y, c.A)); bool still = true; foreach (var c in craft) { c.X = c.HomeX; c.Y = c.HomeY; c.A = c.HomeA; } foreach (var c in craft) still &= !Among(c, 0);
+        foreach (var c in new[] { craft[0], craft[1], shell })
+        {
+            foreach (var o in craft) if (o != c) o.X = 1e7; int runs = 0, through = 0; string where = ""; foreach (var d in docks) for (int way = 0; way < 5; way++)
+            {
+                double a0 = Math.Atan2(d.dy, d.dx), sd = way % 2 == 0 ? 1 : -1, slant = way is 2 or 3 ? .8 : Math.PI / 2, back = c.Len / 2 + 50, tu = d.len - 16, tv = 0; double a = way == 4 ? a0 + Math.PI : a0 - sd * slant; if (way == 4) tu = d.len; double x = d.x + d.dx * tu - Math.Cos(a) * back, y = d.y + d.dy * tu - Math.Sin(a) * back; if (way is 2 or 3) { x -= Math.Cos(a) * 15; y -= Math.Sin(a) * 15; }
+                bool wet = true; foreach (double e in new[] { -.5, 0, .5 }) wet &= Depth(x + Math.Cos(a) * c.Len * e, y + Math.Sin(a) * c.Len * e, out _) > 5; if (!wet) continue; runs++; c.X = x; c.Y = y; c.A = a; c.V = c.Ski ? 500 : c.Row != null ? 90 : 300; c.Vx = Math.Cos(a) * c.V; c.Vy = Math.Sin(a) * c.V; c.Steer = 0; boat = c; if (c.Row != null) c.Row.Kick = -1; bool bad = false;
+                for (int i = 0; i < 200 && !bad; i++) { wind = 1; Drift(c, new Pedals { Up = true, UpAmt = 1, Boost = true, Steer = way is 2 or 3 && i > 60 ? sd : 0 }, i % 2 == 0 ? 1 / 60.0 : 1 / 30.0); bad = Among(c, 1); } if (bad) { through++; where = $", as at {d.x:0},{d.y:0} way {way}"; }
+            }
+            Is($"{c.Said} can't get through a jetty ({runs} goes at them, {through} got in{where})", runs >= 20 && through == 0); for (int i = 0; i < craft.Count; i++) if (craft[i] != c) craft[i].X = craft[i].HomeX;
+        }
+        Is("and none's moored in one", still); boat = null; for (int i = 0; i < craft.Count; i++) { var c = craft[i]; (c.X, c.Y, c.A) = was[i]; c.V = c.Vx = c.Vy = c.Steer = 0; }
+    }
+    // any of the middle line of it over the boards
+    bool Among(Craft c, double by) { foreach (var d in docks) for (double e = -.49; e <= .491; e += .035) { double X = c.X + Math.Cos(c.A) * c.Len * e - d.x, Y = c.Y + Math.Sin(c.A) * c.Len * e - d.y, u = X * d.dx + Y * d.dy; if (u > -8 + by && u < d.len - by && Math.Abs(-X * d.dy + Y * d.dx) < d.hw - by) return true; } return false; }
     async void FoShot(string n) { await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw); GetViewport().GetTexture().GetImage().SavePng($"{foDir}/{n}.png"); }
 }
