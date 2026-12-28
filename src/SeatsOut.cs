@@ -23,11 +23,11 @@ public partial class Main
     void Gone(Walker w) { Mended(w); w.B.Root.Visible = false; w.X = w.Y = 1e7; w.Ex.Of = null; w.Ex.R = null; w.Ex.Do = 0; if (ranter == w) ranter = null; }
     (Walker w, double side) Beside(Car c, Rider r)
     {
-        var w = Spare(); if (w == null) return (null, 1); Mended(w); w.B.Become(r.Kind); w.Life = r.Life; w.Hard = r.Off < .42 && people.NameOf(r.Kind) is not ("granny" or "priest"); var (at, _) = Chair(c, r.Seat); double side = at.Z >= 0 ? 1 : -1; if (Room(c).Seats == 1) side = 1; if (feel.Inside(Door(c.Sim, side).x, Door(c.Sim, side).y, 5)) side = -side;
-        double back = r.Seat > 1 ? -9 : 0; (w.X, w.Y) = Door(c.Sim, side); w.X += Math.Cos(c.Sim.Angle) * back; w.Y += Math.Sin(c.Sim.Angle) * back; w.Face = c.Sim.Angle + side * Math.PI / 2; w.Speed = 0; w.Ga = -2; w.Wait = 0; w.B.Root.Visible = true; w.B.Show(w.X, w.Y, feel.Ground(w.X, w.Y), w.Face, 0, .016); if (r.Wounds != null) foreach (var (a, to) in r.Wounds) w.B.Wound(a, to); var e = w.Ex; e.Of = null; e.R = r; e.Do = 0; e.T = 0; e.Said = 0; return (w, side);
+        var w = Spare(); if (w == null) return (null, 1); Mended(w); w.B.Become(r.Kind); w.Life = r.Life; w.Hard = r.Off < .42 && people.NameOf(r.Kind) is not ("granny" or "priest"); var (at, _) = Chair(c, r.Seat); double side = at.Z >= 0 ? 1 : -1; if (Room(c).Seats == 1) side = 1; if (feel.Inside(Door(c, side).x, Door(c, side).y, 5)) side = -side;
+        double back = r.Seat > 1 ? -9 : 0; (w.X, w.Y) = Door(c, side); w.X += Math.Cos(c.Sim.Angle) * back; w.Y += Math.Sin(c.Sim.Angle) * back; w.Face = c.Sim.Angle + side * Math.PI / 2; w.Speed = 0; w.Ga = -2; w.Wait = 0; w.B.Root.Visible = true; w.B.Show(w.X, w.Y, feel.Ground(w.X, w.Y), w.Face, 0, .016); if (r.Wounds != null) foreach (var (a, to) in r.Wounds) w.B.Wound(a, to); var e = w.Ex; e.Of = null; e.R = r; e.Do = 0; e.T = 0; e.Said = 0; return (w, side);
     }
     /// on his feet beside it
-    Walker StepOut(Car c, Rider r) { Leave(c, r); var (w, side) = Beside(c, r); if (w == null) return null; Push(ref w.X, ref w.Y, 6, true); At("bump", c.Sim.X, c.Sim.Y, .3f, 1.4f); return w; }
+    Walker StepOut(Car c, Rider r) { Leave(c, r); var (w, side) = Beside(c, r); if (w == null) return null; Push(ref w.X, ref w.Y, 6, true); if (r.Seat > 1 || !Opens(c, side, .9)) At("bump", c.Sim.X, c.Sim.Y, .3f, 1.4f); return w; }
     /// on his ear beside it, from the way he was sitting. through: which way he goes, or out of the side
     Walker Tip(Car c, Rider r, Vector3? through = null)
     {
@@ -130,8 +130,8 @@ public partial class Main
             if (hd > (car != null ? 46 : 26)) Run(w, Way(w.Legs, w.X, w.Y, h.x, h.y, 6, dt), 66, dt); else { Stop(Math.Atan2(h.y - w.Y, h.x - w.X)); e.Asks = e.Said == 3; if ((e.SayT -= dt) < 0) { if (e.Said < 3) { Shout(e.Lines[e.Said++], 0, w); e.SayT = e.Said == 3 ? 9 : 2.9; } else { e.Said = 9; Shout("\"I'll see ye in the small claims court!\"", 0, w); } } } return true;
         }
         // back to it
-        var place = Chair(c, e.R.Seat).at.Z >= 0 ? 1 : -1; var (dx, dy) = Door(c.Sim, place); if (Math.Abs(c.Sim.Speed) > 40 && d < 120) { Stop(Math.Atan2(c.Sim.Y - w.Y, c.Sim.X - w.X)); return true; } if (Far(w.X, w.Y, dx, dy) > 15 && d > 27) { Run(w, Way(w.Legs, w.X, w.Y, dx, dy, 6, dt), 64, dt); return true; }
-        var r = e.R; if (c.SeatOf(r.Seat) != null) { Done(); return false; } r.Life = Math.Max(20, w.Life); if (w.B.Gone != 0) { Done(); return false; } bool was = r.Wounds != null; Gone(w); c.In.Add(r); r.At = null; walkedBack++; At("bump", c.Sim.X, c.Sim.Y, .3f, 1.4f); if (r.Seat == 0 || c.Driver != null && c.Held != null) c.Lone = 0; return true;
+        var place = Chair(c, e.R.Seat).at.Z >= 0 ? 1 : -1; var (dx, dy) = Door(c, place); if (Math.Abs(c.Sim.Speed) > 40 && d < 120) { Stop(Math.Atan2(c.Sim.Y - w.Y, c.Sim.X - w.X)); return true; } if (Far(w.X, w.Y, dx, dy) > 15 && d > 27) { Run(w, Way(w.Legs, w.X, w.Y, dx, dy, 6, dt), 64, dt); return true; }
+        var r = e.R; if (c.SeatOf(r.Seat) != null) { Done(); return false; } r.Life = Math.Max(20, w.Life); if (w.B.Gone != 0) { Done(); return false; } bool was = r.Wounds != null; Gone(w); c.In.Add(r); r.At = null; walkedBack++; if (r.Seat > 1 || !Opens(c, place, .3)) At("bump", c.Sim.X, c.Sim.Y, .3f, 1.4f); if (r.Seat == 0 || c.Driver != null && c.Held != null) c.Lone = 0; return true;
     }
     // ---------------------------------------------------------------- every frame
     void SeatsOut(double dt)

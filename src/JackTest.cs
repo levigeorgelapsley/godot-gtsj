@@ -6,7 +6,7 @@ using System.Collections.Generic;
 /// --jack=empty, out, haul or dead: only that one, looked at from close by (--round=2 which side, --far=70, --up=30), for a picture with --shot and --after. It begins at frame 60
 public partial class Main
 {
-    int jkN = -1, jkCase, jkBad, jkCrimes, jkOut; double jkT, jkMost, jkHeat, jkX, jkY, jkDone; Car jkC; string jkWhy = ""; bool jkIn; Vector3? jkBody; float jkBodyMost;
+    int jkN = -1, jkCase, jkBad, jkCrimes, jkOut; double jkT, jkMost, jkHeat, jkX, jkY, jkDone; Car jkC; string jkWhy = ""; bool jkIn; Vector3? jkBody; float jkBodyMost; readonly List<(Car c, int bits, List<Mesh> was)> jkDoor = new();
     int jkShots, jkClung; readonly double[] jkHold = new double[4]; Walker jkW; float jkGrip; string jkFree = ""; bool jkHeld; Car jkShove;
     void JackIs(string what, bool ok, string more = "") { GD.Print($"  {what}: {(ok ? "yes" : "NO")}{(more == "" ? "" : " (" + more + ")")}"); if (!ok) jkBad++; }
     static void PressF() { foreach (bool on in new[] { true, false }) Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = Key.F, Keycode = Key.F, Pressed = on }); }
@@ -58,6 +58,10 @@ public partial class Main
             case 13:   // a dunt from another, not hard: he gets it all the same
                 if (f == 0) { foreach (var w in folk) if (w.Mood != Mood.Calm) Mended(w); jkC = StCar(0, 0); jkShove = null; JackAt(jkC, -10, 38); Climb(); } if (jack?.Step == Go.Haul && jkShove == null) { jkShove = drivers.Find(d => d.C != jkC)?.C ?? mine; var s = jkShove.Sim; (s.X, s.Y) = OnCar(jkC.Sim, -80, 0); s.Angle = jkC.Sim.Angle; s.Speed = 110; s.Vx = Math.Cos(s.Angle) * 110; s.Vy = Math.Sin(s.Angle) * 110; }
                 if (car == jkC || f == 390) { JackIs("a dunt from another while he's at it: he gets it all the same", car == jkC && jkShove != null && jkMost < 14, $"{jkMost:0.0} in a frame, {jack?.Step}"); if (car != null) { car.Sim.Speed = 0; InOut(); } JackStop(); jkC = null; JackNext(); } break;
+            case 14:   // the doors of every sort: open, and shut again, and it as it was
+                if (f == 0) { jkDoor.Clear(); JackAt(mine, 0, 300); foreach (var (name, k) in kinds) { if (!DoorCut.Has(name)) { if (name != "tractor") JackIs($"{name} has doors", false); continue; } if (k.Door is not { Bits.Count: > 0 } d || d.Bits[0].leaf[0] == null || d.Bits[0].leaf[1] == null) { JackIs($"{name}: both doors came out of it", false); continue; } var c = k.Make(root, feel); c.Kept = true; Add(c); (c.Sim.X, c.Sim.Y) = (px + 60 * jkDoor.Count, py + 90); c.Show(.016, night); jkDoor.Add((c, c.Bits.Count, c.Bits.ConvertAll(b => b.Mesh))); Opens(c, 1, .8); Opens(c, -1, .8); } JackIs("doors on every sort but the tractor", jkDoor.Count == kinds.Count - 1, $"{jkDoor.Count} of {kinds.Count}, cut in {DoorCut.Took:0} ms"); }
+                if (f == 25) { int n = 0; foreach (var (c, _, _) in jkDoor) if (c.DoorK(1) > .29 && c.DoorK(-1) > .29 && c.AnyDoor) n++; JackIs("  all open", n == jkDoor.Count, $"{n}"); }
+                if (f == 100) { int n = 0; foreach (var (c, bits, was) in jkDoor) { bool same = !c.AnyDoor && c.Bits.Count == bits; for (int i = 0; same && i < bits; i++) same = c.Bits[i].Mesh == was[i]; if (same) n++; else GD.Print($"  {c.Kind.Name}: not as it was"); c.Root.Visible = false; cars.Remove(c); sims.Remove(c.Sim); } JackIs("  all shut again, and as they were", n == jkDoor.Count && ajar.Count == 0, $"{n}"); JackNext(); } break;
             default: JackIs("he's left standing", car == null && jack == null && jackM == null && me.Root.Visible); GD.Print(jkBad == 0 ? "jack: all as it should be" : $"jack: {jkBad} WRONG"); GetTree().Quit(); jkCase = 99; break;
         }
     }

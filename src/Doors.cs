@@ -14,10 +14,12 @@ public class DoorCut
         ["pickup"] = (-3.8f, 13.6f, 15, 4.4f, 18.6f), ["landy"] = (-8, 7, 13.9f, 4.4f, 20), ["hearse"] = (1, 17, 14.7f, 4.4f, 16.4f), ["hiace"] = (12, 29, 14.9f, 4.4f, 20), ["ambulance"] = (4.6f, 16.2f, 16.8f, 9.3f, 21), ["boxlorry"] = (34, 48.6f, 18.2f, 18, 28), ["tanker"] = (34, 48.6f, 18.2f, 18, 28), ["icecream"] = (2.6f, 16.6f, 15.1f, 4.4f, 17.4f), ["asu"] = (-9.5f, 13, 17.2f, 11.3f, 26.4f), ["lorry"] = (26, 42, 18, 14, 31),
     };
     public static bool Has(string kind) => Where.ContainsKey(kind);
-    public float D0, D1, Belt; float w, low, top; public readonly Vector3[] Hinge = new Vector3[2]; public const float Wide = 1.13f; const float Rim = 5.5f;   // (how far one opens)
+    public float D0, D1, Belt; float w, low, top; public readonly Vector3[] Hinge = new Vector3[2]; public const float Wide = 1.13f; public static double Took; const float Rim = 5.5f;   // (how far one opens)
     /// which bit of the car, what's left of it without its doors, and the doors (0 his side, 1 the other)
     public readonly List<(int part, Mesh rest, Mesh[] leaf)> Bits = new(); public readonly Mesh[] Card = new Mesh[2];
 
+    // (cut on another thread, one bit after another, while everything else is loading: about half a second for the lot of them)
+    System.Threading.Tasks.Task job = System.Threading.Tasks.Task.CompletedTask; public void Later(Action a) => job = job.ContinueWith(t => { t.GetAwaiter().GetResult(); a(); }, System.Threading.Tasks.TaskScheduler.Default); public DoorCut Done() { if (!job.IsCompletedSuccessfully) job.GetAwaiter().GetResult(); return this; }
     struct Pt { public Vector3 P, N, C, M; public Vector2 T; public static Pt Mix(in Pt a, in Pt b, float k) => new() { P = a.P.Lerp(b.P, k), N = a.N.Lerp(b.N, k), C = a.C.Lerp(b.C, k), M = a.M.Lerp(b.M, k), T = a.T.Lerp(b.T, k) }; }
     class Heap
     {
@@ -37,13 +39,13 @@ public class DoorCut
         var a = new List<Pt>(q.Count + 1); var b = new List<Pt>(q.Count + 1); for (int i = 0; i < q.Count; i++) { var u = q[i]; var v = q[(i + 1) % q.Count]; float x = how(u), y = how(v); if (x >= 0) a.Add(u); if (x <= 0) b.Add(u); if (x > 0 && y < 0 || x < 0 && y > 0) { var m = Pt.Mix(u, v, x / (x - y)); a.Add(m); b.Add(m); } } if (b.Count > 2) other?.Fan(b); return a;
     }
     // how far out a sheet of it is, there, or `not` if there's none of it there
-    static float Face(List<Pt> L, int n, float x, float y, float e, float not) { float o = -99; for (int i = 0; i < n; i += 3) { Vector3 a = L[i].P, b = L[i + 1].P, c = L[i + 2].P; float d = (b.X - a.X) * (c.Y - a.Y) - (c.X - a.X) * (b.Y - a.Y); if (Math.Abs(d) < 1e-6f) continue; float u = ((x - a.X) * (c.Y - a.Y) - (c.X - a.X) * (y - a.Y)) / d, v = ((b.X - a.X) * (y - a.Y) - (x - a.X) * (b.Y - a.Y)) / d; if (u >= -.001f && v >= -.001f && u + v <= 1.001f) { float z = (a.Z + (b.Z - a.Z) * u + (c.Z - a.Z) * v) * e; o = Math.Max(o, z); } } return o > -99 ? o : not; }
+    static float Face(List<Pt> L, int n, float x, float y, float e, float not) { float o = -99; var S = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(L); for (int i = 0; i < n; i += 3) { ref var a = ref S[i].P; ref var b = ref S[i + 1].P; ref var c = ref S[i + 2].P; if (a.X < x - .01f && b.X < x - .01f && c.X < x - .01f || a.X > x + .01f && b.X > x + .01f && c.X > x + .01f || a.Y < y - .01f && b.Y < y - .01f && c.Y < y - .01f || a.Y > y + .01f && b.Y > y + .01f && c.Y > y + .01f) continue; float d = (b.X - a.X) * (c.Y - a.Y) - (c.X - a.X) * (b.Y - a.Y); if (Math.Abs(d) < 1e-6f) continue; float u = ((x - a.X) * (c.Y - a.Y) - (c.X - a.X) * (y - a.Y)) / d, v = ((b.X - a.X) * (y - a.Y) - (x - a.X) * (b.Y - a.Y)) / d; if (u >= -.001f && v >= -.001f && u + v <= 1.001f) { float z = (a.Z + (b.Z - a.Z) * u + (c.Z - a.Z) * v) * e; o = Math.Max(o, z); } } return o > -99 ? o : not; }
     public static DoorCut For(string kind) => Where.TryGetValue(kind, out var q) ? new DoorCut { D0 = q.d0, D1 = q.d1, w = q.w, low = q.low, Belt = q.belt, top = kind == "asu" ? 40 : Showroom.Of(kind) is { } o ? o.Eye.Y + 2.8f : 99 } : null;
     static readonly Pt Trim = new() { C = new(.045f, .045f, .05f), M = new(.22f, 0, .5f) }, Pale = new() { C = new(.13f, .13f, .135f), M = new(.3f, 0, .5f) }, Chrome = new() { C = new(.5f, .5f, .52f), M = new(1.2f, .8f, 0) };
     /// one bit of the body, as it's loaded: P where, N facing, T on the sheet, C colour, M what it's made of, I the corners
     public void Take(int part, float[] P, float[] N, float[] T, float[] C, float[] M, int[] I)
     {
-        Pt V(int i) => new() { P = new(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]), N = new Vector3(N[i * 3], N[i * 3 + 1], N[i * 3 + 2]).Normalized(), C = C == null ? Vector3.One : new(C[i * 3], C[i * 3 + 1], C[i * 3 + 2]), M = M == null ? Vector3.Zero : new(M[i * 3], M[i * 3 + 1], M[i * 3 + 2]), T = T == null ? Vector2.Zero : new(T[i * 2], T[i * 2 + 1]) };
+        var clock = System.Diagnostics.Stopwatch.StartNew();         Pt V(int i) => new() { P = new(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]), N = new Vector3(N[i * 3], N[i * 3 + 1], N[i * 3 + 2]).Normalized(), C = C == null ? Vector3.One : new(C[i * 3], C[i * 3 + 1], C[i * 3 + 2]), M = M == null ? Vector3.Zero : new(M[i * 3], M[i * 3 + 1], M[i * 3 + 2]), T = T == null ? Vector2.Zero : new(T[i * 2], T[i * 2 + 1]) };
         var rest = new Heap(); var skin = new[] { new Heap(), new Heap() }; var glued = new[] { new Heap(), new Heap() };
         for (int i = 0; i + 2 < I.Length; i += 3)
         {
@@ -86,7 +88,7 @@ public class DoorCut
             void B(float x0, float x1, float y0, float y1, float deep, Pt like) { float z = Face(card.L, flat, (x0 + x1) / 2, (y0 + y1) / 2, e, far - 1.5f); card.Box(new(x0, y0, Math.Min((z - deep) * e, (z + .7f) * e)), new(x1, y1, Math.Max((z - deep) * e, (z + .7f) * e)), like); }
             float tall = Belt - low; B(D0 + l * .2f, D1 - l * .3f, Belt - tall * .42f, Belt - tall * .34f, 1.3f, Pale); B(D0 + l * .3f, D0 + l * .42f, Belt - tall * .2f, Belt - tall * .15f, .35f, Chrome); B(D0 + l * .15f, D1 - l * .22f, low + tall * .1f, low + tall * .3f, .7f, Trim); Card[s] = card.Make();
         }
-        if (leaf[0] != null || leaf[1] != null) Bits.Add((part, rest.Make(), leaf));
+        if (leaf[0] != null || leaf[1] != null) Bits.Add((part, rest.Make(), leaf)); Took += clock.Elapsed.TotalMilliseconds;
     }
 }
 
@@ -99,10 +101,10 @@ public partial class Car
     Transform3D Hung(int s) { var h = Kind.Door.Hinge[s]; float k = (float)(leaf[s]?.K ?? 0); k = k * k * (3 - 2 * k); var B = new Basis(Vector3.Up, (s == 0 ? 1 : -1) * k * DoorCut.Wide); return new Transform3D(B, h - B * h); }
     public Vector3 OnDoor(double side, Vector3 at) => Doored ? Hung(Of(side)) * at : at;
     /// open it, for so many seconds, and then it shuts. False: it hasn't one
-    public bool Open(double side, double hold)
+    public bool Open(double side, double hold, double most = 1)
     {
-        if (!Doored) return false; int s = Of(side); if (leaf[s] is { } o) { o.To = 1; o.Till = Math.Max(o.Till, hold); return true; }
-        if (!AnyDoor) foreach (var (p, rest, _) in Kind.Door.Bits) { uncut.Add((Bits[p], Bits[p].Mesh)); Bits[p].Mesh = rest; } o = Hang(s); o.To = 1; o.Till = hold; if (leaf[1 - s] == null) Hang(1 - s); return true;
+        if (!Doored) return false; int s = Of(side); if (leaf[s] is { } o) { o.To = most; o.Till = Math.Max(o.Till, hold); return true; }
+        if (!AnyDoor) foreach (var (p, rest, _) in Kind.Door.Bits) { uncut.Add((Bits[p], Bits[p].Mesh)); Bits[p].Mesh = rest; } o = Hang(s); o.To = most; o.Till = hold; if (leaf[1 - s] == null) Hang(1 - s); return true;
     }
     Leaf Hang(int s)
     {
@@ -114,7 +116,7 @@ public partial class Car
     {
         int n = 0; bool open = false; for (int s = 0; s < 2; s++)
         {
-            if (leaf[s] is not { } l) continue; l.Till -= dt; if (l.Till <= 0) l.To = 0; double was = l.K; l.K = l.To > l.K ? Math.Min(1, l.K + dt / .24) : Math.Max(0, l.K - dt / .26); if (was > 0 && l.K <= 0) n++; open |= l.K > 0 || l.To > 0; l.N.Transform = Hung(s);
+            if (leaf[s] is not { } l) continue; l.Till -= dt; if (l.Till <= 0) l.To = 0; double was = l.K; l.K = l.To > l.K ? Math.Min(l.To, l.K + dt / .24) : Math.Max(l.To, l.K - dt / .26); if (was > 0 && l.K <= 0) n++; open |= l.K > 0 || l.To > 0; l.N.Transform = Hung(s);
             foreach (var m in Kind.Mirrors) if (m.left == (s == 1) && m.part < Bits.Count) Bits[m.part].Transform = Hung(s) * new Transform3D(Basis.Identity, m.at);
         }
         if (!open) DoorsOff(); return n;
@@ -127,11 +129,12 @@ public partial class Main
 {
     readonly List<Car> ajar = new();
     /// somebody opens a door of it: his side (1) or the other (-1), for so long. False: it hasn't doors that open
-    bool Opens(Car c, double side, double hold, bool loud = true) { if (!c.Doored || !c.Root.Visible) return false; bool was = c.DoorK(side) > 0; if (!c.Open(side, hold)) return false; if (!ajar.Contains(c)) ajar.Add(c); if (!was && loud) At("bump", c.Sim.X, c.Sim.Y, .2f, 1.7f); return true; }
+    bool Opens(Car c, double side, double hold, bool loud = true) { if (!c.Doored || !c.Root.Visible) return false; bool was = c.DoorK(side) > 0; var d = c.Kind.Door; double most = 1; foreach (double k in new[] { 1, .75, .5, .3 }) { double l = d.D1 - d.D0, a = k * DoorCut.Wide; var (x, y) = OnCar(c.Sim, d.D1 - l * Math.Cos(a), side * (Math.Abs(d.Hinge[0].Z) + l * Math.Sin(a))); most = k; if (!feel.Inside(x, y, .5)) break; } if (!c.Open(side, hold, most)) return false;   // (only as far as there's room for)
+        if (!ajar.Contains(c)) ajar.Add(c); if (!was && loud) At("bump", c.Sim.X, c.Sim.Y, .2f, 1.7f); return true; }
     void DoorsStep(double dt)
     {
         for (int i = ajar.Count - 1; i >= 0; i--) { var c = ajar[i]; if (!c.Root.Visible || !cars.Contains(c)) { c.DoorsOff(); ajar.RemoveAt(i); continue; } if (Math.Abs(c.Sim.Speed) > 110 && jack?.C != c) { c.Shut(1); c.Shut(-1); } if (c.Doors(dt) > 0) At("bump", c.Sim.X, c.Sim.Y, .42f, 1.25f); if (!c.AnyDoor) ajar.RemoveAt(i); }
     }
     /// how far along it whoever is getting in or out stands, so that the door goes by him
-    static double Clear(Car c) { double hx = HandleOf(c).X - 3.5; if (c.Kind.Door is not { } d) return hx; double l = d.D1 - d.D0 + 3.4, o = Stood(c) - Math.Abs(d.Hinge[0].Z); return Math.Min(hx, d.D1 - Math.Sqrt(Math.Max(0, l * l - o * o))); }
+    static double Aside(Car c) { double hx = HandleOf(c).X - 3.5; if (c.Kind.Door is not { } d) return hx; double l = d.D1 - d.D0 + 3.4, o = Stood(c) - Math.Abs(d.Hinge[0].Z); return Math.Min(hx, d.D1 - Math.Sqrt(Math.Max(0, l * l - o * o))); }
 }
