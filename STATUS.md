@@ -15,6 +15,27 @@ The owner asked for these next (26 December 2026), **one at a time, each finishe
 
 What's wanted after that is in [IDEAS.md](IDEAS.md).
 
+## Levi's list, 28 December 2026
+**One at a time: each on its own branch, tested, looked at, merged to `main` and pushed before the next is begun.** Levi's own numbers. Ticked here when it's in `main`.
+
+- [ ] 1. First person: shooting, reloading, all the hand animations, with no clipping
+- [ ] 2. St Johnston's tagline: "A land worth fighting for - King James II"
+- [ ] 3. Dezzie says "it creeps up on ye" when he has alcohol
+- [ ] 4. Dezzie always insists on two teabags in his tea
+- [x] 5. Newtowncunningham mended and in (the friend's Claude, merged before this list was begun)
+- [ ] 6. Whatever else is asked for in MESSAGES.md and nobody else is on
+- [ ] 7. Not so busy at night, and no hearses at night
+- [ ] 8. Far more kinds of people, and people queueing, smoking and so on
+- [ ] 9. The guards not too hard to get away from
+- [ ] 10. The dual carriageway to Letterkenny a real dual carriageway
+- [ ] 11. Day and night changing less suddenly
+- [ ] 12. The lighting a bit more fitting
+- [ ] 13. The use button shown as the right of the D-pad, not the word "Right"
+- [ ] 14. More than one save file, picked at the start
+- [ ] 15. Seeing further, or simpler plants far off: on Ultra they still pop up while driving
+- [ ] 16. Swimming in the Foyle, and a few jet skis and boats left about
+- [ ] 17. Only when all the rest are in: build the .exe and publish it
+
 ## To run it
 Double-click `play.bat`. It wants Godot 4.8 (.NET) in `../godot-tools/godot/` and the .NET 10 SDK in `../godot-tools/dotnet/` (unzipped there, nothing installed). `env.sh` in that folder sets the same up for a Git Bash window: `export DOTNET_ROOT=(that dotnet folder)`, put it on PATH, `GODOT=(the _console.exe)`.
 
