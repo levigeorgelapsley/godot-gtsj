@@ -124,7 +124,7 @@ public partial class Feel
 public partial class Main
 {
     class Hop { public double X, Y, X0, Y0, X1, Y1, Top, T, Len; public bool Soft; }
-    partial class Walker { internal Hop Over; }
+    partial class Walker { internal Hop Over; /* till when he goes over things and not round */ internal double Climbs = -99; }
     /// the wall that Push last put somebody out of
     int lowHit = -1; Hop meOver; double overUp, overU, overTo;
     static readonly string[] Heaves = { "Me hip!", "Hhhnnngh", "Up she goes", "I was a gymnast, once", "Oul' knees, don't fail me" };

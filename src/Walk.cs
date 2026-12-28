@@ -118,12 +118,12 @@ public partial class Main
         if (Over(ref w.Over, ref w.X, ref w.Y, w.B, dt)) return; double speed = 0; if (w.Wait > 0) w.Wait -= dt; else
         {
             if (w.Ga == -2) Settle(w);
-            var (tx, ty) = Aim(w); double dx = tx - w.X, dy = ty - w.Y, d = Math.Sqrt(dx * dx + dy * dy); w.Legs.Kerb = true; if (d < w.Best - 6) { if (!w.Legs.Lost) w.Lost = 0; w.Best = d; w.Since = 0; } else w.Since += dt;
+            var (tx, ty) = Aim(w); double dx = tx - w.X, dy = ty - w.Y, d = Math.Sqrt(dx * dx + dy * dy); if (w.Legs.Lost && t > w.Climbs + 6) { w.Climbs = t + 10; w.Legs.Look = 0; w.Since = 0; } w.Legs.Kerb = t > w.Climbs; /* (no way round it: he goes over, then) */ if (d < w.Best - 6) { if (!w.Legs.Lost) w.Lost = 0; w.Best = d; w.Since = 0; } else w.Since += dt;
             if (d < 14 || d < 40 && w.Since > .8 && !Clear(tx, ty, 6)) { int o = w.A; w.A = w.To; w.To = traffic.Onward(o, w.A); if (!InTown(w.To)) { w.To = o; w.Side = -w.Side; } if (rnd.NextDouble() < 0.05) w.Wait = 2 + rnd.NextDouble() * 6; }
             else if (w.Since > (w.Legs.Lost ? 2 : d > 250 ? 9 : 5)) { if (w.Legs.Lost && ++w.Lost > 4 && !Seen(w.X, w.Y)) { w.Lost = 0; w.X = 1e7; return; } int o = w.A; w.A = w.To; w.To = o; w.Side = -w.Side; w.Ga = -1; if (w.Legs.Lost && rnd.Next(2) == 0) w.Side = -w.Side; Aim(w); }   // (no nearer for five seconds: back the way he came)
             else { double turn = CarSim.WrapA(Way(w.Legs, w.X, w.Y, tx, ty, 6, dt) + (Lean(w, dt)) - w.Face); w.Face += turn * Math.Min(1, dt * 6); speed = w.Want * Math.Max(0.2, Math.Cos(turn)); }
         }
-        if (w.Wait > 0) Room(w, dt, out _); w.Speed += (speed - w.Speed) * Math.Min(1, dt * 5); w.X += Math.Cos(w.Face) * w.Speed * dt; w.Y += Math.Sin(w.Face) * w.Speed * dt; Push(ref w.X, ref w.Y, 6, true); if (lowHit >= 0) LeanOn(ref w.Over, w.X, w.Y, w.Face, speed > 8, 1.1, 6, dt);
+        if (w.Wait > 0) Room(w, dt, out _); w.Speed += (speed - w.Speed) * Math.Min(1, dt * 5); w.X += Math.Cos(w.Face) * w.Speed * dt; w.Y += Math.Sin(w.Face) * w.Speed * dt; Push(ref w.X, ref w.Y, 6, true); if (lowHit >= 0) LeanOn(ref w.Over, w.X, w.Y, w.Face, speed > 8, w.Legs.Kerb ? 1.1 : .3, 6, dt);
     }
     double Lean(Walker w, double dt) { Room(w, dt, out double a); if (a != 0 && !Clear(w.X + Math.Cos(w.Face + a) * 15, w.Y + Math.Sin(w.Face + a) * 15, 5)) a = -a; return a; }
 

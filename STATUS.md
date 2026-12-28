@@ -61,10 +61,11 @@ Tests: `--walls`; `--folk --people=60 --cars=40 --mute` (or `--folk=derry`), wit
 
 **Field walls, garden walls, hedges, fences and gates are solid** (`src/Lows.cs`, 28 December 2026). `data/lows.gz` holds all 494,944 lengths of them, read back out of the drawn shapes by `--headless -- --walls=lows` (22 s). **Run that again after any new map data**; the game says so if it doesn't match.
 - Cars stop at them. A hedge gives a bit more than a wall, but can't be burst through.
-- Dezzie climbs over by pushing on into one (0.1 s running, 0.2 s walking, not while aiming). Anybody fighting, chasing or running for their life climbs too; somebody out for a walk goes round.
+- Dezzie climbs over by pushing on into one (0.1 s running, 0.2 s walking, not while aiming). Anybody fighting, chasing or running for their life climbs too; somebody out for a walk goes round, and climbs only if there's no way round.
 - Walls and garden walls stop shots below their height. Hedges, fences and gates don't.
 - For anything new: `feel.LowNear(x, y)` is how far to the nearest, `LowBetween` whether one's in the road, `w.Legs.Kerb = false` for somebody who'd go over sooner than round.
 - **Tests:** `--walls=stop`, `--over`. **Pictures:** `--overpic=FILE.png` (him going over a wall, a hedge and a gate), `--lowpic` with `--shot` (draws them in red as they're felt; `--lowsort=0` to `4` goes to one of that sort with his car run at it). `--nolows` plays without them.
+- **Not checked:** nothing driven or walked by hand, and frame time not measured. Guards getting out at a hedge, job drivers going round one, the side he gets out on beside a wall, sheds behind a wall, and bodies on a slope have no test of their own. `--jobs=1/2` still fails now and then on the turnip van, the same with `--nolows`.
 
 Known: the camera goes through hedges; guards see and shoot over them; the drawn gates stay shut. In 2 places of 541,605 a car keeping to its side would touch one (near -139994,-14471). People walk well out on the road in Derry (about 21 in 100 of the time, the same with `--nolows`). A car catches on a tight corner now and then.
 
