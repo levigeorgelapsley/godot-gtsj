@@ -64,7 +64,7 @@ Tests: `--walls`; `--folk --people=60 --cars=40 --mute` (or `--folk=derry`), wit
 - Dezzie climbs over by pushing on into one (0.1 s running, 0.2 s walking, not while aiming). Anybody fighting, chasing or running for their life climbs too; somebody out for a walk goes round.
 - Walls and garden walls stop shots below their height. Hedges, fences and gates don't.
 - For anything new: `feel.LowNear(x, y)` is how far to the nearest, `LowBetween` whether one's in the road, `w.Legs.Kerb = false` for somebody who'd go over sooner than round.
-- **Tests:** `--walls=stop`, `--over`. **Pictures:** `--overpic=FILE.png` (him going over a wall, a hedge and a gate), `--lowpic` with `--shot` (draws them in red as they're felt). `--nolows` plays without them.
+- **Tests:** `--walls=stop`, `--over`. **Pictures:** `--overpic=FILE.png` (him going over a wall, a hedge and a gate), `--lowpic` with `--shot` (draws them in red as they're felt; `--lowsort=0` to `4` goes to one of that sort with his car run at it). `--nolows` plays without them.
 
 Known: the camera goes through hedges; guards see and shoot over them; the drawn gates stay shut. In 2 places of 541,605 a car keeping to its side would touch one (near -139994,-14471). People walk well out on the road in Derry (about 21 in 100 of the time, the same with `--nolows`). A car catches on a tight corner now and then.
 
