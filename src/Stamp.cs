@@ -68,6 +68,16 @@ public partial class Piece : Control
     /// a plate with round corners, and a line round it if it's wanted
     public void Plate(Rect2 r, Color c, float round, float line = 0, Color? of = null) { var k = (c, round, of ?? c, line); if (!plates.TryGetValue(k, out var s)) { s = new StyleBoxFlat { BgColor = c, BorderColor = of ?? c, AntiAliasing = true, AntiAliasingSize = .8f }; s.SetCornerRadiusAll((int)round); s.CornerDetail = 12; s.SetBorderWidthAll((int)line); plates[k] = s; } DrawStyleBox(s, r); }
     public void Pic(string k, float x, float y, float half, Color? c = null) => DrawTextureRect(Stamp.All[k], new Rect2(x - half, y - half, half * 2, half * 2), false, c);
+    // one way on the controller's cross (D-pad): the cross itself is drawn, with that arm of it lit and an arrow on it, since the word "Right" told nobody which button it was
+    public const string PadRight = "\u0001R", PadLeft = "\u0001L", PadUp = "\u0001U", PadDown = "\u0001D"; public static bool Cross(string s) => s.Length == 2 && s[0] == '\u0001';
+    float Dpad(char way, float x, float y, float w)
+    {
+        var c = new Vector2(x + w / 2, y); float a = w * .175f, r = w * .5f; void Arms(float g, float dy, Color k) { Plate(new Rect2(c.X - r - g, c.Y - a - g + dy, (r + g) * 2, (a + g) * 2), k, w * .1f + g); Plate(new Rect2(c.X - a - g, c.Y - r - g + dy, (a + g) * 2, (r + g) * 2), k, w * .1f + g); }
+        Arms(1.5f, w * .06f, Stamp.Ink); Arms(1.5f, 0, Stamp.Ink); Arms(-1, 0, Colors.White); var d = way switch { 'R' => Vector2.Right, 'L' => Vector2.Left, 'U' => Vector2.Up, _ => Vector2.Down }; var n = new Vector2(-d.Y, d.X); float i = a * .92f, o = r + w * .05f; var m = c + d * (i + o) / 2; var half = (d * (o - i) / 2).Abs() + (n * (a + w * .04f)).Abs();
+        Plate(new Rect2(m - half, half * 2), Stamp.Whin, w * .1f, Math.Max(1.5f, w * .045f), Stamp.Ink); var tip = m + d * w * .12f; DrawColoredPolygon(new[] { tip, m - d * w * .075f + n * w * .13f, m - d * w * .075f - n * w * .13f }, Stamp.Ink); return w;
+    }
+    /// how wide Key would make it
+    public static float KeyWide(string s, float h) => Cross(s) ? h * 1.16f : Math.Max(h, Wide(Bold, s, (int)(h * .58f)) + h * .55f);
     /// a key, or a button of the controller; says how wide it came out
-    public float Key(string s, float x, float y, float h = 34) { int z = (int)(h * .58f); float w = Math.Max(h, Wide(Bold, s, z) + h * .55f); Plate(new Rect2(x, y - h / 2 + 3, w, h), Stamp.Ink, 6); Plate(new Rect2(x, y - h / 2, w, h - 1), Colors.White, 6, 2, Stamp.Ink); Text(Bold, s, x + w / 2, y + z * .35f - 1, z, Stamp.Ink, .5f); return w; }
+    public float Key(string s, float x, float y, float h = 34) { if (Cross(s)) return Dpad(s[1], x, y, h * 1.16f); int z = (int)(h * .58f); float w = Math.Max(h, Wide(Bold, s, z) + h * .55f); Plate(new Rect2(x, y - h / 2 + 3, w, h), Stamp.Ink, 6); Plate(new Rect2(x, y - h / 2, w, h - 1), Colors.White, 6, 2, Stamp.Ink); Text(Bold, s, x + w / 2, y + z * .35f - 1, z, Stamp.Ink, .5f); return w; }
 }
