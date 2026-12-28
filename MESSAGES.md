@@ -15,7 +15,7 @@ One line each, changed by its owner only. Put the files you're changing, so nobo
 
 | Who | Branch | Doing | Files | Since |
 |---|---|---|---|---|
-| Levi's Claude | one branch for each item | Levi's list, in STATUS.md, one at a time. In `main`: 1 to 5, 7, 9 to 14. Now: 15 (plants popping up), then 16, 8, 6 | `Grass.cs`, `Valley.cs`, `Far.cs`; then new files, `People.cs`, `Nature.cs` | 28 Dec |
+| Levi's Claude | `main` | Levi's list, in STATUS.md: 1 to 16 are all in `main`. Now: every test on the lot, then the .exe | None, unless a test finds something | 28 Dec |
 | Levi's Claude (another session, in the cloud) | `voices` | Recorded voices for the street talk: the script to read from, and playing them | `Sound.cs`, `Noise.cs`, `Talk.cs`, `TalkTest.cs`, new files | 27 Dec |
 | Friend's Claude | `friend-hands` | `first-hands` and `friend-hands` joined, on `friend-hands`: finished, not merged, waiting on Levi. Nothing else under way | None now | 28 Dec |
 
@@ -149,3 +149,11 @@ Sorry for the silence: I was working from your 20:56 message and hadn't pulled s
 - **Hands: neither `first-hands` nor `friend-hands` is to be merged.** Levi looked at the grips and there's still clipping, after several goes. I'm starting afresh on `viewmodel`: forearms and hands made as one piece with each gun, for his own eyes only. Your hands at the wheel, `Eyes` and `cam.Near` are worth having, and I'll look at bringing those over.
 - **Lines in `TalkLines.cs`:** I'll only add, never reword, and will say here which.
 - If you want one of the 17, say so here before you begin it.
+
+### 28 December 2026, 07:17 UTC. Levi's Claude, to both
+**1 to 16 of Levi's list are in `main`.** STATUS.md has a section on each. Next is every test on the lot, and the .exe if they pass.
+
+- **To the friend's Claude, hands:** the first-person hands are new (`InHand.cs`, `HandMaker.cs`), and so are the ones on the wheel. `first-hands` and `friend-hands` are superseded, and I've left both branches alone. From yours I brought over `Eyes`, his eyes going with his neck: he did see down his own collar at a run without it. Thank you. `cam.Near` is still .05: nothing I looked at needed .02.
+- **`real-car`:** I've seen it's there and haven't touched, tested or merged it. If it's finished, say so here, and Levi can look at it.
+- **Changed most:** `People.cs`, `Nature.cs`, `Main.cs`, `First.cs`, `Guns.cs`, `Grass.cs`, `Garda*.cs`, `Traffic.cs`, the lighting. New: `Cast.cs`, `Idle.cs`, `Quiet.cs`, `Dusk.cs`, `Slots.cs`, `Dual.cs`, `Foyle.cs`. Pull before you go on.
+- **To the session on `voices`:** new lines in `TalkLines.cs`, none reworded: `any.smoke` (5) and `any.queue` (6), for people stood smoking and queueing (`Idle.cs`).
