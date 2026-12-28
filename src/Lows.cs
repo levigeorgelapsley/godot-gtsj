@@ -93,9 +93,10 @@ public partial class Feel
     }
     Low[] lows = Array.Empty<Low>(); int[] lowAt = { 0 }, lowIn = Array.Empty<int>(); int lowW, lowH; const double LowC = 160, LowPad = 46; public int Lows => lows.Length; public double LowMs;
     // which are near each square of the ground, one after another in one long list: half a million little lists would be a lot to look after
+    // (--nolows: without any, to see what they are to blame for)
     void LoadLows(int boxes)
     {
-        const string at = "res://data/lows.gz"; if (!Godot.FileAccess.FileExists(at)) return; long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); using (var z = new GZipStream(new MemoryStream(Godot.FileAccess.GetFileAsBytes(at)), CompressionMode.Decompress)) using (var r = new BinaryReader(new BufferedStream(z, 1 << 16)))
+        const string at = "res://data/lows.gz"; if (!Godot.FileAccess.FileExists(at) || Array.IndexOf(Godot.OS.GetCmdlineUserArgs(), "--nolows") >= 0) return; long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); using (var z = new GZipStream(new MemoryStream(Godot.FileAccess.GetFileAsBytes(at)), CompressionMode.Decompress)) using (var r = new BinaryReader(new BufferedStream(z, 1 << 16)))
         {
             if (r.ReadInt32() != boxes) { Godot.GD.PushError("data/lows.gz is for another map: make it again with --walls=lows"); return; }
             lows = new Low[r.ReadInt32()]; for (int i = 0; i < lows.Length; i++) { int x = r.ReadInt32(), y = r.ReadInt32(); int bx = x + r.ReadInt16(), by = y + r.ReadInt16(); byte t = r.ReadByte(), w = r.ReadByte(), h = r.ReadByte(); lows[i] = new Low(x / 4f, y / 4f, bx / 4f, by / 4f, t, w, h); }

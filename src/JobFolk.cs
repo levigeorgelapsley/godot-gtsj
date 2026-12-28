@@ -134,7 +134,7 @@ public partial class Main
     /// one frame of one of them: at him with whatever he has, or at what he came to break
     void FoeOn(Walker w, double dt)
     {
-        var f = w.Foe; if (w.In != null ? indoors != w.In : inRoom != null && !f.Goal) { w.Speed = 0; return; } var h = HimFor(w); double dx = h.x - w.X, dy = h.y - w.Y, d = Math.Sqrt(dx * dx + dy * dy), x0 = w.X, y0 = w.Y, to = Math.Atan2(dy, dx); f.Swing += dt; f.Cd -= dt; f.Lit -= dt; f.LookT -= dt; bool gun = f.Gun != null, up = false; double long_ = f.Arm == "shotgun" ? 170 : 380;
+        var f = w.Foe; w.Legs.Kerb = false; if (w.In != null ? indoors != w.In : inRoom != null && !f.Goal) { w.Speed = 0; return; } var h = HimFor(w); double dx = h.x - w.X, dy = h.y - w.Y, d = Math.Sqrt(dx * dx + dy * dy), x0 = w.X, y0 = w.Y, to = Math.Atan2(dy, dx); f.Swing += dt; f.Cd -= dt; f.Lit -= dt; f.LookT -= dt; bool gun = f.Gun != null, up = false; double long_ = f.Arm == "shotgun" ? 170 : 380;
         void Still(double a) { w.Speed *= Math.Max(0, 1 - dt * 9); w.Face += CarSim.WrapA(a - w.Face) * Math.Min(1, dt * 9); w.X += Math.Cos(w.Face) * w.Speed * dt; w.Y += Math.Sin(w.Face) * w.Speed * dt; Push(ref w.X, ref w.Y, 6, true); }
         void Go(double x, double y, double v) => Run(w, Far(x, y, w.X, w.Y) < 26 ? Math.Atan2(y - w.Y, x - w.X) : Way(w.Legs, w.X, w.Y, x, y, 6, dt), w.Hit > 0 ? v * .2 : v, dt);
         double reach = d; if (car != null) { var c = car.Sim; double ca = Math.Cos(c.Angle), sa = Math.Sin(c.Angle), lx = Math.Max(0, Math.Abs(dx * ca + dy * sa) - c.Len / 2), ly = Math.Max(0, Math.Abs(-dx * sa + dy * ca) - c.Wid / 2); reach = Math.Sqrt(lx * lx + ly * ly); }

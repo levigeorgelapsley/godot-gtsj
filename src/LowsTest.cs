@@ -60,4 +60,18 @@ public partial class Main
         else if (ovCase == 10) { Run(ovW, Math.Atan2(ovNy, ovNx), 104, dt); ovTop = Math.Max(ovTop, ovW.B.Lift); ovW.B.Show(ovW.X, ovW.Y, feel.Ground(ovW.X, ovW.Y), ovW.Face, ovW.Speed, dt); if (f == 120) { OverIs($"somebody running for his life goes over a wall ({OvSide(ovW.X, ovW.Y):0} past it, {ovTop:0} up)", OvSide(ovW.X, ovW.Y) > 10 && ovTop > 7); ovN = -1; ovCase++; } }
         else { var w = ovW; w.Legs.Kerb = true; double tx = ovX + ovNx * 60, ty = ovY + ovNy * 60; double a = Way(w.Legs, w.X, w.Y, tx, ty, 6, dt); if (f == 30) { bool round = w.Legs.By.Count > 1 || w.Legs.Lost; OverIs($"somebody out for a walk looks for a way round a hedge ({w.Legs.By.Count} corners{(w.Legs.Lost ? ", and there isn't one near" : "")})", round); ovN = -1; ovCase++; } }
     }
+
+    /// --overpic=FILE.png (in a window): him going over a wall, a hedge and a gate, seen from the side, a row each. --lowpic: every one near him drawn as the game feels it, in red, to see that it's where the wall is (with --at and --shot)
+    Image ovSheet; int ovRow, ovAt = -1;
+    async void OverPic()
+    {
+        const int W = 400, Ht = 225, N = 8; int f = ++ovAt, sort = new[] { 0, 1, 3 }[ovRow]; if (f == 0) { if (!LowSpot(ovDice, sort, 70, out ovLow, out ovX, out ovY, out ovNx, out ovNy)) { GetTree().Quit(); return; } px = ovX - ovNx * 26; py = ovY - ovNy * 26; StandBy(px, py); px = ovX - ovNx * 26; py = ovY - ovNy * 26; pvx = pvy = 0; pface = Math.Atan2(ovNy, ovNx); cinit = false; pitch = .12; wind = 1; ovSheet ??= Image.CreateEmpty(W * N, Ht * 3, false, Image.Format.Rgb8); }
+        yaw = Math.Atan2(ovNy, ovNx) + Math.PI / 2; lookT = t; hud.Visible = false; if (f == 100) HoldKey(Key.A, true); if (f < 114) return; int k = (f - 114) / 7; if (k >= N) { HoldKey(Key.A, false); ovAt = -1; ovSheet.SavePng(args["overpic"]); if (++ovRow == 3) GetTree().Quit(); return; }
+        if ((f - 114) % 7 == 0) { int row = ovRow; await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw); var i = GetViewport().GetTexture().GetImage(); i.Convert(Image.Format.Rgb8); int w = i.GetWidth(), h = i.GetHeight(), cw = w / 2, ch = cw * Ht / W; i = i.GetRegion(new Rect2I((w - cw) / 2, (h - ch) / 2, cw, ch)); i.Resize(W, Ht); ovSheet.BlitRect(i, new Rect2I(0, 0, W, Ht), new Vector2I(k * W, row * Ht)); }
+    }
+    void LowPic()
+    {
+        var had = new HashSet<int>(); var m = new StandardMaterial3D { AlbedoColor = new Color(1, .05f, .05f, .55f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded }; for (int a = -7; a <= 7; a++) for (int b = -7; b <= 7; b++) foreach (int i in feel.LowsBy(px + a * 150, py + b * 150)) if (had.Add(i)) { var l = feel.LowNo(i); var q = l.AsBox; double g = feel.Ground(q.X, q.Y); var n = new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3((float)q.W, (float)l.H, (float)q.H) / U, Material = m } }; double ga = feel.Ground(l.Ax, l.Ay), gb = feel.Ground(l.Bx, l.By); n.Position = P(q.X, (ga + gb) / 2 + l.H / 2, q.Y); n.Rotation = new Vector3(0, (float)-q.A, (float)Math.Atan2(gb - ga, Math.Max(1, q.W))); AddChild(n); }
+        GD.Print($"{had.Count} walls and hedges drawn as they're felt");
+    }
 }
