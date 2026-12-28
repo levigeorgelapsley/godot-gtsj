@@ -30,7 +30,7 @@ What's wanted after that is in [IDEAS.md](IDEAS.md).
 - [ ] 10. The dual carriageway to Letterkenny a real dual carriageway
 - [ ] 11. Day and night changing less suddenly
 - [ ] 12. The lighting a bit more fitting
-- [ ] 13. The use button shown as the right of the D-pad, not the word "Right"
+- [x] 13. The use button shown as the right of the D-pad, not the word "Right" (done)
 - [ ] 14. More than one save file, picked at the start
 - [ ] 15. Seeing further, or simpler plants far off: on Ultra they still pop up while driving
 - [ ] 16. Swimming in the Foyle, and a few jet skis and boats left about
