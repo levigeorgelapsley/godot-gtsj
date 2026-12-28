@@ -27,7 +27,7 @@ What's wanted after that is in [IDEAS.md](IDEAS.md).
 - [x] 7. Not so busy at night, and no hearses at night (done)
 - [ ] 8. Far more kinds of people, and people queueing, smoking and so on
 - [x] 9. The guards not too hard to get away from (done)
-- [ ] 10. The dual carriageway to Letterkenny a real dual carriageway
+- [x] 10. The dual carriageway to Letterkenny a real dual carriageway (done)
 - [x] 11. Day and night changing less suddenly (done)
 - [x] 12. The lighting a bit more fitting (done)
 - [x] 13. The use button shown as the right of the D-pad, not the word "Right" (done)
