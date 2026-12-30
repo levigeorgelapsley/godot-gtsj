@@ -1,7 +1,7 @@
 # Where things are
 
 ## Being worked on
-Levi's Claude: nothing under way (30 December 2026). Traffic going round and round, cars through hedges, people further off through the scope and four jobs in Letterkenny are in `main`. (Solid walls and hedges, car doors, hold to aim, and Shun's Polo, boats and eight pints are in `main`.) Salmon poaching is in `main`. Smuggling by river is put by till Levi wants it (28 December 2026): `river-run` has `src/RiverRun.cs`, both quays, the drums, the customs launch, all written and none of it tried. It doesn't build: `Emptied` is a name `TalkTest.cs` has already, and `RiverTest` isn't written. Levi's list before that is done and is out as v0.4.0. (28 December 2026). (27 December 2026: guns, rooms, jobs, people in cars, Letterkenny, sounds, vehicles, money, smuggling, businesses, the border, taking a car, street talk and tempers all went into `main` as v0.2.0. `IDEAS.md` has what is wanted next.)
+Levi's Claude: nothing under way (30 December 2026). v0.5.1 is out. Since it, in `main`: he comes back on dry land after he's lifted or killed on a boat, guns from the boat and the jet ski, and the Craigavon Bridge made like the real one. **Asked for next by Levi: the road in from Carrigans should land on the bridge's bottom deck** (see Derry). Traffic going round and round, cars through hedges, people further off through the scope and four jobs in Letterkenny are in `main`. (Solid walls and hedges, car doors, hold to aim, and Shun's Polo, boats and eight pints are in `main`.) Salmon poaching is in `main`. Smuggling by river is put by till Levi wants it (28 December 2026): `river-run` has `src/RiverRun.cs`, both quays, the drums, the customs launch, all written and none of it tried. It doesn't build: `Emptied` is a name `TalkTest.cs` has already, and `RiverTest` isn't written. Levi's list before that is done and is out as v0.4.0. (28 December 2026). (27 December 2026: guns, rooms, jobs, people in cars, Letterkenny, sounds, vehicles, money, smuggling, businesses, the border, taking a car, street talk and tempers all went into `main` as v0.2.0. `IDEAS.md` has what is wanted next.)
 
 The owner asked for these next (26 December 2026), **one at a time, each finished, merged and pushed before the next is begun**:
 
@@ -145,6 +145,13 @@ Known: he can't get up on top of the walls; the Guildhall is a plain block behin
 Next: the outer estates (Creggan, Shantallow, the rest of the Waterside), if the owner wants them.
 
 Known: `--jack` passes where it starts (Carrigans road), but started in some other towns (`--town=lifford`, `carrigans`, `letterkenny`) a check or two in it fails, as it did before 30 December: mostly his hands an inch or two off the collar.
+
+**The Craigavon Bridge** (`Craigavon.cs`, 30 December 2026) is built after photographs: two decks, five spans of blue trusses on pairs of round stone piers, plain girders in to the banks, cream lattice railings, footpaths he can walk on, lanterns that light at night. The road and its height are still the map's. The stone arches the map has there are left out as the squares are made (`City.Spare`, called in `Valley.Shape`). It costs about half a millisecond a frame, looked straight at, at 1920x1080 on a GTX 1650.
+
+- `--craigavon` takes the boat under each span and into a pier, and walks him along both footpaths and off the ends. `--craigavon=FOLDER` in a window takes pictures; `--roads` with it lists the roads at both ends, with their heights.
+- **The bottom deck is only for looking at.** In life the road from Carrigans comes in on it, and Levi wants that. `Feel.Ground` has one height for any spot, the highest, so it needs: a second height, for whoever is down there (him, cars, the guards, shots, what they bump into); a ramp from Foyle Road (56 up, near 59683,-42530) to the deck (about 37 at the bank), and one at the Waterside up to the road near 61883,-41294 (68 to 70 up); and those roads in the map and the traffic's `ND`.
+- At each end a stretch of the road's edge has no railing, where other roads come in beside it. It was so before.
+- The stairs at the Waterside aren't made.
 
 ## Letterkenny
 
@@ -327,6 +334,10 @@ Done afresh, 28 December 2026 (branch `viewmodel`; `first-hands` and `friend-han
 
 **Tests:** `--foyle` with `--headless --fixed-fps 60` (add `--jetty=stjohnston`); `--foyle=FOLDER` in a window takes pictures of it all. **Not checked:** by hand, with a controller, what the engine sounds like, night, other settings, timed. **Known:** the spray is only puffs, there's no wake on the water, and a boat can be driven under a bridge but the camera isn't kept out of the piers.
 
+**Guns on the water** (`BoatGun` in `Foyle.cs`, 30 December 2026): any gun from the boat, one-handed ones from the jet ski, none from the rowing boat (he's an oar in each hand). Click or RB fires, right click aims, and he can drive at the same time. `--boatguns` tests it. A pad has no button to aim with out there: LT is the brake. **The bailiffs on the launch can't be shot,** from the water or the land: they aren't `Walker`s.
+
+**Lifted, killed or knocked down on a boat,** he's off it (`Overboard`, `Footing`): he used to come back to the river, still in it. `--foyle` tests it.
+
 ## Salmon
 `src/Poach.cs`, and `src/Patrol.cs` for the bailiffs. Asked for by Levi, 28 December 2026. The Gaffer stands by the jetty at St Johnston (a fish on both maps) and gives the first net for nothing. In any boat, not a jet ski: E shoots the net, and it runs out behind as he goes across the river; the corks go under as fish hit it; E at either end of it hauls it in over the back, and the fish lie in the boat till they're sold to the Gaffer.
 - Two places off every jetty where they lie (`shoals`), and they're seen leaping there. A net near one does nearly twice as well, by night three times as well as by day, and water that's been fished hard has few for a while. A heap of net in the one spot catches nothing (`NetGood`).
@@ -487,6 +498,8 @@ Test: `--trade`; `--trade=look` for a picture. Not made: trouble at them (rent, 
 **The first go at it had no pictures on the Polo, the boats or the jet ski:** `exclude_filter` left out every .png, and those were the first the game ever used. `export.sh` now stops if anything in `textures/` is left out. Pictures of the game saved in the top folder are kept out by name, so don't save any there under longer names.
 
 Not checked: another PC. It isn't signed, so Windows may warn about it.
+
+**v0.5.1** (30 December 2026, from 51e6941: four Letterkenny jobs, cars through hedges, people further off through the scope, fewer cars going round in circles, sharper steering on a pad). On the .exe itself, GTX 1650: 30 starts drawing, one more out of the zip with a v0.5.0 save (its jobs and money came through), and 33 test runs without a window. None crashed. One failed, `--poach` ("he can get away from them"), every time it was run that way; from eight other starts he got away 7 times in 8, and 6 in 8 on v0.5.0, so it's where they happen to come from. "Handle is not initialized" in two of the logs, as before.
 
 ## Sound
 The browser game's own recordings (engines, horns, animals, crashes, screams: `SOUND-CREDITS.md`, which must go with the game) in `data/sound.gz`, and noises made up as they're wanted (steps, punches, the shotgun, breath).
