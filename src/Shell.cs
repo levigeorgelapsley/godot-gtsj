@@ -56,7 +56,7 @@ public partial class Main
 
     void Rower(double dt)
     {
-        var c = boat; var o = c.Row; gun.Visible = dot.Visible = false; lmb = false; PadLook(dt); var p = Hands(); double kt = o.Kick; bool kicks = kt >= 0; if (kicks)
+        var c = boat; var o = c.Row; gun.Visible = dot.Visible = false; if (lmb) Say(One(new[] { "Ye've an oar in each hand", "Let go o' the oars and ye're in the river" }, rnd2)); lmb = false; PadLook(dt); var p = Hands(); double kt = o.Kick; bool kicks = kt >= 0; if (kicks)
         {
             if (kt < .6 && kt + dt >= .6) At("bump", o.Planted.X, o.Planted.Z, .3f, 1.5f); if (kt is > .6 and < 1.15) { double k = 34 * dt * Math.Sin((kt - .6) / .55 * Math.PI); c.Vx += Math.Sin(c.A) * o.Side * k; c.Vy -= Math.Cos(c.A) * o.Side * k; c.V += 82 * dt; } if (kt > .5 && kt - dt <= .5) c.V = Math.Max(c.V, .6); o.Kick += dt; if (o.Kick > KickEnds) o.Kick = -1; p = default;
         }
