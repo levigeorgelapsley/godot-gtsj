@@ -1,7 +1,7 @@
 # Where things are
 
 ## Being worked on
-Levi's Claude: nothing under way. (Solid walls and hedges, car doors, hold to aim, and Shun's Polo, boats and eight pints are in `main`.) Salmon poaching is in `main`. Smuggling by river is put by till Levi wants it (28 December 2026): `river-run` has `src/RiverRun.cs`, both quays, the drums, the customs launch, all written and none of it tried. It doesn't build: `Emptied` is a name `TalkTest.cs` has already, and `RiverTest` isn't written. Levi's list before that is done and is out as v0.4.0. (28 December 2026). (27 December 2026: guns, rooms, jobs, people in cars, Letterkenny, sounds, vehicles, money, smuggling, businesses, the border, taking a car, street talk and tempers all went into `main` as v0.2.0. `IDEAS.md` has what is wanted next.)
+Levi's Claude: Letterkenny jobs, after cars going through hedges and people seen further off through the scope (30 December 2026). Traffic going round and round is mended and in `main`. (Solid walls and hedges, car doors, hold to aim, and Shun's Polo, boats and eight pints are in `main`.) Salmon poaching is in `main`. Smuggling by river is put by till Levi wants it (28 December 2026): `river-run` has `src/RiverRun.cs`, both quays, the drums, the customs launch, all written and none of it tried. It doesn't build: `Emptied` is a name `TalkTest.cs` has already, and `RiverTest` isn't written. Levi's list before that is done and is out as v0.4.0. (28 December 2026). (27 December 2026: guns, rooms, jobs, people in cars, Letterkenny, sounds, vehicles, money, smuggling, businesses, the border, taking a car, street talk and tempers all went into `main` as v0.2.0. `IDEAS.md` has what is wanted next.)
 
 The owner asked for these next (26 December 2026), **one at a time, each finished, merged and pushed before the next is begun**:
 
@@ -11,7 +11,7 @@ The owner asked for these next (26 December 2026), **one at a time, each finishe
 4. ~~More gruesome violence~~ (done, with the fighting it needed)
 5. ~~Derry, the middle of the city~~ (done. The outer estates are not begun)
 6. ~~No invisible walls, nobody stuck on a house, Garda and stars, a map on the screen, a better display, plants seen from further off~~ (done, 26 December 2026)
-7. Guns, people in the cars, buildings to walk into, jobs, Letterkenny: written on five branches and joined on `gd-join`. **Not in `main` yet: the owner to say**
+7. Guns, people in the cars, buildings to walk into, jobs, Letterkenny: done, all of it in `main`
 
 What's wanted after that is in [IDEAS.md](IDEAS.md).
 
@@ -66,6 +66,8 @@ Tests: `--walls`; `--folk --people=60 --cars=40 --mute` (or `--folk=derry`), wit
 - For anything new: `feel.LowNear(x, y)` is how far to the nearest, `LowBetween` whether one's in the road, `w.Legs.Kerb = false` for somebody who'd go over sooner than round.
 - **Tests:** `--walls=stop`, `--over`. **Pictures:** `--overpic=FILE.png` (him going over a wall, a hedge and a gate), `--lowpic` with `--shot` (draws them in red as they're felt; `--lowsort=0` to `4` goes to one of that sort with his car run at it). `--nolows` plays without them.
 - **Not checked:** nothing driven or walked by hand, and frame time not measured. Guards getting out at a hedge, job drivers going round one, the side he gets out on beside a wall, sheds behind a wall, and bodies on a slope have no test of their own. `--jobs=1/2` still fails now and then on the turnip van, the same with `--nolows`.
+
+**Traffic doesn't go round and round** (`src/Traffic.cs`, 30 December 2026). A car can't turn in less than about 7 m, and drivers were missing corners tighter than that, or going into dead ends and wee closed-off loops, and circling what they'd missed. Now they turn in the road (`Turning`), take the next bit of road once they're past a corner (`Nearer`), and keep out of bits that go nowhere (`Stub`). **Test:** `--spin`, about 30 s: 30 hours of driving round all 15 towns, half of it with cars shoved off the road. 402 went round and round before, 1 after. **Not checked:** watched by hand.
 
 Known: the camera goes through hedges; guards see and shoot over them; the drawn gates stay shut. In 2 places of 541,605 a car keeping to its side would touch one (near -139994,-14471). People walk well out on the road in Derry (about 21 in 100 of the time, the same with `--nolows`). A car catches on a tight corner now and then.
 
