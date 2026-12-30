@@ -1,0 +1,39 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+
+/// --river (with --headless --fixed-fps 60): drums bought off one man and sold to the other, one lost over the side and lifted again, the rowing boat and the jet ski turned away, the save, and the customs, paid off, caught by and run from. --river=FOLDER in a window (--fixed-fps 60 --shot=no --after=99999999): pictures
+public partial class Main
+{
+    IEnumerator<double> rvRun; double rvWait; int rvBad;
+    void RiverTest(double dt) { if (!ready || t < .5) return; stars = 0; heat = 0; life = 100; rvRun ??= RiverPlay(); if ((rvWait -= dt) > 0) return; if (!rvRun.MoveNext()) { GD.Print(rvBad == 0 ? "river: all as it should be" : $"river: {rvBad} WRONG"); GetTree().Quit(); return; } rvWait = rvRun.Current; }
+    IEnumerator<double> RiverPlay()
+    {
+        string dir = args["river"]; void Is(string s, bool ok) { GD.Print($"  {s}: {(ok ? "yes" : "NO")}"); if (!ok) rvBad++; } async void Shot(string n) { if (dir is "" or "1") return; await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw); GetViewport().GetTexture().GetImage().SavePng($"{dir}/{n}.png"); }
+        void Pick(string has) { int i = menuOpen ? menuL.FindIndex(m => m.words.Contains(has)) : -1; if (i < 0) { Is($"there's a '{has}' to pick", false); MenuShut(); return; } menuI = i; MenuPick(); }
+        void To(Craft c, double x, double y, double a) { c.X = px = x; c.Y = py = y; yaw = c.A = a; c.V = c.Vx = c.Vy = 0; cinit = false; swims = false; if (boat != c) { boat = null; Board(c); } }
+        Is($"two men on two jetties ({quays.Count})", quays.Count == 2); if (quays.Count < 2) yield break; hour = 13; var near = quays.Find(q => q.D == NearMan); var far = quays.Find(q => q.D == FarMan); Is($"one each side of the line, {Far(near.X, near.Y, far.X, far.Y) / 7.5:0} m apart", !North(near.X, near.Y) && North(far.X, far.Y)); Is("neither on the Gaffer's bit", gafferAt is not { } G || Far(near.X, near.Y, G.x, G.y) > 200 && Far(far.X, far.Y, G.x, G.y) > 200);
+        foreach (var q in quays) { px = q.X + Math.Cos(q.A) * 30; py = q.Y + Math.Sin(q.A) * 30; yaw = pface = q.A + Math.PI; pitch = .12; cinit = false; yield return 2.5; Is($"{q.D.Who} stands there and can be asked ({offerNow})", q.W.B.Root.Visible && offerNow.StartsWith("Talk to")); Shot("1-" + q.D.Id); yield return .1; if (offerNow != "") Use(); yield return .3; }
+        // bought here
+        var c = near.At; money = 500; To(c, c.HomeX, c.HomeY, c.HomeA); yield return .6; Is($"in the boat he's asked ({offerNow})", offerNow == "Load the boat"); Use(); yield return 0; int m0 = money; Pick("8 drums"); for (int i = 0; i < 80 && (riverFill != null || cargoN == 0); i++) yield return .1; Is($"eight drums in her for €{m0 - money}", cargoN == 8 && cargoIn == c && cargoPaid == m0 - money); yield return .2; Is("and they're to be seen", cargoDrawn.Count == 8); customsT = -1;
+        yaw = c.A + 2.2; lookT = t + 9; pitch = .35; yield return 1.2; Shot("2-loaded"); yield return .1;
+        // the save: what he gave is given back, as the boat isn't kept
+        { var s = keeps["river"].get(); Is($"what's saved is what he gave ({s})", s == cargoPaid.ToString()); }
+        // out in the middle: slower, and one over the side
+        double ox = 0, oy = 0; { double bd = 1e9; for (double u = .1; u < 1; u += .02) for (double w = -900; w <= 900; w += 60) { double dx = far.X - near.X, dy = far.Y - near.Y, l = Math.Sqrt(dx * dx + dy * dy), x = near.X + dx * u - dy / l * w, y = near.Y + dy * u + dx / l * w; if (feel.Water(x, y, out _) > -120) continue; double d = Far(x, y, near.X, near.Y); if (d > 500 && d < bd) { bd = d; ox = x; oy = y; } } Is($"open water between ({bd:0} off)", bd < 1e9); if (bd > 1e8) yield break; }
+        double la = 0, lo = 0; for (int i = 0; i < 24; i++) { double a = i * Math.Tau / 24, r = 0; while (r < 900 && feel.Water(ox + Math.Cos(a) * r, oy + Math.Sin(a) * r, out _) < -30) r += 20; if (r > lo) { lo = r; la = a; } }
+        To(c, ox, oy, la); FmKey(Key.W, true); yield return 2.5; double full = c.V; FmKey(Key.W, false); int had = cargoN; To(c, ox, oy, la); cargoN = 0; FmKey(Key.W, true); yield return 2.5; double light = c.V; FmKey(Key.W, false); cargoN = had; Is($"she's slower with them in ({full:0} against {light:0})", full < light - 5);
+        To(c, ox, oy, la); c.Vx = Math.Cos(la) * 200; c.Vy = Math.Sin(la) * 200; yield return .05; int before = cargoN; Over_(1, false); Is($"one over the side, and it floats ({cargoN} left)", cargoN == before - 1 && loose.Count >= 1); var d0 = loose[^1]; c.V = c.Vx = c.Vy = 0; yield return 1; yaw = Math.Atan2(d0.Y - c.Y, d0.X - c.X); lookT = t + 9; pitch = .3; yield return .5; Shot("3-over"); yield return 2.5; for (int i = 0; i < 40 && loose.Count > 0; i++) { To(c, loose[0].X + 30, loose[0].Y, la); yield return .2; } Is($"and lifted back in ({cargoN})", cargoN >= before && loose.Count == 0 && cargoPaid > 0);
+        // sold over there
+        { var (tx, ty) = (far.At.HomeX, far.At.HomeY); To(c, tx, ty, far.At.HomeA); if (far.At != c) { far.At.X += 1e5; } yield return .8; Is($"the other man will have them ({offerNow})", offerNow.StartsWith("Sell")); m0 = money; int paid = cargoPaid; Use(); yield return 0; Shot("4-sell"); yield return .1; Pick("Sell all"); yield return .3; Is($"sold for €{money - m0}, that cost €{paid}", cargoN == 0 && money - m0 > paid && cargoDrawn.Count == 0); if (far.At != c) far.At.X -= 1e5; }
+        // the other two boats won't do
+        foreach (var o in new[] { craft.Find(q => q.Ski), craft.Find(q => q.Row != null) }) { if (o == null) continue; double hx = o.X, hy = o.Y, ha = o.A; To(o, near.At.HomeX, near.At.HomeY, near.At.HomeA); double cx = c.X; c.X += 1e5; near.At.X += near.At == c ? 0 : 1e5; yield return .6; Is($"{o.Said} won't do for it", !offerNow.StartsWith("Load")); c.X = cx; if (near.At != c) near.At.X -= 1e5; boat = null; o.X = hx; o.Y = hy; o.A = ha; }
+        // the customs
+        void Fill(int n) { cargoIn = c; cargoWhat = "green"; cargoN = n; cargoPaid = n * 10; } hour = 22; SetNight(true); money = 900;
+        PatrolGone(); To(c, ox, oy, la); Fill(6); Is("the customs are sent for", CustomsOut() && patrol is { Who: "Customs" }); if (patrol == null) yield break; for (int i = 0; i < 900 && !menuOpen && patrol != null; i++) { c.V = c.Vx = c.Vy = 0; if (i % 8 == 0 && Far(patrol.C.X, patrol.C.Y, px, py) < 300) { yaw = Math.Atan2(patrol.C.Y - c.Y, patrol.C.X - c.X); lookT = t + 3; } yield return .1; } Is("they come over the water and stop him", menuOpen); Shot("5-customs"); yield return .1; m0 = money; if (menuOpen) { Pick("wee somethin'"); yield return .3; Is($"a wee something is taken (€{m0 - money})", money < m0 && !menuOpen); } PatrolGone();
+        int lost = 0; for (int i = 0; i < 12; i++) { To(c, ox, oy, la); Fill(8); if (patrol == null && !CustomsOut()) break; patrol.C.X = c.X + 50; patrol.C.Y = c.Y; Boarded(); if (menuOpen) Pick("ballast"); if (cargoN == 0) lost++; PatrolGone(); yield return .1; } Is($"called ballast, they find them more often than not ({lost} in 12)", lost is > 6);
+        // put over, there's nothing to find
+        To(c, ox, oy, la); Fill(4); CustomsOut(); yield return .1; int l0 = loose.Count; if (patrol != null) { patrol.C.X = c.X + 900 * Math.Cos(la); patrol.C.Y = c.Y + 900 * Math.Sin(la); } yield return .1; Is($"with the lamp near he can put them over ({offerNow})", offerNow.StartsWith("Put the drums")); Use(); yield return .1; Is($"over they go ({loose.Count - l0})", cargoN == 0 && loose.Count >= l0 + 4); if (patrol != null) { Boarded(); Is("and there's nothing to find", !menuOpen); } PatrolGone();
+        foreach (var d in loose) d.N.QueueFree(); loose.Clear(); boat = null; px = near.X + Math.Cos(near.A) * 30; py = near.Y + Math.Sin(near.A) * 30; yield return .4; Fill(3); c.X = px + 5000; yield return .3; Is("left far behind, somebody has them", cargoN == 0);
+    }
+}
