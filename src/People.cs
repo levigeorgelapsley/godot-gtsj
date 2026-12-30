@@ -30,7 +30,7 @@ public partial class People
         }
         // the same bones where the processor can get at them; and rows of a second picture for whoever is moved by hand: fighting, falling, dead
         Sits(all, ref row, tw);   // (sat in a car: Seats.cs)
-        Casting((p.Tex(Pack.I(p.J, "map")) as Texture2D)?.GetImage(), all, ref row, tw); kinds[3].African = true; Psni = kinds.Count; { var g = kinds.Find(k => k.Name == "garda") ?? kinds[^1]; kinds.Add(new Kind { Name = "psni", Lod = g.Lod, Stand = g.Stand, Walk = g.Walk, Run = g.Run, Sit = g.Sit, Green = true }); } Ras();
+        Casting((p.Tex(Pack.I(p.J, "map")) as Texture2D)?.GetImage(), all, ref row, tw); kinds[3].African = true; Psni = kinds.Count; { var g = kinds.Find(k => k.Name == "garda") ?? kinds[^1]; kinds.Add(new Kind { Name = "psni", Lod = g.Lod, Stand = g.Stand, Walk = g.Walk, Run = g.Run, Sit = g.Sit, Green = true }); } Ras(); foreach (var k in house) { House.Add(kinds.Count); kinds.Add(k); }
         half = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, Half>(all.ToArray()).ToArray(); TW = tw; hand = new float[tw * 4 * Rows]; for (int i = Rows - 1; i >= 0; i--) free.Push(i); byHand = ImageTexture.CreateFromImage(Image.CreateFromData(tw, Rows, false, Image.Format.Rgbaf, new byte[hand.Length * 4]));
         mat = new ShaderMaterial { Shader = w.Sh("person") }; mat.SetShaderParameter("by_hand", byHand); meat = new ShaderMaterial { Shader = w.Sh("meat") }; mat.SetShaderParameter("bones", ImageTexture.CreateFromImage(Image.CreateFromData(tw, row, false, Image.Format.Rgbah, all.ToArray()))); mat.SetShaderParameter("map", p.Tex(Pack.I(p.J, "map"))); mat.SetShaderParameter("cloth", p.Tex(Pack.I(p.J, "cloth"))); mat.SetShaderParameter("face", p.Tex(Pack.I(p.J, "face")));
     }

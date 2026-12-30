@@ -21,7 +21,7 @@ public partial class People
     static float On(Raw r, int i, Func<int, bool> of) { var w = r.W[i]; float s = 0; for (int k = 0; k < 4; k++) if (of(r.Bi[i * 4 + k])) s += w[k]; return s / Math.Max(.01f, w.R + w.G + w.B + w.A); }
 
     /// what one of them is like
-    sealed class Look_ { public string Name; public int Head, Top, Legs; public Vector3? TopC, LegC, Hair; public float Skin, Fat, Tall = 1; public bool Hands, NoCollar, Cap, Beanie, Bucket, Scarf, Beard, Tash, Pack, Vis, Skirt, Hoops, Phones; public Vector3 Extra = Vector3.One, Extra2 = Vector3.One; /* the rest: CastMore.cs */ public Vector3? Tone; public bool Dark, Kufi; public Hair_ Do; public Robe Gown; public Vector3 C1, C2, C3; }
+    sealed class Look_ { public string Name; public int Head, Top, Legs; public Vector3? TopC, LegC, Hair; public float Skin, Fat, Tall = 1; public bool Hands, NoCollar, Cap, Beanie, Bucket, Scarf, Beard, Tash, Pack, Vis, Skirt, Hoops, Phones; public Vector3 Extra = Vector3.One, Extra2 = Vector3.One; /* the rest: CastMore.cs */ public Vector3? Tone; public bool Dark, Kufi, House; public Hair_ Do; public Robe Gown; public Vector3 C1, C2, C3; }
     static Vector3 Hex(string h) { var c = new Color(h).SrgbToLinear(); return new(c.R, c.G, c.B); }
 
     sealed partial class Sew
@@ -50,7 +50,7 @@ public partial class People
         }
         foreach (var q in list) if (q.Head == woman) q.Skin = 0;   // (she is dark as she was made)
         list.AddRange(More(man, man2, woman, woman2, granny, farmer, lad, priest)); var darker = new Dictionary<Kind, Kind>();
-        foreach (var q in list) { var b = kinds[q.Name == "lad" ? lad : q.Name == "farmer" ? farmer : q.Name == "granny" ? granny : q.Name == "woman" ? woman2 : man2]; if (q.Dark) { if (!darker.TryGetValue(b, out var d)) darker[b] = d = Darker(b, all, ref row, tw); b = d; } var k = new Kind { Name = q.Name, Stand = b.Stand, Walk = b.Walk, Run = b.Run, Sit = b.Sit, Tall = q.Tall, African = q.Dark || q.Head == woman || q.Skin >= .5f, Robed = q.Gown != Robe.None }; for (int l = 0; l < 3; l++) k.Lod[l] = l == 2 && kinds[q.Top].Lod[2] == kinds[q.Top].Lod[1] && kinds[q.Head].Lod[2] == kinds[q.Head].Lod[1] && kinds[q.Legs].Lod[2] == kinds[q.Legs].Lod[1] ? k.Lod[1] : Sewn(q, Of(q.Head, l), Of(q.Top, l), Of(q.Legs, l), sheet, l); kinds.Add(k); Extras++; }
+        foreach (var q in list) { var b = kinds[q.Name == "lad" ? lad : q.Name == "farmer" ? farmer : q.Name == "granny" ? granny : q.Name == "woman" ? woman2 : man2]; if (q.Dark) { if (!darker.TryGetValue(b, out var d)) darker[b] = d = Darker(b, all, ref row, tw); b = d; } var k = new Kind { Name = q.Name, Stand = b.Stand, Walk = b.Walk, Run = b.Run, Sit = b.Sit, Tall = q.Tall, African = q.Dark || q.Head == woman || q.Skin >= .5f, Robed = q.Gown != Robe.None }; for (int l = 0; l < 3; l++) k.Lod[l] = l == 2 && kinds[q.Top].Lod[2] == kinds[q.Top].Lod[1] && kinds[q.Head].Lod[2] == kinds[q.Head].Lod[1] && kinds[q.Legs].Lod[2] == kinds[q.Legs].Lod[1] ? k.Lod[1] : Sewn(q, Of(q.Head, l), Of(q.Top, l), Of(q.Legs, l), sheet, l); if (q.House) { house.Add(k); continue; } kinds.Add(k); Extras++; }
         foreach (var k in kinds) { var a = k.Lod[2].SurfaceGetArrays(0); var w = a[(int)Mesh.ArrayType.Color].AsColorArray(); var b = a[(int)Mesh.ArrayType.Custom3].AsByteArray(); for (int i = 0; i < w.Length && !k.Bag; i++) k.Bag = b[i * 4] == 13 && w[i].R > .5f || b[i * 4 + 1] == 13 && w[i].G > .5f; }
         GD.Print($"people: {Extras} more sorts made in {watch.ElapsedMilliseconds} ms");
     }

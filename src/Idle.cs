@@ -19,6 +19,7 @@ public partial class Main
         switch (s.Kind)
         {
             case "pub": if (day || eve || late) { yield return (Doing.Smoke, 0); if (h > 13 || late) yield return (Doing.Smoke, 1); if (eve || late) { yield return (Doing.Chat, 0); yield return (Doing.Chat, 1); } else if (h > 11) yield return (Doing.Lean, 0); } break;
+            case "club": if (eve || late || h < 4) { yield return (Doing.Smoke, 0); yield return (Doing.Smoke, 1); if (late) yield return (Doing.Phone, 0); } break;
             case "chipper": { int n = h is >= 12 and < 14.5 || h is >= 16.5 and < 21 ? 4 : late ? 4 : h is >= 10 and < 22 ? 2 : 0; for (int i = 0; i < n; i++) yield return (Doing.Queue, i); break; }
             case "post": if (h is >= 9 and < 17.5) for (int i = 0; i < 4; i++) yield return (Doing.Queue, i); break;
             case "bookies": if (h is >= 10 and < 21) { yield return (Doing.Smoke, 0); yield return (Doing.Phone, 0); } break;

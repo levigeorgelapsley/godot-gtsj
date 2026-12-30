@@ -49,7 +49,7 @@ public partial class People
         q = P("granny", woman, woman2, granny, 4, Hair_.Tie, "#6a1f4a", "#1b1d22", .8f, .94f); q.Gown = Robe.Wrapper; q.C1 = Hex("#7a2458"); q.C2 = Hex("#d8a838"); q.C3 = Hex("#2a6a8a"); q.Hair = grey;
         q = P("granny", woman2, granny, granny, 2, Hair_.Tie, "#2f5a6a", "#22262e", .3f, .95f); q.C1 = Hex("#2f5a6a"); q.C2 = Hex("#d8d2c0"); q.C3 = Hex("#a8482a"); q.Hair = grey;
         q = P("farmer", man, man2, man, 5, Hair_.Close, "#4a4640", "#22262e", .5f, .99f); q.Hair = grey; q.Beard = true;
-        q = P("farmer", man2, priest, priest, 3, Hair_.Close, "#7a4a2a", "#5d5136", .7f, 1.0f); q.Gown = Robe.Kaftan; q.C1 = Hex("#8a3f24"); q.C2 = Hex("#1f2a3a"); q.C3 = Hex("#d8b050"); q.Hair = grey; q.Beard = true; q.Kufi = true; return l;
+        q = P("farmer", man2, priest, priest, 3, Hair_.Close, "#7a4a2a", "#5d5136", .7f, 1.0f); q.Gown = Robe.Kaftan; q.C1 = Hex("#8a3f24"); q.C2 = Hex("#1f2a3a"); q.C3 = Hex("#d8b050"); q.Hair = grey; q.Beard = true; q.Kufi = true; l.AddRange(HouseLooks(man, man2, woman2, priest)); return l;
     }
 
     /// how far a spot on the head is in over the edge of the hair (metres): lower at the back than over the brow
@@ -57,17 +57,24 @@ public partial class People
     /// hair that grows on the bare head, out of the head's own shape; and a headtie, a cap or a robe
     static void Grown(Look_ q, Sew s, Raw head, int lod)
     {
-        if (q.Do == Hair_.Own) return; bool under = q.Cap || q.Beanie || q.Bucket || q.Kufi || q.Do == Hair_.Tie; var hair = q.Hair ?? Vector3.Zero; float deep = q.Do switch { Hair_.Afro => .036f, Hair_.Close => .006f, _ => .010f }; if (under) deep = Math.Min(deep, .004f);
+        if (q.Do != Hair_.Own) Hairs_(q, s, head, lod); Robes(q, s, lod);
+    }
+    static void Hairs_(Look_ q, Sew s, Raw head, int lod)
+    {
+        bool under = q.Cap || q.Beanie || q.Bucket || q.Kufi || q.Do == Hair_.Tie; var hair = q.Hair ?? Vector3.Zero; float deep = q.Do switch { Hair_.Afro => .036f, Hair_.Close => .006f, _ => .010f }; if (under) deep = Math.Min(deep, .004f);
         var id = new Dictionary<int, int>(); for (int t = 0; t + 2 < head.I.Length; t += 3)
         {
             int x = head.I[t], y = head.I[t + 1], z = head.I[t + 2]; if (head.Mt[x * 4 + 1] != 4) continue; float e = Math.Max(InHair(head.V[x]), Math.Max(InHair(head.V[y]), InHair(head.V[z]))); if (e < 0) continue;
-            foreach (int i in new[] { x, y, z }) { if (!id.TryGetValue(i, out int o)) { var v = head.V[i]; float k = Math.Clamp((InHair(v) + .004f) / (q.Do == Hair_.Afro ? .05f : .014f), 0, 1); k = MathF.Sqrt(k * (2 - k)); float lump = q.Do == Hair_.Afro ? 1 + .10f * MathF.Sin(v.X * 160 + v.Y * 90) * MathF.Sin(v.Z * 170) : 1; var n = (head.N[i] * .4f + (v - new Vector3(-.012f, 1.66f, 0)).Normalized() * .6f).Normalized(); o = s.Pt(v + n * (deep * k * lump - (k <= 0 ? .002f : 0)), n, hair, .85f, 7, 9, .95f, (2, 1)); id[i] = o; } s.I.Add(o); }
+            foreach (int i in new[] { x, y, z }) { if (!id.TryGetValue(i, out int o)) { var v = head.V[i]; float edge = InHair(v), k = Math.Clamp(edge / (q.Do == Hair_.Afro ? .05f : .014f), 0, 1); k = MathF.Sqrt(k * (2 - k)); float lump = q.Do == Hair_.Afro ? 1 + .10f * MathF.Sin(v.X * 160 + v.Y * 90) * MathF.Sin(v.Z * 170) : 1; var n = (head.N[i] * .4f + (v - new Vector3(-.012f, 1.66f, 0)).Normalized() * .6f).Normalized(); o = s.Pt(v + n * (edge > 0 ? deep * k * lump : Math.Max(-.02f, edge * .6f)), n, hair, .85f, 7, 9, .95f, (2, 1)); id[i] = o; } s.I.Add(o); }
         }
         const float All = 6.2832f; float cx = -.012f; (int, float)[] Skull(float y, float z) => new[] { (2, 1f) };
         if (q.Do is Hair_.Plaits && !under && lod < 2) for (int i = 0; i < 15; i++) { float a = 1.25f + (All - 2.5f) * i / 14; Vector3 At(float y, float r) => new(cx + MathF.Cos(a) * r, y, MathF.Sin(a) * r * .86f); float jig = .012f * MathF.Sin(i * 2.4f); s.Tube(At(1.70f, .092f), At(1.62f, .118f), .012f, hair, 9, 2); s.Tube(At(1.62f, .118f), At(1.53f, .122f), .012f, hair, 9, 2); s.Tube(At(1.53f, .122f), At(1.455f + jig, .128f), .010f, hair, 9, 2); }
         if (q.Do is Hair_.Up && !under) { s.Rings(hair, 9, .95f, Skull, 0, All, (1.745f, .030f, .030f, .030f, -.055f), (1.765f, .050f, .050f, .050f, -.060f), (1.790f, .055f, .055f, .055f, -.062f), (1.815f, .042f, .042f, .042f, -.062f), (1.828f, .001f, .001f, .001f, -.062f)); }
         if (q.Kufi) { s.Drape(40, 7, .85f, Skull, (y, a) => y < 1.70f && MathF.Sin(a * 16) > 0 ? q.C2 : q.C1, (1.672f, .108f, .110f, .089f, cx), (1.70f, .110f, .112f, .090f, cx), (1.745f, .104f, .106f, .086f, cx), (1.758f, .094f, .096f, .078f, cx), (1.762f, .001f, .001f, .001f, cx)); }
         if (q.Do == Hair_.Tie) { Vector3 Fold(float y, float a) => (y < 1.668f ? q.C2 : q.C1) * (.86f + .14f * MathF.Sin(a * 2 + y * 110)); Vector3 Knot(float y, float a) => q.C1 * (.80f + .12f * MathF.Sin(a * 4)); s.Drape(40, 7, .8f, Skull, Fold, (1.655f, .100f, .118f, .092f, cx), (1.680f, .114f, .124f, .100f, cx - .003f), (1.715f, .118f, .130f, .106f, cx - .008f), (1.750f, .108f, .128f, .102f, cx - .014f), (1.782f, .080f, .106f, .084f, cx - .020f), (1.802f, .040f, .062f, .048f, cx - .024f), (1.808f, .001f, .001f, .001f, cx - .026f)); s.Drape(16, 7, .8f, Skull, Knot, (1.742f, .001f, .001f, .001f, .062f), (1.750f, .030f, .030f, .048f, .066f), (1.768f, .036f, .034f, .062f, .064f), (1.788f, .026f, .026f, .044f, .058f), (1.798f, .001f, .001f, .001f, .054f)); }
+    }
+    static void Robes(Look_ q, Sew s, int lod)
+    {
         if (q.Gown == Robe.None) return; int cut = lod == 0 ? 40 : 20; float f = Math.Max(0, q.Fat) * .05f, wide = q.Gown == Robe.Agbada ? 1.16f : 1;
         // which bones a bit of cloth goes with: the chest up there, the hips, then whichever leg's nearer, and the shins at the hem
         (int, float)[] Hang(float y, float z)
