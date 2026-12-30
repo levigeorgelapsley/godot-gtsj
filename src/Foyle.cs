@@ -81,6 +81,10 @@ public partial class Main
     }
     Craft CraftBy(double far) { Craft b = null; foreach (var c in craft) { if (c == boat) continue; double d = Far(c.X, c.Y, px, py) - c.Len * .3; if (d < far) { far = d; b = c; } } return b; }
     void Board(Craft c) { if (car != null || jack != null || MeDown || liftT >= 0 || inRoom != null) return; boat = c; if (c.Row != null) KickOff(c); swims = false; pvx = pvy = 0; aiming = false; yaw = pface = c.A; chase = false; At("bump", px, py, .4f, 1.4f); Say(c.Row != null ? One(new[] { "Backwards. Who thought o' that", "It's no wider than meself", "In, out. In, out. How hard can it be" }, rnd2) : c.Ski ? One(new[] { "Hold on til the cap", "He'll not miss it", "It's only a lend" }, rnd2) : One(new[] { "Captain Dezzie, reportin'", "It's only a lend. The river's big", "There's no roads out there. No guards either" }, rnd2)); }
+    /// how high he stands wherever he is: on the ground, on the boards of a boat, or up to his neck in the river
+    double Footing(double x, double y) { if (boat != null) return boat.Z + boat.Deck; double d = Depth(x, y, out double z); return d > Afoot ? z - 14 : feel.Ground(x, y); }
+    /// knocked off it: over the side and into the water
+    void Overboard() { if (boat is not { } c) return; boat = null; swims = false; px = c.X - Math.Sin(c.A) * (c.Wid / 2 + 5); py = c.Y + Math.Cos(c.A) * (c.Wid / 2 + 5); At("splash", px, py); }
     /// off it: on to dry land or a jetty if there's any near enough, and over the side if not
     void Ashore()
     {
@@ -131,6 +135,7 @@ public partial class Main
     bool Afloat(double dt)
     {
         if (inRoom != null || car != null || MeDown || liftT >= 0) { swims = false; return false; }
+        if (boat != null && Far(px, py, boat.X, boat.Y) > 60) { boat = null; swims = false; cinit = false; }   // (somebody has put him somewhere else: the barracks, the hospital, the start of a job)
         if (boat != null) { Helmed(dt); return true; }
         double d = Depth(px, py, out double z); if (!swims && d > Afoot + 1.5 && feel.Water(px, py, out _) < -3) { swims = true; swimK = 0; swimA = 0; aiming = false; At("splash", px, py, .8f); swamFor = 0; if (weapon != 0) Say("Ye put it away. It'd only rust"); } else if (swims && d < Afoot) { swims = false; cinit = false; eyeZ = double.NaN; } if (!swims) return false;
         gun.Visible = dot.Visible = false; lmb = false; swamFor += dt; PadLook(dt); var (f, r) = Stick(); double l = Math.Min(1, Math.Sqrt(f * f + r * r)); bool fast = (K(Key.Shift) || Btn(JoyButton.A)) && wind > .02 && l > .1; wind = fast ? Math.Max(0, wind - dt * .07) : Math.Min(1, wind + dt * .05); double a = yaw + Math.Atan2(r, f), top = (fast ? 62 : 34) * l, tx = Math.Cos(a) * top, ty = Math.Sin(a) * top, q = Math.Min(1, dt * 2.2); if (l < .08) tx = ty = 0; pvx += (tx - pvx) * q; pvy += (ty - pvy) * q; px += pvx * dt; py += pvy * dt; Push(ref px, ref py, 8, false); foreach (var c in craft) { double ca = Math.Cos(c.A), sa = Math.Sin(c.A); Feel.PushOut(ref px, ref py, c.X, c.Y, c.Len * .42, c.Wid * .42, c.A, 5); }

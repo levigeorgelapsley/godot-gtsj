@@ -108,11 +108,11 @@ public partial class Main
         if (!liftMoved)
         {
             if (meRag != null) { meRag.Update((float)dt, sims); var q = meRag.Mid; px = meRag.Ax + q.X; py = meRag.Ay + q.Z; me.Lay(meRag.M, meRag.Ax, meRag.Ah, meRag.Ay); }
-            else { double g = feel.Ground(px, py); me.Show(px, py, g, pface, 0, dt); var m = me.Take(); var f = new Vector3((float)Math.Cos(pface), 0, (float)Math.Sin(pface)); var r = new Vector3(-f.Z, 0, f.X); float up = (float)Math.Min(1, liftT * 3); foreach (int s in new[] { -1, 1 }) { var top = Rag.Joint(m, s > 0 ? Rag.ArR : Rag.ArL, s > 0 ? Rag.SR : Rag.SL); Rag.Reach(m, s > 0, top + Vector3.Up * (-8 + 16 * up) + r * (s * 3.4f) + f * (3 * (1 - up) + 1.2f), r * s); } me.Lay(m, px, g, py); }
+            else { double g = Footing(px, py); if (boat != null) boat.V = boat.Vx = boat.Vy = 0; me.Show(px, py, g, pface, 0, dt); var m = me.Take(); var f = new Vector3((float)Math.Cos(pface), 0, (float)Math.Sin(pface)); var r = new Vector3(-f.Z, 0, f.X); float up = (float)Math.Min(1, liftT * 3); foreach (int s in new[] { -1, 1 }) { var top = Rag.Joint(m, s > 0 ? Rag.ArR : Rag.ArL, s > 0 ? Rag.SR : Rag.SL); Rag.Reach(m, s > 0, top + Vector3.Up * (-8 + 16 * up) + r * (s * 3.4f) + f * (3 * (1 - up) + 1.2f), r * s); } me.Lay(m, px, g, py); }
             black.Visible = true; black.Color = new Color(0, 0, 0, (float)Math.Clamp((liftT - 1.6) / .8, 0, 1));
             if (liftT > 2.5)
             {
-                liftMoved = true; meRag = null; me.Mend(); Feel.Town b = null; if (inRoom != null) (px, py) = Street(); double bd = 1e18; foreach (var q in feel.Towns) if (Array.IndexOf(Here.Stations, q.Name) >= 0) { double d = Far(q.X, q.Y, px, py); if (d < bd) { bd = d; b = q; } } if (b != null) { StandBy(b.X, b.Y); liftedAt = b.Name; } Push(ref px, ref py, 7, true); life = 100; wind = 1; weapon = 0; loadT = 0; hurtT = -99; cinit = false; AllForgiven(); foreach (var q in cops) if (q.Do != Beat.Taken) Off(q); foreach (var w in law) Home(w); foreach (var w in folk) if (w.Mood == Mood.Fight) w.Mood = Mood.Calm;
+                liftMoved = true; boat = null; swims = false; meRag = null; me.Mend(); Feel.Town b = null; if (inRoom != null) (px, py) = Street(); double bd = 1e18; foreach (var q in feel.Towns) if (Array.IndexOf(Here.Stations, q.Name) >= 0) { double d = Far(q.X, q.Y, px, py); if (d < bd) { bd = d; b = q; } } if (b != null) { StandBy(b.X, b.Y); liftedAt = b.Name; } Push(ref px, ref py, 7, true); life = 100; wind = 1; weapon = 0; loadT = 0; hurtT = -99; cinit = false; AllForgiven(); foreach (var q in cops) if (q.Do != Beat.Taken) Off(q); foreach (var w in law) Home(w); foreach (var w in folk) if (w.Mood == Mood.Fight) w.Mood = Mood.Calm;
             }
             return true;
         }
