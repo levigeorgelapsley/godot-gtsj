@@ -111,7 +111,7 @@ public partial class Main
         var c = q.C.Sim; c.MaxSpeed = Math.Min(q.Top, Tops[stars] * (d > 800 ? 1.1 : 1)); c.Accel = (q.Top < 1e8 ? 200 : 215) + 18 * stars; c.Turn = 1.95 + .1 * stars; if (liftT >= 0) return; if (d < 300) q.Near = d;
         if (q.In == 0) { q.OutT += dt; int about = 0; foreach (var w in law) if (w.Law.Of == q && w.B.Root.Visible && w.Mood != Mood.Dead) about++; if (about == 0 && q.OutT > 4 && d > 900 && !Seen(c.X, c.Y)) Off(q); return; }
         // out they get: he's on foot and they're near, or he's stopped, or this is as near as the road goes
-        q.Still = hunted && (car == null ? d < 260 : h.v < 45 && d < 190) || q.Wedged > 3 && d < 900 && hunted && car == null || /* he's stopped in a field, and there's a hedge they can't get the car through */ car != null && hunted && h.v < 45 && d < 320 && (q.Wedged > 3 || !feel.OnTar(h.x, h.y, 2) && feel.LowBetween(c.X, c.Y, h.x, h.y, 0)) ? q.Still + dt : 0; if (q.Still > (car == null ? .15 : .6) && Math.Abs(c.Speed) < 60) { Out(q, 2); return; }
+        q.Still = hunted && (car == null ? d < 260 : h.v < 45 && d < 190) || q.Wedged > 3 && d < 900 && hunted && car == null || /* he's stopped in a field, and there's a wall they can't get the car through */ car != null && hunted && h.v < 45 && d < 320 && (q.Wedged > 3 || !feel.OnTar(h.x, h.y, 2) && feel.LowBetween(c.X, c.Y, h.x, h.y, 0, true)) ? q.Still + dt : 0; if (q.Still > (car == null ? .15 : .6) && Math.Abs(c.Speed) < 60) { Out(q, 2); return; }
         // too far off to matter, or stuck where nobody can see: they turn up somewhere nearer
         q.WatchT += dt; if (q.WatchT > 3) { if (Far(c.X, c.Y, q.WatchX, q.WatchY) < 70 && q.Want > 60) q.Wedged += 2; else q.Wedged = Math.Max(0, q.Wedged - 1); q.WatchT = 0; q.WatchX = c.X; q.WatchY = c.Y; }
         double off = Lost ? Far(c.X, c.Y, seekX, seekY) : d; if ((off > 2900 || q.Wedged >= 4 && d > 330) && !Seen(c.X, c.Y) && (hunted || coolK < .6) && copT < 3) { copT += .5; int n = q.In; if (Send(q, h, 1000, 2300)) q.In = n; }
@@ -148,7 +148,7 @@ public partial class Main
     {
         var c = q.C.Sim; var h = Him(); double d = Far(c.X, c.Y, h.x, h.y), v, st; if (liftT >= 0 || MeDown && d < 300) { q.Want = 0; return Whoa(c); } if (q.Back > 0) { q.Back -= dt; return new Pedals { Down = true, DownAmt = 1, Steer = q.BackS }; } q.RoadT -= dt;
         double ca = Math.Cos(c.Angle), sa = Math.Sin(c.Angle), look = 90 + Math.Max(0, c.Speed) * .3; if (feel.Wet(c.X + ca * look, c.Y + sa * look, -5) || c.Speed > -10 && Past(q.F, c.X + ca * look, c.Y + sa * look)) { if (Math.Abs(c.Speed) < 30) { q.Back = 1; q.BackS = q.Role % 2 * 2 - 1; q.RoadT = 3; } q.Want = 0; return Whoa(c); }   // (not in after him, thanks)
-        q.WayT -= dt; bool know = hunted || unseen < Told_, near = know && q.RoadT <= 0 && d < (car == null ? 420 : 620); if ((q.OutT -= dt) <= 0) { q.OutT = .25; q.Straight = near && (d < 80 || Open(c.X, c.Y, h.x, h.y, true, 14) && !feel.LowBetween(c.X, c.Y, h.x, h.y, 14)); }
+        q.WayT -= dt; bool know = hunted || unseen < Told_, near = know && q.RoadT <= 0 && d < (car == null ? 420 : 620); if ((q.OutT -= dt) <= 0) { q.OutT = .25; q.Straight = near && (d < 80 || Open(c.X, c.Y, h.x, h.y, true, 14) && !feel.LowBetween(c.X, c.Y, h.x, h.y, 14, true)); }
         if (near && q.Straight)
         {
             // straight at him
@@ -180,7 +180,7 @@ public partial class Main
     // the clear way nearest to the one he wants: a feel ahead, then to either side
     double Clearest(CarSim c, double to, double d)
     {
-        double l = Math.Min(d - 40, 60 + Math.Abs(c.Speed) * .38); if (l < 50) return to; foreach (double o in Fan) { double a = to + o, x = Math.Cos(a), y = Math.Sin(a); bool ok = true; for (double u = 45; u <= l && ok; u += 30) { double X = c.X + x * u, Y = c.Y + y * u; if (feel.Shut(X, Y, 15)) ok = false; else foreach (var q in feel.TreesBy(X, Y)) if (Math.Abs(q.X - X) < q.R * .5 + 18 && Math.Abs(q.Y - Y) < q.R * .5 + 18) { ok = false; break; } } if (ok) return a; } return to;
+        double l = Math.Min(d - 40, 60 + Math.Abs(c.Speed) * .38); if (l < 50) return to; foreach (double o in Fan) { double a = to + o, x = Math.Cos(a), y = Math.Sin(a); bool ok = true; for (double u = 45; u <= l && ok; u += 30) { double X = c.X + x * u, Y = c.Y + y * u; if (feel.Shut(X, Y, 15, true)) ok = false; else foreach (var q in feel.TreesBy(X, Y)) if (Math.Abs(q.X - X) < q.R * .5 + 18 && Math.Abs(q.Y - Y) < q.R * .5 + 18) { ok = false; break; } } if (ok) return a; } return to;
     } static readonly double[] Fan = { 0, .28, -.28, .6, -.6, 1, -1 };
     // by road to there
     (double steer, double v) ByRoad(Cop q, CarSim c, double tx, double ty, double top, double dt)

@@ -7,7 +7,8 @@ public class CarSim
 {
     public double Brakes = 1, Drain = 1; // (what has been done to it: Tune.cs)
     public double X, Y, Angle, Speed, Vx, Vy, Steer, Slope, Boost = 0.6, Turbo, DriftT, Shake, MaxSpeed = 625, Accel = 250, Turn = 2.05, Mass = 1, Len = 68, Wid = 34, R = 22, Off, Hold; public bool Player, Braking, Boosting, Gas, OffRoad; /// told of every knock: where, what sort, how loud, and how long till the next may be heard
-    public static Action<double, double, string, double, double> Knock; public Feel F;
+    public static Action<double, double, string, double, double> Knock; public Feel F; /// told now and then while one is going through a hedge: where, how high it is, and who
+    public static Action<double, double, double, CarSim> Brush; double stride, leafy;
     static double Clamp(double v, double a, double b) => v < a ? a : v > b ? b : v;
     public static double WrapA(double a) { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; }
     public void Step(in Pedals p, double dt)
@@ -33,7 +34,7 @@ public class CarSim
         double hx = Math.Cos(Angle), hy = Math.Sin(Angle), grip = p.Hand ? Player ? 2.4 : 1.3 : (onRoad ? 7.5 : 3.5) * (Hold > 0 ? Hold : 1), g = Math.Min(1, grip * dt);
         Vx += (hx * Speed - Vx) * g; Vy += (hy * Speed - Vy) * g; if (p.Hand) Speed *= 1 - (Player ? 0.3 : 0.7) * dt; Shake = Math.Max(0, Shake - dt * 40);
         // (never further in one go than half the thickness of him: at a slow frame rate he'd be out the far side of a fence before it was looked at)
-        int go = Math.Max(1, (int)Math.Ceiling(Math.Sqrt(Vx * Vx + Vy * Vy) * dt / 12)); for (int k = 0; k < go; k++) { X += Vx * dt / go; Y += Vy * dt / go; if (Len > 90 && !OneRound) Along(); else Round(); }
+        int go = Math.Max(1, (int)Math.Ceiling(Math.Sqrt(Vx * Vx + Vy * Vy) * dt / 12)); stride = Math.Sqrt(Vx * Vx + Vy * Vy) * dt / go; for (int k = 0; k < go; k++) { X += Vx * dt / go; Y += Vy * dt / go; if (Len > 90 && !OneRound) Along(); else Round(); }
     }
     void Round()
     {
@@ -50,15 +51,16 @@ public class CarSim
         }
         R = r;
     }
-    // a wall, a fence or a hedge. A hedge gives a bit, so he stops in it and isn't thrown back
-    void Low() { foreach (int i in F.LowsBy(X, Y)) { ref readonly var l = ref F.LowNo(i); double d = l.Far(X, Y, out double qx, out double qy), m = R + l.Half; if (d >= m) continue; double nx, ny; if (d > .01) { nx = (X - qx) / d; ny = (Y - qy) / d; } else { double v = Math.Sqrt(Vx * Vx + Vy * Vy); (nx, ny) = v > 1 ? (-Vx / v, -Vy / v) : (-Math.Cos(Angle), -Math.Sin(Angle)); } X = qx + nx * m; Y = qy + ny * m; Bounce(nx, ny, l.T == 1); } }
+    // a wall, a fence or a hedge. A hedge doesn't stop him: he goes through it, and it takes about a quarter off him, by how far he goes in it and not how long he's at it, so nobody is ever held in one
+    void Low() { bool hedge = false; foreach (int i in F.LowsBy(X, Y)) { ref readonly var l = ref F.LowNo(i); double d = l.Far(X, Y, out double qx, out double qy), m = R + l.Half; if (d >= m) continue; if (l.T == 1) { if (!hedge) { hedge = true; Through(qx, qy, l.H); } continue; } double nx, ny; if (d > .01) { nx = (X - qx) / d; ny = (Y - qy) / d; } else { double v = Math.Sqrt(Vx * Vx + Vy * Vy); (nx, ny) = v > 1 ? (-Vx / v, -Vy / v) : (-Math.Cos(Angle), -Math.Sin(Angle)); } X = qx + nx * m; Y = qy + ny * m; Bounce(nx, ny); } }
+    void Through(double x, double y, double h) { double k = Math.Exp(-stride * (Len > 90 && !OneRound ? .0018 : .0055)); Vx *= k; Vy *= k; Speed *= k; if ((leafy += stride) > 9) { leafy = 0; Brush?.Invoke(x, y, h, this); } }
     void Hit(in Feel.Box b)
     {
         double ddx = X - b.X, ddy = Y - b.Y, reach = (b.W + b.H) / 2 + 40; if (Math.Abs(ddx) > reach || Math.Abs(ddy) > reach) return; double ca = Math.Cos(b.A), sa = Math.Sin(b.A), hw = b.W / 2, hh = b.H / 2, lx = ddx * ca + ddy * sa, ly = -ddx * sa + ddy * ca, qx = Clamp(lx, -hw, hw), qy = Clamp(ly, -hh, hh), ux = lx - qx, uy = ly - qy, d = Math.Sqrt(ux * ux + uy * uy); if (d >= R) return;
         if (d < 0.01) { double a0 = lx + hw, a1 = hw - lx, a2 = ly + hh, a3 = hh - ly, m = Math.Min(Math.Min(a0, a1), Math.Min(a2, a3)); ux = m == a0 ? -1 : m == a1 ? 1 : 0; uy = ux != 0 ? 0 : m == a2 ? -1 : 1; if (ux != 0) lx = ux * hw; if (uy != 0) ly = uy * hh; } else { ux /= d; uy /= d; lx = qx; ly = qy; }
         lx += ux * R; ly += uy * R; X = b.X + lx * ca - ly * sa; Y = b.Y + lx * sa + ly * ca; Bounce(ux * ca - uy * sa, ux * sa + uy * ca);
     }
-    void Bounce(double nx, double ny, bool soft = false) { double vn = Vx * nx + Vy * ny; if (vn >= 0) return; if (-vn > 60) Knock?.Invoke(X, Y, -vn > (soft ? 560 : 330) ? "crash" : "bump", Clamp(-vn / 420, 0.25, 1.1), 0.12); double k = soft ? 1.1 : 1.5; Vx -= k * vn * nx; Vy -= k * vn * ny; Speed = (Vx * Math.Cos(Angle) + Vy * Math.Sin(Angle)) * 0.5; if (-vn > 125 && Player) Shake = Math.Min(25, -vn / 12.5); }
+    void Bounce(double nx, double ny) { double vn = Vx * nx + Vy * ny; if (vn >= 0) return; if (-vn > 60) Knock?.Invoke(X, Y, -vn > 330 ? "crash" : "bump", Clamp(-vn / 420, 0.25, 1.1), 0.12); double k = 1.5; Vx -= k * vn * nx; Vy -= k * vn * ny; Speed = (Vx * Math.Cos(Angle) + Vy * Math.Sin(Angle)) * 0.5; if (-vn > 125 && Player) Shake = Math.Min(25, -vn / 12.5); }
     // how far out the car goes that way: as round as ever in front and behind, but only as wide as it's drawn at the sides, so two can pass without touching air
     double Out(double nx, double ny) { double on = nx * Math.Cos(Angle) + ny * Math.Sin(Angle), w = Math.Min(R, Wid / 2 + 1); return Math.Sqrt(R * R * on * on + w * w * (1 - on * on)); }
     // the nearest bit of a long one's middle line to there: that's the bit that is met
