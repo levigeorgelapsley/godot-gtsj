@@ -43,7 +43,7 @@ public partial class Main
     /// has he gone over? Only once he's a bit past it, so that standing on the line does nothing; and somebody lifted, loaded or carried a long way off hasn't crossed at all
     void BorderOn(double dt)
     {
-        if (!ready) return; if (args.ContainsKey("border")) BorderTest(dt); var (x, y) = Street(); double went = lineOn ? Far(x, y, lineX, lineY) : 1e9; lineOn = true; lineX = x; lineY = y; bool n = North(x, y); if (n == up) return;
+        if (!ready) return; if (args.ContainsKey("border")) BorderTest(dt); if (args.ContainsKey("mix")) MixTest(dt); var (x, y) = Street(); double went = lineOn ? Far(x, y, lineX, lineY) : 1e9; lineOn = true; lineX = x; lineY = y; bool n = North(x, y); if (n == up) return;
         if (liftT >= 0) return; if (went > 1500) { up = n; HandOver(true); return; } if (ToLine(x, y) < 60) return; up = n; Crossed?.Invoke(n);
     }
     void Over(bool north) { if (t - crossT < 20) return; crossT = t; var l = north ? NorthSay : SouthSay; Note(l[borderDice.Next(l.Length)]); }

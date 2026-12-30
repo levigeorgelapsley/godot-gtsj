@@ -47,15 +47,15 @@ public partial class Main
 
     // ---------------------------------------------------------------- who is in which
     static readonly string[] AnyDriver = { "man", "woman", "granny", "man", "woman", "lad", "farmer", "man", "priest", "woman" }, VanDriver = { "man", "lad", "man", "woman", "farmer" }, AnyPassenger = { "woman", "granny", "man", "lad", "woman", "farmer", "man" };
-    int Other(string[] l) { string n = l[seatDice.Next(l.Length)]; if (n is "man" or "woman" && seatDice.Next(2) == 0) for (int i = people.Kinds - 1; i > 0; i--) if (people.NameOf(i) == n) return i; return NamedKind(n); }   // (there are two of each of those)
+    int Other(string[] l, double x, double y) { string n = l[seatDice.Next(l.Length)]; int k = Local(x, y, seatDice, s => s == n); return k > 0 ? k : NamedKind(n); }
     Rider Seat(Car c, int seat, int kind) { var r = new Rider { Kind = kind, Seat = seat, Off = seatDice.NextDouble(), Phase = (float)seatDice.NextDouble() }; c.In.Add(r); return r; }
     void Leave(Car c, Rider r) { c.In.Remove(r); Unsit(r); }
     void Clear(Car c, bool all = false) { for (int i = c.In.Count - 1; i >= 0; i--) if (all || !c.In[i].Put) Leave(c, c.In[i]); }
     /// new people in a car out of the traffic
     void Fresh(Car c, Traffic.Driver d)
     {
-        Clear(c); c.Crew++; c.Held = null; c.Ablaze = false; c.Stun = 0; c.Lone = 0; c.SlowT = 0; if (c.FastT > -1) { c.FastT = -9; if (d != null) d.V0 = c.V0; } string n = c.Kind.Name; if (c.SeatOf(0) == null) Seat(c, 0, n == "tractor" ? NamedKind("farmer") : Other(n == "van" ? VanDriver : AnyDriver)); int room = Room(c).Shown; if (room < 2 || seatDice.NextDouble() > (n == "van" ? .35 : .45)) return;
-        double q = seatDice.NextDouble(); int more = q < .66 ? 1 : q < .88 ? 2 : 3; for (int i = 1; i <= more && i < room; i++) if (c.SeatOf(i) == null) Seat(c, i, Other(AnyPassenger));
+        Clear(c); c.Crew++; c.Held = null; c.Ablaze = false; c.Stun = 0; c.Lone = 0; c.SlowT = 0; if (c.FastT > -1) { c.FastT = -9; if (d != null) d.V0 = c.V0; } string n = c.Kind.Name; if (c.SeatOf(0) == null) Seat(c, 0, n == "tractor" ? NamedKind("farmer") : Other(n == "van" ? VanDriver : AnyDriver, c.Sim.X, c.Sim.Y)); int room = Room(c).Shown; if (room < 2 || seatDice.NextDouble() > (n == "van" ? .35 : .45)) return;
+        double q = seatDice.NextDouble(); int more = q < .66 ? 1 : q < .88 ? 2 : 3; for (int i = 1; i <= more && i < room; i++) if (c.SeatOf(i) == null) Seat(c, i, Other(AnyPassenger, c.Sim.X, c.Sim.Y));
     }
     /// somebody gets into a car as a passenger (kind: which of the people), and out again. False if there is no room. In a car that is neither his nor anybody's (a job's own), the first of them drives it
     bool PutIn(Car c, int kind) { if (c == null) return false; int n = Room(c).Seats; for (int i = c != car && c != mine && c.Has == null && c.Held == null && CopOf(c) == null ? 0 : 1; i < n; i++) if (c.SeatOf(i) == null) { Seat(c, i, kind).Put = true; At("bump", c.Sim.X, c.Sim.Y, .35f, 1.4f); return true; } return false; }

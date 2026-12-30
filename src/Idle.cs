@@ -70,7 +70,7 @@ public partial class Main
                 if (folk.Exists(w => w.Idle is { Enters: false } i && i.At == s.Id && i.Do == d && i.Slot == k)) continue; var (x, y, f) = Place_(s, d, k); if (!Clear(x, y, 5) || feel.OnTar(x, y, -4)) continue; Walker one = null; bool put = far > 120 && Unseen(x, y); double bd = 1e18;
                 foreach (var w in folk) { if (!Willing(w) || d == Doing.Smoke && w.B.Name is "priest" or "child") continue; double q = Far(w.X, w.Y, x, y); if (put) { if (w.B.Root.Visible && !(Unseen(w.X, w.Y) && Far(w.X, w.Y, h.x, h.y) > 200)) continue; q += idleDice.NextDouble() * 900; } else if (!w.B.Root.Visible || q > 420) continue; if (q < bd) { bd = q; one = w; } }
                 if (one == null || !put && idleDice.NextDouble() < .8 || put && !one.B.Root.Visible && FolkOut() > Math.Round(folk.FindAll(Comes).Count * Busy(hour).folk) + 3) continue;
-                if (put && !one.B.Root.Visible) Reborn(one); one.Idle = new Idle { Do = d, Slot = k, At = s.Id, X = x, Y = y, Face = f, T = Patience(d, idleDice), C = idleDice.NextDouble() * 9 }; one.Wait = 0; n++; if (put) { one.B.Root.Visible = true; one.X = x; one.Y = y; one.Face = f; one.Speed = 0; one.Idle.There = true; one.Idle.K = 1; Settle(one); } break;
+                if (put && !one.B.Root.Visible) Reborn(one, x, y); one.Idle = new Idle { Do = d, Slot = k, At = s.Id, X = x, Y = y, Face = f, T = Patience(d, idleDice), C = idleDice.NextDouble() * 9 }; one.Wait = 0; n++; if (put) { one.B.Root.Visible = true; one.X = x; one.Y = y; one.Face = f; one.Speed = 0; one.Idle.There = true; one.Idle.K = 1; Settle(one); } break;
             }
         }
         // and one of those walking by takes a call, or stops to light up

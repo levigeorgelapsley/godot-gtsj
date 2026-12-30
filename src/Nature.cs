@@ -28,7 +28,7 @@ public partial class Main
         k ??= AnyKin(BodyOf(w)); w.Kin = k; w.KinBody = w.B.Kind; double V() => .8 + .4 * kinDice.NextDouble(); w.Grit = k.Grit * V(); w.Bile = k.Bile * V(); w.Pocket = Math.Max(1, (int)(k.Cash * (.5 + kinDice.NextDouble()))); w.Sore = w.Fear = 0; w.Bumps = 0; Unmind(w); if (!fresh) return; w.Hard = kinDice.NextDouble() < w.Bile; w.Want = (26 + 14 * kinDice.NextDouble()) * k.Pace;
     }
     /// somebody else comes out for a walk: whoever would be about at that hour
-    void Reborn(Walker w) { Unidle(w); if (natureOff) return; var k = AnyKin(null); int n = 0, to = -1; /* (nobody the spit of somebody else that's about, if it can be helped) */ var about = new HashSet<int>(); foreach (var o in folk) if (o != w && o.B.Root.Visible && o.X < 9e6) about.Add(o.B.Kind); for (int go = 0; go < 2 && to < 0; go++) for (int i = 1; i < people.Kinds; i++) if (i != gardaKind && (go > 0 || !about.Contains(i)) && people.NameOf(i) is var s && !s.StartsWith("garda") && Suits(k, BodyNamed(s)) && kinDice.Next(++n) == 0) to = i; if (to < 0) return; w.B.Become(to); Natured(w, true, k); }
+    void Reborn(Walker w, double x, double y) { Unidle(w); if (natureOff) return; var k = AnyKin(null); int to = Local(x, y, kinDice, s => Suits(k, BodyNamed(s)), About(w)); if (to <= 0) return; w.B.Become(to); Natured(w, true, k); }
     static string BodyNamed(string n) { foreach (var s in Bodies6) if (n.StartsWith(s)) return s; return "man"; }
 
     // ---------------------------------------------------------------- something happens
