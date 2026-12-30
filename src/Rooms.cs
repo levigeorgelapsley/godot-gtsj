@@ -89,7 +89,7 @@ public partial class Main
             else if (dimHold > 0) { dimHold--; dimT = 0; } else { dim.Color = new Color(0, 0, 0, (float)Math.Max(0, 1 - dimT / DimIn)); if (dimT >= DimIn) { dimT = -1; dim.Visible = false; } }
         }
         if (inRoom != null && !IsIndoors(px, py)) { Shut(); Inside(null); eyeZ = double.NaN; }
-        if (inRoom != null) { Lit(); double d = Far(px, py, inRoom.X + inRoom.DoorX, inRoom.Y + inRoom.D / 2 - 6); if (d < 17 && dimT < 0 && play == null) Offer("Out intil the street", d, () => GoOut()); InThere(dt); ClubOn(dt); Raid(dt); return; }
+        if (inRoom != null) { Lit(); double d = Far(px, py, inRoom.X + inRoom.DoorX, inRoom.Y + inRoom.D / 2 - 6); if (d < 17 && dimT < 0 && play == null) Offer("Out intil the street", d, () => GoOut()); InThere(dt); ClubOn(dt); if (inRoom != null) Raid(dt); /* (he may just have been put out) */ return; }
         if (car == null && !IsIndoors(px, py)) foreach (var s in spots) { if (!s.Inside || Math.Abs(s.X - px) > 24 || Math.Abs(s.Y - py) > 24) continue; double d = Far(s.X, s.Y, px, py); OfferDoor(s, d); }
     }
     void OfferDoor(Spot s, double d) { if (s.Kind == "club") { if (d < 21 && dimT < 0) ClubDoor(s, d); return; } if (d < 21 && dimT < 0) Offer(s.Kind == "home" ? "Go on in home" : "Go intil " + Called(s), d, () => GoIn(s.Id)); }
