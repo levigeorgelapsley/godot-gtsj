@@ -14,6 +14,7 @@ Asked for on 26 December 2026. One at a time, each on its own branch, once the f
 - He is just **Dezzie**: no surname anywhere, it was too like a real person's.
 - More kinds of people, with more attitudes. What they say goes in subtitles or speech bubbles for now; voices may be recorded later.
 - Being thrown out of a car, the violence, the ragdolls and the sounds of it all to be lifelike.
+- **The Polestar, Manor and Dry Arch roundabouts look wrong** (Levi, 30 December 2026). Check each against its real layout, first in the raw map data and then in open photographs: how many roads meet there, how the lanes run, how big the middle is, what stands on it.
 - Letterkenny like the real place: use openly licensed photos (Geograph, Wikimedia Commons) to go by, never Street View.
 - Free assets may be downloaded if the licence allows it and there is room (18 GB free on the PC, 26 December). Write down where each came from.
 - brothel (like GTA stripclub) in letterkenny
