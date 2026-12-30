@@ -26,11 +26,11 @@ public partial class Main
     {
         foreach (var p in feel.Base.J.GetProperty("places").EnumerateArray()) spotAt[p[0].GetString()] = (p[1].GetDouble(), p[2].GetDouble()); spotAt["start"] = (feel.At[0] + Math.Cos(feel.At[2]) * 130, feel.At[1] + Math.Sin(feel.At[2]) * 130);
         foreach (var (to, from) in new[] { ("pub_stjohnston", "pub"), ("garda", "station"), ("pub_lifford", "lifford"), ("pub_strabane", "strabane") }) if (spotAt.TryGetValue(from, out var q)) spotAt[to] = q;
-        foreach (var (k, x, y) in Spots) spotAt[k] = (x, y); { double a = feel.At[2]; foreach (var (on, side) in new[] { (72.0, 0.0), (72, -5), (90, 0), (60, 0), (90, -8), (110, 0), (110, -8) }) { double x = feel.At[0] + Math.Cos(a) * on - Math.Sin(a) * side, y = feel.At[1] + Math.Sin(a) * on + Math.Cos(a) * side; if (!Bare(x, y, 8) || feel.OnTar(x, y, 0)) continue; kerbs["start"] = (x, y, a + Math.PI); break; } }   // (Bridie: the first thing he sees)
+        foreach (var (k, x, y) in Spots) spotAt[k] = (x, y); foreach (var (k, name) in new[] { ("manor", "MANORCUNNINGHAM"), ("newtown", "NEWTOWNCUNNINGHAM") }) { var v = feel.Towns.Find(q => q.Name == name); if (v != null) spotAt[k] = (v.X, v.Y); } { double a = feel.At[2]; foreach (var (on, side) in new[] { (72.0, 0.0), (72, -5), (90, 0), (60, 0), (90, -8), (110, 0), (110, -8) }) { double x = feel.At[0] + Math.Cos(a) * on - Math.Sin(a) * side, y = feel.At[1] + Math.Sin(a) * on + Math.Cos(a) * side; if (!Bare(x, y, 8) || feel.OnTar(x, y, 0)) continue; kerbs["start"] = (x, y, a + Math.PI); break; } }   // (Bridie: the first thing he sees)
         kerbs["packie"] = (-1662, -11650, .1);   // (before his own front door, not in the field across the road from it)
     }
     /// every place a job sends him
-    static readonly string[] Wanted_ = { "start", "post", "bingo", "packie", "chipper", "garda", "hall_killea", "west", "pub_carrigans", "killea", "health", "garage", "oldstation", "liffordgarda", "pub_strabane", "tinnie", "ballindrait", "bapvan", "shed", "quay", "pub_derry", "pub_stjohnston", "church", "shop", "bridie", "green", "chapel", "mart", "bookies", "tinnies", "bridge", "lifford", "courthouse", "dogs", "monreagh", "racers", "station", "foyle", "home", "diamond" };
+    static readonly string[] Wanted_ = { "start", "post", "bingo", "packie", "chipper", "garda", "hall_killea", "west", "pub_carrigans", "killea", "health", "garage", "oldstation", "liffordgarda", "pub_strabane", "tinnie", "ballindrait", "bapvan", "shed", "quay", "pub_derry", "pub_stjohnston", "church", "shop", "bridie", "green", "chapel", "mart", "bookies", "tinnies", "bridge", "lifford", "courthouse", "dogs", "monreagh", "racers", "station", "foyle", "home", "diamond", "shop_letterkenny", "bookies_letterkenny", "chipper_letterkenny", "pub_letterkenny", "pub_letterkenny2", "cathedral", "poles", "manor", "newtown" };
     /// where a job wants him: in the street before the door, and the way he'd look coming out of it. Rooms.cs's own spots come first, and where there is none (or Rooms.cs isn't in yet) a clear bit of footpath in the right town.
     /// AT THE JOIN: nothing to change if the rooms use the ids in JobList.cs (pub_carrigans, post ...). Anything they call otherwise wants a line in JobPlaces
     (double x, double y, double face) JobPlace(string id)
@@ -75,7 +75,7 @@ public partial class Main
         ArrayMesh Join(params (Vector3 size, Vector3 at, float lean)[] l) { var st = new SurfaceTool(); foreach (var (z, at, lean) in l) { var b = new BoxMesh { Size = z }; st.AppendFrom(b, 0, new Transform3D(new Basis(Vector3.Back, lean), at)); GC.KeepAlive(b); } var o = st.Commit(); GC.KeepAlive(st); return o; }
         hurlMesh = Join((new(.75f, 7.6f, .6f), new(0, -.6f, 0), 0), (new(1.9f, 2.6f, .5f), new(.5f, 4.2f, 0), -.22f), (new(1.2f, .8f, .52f), new(.25f, 2.9f, 0), -.3f), (new(.95f, .5f, .8f), new(0, -4.3f, 0), 0)); pistolMesh = Join((new(4.6f, .95f, .72f), new(2, 1, 0), 0), (new(1, 2.4f, .7f), new(.2f, -.3f, 0), -.2f), (new(1.4f, .3f, .3f), new(1.4f, .1f, 0), 0));
         flashMesh = new SphereMesh { Radius = 1.2f, Height = 4.6f, RadialSegments = 8, Rings = 4 }; flashM = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, AlbedoColor = new Color(1, .75f, .35f), BlendMode = BaseMaterial3D.BlendModeEnum.Add, Transparency = BaseMaterial3D.TransparencyEnum.Alpha };
-        foreach (var (id, (_, kind, at)) in People_) if (at != null) { var p = CastAt(id); var w = Stand(kind, p.x, p.y, p.face); w.Who = id; givers[id] = w; }
+        foreach (var (id, (_, kind, at)) in People_) if (at != null) { var p = CastAt(id); var w = Stand(kind, p.x, p.y, p.face); w.Who = id; w.B.Size = Young(w) ? .87f : 1; givers[id] = w; }
         // (a few made ahead, so the first fight makes nothing new)
         foreach (int k in new[] { 4, 5, 8, 2, 5, 4 }) { var w = Stand(k, 1e7, 1e7, 0); actors.Add(w); Leave(w, true); }
     }
@@ -97,10 +97,12 @@ public partial class Main
     readonly Dictionary<string, int> chatN = new(); string Chat(string id) { if (!Chats_.TryGetValue(id, out var l)) return "Aye."; int n = chatN.GetValueOrDefault(id); chatN[id] = n + 1; return l[n % l.Length]; }
 
     // ---------------------------------------------------------------- the ones a job makes
+    /// the three teenagers in THE CARRY-OUT, the only ones there are: a bit smaller, and nothing can hurt them (shots go by them, and cars, digs, blasts and fire do nothing)
+    static bool Young(Walker w) => w.Who is "caolan" or "fergal" or "oran";
     /// somebody for a job. who: a name out of People_ (JobList.cs), or null with a kind
     Walker Actor(string who, double x, double y, double face, int kind = -1)
     {
-        if (kind < 0) kind = KindOf(who); Walker w = actors.Find(q => !q.B.Root.Visible && q.B.Kind == kind); if (w == null) { w = Stand(kind, x, y, face); actors.Add(w); } else Mended(w); w.B.Root.Visible = true; w.Stays = true; w.X = w.StayX = x; w.Y = w.StayY = y; w.Face = w.StayFace = face; w.Tv = 0; w.Got = false; w.Who = who; w.Foe = null; w.Hard = false; w.In = IsIndoors(x, y) ? run?.Now?.In : null; w.Do = Inn.How.Stand; w.Pose = null; Push(ref w.X, ref w.Y, 6, true); if (run != null && who != null) run.Men[who] = w; return w;
+        if (kind < 0) kind = KindOf(who); Walker w = actors.Find(q => !q.B.Root.Visible && q.B.Kind == kind); if (w == null) { w = Stand(kind, x, y, face); actors.Add(w); } else Mended(w); w.B.Root.Visible = true; w.Stays = true; w.X = w.StayX = x; w.Y = w.StayY = y; w.Face = w.StayFace = face; w.Tv = 0; w.Got = false; w.Who = who; w.B.Size = Young(w) ? .87f : 1; w.Foe = null; w.Hard = false; w.In = IsIndoors(x, y) ? run?.Now?.In : null; w.Do = Inn.How.Stand; w.Pose = null; Push(ref w.X, ref w.Y, 6, true); if (run != null && who != null) run.Men[who] = w; return w;
     }
     Walker Actor(string who, string place, int n = -1) { if (run != null && run.Men.TryGetValue(who, out var had) && had.B.Root.Visible) return had; var p = JobPlace(place); if (n >= 0) { var q = JobSpot(place, n); return Actor(who, q.x, q.y, p.face + Math.PI); } return Actor(who, p.x - Math.Sin(p.face) * 22, p.y + Math.Cos(p.face) * 22, p.face); }
     /// one that's against him

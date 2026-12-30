@@ -7,7 +7,7 @@ Asked for on 26 December 2026. One at a time, each on its own branch, once the f
 2. **Smuggling.** Kerosene and diesel over the border (washed diesel, a tanker, back roads, customs), from a filling station with a made-up name. Then gunrunning for "the Boys". Price, load and heat go up together.
 3. **Businesses to buy.** Plenty of them. Each pays in by the day, opens jobs or gives a discount, and can be hit or raided.
 4. **Many more vehicles.** Lorry, tanker, horsebox, quad, motorbike, bus, boat on the Foyle, combine.
-5. **Missions in Letterkenny.** The town is in and has no jobs yet.
+5. **Missions in Letterkenny.** Four are in (30 December 2026). A bigger story there is still to come: Levi's to say what.
 6. Other Donegal shenanigans in the same line.
 
 ## Also wanted (the same night)

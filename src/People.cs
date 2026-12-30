@@ -6,7 +6,8 @@ using System.Text.Json;
 /// The people, out of data/people.gz. The bones of every step are in one picture, so a person is three shapes (near, middling, far) and a couple of numbers
 public partial class People
 {
-    internal record struct Clip(int Row, int N, float Secs, float V); internal class Kind { public string Name; public Mesh[] Lod = new Mesh[3]; public Clip Stand, Walk, Run; public int Sit; /* how tall, against the way he was made (Cast.cs) */ public float Tall = 1; /* has something in the right hand (Cast.cs) */ public bool Bag; /* a guard's shape in the PSNI's colours */ public bool Green; } readonly List<Kind> kinds = new(); ShaderMaterial mat; /* the ones to pick somebody out of at random; the PSNI's officer comes after them, and is never one of them */ public int Kinds => Psni; public int All => kinds.Count; public int Psni { get; private set; } static readonly StringName forceN = "force"; public string NameOf(int k) => kinds[k].Name;
+    internal record struct Clip(int Row, int N, float Secs, float V); internal class Kind { public string Name; public Mesh[] Lod = new Mesh[3]; public Clip Stand, Walk, Run; public int Sit; /* how tall, against the way he was made (Cast.cs) */ public float Tall = 1; /* has something in the right hand (Cast.cs) */ public bool Bag; /* a guard's shape in the PSNI's colours */ public bool Green; } readonly List<Kind> kinds = new(); ShaderMaterial mat; /* the ones to pick somebody out of at random; the PSNI's officer comes after them, and is never one of them */ public int Kinds => Psni; /// the nth sort of young fella there is
+    public int Lad(int n) { var l = new List<int>(); for (int i = 0; i < kinds.Count; i++) if (kinds[i].Name == "lad") l.Add(i); return l.Count == 0 ? 5 : l[n % l.Count]; } public int All => kinds.Count; public int Psni { get; private set; } static readonly StringName forceN = "force"; public string NameOf(int k) => kinds[k].Name;
     static Mesh Shape(Pack p, JsonElement g)
     {
         float[] P = p.Floats(g.GetProperty("p")), Q = p.Floats(g.GetProperty("nor")), T = p.Floats(g.GetProperty("uv")), W = p.Floats(g.GetProperty("bw")); int n = P.Length / 3; var V = new Vector3[n]; var N = new Vector3[n]; var U = new Vector2[n]; var C = new Color[n]; for (int i = 0; i < n; i++) { V[i] = new(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); N[i] = new Vector3(Q[i * 4], Q[i * 4 + 1], Q[i * 4 + 2]).Normalized(); U[i] = new(T[i * 2], T[i * 2 + 1]); C[i] = new(W[i * 4] / 255, W[i * 4 + 1] / 255, W[i * 4 + 2] / 255, W[i * 4 + 3] / 255); }
@@ -81,13 +82,13 @@ public partial class People
         /// how fast he's going says what his legs do
         public void Show(double x, double y, double z, double face, double speed, double dt, bool back = false)
         {
-            Root.Transform = new Transform3D(way = new Basis(Vector3.Up, (float)-face).Scaled(Vector3.One * K.Tall), new Vector3((float)x, (float)(z + Lift), (float)y)); Up = Lift; Lift = 0; stand = (stand + dt / K.Stand.Secs) % 1; double lw = K.Walk.V * K.Walk.Secs, lr = K.Run.V * K.Run.Secs, t = Math.Clamp((speed - K.Walk.V) / (K.Run.V - K.Walk.V), 0, 1); step = (step + (back ? -1 : 1) * dt * speed / (lw + (lr - lw) * t)) % 1; if (step < 0) step++; bool slow = speed < K.Walk.V;
+            Root.Transform = new Transform3D(way = new Basis(Vector3.Up, (float)-face).Scaled(Vector3.One * K.Tall * Size), new Vector3((float)x, (float)(z + Lift), (float)y)); Up = Lift; Lift = 0; stand = (stand + dt / K.Stand.Secs) % 1; double lw = K.Walk.V * K.Walk.Secs, lr = K.Run.V * K.Run.Secs, t = Math.Clamp((speed - K.Walk.V) / (K.Run.V - K.Walk.V), 0, 1); step = (step + (back ? -1 : 1) * dt * speed / (lw + (lr - lw) * t)) % 1; if (step < 0) step++; bool slow = speed < K.Walk.V;
             var A = slow ? K.Stand : K.Walk; var B = slow ? K.Walk : K.Run; var a = new Vector4(A.Row, A.N, (float)(slow ? stand : step), 0); var b = new Vector4(B.Row, B.N, (float)step, (float)(slow ? Math.Clamp(speed / 24, 0, 1) : t)); Drop(); la = a; lb = b; foreach (var m in M) if (m != null) { m.SetInstanceShaderParameter(clipA, a); m.SetInstanceShaderParameter(clipB, b); }
         }
         /// how far through a step he is, how high his eyes are, and the head off him so he can see past it (his shadow keeps it)
         public double Step => step; /// the plainer shapes that many times further off than by eye: he's being looked at down a scope (Glass.cs)
         public void Reach(float k) { if (M[1] == null) return; for (int i = 0; i < 3; i++) { M[i].VisibilityRangeBegin = Ats[i] * k; M[i].VisibilityRangeEnd = Ats[i + 1] * k; } }
-        public double Eye = 24.2; public void Cut(bool on) { foreach (var m in M) m?.SetInstanceShaderParameter("headless", on ? 1f : 0f); }
+        public float Size = 1; public double Eye = 24.2; public void Cut(bool on) { foreach (var m in M) m?.SetInstanceShaderParameter("headless", on ? 1f : 0f); }
         internal void Start(double q) { stand = q; step = q * 7 % 1; }
     }
     /// the three sorts of the Ra, after everybody who's picked at random: each walks and stands as the man he was made from (tools/ra.py)

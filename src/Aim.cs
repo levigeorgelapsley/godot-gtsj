@@ -19,7 +19,7 @@ public partial class Main
     /// the best one to aim at, no further than that from the middle
     Walker ToAimAt(double wide)
     {
-        double reach = Math.Min(Now.Reach, 900); return folk.Where(w => w.B.Root.Visible && w.Mood != Mood.Dead && Far(w.X, w.Y, px, py) is var d && d > 14 && d < reach).Select(w => { var (a, h) = OffAim(Chest(w)); return (w, off: Math.Sqrt(a * a + h * h)); }).Where(q => q.off < wide).OrderBy(q => q.off * (AtHim(q.w) ? .4 : q.w.Stays ? 2 : 1)).Select(q => q.w).Take(6).FirstOrDefault(Sees);
+        double reach = Math.Min(Now.Reach, 900); return folk.Where(w => w.B.Root.Visible && !Young(w) && w.Mood != Mood.Dead && Far(w.X, w.Y, px, py) is var d && d > 14 && d < reach).Select(w => { var (a, h) = OffAim(Chest(w)); return (w, off: Math.Sqrt(a * a + h * h)); }).Where(q => q.off < wide).OrderBy(q => q.off * (AtHim(q.w) ? .4 : q.w.Stays ? 2 : 1)).Select(q => q.w).Take(6).FirstOrDefault(Sees);
     }
     /// before the stick turns him: lx, ly, how far it's pushed
     void HelpAim(ref double lx, ref double ly, double dt)

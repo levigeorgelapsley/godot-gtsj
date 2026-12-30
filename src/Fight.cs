@@ -29,7 +29,7 @@ public partial class Main
         who = null; zone = 1; far = reach;
         foreach (var w in folk)
         {
-            if (!w.B.Root.Visible) continue; var b = Base(w); var m = w.Rag != null ? b + w.Rag.Mid : b + Vector3.Up * 15; float along = (m - o).Dot(d); if (along < -20 || along > far + 20 || (o + d * along - m).Length() > 26) continue; if (w.Rag != null) Array.Copy(w.Rag.X, pts, Rag.NP); else Rag.Points(Bones(w), pts); var o2 = o - b; var e2 = o2 + d * far;
+            if (!w.B.Root.Visible || Young(w)) continue; var b = Base(w); var m = w.Rag != null ? b + w.Rag.Mid : b + Vector3.Up * 15; float along = (m - o).Dot(d); if (along < -20 || along > far + 20 || (o + d * along - m).Length() > 26) continue; if (w.Rag != null) Array.Copy(w.Rag.X, pts, Rag.NP); else Rag.Points(Bones(w), pts); var o2 = o - b; var e2 = o2 + d * far;
             void Try(Vector3 a, Vector3 c, float r, int z, ref Walker who2, ref int zone2, ref float far2) { var q = Geometry3D.GetClosestPointsBetweenSegments(o2, e2, a, c); if (q[0].DistanceTo(q[1]) > r) return; float u = Math.Max(0, (q[0] - o2).Length() - r); if (u < far2) { far2 = u; who2 = w; zone2 = z; } }
             if ((w.B.Gone & 1 << 2) == 0) Try(pts[Rag.HD] - Vector3.Up * .1f, pts[Rag.HD] + Vector3.Up * .1f, 2.3f, 0, ref who, ref zone, ref far); Try((pts[0] + pts[1]) / 2, (pts[2] + pts[3]) / 2, 3.3f, 1, ref who, ref zone, ref far); foreach (var (x, y, z, r) in Capsules) Try(pts[x], pts[y], r, z, ref who, ref zone, ref far);
         }
@@ -38,6 +38,7 @@ public partial class Main
     // somebody hurt. way: which way it was going; off: the zone that comes off, or -1
     void Harm(Walker w, double n, Vector3 way, float shove, List<(Vector3 at, int zone)> hits, int off, bool gunshot)
     {
+        if (Young(w)) return;
         bool was = w.Mood == Mood.Dead; w.Life -= n; Blow(w.X, w.Y, gunshot); if (!was && off != 0) Cry(w.X, w.Y, gunshot ? .55f : .4f, gunshot ? .7 : .35, .05); w.Wits -= n; w.Hit = .35; w.FromX = px; w.FromY = py; var b = Base(w); var m = Bones(w); int wounds = 0; foreach (var (at, z) in hits) { int bone = z == 1 && at.Y - b.Y < 17 && w.Rag == null ? Rag.Abd : ZoneBone[z]; if (wounds++ < 4) w.B.Wound(m[bone].AffineInverse() * (at - b), gunshot ? Rn(.07, .16) : Rn(.03, .06)); blood.Burst(at.X, at.Y, at.Z, way, gunshot ? 9 : 5, gunshot ? 210 : 90, gunshot ? 45 : 35, gunshot ? 1.25f : .8f); if (gunshot) blood.Burst(at.X, at.Y, at.Z, -way, 2, 70, 30); }
         if (off >= 0) w.Life = Math.Min(w.Life, off is 0 or 2 or 3 ? -20 : w.Life); bool dead = w.Life <= 0; if (dead || w.Wits <= 0 || off >= 0 || gunshot && n > 40 || w.Rag != null)
         {
@@ -73,6 +74,7 @@ public partial class Main
     // a car into somebody. True if it did
     bool RunOver(Walker w)
     {
+        if (Young(w)) return false;
         foreach (var c in sims) { double v = Math.Sqrt(c.Vx * c.Vx + c.Vy * c.Vy); if (v < 75 || w.Law != null && Theirs(c) || Math.Abs(c.X - w.X) > 80 || Math.Abs(c.Y - w.Y) > 80) continue; double x = w.X, y = w.Y; if (!Feel.PushOut(ref x, ref y, c.X, c.Y, c.Len / 2, c.Wid / 2, c.Angle, 4)) continue; if ((w.X - c.X) * c.Vx + (w.Y - c.Y) * c.Vy < 0) continue;
             var way = new Vector3((float)(c.Vx / v), 0, (float)(c.Vy / v)); double n = (v - 60) * .36; w.Life -= n; At("thud", w.X, w.Y, .9f, .7f); if (v > 260) At("bump", w.X, w.Y, .6f, .8f); Cry(w.X, w.Y, .6f, .8, .04); w.FromX = c.X; w.FromY = c.Y; double h = feel.Ground(w.X, w.Y); Fell(w, way * (float)(v * .8) + Vector3.Up * (float)(35 + v * .16), .5f, .55f); int blobs = (int)Math.Min(40, v / 9); blood.Burst(w.X, h + 14, w.Y, way, blobs, (float)v * .7f, 60, 1.2f); var m = w.Rag.M; for (int i = 0; i < Math.Min(4, 1 + (int)(v / 130)); i++) w.B.Wound(i == 0 ? new Vector3(.08f, 1.6f, Rn(-.05, .05)) : new Vector3(.1f, Rn(.6, 1.4), Rn(-.15, .15)), Rn(.08, .2));
             if (v > 430 && rnd.NextDouble() < .5) Off(w, rnd.Next(2) == 0 ? 7 : 8, way); if (w.Life <= 0) { Die(w); if (c == car?.Sim) killed++; } else { w.Mood = Mood.Down; w.T = 3 + rnd.NextDouble() * 4; } c.Vx *= .93; c.Vy *= .93; c.Shake = Math.Max(c.Shake, 3); if (c == car?.Sim) { Fright(w.X, w.Y, 700, .9, "body"); Blame(w, false, false); } return true; }

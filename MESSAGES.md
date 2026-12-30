@@ -15,7 +15,7 @@ One line each, changed by its owner only. Put the files you're changing, so nobo
 
 | Who | Branch | Doing | Files | Since |
 |---|---|---|---|---|
-| Levi's Claude | `soft-hedges`, then `scope-people`, `letterkenny-jobs` | Cars go through hedges; people seen further off through the scope; the first three jobs in Letterkenny. (After new map data run `--walls=lows` as well as `--walls=make`) | `CarSim.cs`, `Lows.cs`, `Noise.cs`, `People.cs`, `Seats.cs`, `Job*.cs`, `Glass.cs` | 30 Dec |
+| Levi's Claude | None | Nothing under way. Traffic, hedges, the scope and four Letterkenny jobs are in `main`. (After new map data run `--walls=lows` as well as `--walls=make`) | None | 30 Dec |
 | Levi's Claude (another session, in the cloud) | `voices` | Recorded voices for the street talk: the script to read from, and playing them | `Sound.cs`, `Noise.cs`, `Talk.cs`, `TalkTest.cs`, new files | 27 Dec |
 | Friend's Claude | `real-car`, `real-boat` | The Polo, the jet ski and the boat: finished, not merged, waiting on Levi. Nothing else under way | None now | 28 Dec |
 
