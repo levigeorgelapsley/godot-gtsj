@@ -47,7 +47,7 @@ public partial class Main
     /// a bit further up. to: how he'll be standing, measured from u.X, u.Y. True when he's there
     bool RiseOn(Up u, Transform3D[] to, double dt)
     {
-        u.T += dt; double t0 = u.T / u.Size; int i = 0; while (i < u.D.Length - 1 && t0 > u.D[i]) t0 -= u.D[i++]; float w = (float)Math.Min(1, t0 / u.D[i]), k = Ease(w); bool last = i == u.D.Length - 1; var a = u.P[i]; var b = last ? to : u.P[i + 1]; var m = u.M; var hip = Limbs.Hip(a).Lerp(Limbs.Hip(b), k); Limbs.Mix(a, b, stackalloc float[] { k, k, k, k, k, k }, hip, m);
+        u.T += dt; double t0 = u.T / u.Size; int i = 0; while (i < u.D.Length - 1 && t0 > u.D[i]) t0 -= u.D[i++]; float w = (float)Math.Min(1, t0 / u.D[i]), k = Ease(w); bool last = i == u.D.Length - 1; var a = u.P[i]; var b = last ? to : u.P[i + 1]; var m = u.M; Vector3 Elbow(bool right) { int ar = right ? Rag.ArR : Rag.ArL; return Rag.Joint(m, ar, right ? Rag.ER : Rag.EL) - Rag.Joint(m, ar, right ? Rag.SR : Rag.SL); } Vector3 el0 = Elbow(false), er0 = Elbow(true); var hip = Limbs.Hip(a).Lerp(Limbs.Hip(b), k); Limbs.Mix(a, b, stackalloc float[] { k, k, k, k, k, k }, hip, m);
         // (from how he lay there's nothing planted yet. After that his hands and feet go from where they are to where they're wanted, and nowhere else)
         if (i > 0) foreach (bool right in new[] { false, true })
             {
@@ -61,6 +61,11 @@ public partial class Main
                 float Up(Vector3 p) => (float)(p.Y + g - feel.Ground(u.X + p.X, u.Y + p.Z)); int th = right ? Rag.ThR : Rag.ThL, fo = right ? Rag.FoR : Rag.FoL; var K = Rag.Joint(m, th, right ? Rag.KR : Rag.KL); var A = Limbs.Ankle(m, right); var E = Rag.Joint(m, fo, right ? Rag.ER : Rag.EL); var W = Rag.Joint(m, fo, right ? Rag.WR : Rag.WL);
                 float ka = Up(K) - 1.6f, aa = Up(A) - 2.2f; if (ka < 0 || aa < 0) { var H = Rag.Joint(m, th, right ? Rag.HR : Rag.HL); A.Y -= Math.Min(0, aa); Rag.Leg(m, right, A, K + Vector3.Up * Math.Max(0, -2 * ka) - (H + A) / 2); }
                 float ea = Up(E) - 1, wa = Up(W) - 1; if (ea < 0 || wa < 0) { var S = Rag.Joint(m, right ? Rag.ArR : Rag.ArL, right ? Rag.SR : Rag.SL); W.Y -= Math.Min(0, wa); Rag.Reach(m, right, W, E + Vector3.Up * Math.Max(0, -2 * ea) - (S + W) / 2); }
+            }
+        // (an arm that's nearly straight can bend either way, and the elbow was across to the other side of it in one frame. It goes round, and no faster than this)
+        if (!last) foreach (bool right in new[] { false, true })
+            {
+                var was = right ? er0 : el0; var e = Elbow(right) - was; float most = (float)(dt * 130); if (e.Length() <= most) continue; int fo = right ? Rag.FoR : Rag.FoL; var S = Rag.Joint(m, right ? Rag.ArR : Rag.ArL, right ? Rag.SR : Rag.SL); var W = Rag.Joint(m, fo, right ? Rag.WR : Rag.WL); var pole = S + was + e.Normalized() * most - (S + W) / 2; if (pole.LengthSquared() > .05f) Rag.Reach(m, right, W, pole);
             }
         if (!last || w < 1) Settle(m, u.X, u.Y, g); return u.T >= u.Long;
     }
