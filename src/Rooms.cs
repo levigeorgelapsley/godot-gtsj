@@ -76,7 +76,7 @@ public partial class Main
     void Lit()
     {
         if (roomHour != null && look.Now == roomHour) return; var r = inRoom; void G(string k, Variant v) => RenderingServer.GlobalShaderParameterSet(k, v); float n = Mathf.Clamp(night, 0, 1); G("g_sky", r.Sky * (1.12f - .3f * n)); G("g_ground", r.Ground * (1.12f - .25f * n)); G("g_night", 0f); var a = Pack.Fs(air.GetProperty("13").GetProperty("G")); Vector4 Q(int i) => new(a[i], a[i + 1], a[i + 2], a[i + 3]);
-        G("g_k", new Vector4(0, 0, 0, landK)); look.Now = roomHour = new Look.Hour { Fog = Vector4.Zero, FogAt = new(1e7f, 2e7f, 0, 1), Sun = new(0, 1, 0, 0), Haze = Vector4.Zero, Darks = Q(32), Lights = Q(36), Exposure = r.Kind is "pub" or "guns" or "home" or "bingo" or "club" ? 1.85f : 1.45f, Night = n }; var m = insideOf[r.Id].mat; foreach (var o in new[] { m, r.K.Photo ? outside : null }) { o?.SetShaderParameter("day", new Vector3(1.25f, 1.3f, 1.35f).Lerp(new Vector3(.02f, .028f, .05f), n)); o?.SetShaderParameter("dusk", n); }
+        G("g_k", new Vector4(0, 0, 0, landK)); look.Now = roomHour = new Look.Hour { Fog = Vector4.Zero, FogAt = new(1e7f, 2e7f, 0, 1), Sun = new(0, 1, 0, 0), Haze = Vector4.Zero, Darks = Q(32), Lights = Q(36), Exposure = r.Kind is "pub" or "guns" or "home" or "bingo" or "club" ? 1.85f : 1.45f, Night = n, Bloom = .5f }; var m = insideOf[r.Id].mat; foreach (var o in new[] { m, r.K.Photo ? outside : null }) { o?.SetShaderParameter("day", new Vector3(1.25f, 1.3f, 1.35f).Lerp(new Vector3(.02f, .028f, .05f), n)); o?.SetShaderParameter("dusk", n); }
         for (int i = 0; i < r.Lamps.Count; i++) if (r.Lamps[i].E < 0) { lamps[i].LightEnergy = -r.Lamps[i].E * (1 - n); lamps[i].Visible = n < .98f; }
     }
 

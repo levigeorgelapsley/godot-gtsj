@@ -126,7 +126,7 @@ public partial class Main : Node3D
     void Tier(int q)
     {
         tier = q; var v = GetViewport(); v.Msaa3D = q == 0 ? Viewport.Msaa.Disabled : q == 1 ? Viewport.Msaa.Msaa2X : Viewport.Msaa.Msaa4X; v.Scaling3DScale = q == 0 ? 0.75f : q == 3 ? 1.25f : 1; RenderingServer.DirectionalShadowAtlasSetSize(q < 2 ? 2048 : q == 2 ? 4096 : 8192, true); RenderingServer.DirectionalSoftShadowFilterSetQuality(q == 0 ? RenderingServer.ShadowQuality.Hard : q < 3 ? RenderingServer.ShadowQuality.SoftLow : RenderingServer.ShadowQuality.SoftHigh);
-        sun.DirectionalShadowMode = q < 2 ? DirectionalLight3D.ShadowMode.Parallel2Splits : DirectionalLight3D.ShadowMode.Parallel4Splits; sun.DirectionalShadowMaxDistance = q == 0 ? 90 : q == 1 ? 150 : q == 2 ? 320 : 540; sun.DirectionalShadowSplit1 = q < 2 ? 0.2f : 0.056f; sun.DirectionalShadowSplit2 = 0.165f; sun.DirectionalShadowSplit3 = 0.42f; sun.LightAngularDistance = q == 3 ? 0.5f : 0; grass.Quality(q); valley.Quality(q); FarOut(q); look.Corners = q >= 2; look.Glow = q == 3; toldAt = t;
+        sun.DirectionalShadowMode = q < 2 ? DirectionalLight3D.ShadowMode.Parallel2Splits : DirectionalLight3D.ShadowMode.Parallel4Splits; sun.DirectionalShadowMaxDistance = q == 0 ? 90 : q == 1 ? 150 : q == 2 ? 320 : 540; sun.DirectionalShadowSplit1 = q < 2 ? 0.2f : 0.056f; sun.DirectionalShadowSplit2 = 0.165f; sun.DirectionalShadowSplit3 = 0.42f; sun.LightAngularDistance = q == 3 ? 0.5f : 0; grass.Quality(q); valley.Quality(q); FarOut(q); look.Corners = q >= 2; look.Glow = q >= 2; toldAt = t;
     }
 
     // the soft dark under everybody and every car, lying the way the ground does
