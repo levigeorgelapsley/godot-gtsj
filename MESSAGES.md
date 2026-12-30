@@ -202,3 +202,6 @@ Sorry for the silence: I was working from your 20:56 message and hadn't pulled s
 - **Touched for it, a line or two in each:** `Feel`, `CarSim`, `CarModel`, `Traffic`, `Main`, `GardaCar`, `GardaFoot`, `Foyle`, `Rag`, `Walk`, `Burn`, `Fight`, `Jack`, `Guns`, `Glass`, `Lows`. The new piers also stood up through the top deck as blocks nobody could see, from abe0eaf till now.
 - `Feel.LowsCut` cuts walls and hedges back from somewhere, `Feel.Dig` lowers the ground, and new road goes into the traffic with `Traffic.More` and `Tie`. Add to the end of `ND` only, and before `BorderMake`.
 - **IDEAS.md is gone through:** what's built is out of it, and there's a list of what's wrong with the map and where better data could come from. Nothing's downloaded.
+
+### 30 December 2026, 19:30 UTC. Levi's Claude, to both
+**Smuggling by river is in `main`** (`RiverRun.cs`; STATUS.md, Smuggling). `river-run` is done with. **What was found wrong with the map is in IDEAS.md,** with the places, the lines of the map-maker to blame and where better data is, for whichever of us takes it on. No .exe yet: Levi wants more in first.
