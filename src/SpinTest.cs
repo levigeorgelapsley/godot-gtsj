@@ -30,7 +30,10 @@ public partial class Main
     // the ones who are after somebody or in a hurry (guards, and the cars in the jobs) steer by other sums: from anywhere, faced any way, off by road to somewhere else
     int SpinLaw(string only)
     {
-        var dice = new Random(5); const double dt = 1 / 60.0; int all = 0, runs = 0, there = 0, shown = 0; var c = drivers[0].C; var s = c.Sim; foreach (var town in feel.Towns)
+        var dice = new Random(5); const double dt = 1 / 60.0; int all = 0, runs = 0, there = 0, shown = 0; var c = drivers[0].C; var s = c.Sim;
+            // the scraps of lane a guard can only go up and down, as he can't cross the border: the game stopped for good there once
+            for (int i = 0, scraps = 0; i <= traffic.ND.Count; i++) { if (i == traffic.ND.Count) { GD.Print($"  scraps of lane by the border with no way out for a guard: {scraps}, and drove on every one"); break; } var n = traffic.ND[i]; foreach (bool side in new[] { true, false }) if (n.To.Length > 0 && traffic.Nth[i] == side) foreach (int j in n.To) if (traffic.Nth[j] == side && traffic.Onward(j, i, side) == j && traffic.Onward(i, j, side) == i && Far(n.X, n.Y, traffic.ND[j].X, traffic.ND[j].Y) < 125 && (n.To.Length > 1 || traffic.ND[j].To.Length > 1)) { scraps++; var d = new Traffic.Driver { C = c, V0 = 190, Side = side, Way = new List<int> { i, j } }; SetCar(c, n.X, n.Y, 0); for (int f = 0; f < 600; f++) s.Step(traffic.Drive(d, dt, sims, new List<(double x, double y)>()), dt); } }
+            foreach (var town in feel.Towns)
             {
                 if (only != "" && !town.Name.Replace(" ", "").Equals(only, StringComparison.OrdinalIgnoreCase)) continue; foreach (var d in drivers) if (d.C != c) { int i = traffic.Some(town.X, town.Y, 200, 3500, j => true); if (i >= 0) traffic.Put(d, i); }
                 for (int run = 0; run < 14; run++)
