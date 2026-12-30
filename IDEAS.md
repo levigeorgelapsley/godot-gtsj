@@ -6,7 +6,7 @@ What's already built isn't here: that's in [STATUS.md](STATUS.md). Take a thing 
 
 ## Wanted
 1. **A bigger story in Letterkenny.** Four jobs are in; what the story is, is Levi's to say.
-2. **Gunrunning for "the Boys"**, on top of the fuel smuggling there is. Price, load and heat go up together. (Smuggling by river is half written on the branch `river-run`, and put by till Levi wants it.)
+2. **Gunrunning for "the Boys"**, on top of the fuel smuggling there is. Price, load and heat go up together.
 3. **Trouble at the businesses he owns:** hit, raided, rent, thieves, inspectors.
 4. **More vehicles:** horsebox, quad, motorbike, bus, combine.
 5. **A brothel in Letterkenny** (Levi, 30 December 2026), done the way GTA does its strip club: somewhere he can walk into, with a bar, music, a doorman and bother. An eastern European crowd runs it. The sex is only ever implied, never shown. Everybody in it is plainly an adult, and the name, the place and the people are made up.
