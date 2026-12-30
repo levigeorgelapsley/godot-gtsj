@@ -486,6 +486,13 @@ Test: `--river`; `--river=FOLDER` in a window takes pictures. **Not checked:** t
 
 Test: `--trade`; `--trade=look` for a picture. Not made: trouble at them (rent, thieves, inspectors).
 
+
+## Is there a newer one out?
+`src/Update.cs` (30 December 2026, Levi's ask; first in whatever comes after v0.6.0). As a real game starts, the .exe asks GitHub for the latest Release, once, on another thread. If that's newer, a yellow plate on the loading card and with the game stopped says so, and F2 (right stick in) opens the Releases page. It downloads nothing. With no internet, or an answer that makes no sense, it says nothing. F3 with the game stopped (left stick in) turns it off for all three saved games. Run from Godot it doesn't ask.
+
+**The number is `config/version` in `project.godot`,** and it's what the next build will be called: 0.7.0 now. Once that's out, put it up. `export.sh` won't make one whose tag is out already, or everybody with it would be told for ever to get it again. **The Release's tag must be `v` and the same number,** with nothing after it.
+
+**Test:** `--update` (a pretend GitHub on this PC, and every way it could answer; `--update=real` asks the real one too). `--newer=0.9.0` with `--hudshow=pause` or `--slots=FILE.png` for pictures. **Not checked:** the page really opening in a browser from full screen.
 ## The .exe
 `bash export.sh` makes `build/Gtsj` (530 MB, not committed): the whole folder is the game, and it runs with neither Godot nor .NET on the PC. It wants, in `../godot-tools`:
 - `templates/windows_release_x86_64.exe` and the debug one, out of Godot's own `Godot_v4.8-stable_mono_export_templates.tpz` (1.2 GB, from the godotengine/godot-builds releases on GitHub).

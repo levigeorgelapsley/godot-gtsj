@@ -48,6 +48,10 @@ Where the better data is, and what it lacks:
 - Every one needs its credit line in the game, and OpenStreetMap's share-alike terms looked at before its data is mixed with others'.
 
 ## Being thought about
+- **Split screen** (Levi, 30 December 2026). Two on the one PC. The browser game had it; PLAN.md left it behind. The valley is drawn twice, so the optimising below comes first, and nearly everything asks where the one man is (`px`, `py`, `car`), so that has to become more than one.
+- **Playing online** (Levi, 30 December 2026). Either a server of its own, maybe on Levi's Raspberry Pi, or one of the players being it. Split screen needs the same thing first, more than one man in the game. Not looked into: whether a Pi could run the valley, and how somebody at home is reached by the others.
+- **Optimising** (Levi, 30 December 2026). Measure first: STATUS.md has the times as they are.
+- **A guide** (Levi, 30 December 2026): a page on GitHub, or a PDF. First ten minutes, keys, a map, how the money and the law work, what to do if it won't start.
 - Voices: being thought about.
 - Faces that move, and better animation, from open source models. Licences to be read, and a yes got, before anything is downloaded.
 - A campaign with cutscenes: only as notes, till the story and voices are agreed.
