@@ -15,6 +15,7 @@ Asked for on 26 December 2026. One at a time, each on its own branch, once the f
 - More kinds of people, with more attitudes. What they say goes in subtitles or speech bubbles for now; voices may be recorded later.
 - Being thrown out of a car, the violence, the ragdolls and the sounds of it all to be lifelike.
 - **The Polestar, Manor and Dry Arch roundabouts look wrong** (Levi, 30 December 2026). Check each against its real layout, first in the raw map data and then in open photographs: how many roads meet there, how the lanes run, how big the middle is, what stands on it.
+- **Who is about in each town** (Levi, 30 December 2026: people from the African community have told him there are too many of them in the villages and too few in Letterkenny). A big, very visible African community in Letterkenny, well past the real figures, some of them in robes and the rest in everyday clothes, in all the same jobs, queues and cars as anybody. The villages and the country mostly white, with the odd exception. The crowd is one lot for the whole map now (`People.cs`, `Fill` in `Main.cs`), so it needs a mix for each place.
 - Letterkenny like the real place: use openly licensed photos (Geograph, Wikimedia Commons) to go by, never Street View.
 - Free assets may be downloaded if the licence allows it and there is room (18 GB free on the PC, 26 December). Write down where each came from.
 - brothel (like GTA stripclub) in letterkenny
