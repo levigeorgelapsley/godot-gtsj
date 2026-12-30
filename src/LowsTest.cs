@@ -2,7 +2,7 @@ using Godot;
 using System;
 using System.Collections.Generic;
 
-/// Tests of walls and hedges that stop things (Lows.cs). --walls=stop: cars driven at them, and whether any stand where they shouldn't. --over, with --headless --fixed-fps 60: him, a guard and somebody out for a walk
+/// Tests of walls that stop things and hedges that don't (Lows.cs). --walls=stop: cars driven at them, and whether any stand where they shouldn't. --over, with --headless --fixed-fps 60: him, a guard and somebody out for a walk
 public partial class Main
 {
     static readonly string[] LowNames = { "wall", "hedge", "fence", "gate", "garden wall" };
@@ -24,9 +24,9 @@ public partial class Main
             int n = 0, through = 0; double left = 0; string eg = ""; for (int k = 0; k < (sort == 4 ? 10 : 30); k++)
             {
                 if (!LowSpot(rn, sort, sort == 4 ? 70 : 130, out int no, out double x, out double y, out double nx, out double ny)) break; double turn = (k % 3 - 1) * .5, back = (sort == 4 ? 55 : 100) - (v > 1000 ? k * 1.1 : 0), a = Math.Atan2(ny, nx) + turn; var c = new CarSim { F = feel, Player = true, Len = len, Wid = wid, X = x - Math.Cos(a) * back, Y = y - Math.Sin(a) * back, Angle = a, Speed = v, Vx = Math.Cos(a) * v, Vy = Math.Sin(a) * v }; n++;
-                bool past = false; double least = 1e9; for (int f = 0; f < 50 && !past; f++) { c.Step(new Pedals { Up = true, UpAmt = 1 }, v > 1000 ? .033 : 1 / 60.0); double on = (c.X - x) * nx + (c.Y - y) * ny, al = Math.Abs(-(c.X - x) * ny + (c.Y - y) * nx); least = Math.Min(least, c.Speed); if (al < 20 && on > 0) past = true; if (al > 30) break; } if (past) { through++; eg += $" {x:0},{y:0}"; } left += least;
+                bool past = false; double least = 1e9; for (int f = 0; f < (sort == 1 ? 90 : 50) && !past; f++) { c.Step(new Pedals { Up = true, UpAmt = 1 }, v > 1000 ? .033 : 1 / 60.0); double on = (c.X - x) * nx + (c.Y - y) * ny, al = Math.Abs(-(c.X - x) * ny + (c.Y - y) * nx); least = Math.Min(least, c.Speed); if (al < (sort == 1 ? 90 : 20) && on > (sort == 1 ? 45 : 0)) past = true; if (al > (sort == 1 ? 90 : 30)) break; } if (past) { through++; eg += $" {x:0},{y:0}"; } left += least;
             }
-            Is($"{what} into a {LowNames[sort]}, {n} times: through it {through}, slowed to {left / Math.Max(1, n) * .19:0} km/h{eg}", n > 3 && through == 0);
+            if (sort == 1) Is($"{what} into a hedge, {n} times: out the far side {through}, slowed to {left / Math.Max(1, n) * .19:0} km/h", n > 3 && through == n && left / n > v * .45 && left / n < v * (len > 90 ? .98 : .93)); else Is($"{what} into a {LowNames[sort]}, {n} times: through it {through}, slowed to {left / Math.Max(1, n) * .19:0} km/h{eg}", n > 3 && through == 0);
         }
         long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); double sum = 0; for (int i = 0; i < 400000; i++) { ref readonly var l = ref feel.LowNo(rn.Next(feel.Lows)); sum += feel.LowNear(l.Ax + rn.Next(-60, 60), l.Ay + rn.Next(-60, 60)); } double ns = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1e9 / System.Diagnostics.Stopwatch.Frequency / 400000; Is($"asking is quick: {ns:0} ns each", ns < 1500 && sum != 0); say(bad == 0 ? "all as it should be" : $"{bad} WRONG");
     }
@@ -73,7 +73,8 @@ public partial class Main
     /// (--lowsort=0 to 4: goes to one of that sort first, with his car run into it)
     void LowPic()
     {
-        if (int.TryParse(args.GetValueOrDefault("lowsort"), out int so) && LowSpot(ovDice, so, 200, out _, out double sx, out double sy, out double nx, out double ny)) { StandBy(sx - nx * 60, sy - ny * 60); px = sx - nx * 60 - ny * 60; py = sy - ny * 60 + nx * 60; var s = mine.Sim; s.X = sx - nx * 110; s.Y = sy - ny * 110; s.Angle = Math.Atan2(ny, nx); s.Speed = 260; s.Vx = nx * 260; s.Vy = ny * 260; double cx = sx - nx * 60 - ny * 130, cy = sy - ny * 60 + nx * 130; args["cam"] = FormattableString.Invariant($"{cx},75,{cy},{sx},8,{sy},50"); args["above"] = ""; GD.Print($"at {sx:0},{sy:0}"); }
+        if (int.TryParse(args.GetValueOrDefault("lowsort"), out int so) && LowSpot(ovDice, so, 200, out _, out double sx, out double sy, out double nx, out double ny)) { StandBy(sx - nx * 60, sy - ny * 60); px = sx - nx * 60 - ny * 60; py = sy - ny * 60 + nx * 60; var s = mine.Sim; s.X = sx - nx * 110; s.Y = sy - ny * 110; s.Angle = Math.Atan2(ny, nx); s.Speed = 260; s.Vx = nx * 260; s.Vy = ny * 260; double cx = sx - nx * 60 - ny * 130, cy = sy - ny * 60 + nx * 130; if (args.ContainsKey("lowfar")) { cx = sx + nx * 170 - ny * 40; cy = sy + ny * 170 + nx * 40; } args["cam"] = FormattableString.Invariant($"{cx},75,{cy},{sx},8,{sy},50"); args["above"] = ""; GD.Print($"at {sx:0},{sy:0}"); }
+        if (args.ContainsKey("nored")) return; // (--nored: without them, to see the car go through)
         var had = new HashSet<int>(); var m = new StandardMaterial3D { AlbedoColor = new Color(1, .05f, .05f, .55f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded }; for (int a = -7; a <= 7; a++) for (int b = -7; b <= 7; b++) foreach (int i in feel.LowsBy(px + a * 150, py + b * 150)) if (had.Add(i)) { var l = feel.LowNo(i); var q = l.AsBox; double g = feel.Ground(q.X, q.Y); var n = new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3((float)q.W, (float)l.H, (float)q.H) / U, Material = m } }; double ga = feel.Ground(l.Ax, l.Ay), gb = feel.Ground(l.Bx, l.By); n.Position = P(q.X, (ga + gb) / 2 + l.H / 2, q.Y); n.Rotation = new Vector3(0, (float)-q.A, (float)Math.Atan2(gb - ga, Math.Max(1, q.W))); AddChild(n); }
         GD.Print($"{had.Count} walls and hedges drawn as they're felt");
     }

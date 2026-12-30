@@ -109,10 +109,11 @@ public partial class Feel
     /// the ones that come within LowPad of there, and maybe some that don't
     public ReadOnlySpan<int> LowsBy(double x, double y) { int i = (int)Math.Floor((x - X0) / LowC), j = (int)Math.Floor((y - Y0) / LowC); if (i < 0 || j < 0 || i >= lowW || j >= lowH) return default; int c = j * lowW + i; return new(lowIn, lowAt[c], lowAt[c + 1] - lowAt[c]); }
     /// how far to the side of the nearest (less than 0: in it), so far as LowPad; past that, 999
-    public double LowNear(double x, double y) { double d = 999; foreach (int i in LowsBy(x, y)) { ref readonly var l = ref lows[i]; d = Math.Min(d, l.Far(x, y, out _, out _) - l.Half); } return d < LowPad ? d : 999; }
+    /// (hard: hedges don't count, for a car that will go through one)
+    public double LowNear(double x, double y, bool hard = false) { double d = 999; foreach (int i in LowsBy(x, y)) { ref readonly var l = ref lows[i]; if (hard && l.T == 1) continue; d = Math.Min(d, l.Far(x, y, out _, out _) - l.Half); } return d < LowPad ? d : 999; }
     /// a building or anything else solid, or one of these
-    public bool Shut(double x, double y, double pad) => Inside(x, y, pad) || LowNear(x, y) < pad;
-    public bool LowBetween(double ax, double ay, double bx, double by, double pad) { double d = Math.Sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by)); int n = (int)(d / 14) + 1; for (int k = 0; k <= n; k++) if (LowNear(ax + (bx - ax) * k / n, ay + (by - ay) * k / n) < pad) return true; return false; }
+    public bool Shut(double x, double y, double pad, bool hard = false) => Inside(x, y, pad) || LowNear(x, y, hard) < pad;
+    public bool LowBetween(double ax, double ay, double bx, double by, double pad, bool hard = false) { double d = Math.Sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by)); int n = (int)(d / 14) + 1; for (int k = 0; k <= n; k++) if (LowNear(ax + (bx - ax) * k / n, ay + (by - ay) * k / n, hard) < pad) return true; return false; }
     /// out of any he's in; which: the last that moved him (-1: none did)
     public bool PushLow(ref double x, ref double y, double r, out int which)
     {

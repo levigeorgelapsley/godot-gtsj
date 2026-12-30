@@ -178,7 +178,7 @@ public partial class Main
         var c = q.C.Sim; if (q.Loose || q.Mode == Drive.Parked || Burnt(q.C) || veilT > .4) return Whoa(c); if (q.Mind.Back > 0 && q.Mode != Drive.Dander) { q.Mind.Back -= dt; return new Pedals { Down = true, DownAmt = 1, Steer = q.Mind.BackS }; }
         if (q.Mode == Drive.Hunt)
         {
-            var h = Him(); double d = Far(c.X, c.Y, h.x, h.y); if (MeDown || car == null && d < 120) return Whoa(c); q.Mind.RoadT -= dt; if ((q.Mind.OutT -= dt) <= 0) { q.Mind.OutT = .25; q.Mind.Straight = d < 80 || d < 520 && Open(c.X, c.Y, h.x, h.y, true, 14) && !feel.LowBetween(c.X, c.Y, h.x, h.y, 14); }
+            var h = Him(); double d = Far(c.X, c.Y, h.x, h.y); if (MeDown || car == null && d < 120) return Whoa(c); q.Mind.RoadT -= dt; if ((q.Mind.OutT -= dt) <= 0) { q.Mind.OutT = .25; q.Mind.Straight = d < 80 || d < 520 && Open(c.X, c.Y, h.x, h.y, true, 14) && !feel.LowBetween(c.X, c.Y, h.x, h.y, 14, !feel.OnTar(h.x, h.y, 2)); }
             if (q.Mind.Straight && q.Mind.RoadT <= 0) { double lead = Math.Clamp(d / 550, 0, .5), to = Math.Atan2(h.y + h.vy * lead - c.Y, h.x + h.vx * lead - c.X), df = CarSim.WrapA(Clearest(c, to, d) - c.Angle), v = Math.Min(q.Quick, Math.Max(150, h.v + 60 + d * .3)); if (h.v < 40 && d < 110) v = 0; if (Math.Abs(df) > 1) v = Math.Min(v, 140); return Going(q.Mind, c, df * 2.6, v, 12, dt); }
             var (s1, v1) = ByRoad(q.Mind, c, h.x, h.y, q.Quick * 1.1, dt); return Going(q.Mind, c, s1, v1, 30, dt);
         }
