@@ -38,7 +38,7 @@ public partial class Main
             n.AddChild(new MeshInstance3D { Mesh = r.K.Mesh(), MaterialOverride = m }); if (r.G.Any) n.AddChild(new MeshInstance3D { Mesh = r.G.Mesh(), MaterialOverride = pane, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off }); r.K.Drop(); r.G.Drop();
         }
         for (int i = 0; i < most; i++) { var l = new OmniLight3D { Visible = false, ShadowBias = .06f, ShadowNormalBias = 1.2f, OmniShadowMode = OmniLight3D.ShadowMode.DualParaboloid, OmniAttenuation = 1.1f }; AddChild(l); lamps.Add(l); }
-        var c = new CanvasLayer { Layer = -9 }; AddChild(c); dim = new ColorRect { Color = new Color(0, 0, 0, 0), Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore }; dim.SetAnchorsPreset(Control.LayoutPreset.FullRect); c.AddChild(dim); FrontsMake(sheet); SignsMake(); MenuMake(); PlayMake(); long all = w.ElapsedMilliseconds;
+        var c = new CanvasLayer { Layer = -9 }; AddChild(c); dim = new ColorRect { Color = new Color(0, 0, 0, 0), Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore }; dim.SetAnchorsPreset(Control.LayoutPreset.FullRect); c.AddChild(dim); FrontsMake(sheet); SignsMake(); MenuMake(); PlayMake(); ClubMake(); long all = w.ElapsedMilliseconds;
         Art.Draw(this, s => { foreach (var (_, m) in insideOf.Values) m.SetShaderParameter("art", s); frontMat.SetShaderParameter("art", s); }); GD.Print($"rooms: {rooms.Count} places, {tris} triangles, put together in {put} ms and made in {all}");
     }
     // bottles and glasses: every lot of them near to and far off, and all of them once more, roughly, for their shadows
@@ -76,24 +76,24 @@ public partial class Main
     void Lit()
     {
         if (roomHour != null && look.Now == roomHour) return; var r = inRoom; void G(string k, Variant v) => RenderingServer.GlobalShaderParameterSet(k, v); float n = Mathf.Clamp(night, 0, 1); G("g_sky", r.Sky * (1.12f - .3f * n)); G("g_ground", r.Ground * (1.12f - .25f * n)); G("g_night", 0f); var a = Pack.Fs(air.GetProperty("13").GetProperty("G")); Vector4 Q(int i) => new(a[i], a[i + 1], a[i + 2], a[i + 3]);
-        G("g_k", new Vector4(0, 0, 0, landK)); look.Now = roomHour = new Look.Hour { Fog = Vector4.Zero, FogAt = new(1e7f, 2e7f, 0, 1), Sun = new(0, 1, 0, 0), Haze = Vector4.Zero, Darks = Q(32), Lights = Q(36), Exposure = r.Kind is "pub" or "guns" or "home" or "bingo" ? 1.85f : 1.45f, Night = n }; var m = insideOf[r.Id].mat; foreach (var o in new[] { m, r.K.Photo ? outside : null }) { o?.SetShaderParameter("day", new Vector3(1.25f, 1.3f, 1.35f).Lerp(new Vector3(.02f, .028f, .05f), n)); o?.SetShaderParameter("dusk", n); }
+        G("g_k", new Vector4(0, 0, 0, landK)); look.Now = roomHour = new Look.Hour { Fog = Vector4.Zero, FogAt = new(1e7f, 2e7f, 0, 1), Sun = new(0, 1, 0, 0), Haze = Vector4.Zero, Darks = Q(32), Lights = Q(36), Exposure = r.Kind is "pub" or "guns" or "home" or "bingo" or "club" ? 1.85f : 1.45f, Night = n }; var m = insideOf[r.Id].mat; foreach (var o in new[] { m, r.K.Photo ? outside : null }) { o?.SetShaderParameter("day", new Vector3(1.25f, 1.3f, 1.35f).Lerp(new Vector3(.02f, .028f, .05f), n)); o?.SetShaderParameter("dusk", n); }
         for (int i = 0; i < r.Lamps.Count; i++) if (r.Lamps[i].E < 0) { lamps[i].LightEnergy = -r.Lamps[i].E * (1 - n); lamps[i].Visible = n < .98f; }
     }
 
     void RoomsOn(double dt)
     {
-        RoomPics(dt); if (args.ContainsKey("rooms")) RoomsTest(dt); Fronts(dt); Drink(dt); PlayOn2(dt);
+        RoomPics(dt); if (args.ContainsKey("rooms")) RoomsTest(dt); if (args.ContainsKey("club")) ClubTest(dt); ClubStreet(dt); Fronts(dt); Drink(dt); PlayOn2(dt);
         if (dimT >= 0)
         {
             dimT += dt; if (!dimSwap) { dim.Visible = true; dim.Color = new Color(0, 0, 0, (float)Math.Min(1, dimT / DimOut)); if (dimT >= DimOut + .02) { var rest = dimRest; dimRest = null; if (car != null || meRag != null || liftT >= 0) { } else if (rest != null) rest(); else Swap(dimTo); dimSwap = true; dimHold = 3; dimT = 0; } }
             else if (dimHold > 0) { dimHold--; dimT = 0; } else { dim.Color = new Color(0, 0, 0, (float)Math.Max(0, 1 - dimT / DimIn)); if (dimT >= DimIn) { dimT = -1; dim.Visible = false; } }
         }
         if (inRoom != null && !IsIndoors(px, py)) { Shut(); Inside(null); eyeZ = double.NaN; }
-        if (inRoom != null) { Lit(); double d = Far(px, py, inRoom.X + inRoom.DoorX, inRoom.Y + inRoom.D / 2 - 6); if (d < 17 && dimT < 0 && play == null) Offer("Out intil the street", d, () => GoOut()); InThere(dt); Raid(dt); return; }
+        if (inRoom != null) { Lit(); double d = Far(px, py, inRoom.X + inRoom.DoorX, inRoom.Y + inRoom.D / 2 - 6); if (d < 17 && dimT < 0 && play == null) Offer("Out intil the street", d, () => GoOut()); InThere(dt); ClubOn(dt); Raid(dt); return; }
         if (car == null && !IsIndoors(px, py)) foreach (var s in spots) { if (!s.Inside || Math.Abs(s.X - px) > 24 || Math.Abs(s.Y - py) > 24) continue; double d = Far(s.X, s.Y, px, py); OfferDoor(s, d); }
     }
-    void OfferDoor(Spot s, double d) { if (d < 21 && dimT < 0) Offer(s.Kind == "home" ? "Go on in home" : "Go intil " + Called(s), d, () => GoIn(s.Id)); }
-    static string Called(Spot s) => s.Kind switch { "garda" => "the barracks", "post" => "the post office", "bingo" => "the bingo", "chipper" => "the chipper", "bookies" => "the bookie's", "guns" => "the gun shop", "shop" => "the shop", _ => Title(s.Name) };
+    void OfferDoor(Spot s, double d) { if (s.Kind == "club") { if (d < 21 && dimT < 0) ClubDoor(s, d); return; } if (d < 21 && dimT < 0) Offer(s.Kind == "home" ? "Go on in home" : "Go intil " + Called(s), d, () => GoIn(s.Id)); }
+    static string Called(Spot s) => s.Kind switch { "garda" => "the barracks", "post" => "the post office", "bingo" => "the bingo", "chipper" => "the chipper", "bookies" => "the bookie's", "guns" => "the gun shop", "shop" => "the shop", "club" => "the Velvet Turnip", _ => Title(s.Name) };
     /// true while the screen is going black over him: he stands where he is
     bool RoomHold(double dt) { if (RoomEye(dt)) return true; if (dimT < 0 || dimSwap && dimHold == 0 && dimT > .1) return false; pvx = pvy = 0; me.Show(px, py, feel.Ground(px, py), pface, 0, dt); if (first) Eyes(dt); else Behind(dt); gun.Visible = false; return true; }
 

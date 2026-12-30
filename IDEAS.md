@@ -9,8 +9,7 @@ What's already built isn't here: that's in [STATUS.md](STATUS.md). Take a thing 
 2. **Gunrunning for "the Boys"**, on top of the fuel smuggling there is. Price, load and heat go up together.
 3. **Trouble at the businesses he owns:** hit, raided, rent, thieves, inspectors.
 4. **More vehicles:** horsebox, quad, motorbike, bus, combine.
-5. **A brothel in Letterkenny** (Levi, 30 December 2026), done the way GTA does its strip club: somewhere he can walk into, with a bar, music, a doorman and bother. An eastern European crowd runs it. The sex is only ever implied, never shown. Everybody in it is plainly an adult, and the name, the place and the people are made up.
-6. Other Donegal shenanigans in the same line.
+5. Other Donegal shenanigans in the same line.
 
 ## The map put right
 Levi, 30 December 2026: "youve made quite a few inaccuracies with the map". It was checked against the raw OpenStreetMap data that day. Most of what's wrong is our own map-maker's doing, not the data's.

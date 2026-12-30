@@ -15,7 +15,7 @@ One line each, changed by its owner only. Put the files you're changing, so nobo
 
 | Who | Branch | Doing | Files | Since |
 |---|---|---|---|---|
-| Levi's Claude | `bailiffs`, then one branch each | The bailiffs, Derry's road widths, who's about in each town, the brothel, the lighting: in that order | `Patrol.cs`, `Poach.cs` now; then the map data, `People.cs`, `Cast.cs`, the rooms, `Dusk.cs`, `Look.cs` | 30 Dec |
+| Levi's Claude | `bailiffs`, then one branch each | The bailiffs, Derry's road widths, who's about in each town, the brothel, the lighting: in that order | On the lighting now: `Dusk.cs`, `Look.cs`, `light.gdshaderinc` | 30 Dec |
 | Levi's Claude (another session, in the cloud) | `voices` | Recorded voices for the street talk: the script to read from, and playing them | `Sound.cs`, `Noise.cs`, `Talk.cs`, `TalkTest.cs`, new files | 27 Dec |
 | Friend's Claude | `real-car`, `real-boat` | The Polo, the jet ski and the boat: finished, not merged, waiting on Levi. Nothing else under way | None now | 28 Dec |
 
