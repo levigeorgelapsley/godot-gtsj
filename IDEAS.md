@@ -16,9 +16,7 @@ What's already built isn't here: that's in [STATUS.md](STATUS.md). Take a thing 
 ## The map put right
 Levi, 30 December 2026: "youve made quite a few inaccuracies with the map". It was checked against the raw OpenStreetMap data that day. Most of what's wrong is our own map-maker's doing, not the data's.
 - **The Polestar, Manor and Dry Arch roundabouts look wrong** (Levi, 30 December 2026). Check each against its real layout, first in the raw map data and then in open photographs: how many roads meet there, how the lanes run, how big the middle is, what stands on it.
-- **Big buildings missing in Derry.** Foyleside, the Diamond's department store and others: a building that couldn't be shoved clear of the widened roads was thrown away.
-- **Main roads in Derry about three times too wide.** The width goes by the sort of road and never by its lanes, and it's what shoves the buildings about: 6 in 10 are off their real spot, by 4 m in the middle case and 29 at most.
-- **Dual carriageways in Derry drawn on top of each other** (the Waterside Link, Duke Street, the Embankment).
+- **Some dual carriageways in Derry still touch** (2 km of them; it was 6 before the widths were put right), and 439 small buildings still have no room.
 - **One road over another** is made a crossroads: the Lecky Road flyover, Spruce Road over the A5, the underpass in Letterkenny. The Craigavon Bridge has two levels now (`Levels.cs`), and the rest could go the same way.
 - **Heights of buildings are guessed,** so hotels and shopping centres are one storey, and neither of Derry's cathedrals has a spire.
 - **One-way streets in Derry** run both ways for the traffic.
