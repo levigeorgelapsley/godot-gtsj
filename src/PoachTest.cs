@@ -8,9 +8,27 @@ public partial class Main
     IEnumerator<double> poRun; double poWait; int poBad; string poDir; Pedals? poHands;
     void PoachTest(double dt)
     {
-        if (!ready || t < .5) return; stars = 0; heat = 0; life = 100; poRun ??= PoachPlay(); if ((poWait -= dt) > 0) return; if (!poRun.MoveNext()) { GD.Print(poBad == 0 ? "poach: all as it should be" : $"poach: {poBad} WRONG"); GetTree().Quit(); return; } poWait = poRun.Current;
+        if (!ready || t < .5) return; stars = 0; heat = 0; life = 100; poRun ??= args["poach"] == "flee" ? PoachFlee() : PoachPlay(); if ((poWait -= dt) > 0) return; if (!poRun.MoveNext()) { GD.Print(poBad == 0 ? "poach: all as it should be" : $"poach: {poBad} WRONG"); GetTree().Quit(); return; } poWait = poRun.Current;
     }
     async void PoShot(string n) { if (poDir == "") return; await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw); GetViewport().GetTexture().GetImage().SavePng($"{poDir}/{n}.png"); }
+    /// --poach=flee [--goes=12] [--skip=0] [--dark=1]: how often he gets away from them in the boat, a different place each go. A plain driver: the most open water, away from them, on boost while his wind lasts
+    IEnumerator<double> PoachFlee()
+    {
+        int goes = args.TryGetValue("goes", out var gs) ? int.Parse(gs) : 12, skip = args.TryGetValue("skip", out var sk) ? int.Parse(sk) : 0, won = 0, n = 0; double all = 0; Craft c = craft.Find(q => q.Nets); hasNet = true;
+        for (int g = skip; g < skip + goes; g++)
+        {
+            var L = shoals[g * 7 % shoals.Count]; double A = 0, most = 0; for (int i = 0; i < 24; i++) { double a = i * Math.Tau / 24, r = 0; while (r < 700 && feel.Water(L.x + Math.Cos(a) * r, L.y + Math.Sin(a) * r, out _) < -40) r += 20; if (r > most) { most = r; A = a; } }
+            PatrolGone(); menuOpen = false; stars = 0; heat = 0; hour = g % 2 == 0 ? 23 : 13; SetNight(true); wind = 1; bag.Clear(); bag.AddRange(new[] { 9, 12, 7 }); boat = null; c.X = L.x; c.Y = L.y; c.A = A; c.V = c.Vx = c.Vy = 0; px = L.x; py = L.y; yaw = A; cinit = false; Board(c); yield return .3; Bailiffs(true); if (patrol == null) { GD.Print($"    go {g}: no water to come from"); continue; }
+            for (int i = 0; i < 900 && patrol is { Do: Rounds.Beat }; i++) { bailT = -1; if (patrol.Eye <= 0 && Far(patrol.C.X, patrol.C.Y, c.X, c.Y) < 260) patrol.Eye = 1.1; yield return .1; } if (patrol is not { Do: Rounds.Chase }) { GD.Print($"    go {g}: they never saw him"); continue; }
+            double d0 = Far(patrol.C.X, patrol.C.Y, c.X, c.Y), near = 1e9, far = 0, T = 0; for (; T < 90 && patrol is { Do: Rounds.Chase } && !menuOpen; T += .1)
+            {
+                double bx = Math.Atan2(c.Y - patrol.C.Y, c.X - patrol.C.X), ba = bx, bb = -1e9; for (int k = 0; k < 32; k++) { double a = k * Math.Tau / 32, r = 0; while (r < 600 && feel.Water(c.X + Math.Cos(a) * (r + 30), c.Y + Math.Sin(a) * (r + 30), out _) < -30) r += 30; double s = r + 240 * Math.Cos(a - c.A) + 200 * Math.Cos(a - bx); if (s > bb) { bb = s; ba = a; } }
+                double turn = CarSim.WrapA(ba - c.A), d = Far(patrol.C.X, patrol.C.Y, c.X, c.Y); near = Math.Min(near, d); far = Math.Max(far, d); FmKey(Key.W, true); FmKey(Key.Shift, true); FmKey(Key.A, turn < -.12); FmKey(Key.D, turn > .12); yield return .1;
+            }
+            foreach (var k in new[] { Key.W, Key.A, Key.D, Key.Shift }) FmKey(k, false); bool off = !menuOpen && patrol?.Do != Rounds.Chase; n++; if (off) { won++; all += T; } GD.Print($"    go {g}, {(g % 2 == 0 ? "night" : "day")}: {(off ? "away" : menuOpen ? "caught" : "still after him")} in {T:0} s; seen at {d0:0}, {near:0} at the nearest, {far:0} at the furthest");
+        }
+        PatrolGone(); menuOpen = false; GD.Print($"  got away {won} times in {n}, in {all / Math.Max(1, won):0} s");
+    }
     IEnumerator<double> PoachPlay()
     {
         poDir = args["poach"]; bool one = !args.TryGetValue("half", out var hf) || hf == "1", two = hf is null or "2"; void Is(string s, bool ok) { GD.Print($"  {s}: {(ok ? "yes" : "NO")}"); if (!ok) poBad++; } void Pick(string has) { int i = menuOpen ? menuL.FindIndex(m => m.words.Contains(has)) : -1; if (i < 0) { Is($"there's a '{has}' to pick", false); MenuShut(); return; } menuI = i; MenuPick(); } void Go(bool on) => FmKey(Key.W, on);
