@@ -23,7 +23,17 @@ public partial class Main
                 }
                 break;
             case 6: DocksTest(Is); Next(); break;
-            case 7: if (f == 0) { px = traffic.ND[Near(px, py)].X; py = traffic.ND[Near(px, py)].Y; GetIn(mine); mine.Sim.X = j.x + ca * 500; mine.Sim.Y = j.y + sa * 500; } if (f == 10) { Is("a car in the river is still fished out", car == mine && !feel.Wet(mine.Sim.X, mine.Sim.Y, 0)); GD.Print(foBad == 0 ? "foyle: all as it should be" : $"foyle: {foBad} WRONG"); GetTree().Quit(); } break;
+            case 7: if (f == 0) { px = traffic.ND[Near(px, py)].X; py = traffic.ND[Near(px, py)].Y; GetIn(mine); mine.Sim.X = j.x + ca * 500; mine.Sim.Y = j.y + sa * 500; } if (f == 10) { Is("a car in the river is still fished out", car == mine && !feel.Wet(mine.Sim.X, mine.Sim.Y, 0)); Next(); } break;
+            // lifted, killed or knocked down out there: he's never left on the boat, or brought back to it
+            case 8: case 9: case 10: case 11:
+                {
+                    var c = craft[foStep == 9 ? 1 : 0]; string n = foStep switch { 8 => "lifted on the boat", 9 => "killed on the jet ski", 10 => "knocked down on the boat", _ => "lifted swimming" };
+                    if (f == 0) { if (car != null) { car.Sim.Speed = car.Sim.Vx = car.Sim.Vy = 0; InOut(); JackStop(); } life = 100; c.X = j.x + ca * 400; c.Y = j.y + sa * 400; c.V = c.Vx = c.Vy = 0; px = c.X; py = c.Y; Board(c); if (foStep == 11) { Ashore(); c.X += 900; } }
+                    if (f == 30) { Is($"{n}: he's out on the river", foStep == 11 ? boat == null && swims : boat == c); foX = px; foY = py; if (foStep is 8 or 11) Lift(); else { life = foStep == 9 ? 0 : 60; Floor(new Vector3(20, 40, 10)); } }
+                    if (f == 60 && foStep != 11) Is(foStep == 8 ? "  held on it, and not under the water" : "  he's over the side of it", foStep == 8 ? boat == c && cam.Position.Y * U > c.Z : boat == null && meRag != null);
+                    if (f > 90 && liftT < 0 && !MeDown) { foMost++; if (foMost == 90) { bool wet = Depth(px, py, out _) > 0; Is(foStep == 10 ? "  and then he's swimming" : "  and then he's on dry land, a good bit off, and stays there", boat == null && (foStep == 10 ? swims : !swims && !wet && Far(px, py, c.X, c.Y) > 100)); if (foStep < 11) Next(); else { GD.Print(foBad == 0 ? "foyle: all as it should be" : $"foyle: {foBad} WRONG"); GetTree().Quit(); } } }
+                    if (f == 1500) { Is($"{n}: it comes to an end", false); GetTree().Quit(); }
+                } break;
         }
     }
     /// each sort of boat driven hard at every jetty and the stage: from either side, on the slant and turning, and straight at the end of it. No part of it may get in among the boards, nor out the far side

@@ -107,7 +107,7 @@ public partial class Main : Node3D
     static Vector3 P(double x, double h, double y) => new((float)(x / U), (float)(h / U), (float)(y / U));
     void Behind(double dt)
     {
-        if (inRoom != null && IsIndoors(px, py)) { BehindIn(dt); return; } double g = feel.Ground(px, py); if (!cinit) { cinit = true; gx = px; gy = g; gz = py; cd = 86; } double k = Math.Min(1, dt * 14), cy = Math.Cos(yaw), sy = Math.Sin(yaw), cp = Math.Cos(pitch), sp = Math.Sin(pitch), d = aiming ? 44 : 86, off = 9 + 3.5 * aimK; gx += (px - gx) * k; gz += (py - gz) * k; gy += (g - gy) * Math.Min(1, dt * 9);
+        if (inRoom != null && IsIndoors(px, py)) { BehindIn(dt); return; } double g = Footing(px, py); if (!cinit) { cinit = true; gx = px; gy = g; gz = py; cd = 86; } double k = Math.Min(1, dt * 14), cy = Math.Cos(yaw), sy = Math.Sin(yaw), cp = Math.Cos(pitch), sp = Math.Sin(pitch), d = aiming ? 44 : 86, off = 9 + 3.5 * aimK; gx += (px - gx) * k; gz += (py - gz) * k; gy += (g - gy) * Math.Min(1, dt * 9);
         for (double q = 14; q <= 86; q += 8) if (feel.Inside(gx - cy * cp * q, gz - sy * cp * q, 7)) { d = Math.Max(12, q - 10); break; } cd += (d - cd) * Math.Min(1, dt * (d < cd ? 18 : 4)); double X = gx - cy * cp * cd - sy * off, Z = gz - sy * cp * cd + cy * off, Y = Math.Max(gy + 31 + sp * cd, feel.Ground(X, Z) + 9);
         cam.Position = P(X, Y, Z); cam.LookAt(P(gx + cy * 60 - sy * off, gy + 31 - sp * 40, gz + sy * 60 + cy * off)); cam.Fov = (float)(62 - (aiming ? 12 : 0) * aimK);
     }
