@@ -222,7 +222,7 @@ public partial class Main
         var c = new Vector3((float)car.Sim.X, (float)feel.Ground(car.Sim.X, car.Sim.Y) + 18, (float)car.Sim.Y) / U; var T = cam.GlobalTransform; var turn = new Basis(Vector3.Up, (float)-roundY); T = new Transform3D(turn * T.Basis, c + turn * (T.Origin - c)); T.Basis = T.Basis * new Basis(Vector3.Right, (float)-roundP); T.Origin += Vector3.Up * (float)(roundP * 6); var at = T.Origin * U;
         // (and not through the houses: as near as it has to be)
         { var o = c * U; float k = .22f; for (; k < 1; k += .06f) { var q = o.Lerp(at, k + .06f); if (feel.Inside(q.X, q.Z, 9)) break; } if (k < 1) { at = o.Lerp(at, k); T.Origin = at / U; } }
-         float low = (float)feel.Ground(at.X, at.Z) + 12; if (at.Y < low) T.Origin = new Vector3(T.Origin.X, low / U, T.Origin.Z); cam.GlobalTransform = T;
+         float low = (float)feel.Ground(at.X, at.Z) + 12; low = Math.Min(low, (float)feel.Roof(at.X, at.Z) - 6); if (at.Y < low) T.Origin = new Vector3(T.Origin.X, low / U, T.Origin.Z); else if (at.Y > feel.Roof(at.X, at.Z) - 4) T.Origin = new Vector3(T.Origin.X, (float)(feel.Roof(at.X, at.Z) - 4) / U, T.Origin.Z); cam.GlobalTransform = T;
     }
     void CarGun(double dt)
     {

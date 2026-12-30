@@ -11,9 +11,11 @@ public class CarSim
     public static Action<double, double, double, CarSim> Brush; double stride, leafy;
     static double Clamp(double v, double a, double b) => v < a ? a : v > b ? b : v;
     public static double WrapA(double a) { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; }
+    /// which level of the bridge it's on (Levels.cs)
+    public readonly Feel.Hold Lev = new(); public double High => Lev.At(F, X, Y);
     public void Step(in Pedals p, double dt)
     {
-        bool onRoad = F.OnRoad(X, Y); OffRoad = !onRoad; Gas = p.Up || p.Down && Speed < 5; Boosting = p.Boost && Boost > 0.02 && p.Up; Braking = p.Down && Speed > 10; if (Boosting) Boost = Math.Max(0, Boost - 0.38 * Drain * dt); else Boost = Math.Min(1, Boost + 0.035 * dt); if (Turbo > 0) Turbo -= dt;
+        using var _ = Feel.From(High); bool onRoad = F.OnRoad(X, Y); OffRoad = !onRoad; Gas = p.Up || p.Down && Speed < 5; Boosting = p.Boost && Boost > 0.02 && p.Up; Braking = p.Down && Speed > 10; if (Boosting) Boost = Math.Max(0, Boost - 0.38 * Drain * dt); else Boost = Math.Min(1, Boost + 0.035 * dt); if (Turbo > 0) Turbo -= dt;
         if (Player) { bool sliding = p.Hand && Math.Abs(Speed) > 190 && Math.Abs(p.Steer) > 0.3; if (sliding) DriftT += dt; else if (!p.Hand) { if (DriftT > 0.7) Turbo = DriftT > 1.4 ? 1.1 : 0.6; DriftT = 0; } }
         double ca0 = Math.Cos(Angle), sa0 = Math.Sin(Angle), wb = Len * 0.32; Slope = (F.Ground(X + ca0 * wb, Y + sa0 * wb) - F.Ground(X - ca0 * wb, Y - sa0 * wb)) / (2 * wb);
         double maxSp = MaxSpeed * (onRoad ? 1 : Off > 0 ? Off : 0.5) * (Boosting ? 1.45 : 1) * (Turbo > 0 ? 1.2 : 1) * Clamp(1 - Slope * 1.4, 0.88, 1.1);
@@ -67,7 +69,7 @@ public class CarSim
     (double x, double y) Nearest(double x, double y) { double ca = Math.Cos(Angle), sa = Math.Sin(Angle), far = Len / 2 - R, u = Clamp((x - X) * ca + (y - Y) * sa, -far, far); return (X + ca * u, Y + sa * u); }
     public static void Collide(CarSim a, CarSim b)
     {
-        double dx = b.X - a.X, dy = b.Y - a.Y, m = a.R + b.R; if (a.Len > 90 || b.Len > 90) { if (Math.Abs(dx) > m + 60 || Math.Abs(dy) > m + 60) return; var p = a.Len > 90 ? a.Nearest(b.X, b.Y) : (x: a.X, y: a.Y); var q = b.Len > 90 ? b.Nearest(p.x, p.y) : (x: b.X, y: b.Y); if (a.Len > 90) p = a.Nearest(q.x, q.y); dx = q.x - p.x; dy = q.y - p.y; } if (Math.Abs(dx) > m || Math.Abs(dy) > m) return; double d = Math.Sqrt(dx * dx + dy * dy); if (d >= m || d < 0.01) return; double nx = dx / d, ny = dy / d; m = a.Out(nx, ny) + b.Out(nx, ny); if (d >= m) return; double ov = m - d, tot = a.Mass + b.Mass;
+        if (a.F.ByLevels(a.X, a.Y) && a.F.Apart(a.X, a.Y, a.Lev.Z, b.X, b.Y, b.Lev.Z)) return; double dx = b.X - a.X, dy = b.Y - a.Y, m = a.R + b.R; if (a.Len > 90 || b.Len > 90) { if (Math.Abs(dx) > m + 60 || Math.Abs(dy) > m + 60) return; var p = a.Len > 90 ? a.Nearest(b.X, b.Y) : (x: a.X, y: a.Y); var q = b.Len > 90 ? b.Nearest(p.x, p.y) : (x: b.X, y: b.Y); if (a.Len > 90) p = a.Nearest(q.x, q.y); dx = q.x - p.x; dy = q.y - p.y; } if (Math.Abs(dx) > m || Math.Abs(dy) > m) return; double d = Math.Sqrt(dx * dx + dy * dy); if (d >= m || d < 0.01) return; double nx = dx / d, ny = dy / d; m = a.Out(nx, ny) + b.Out(nx, ny); if (d >= m) return; double ov = m - d, tot = a.Mass + b.Mass;
         a.X -= nx * ov * b.Mass / tot; a.Y -= ny * ov * b.Mass / tot; b.X += nx * ov * a.Mass / tot; b.Y += ny * ov * a.Mass / tot; double rv = (b.Vx - a.Vx) * nx + (b.Vy - a.Vy) * ny; if (rv >= 0) return; if (-rv > 45) Knock?.Invoke((a.X + b.X) / 2, (a.Y + b.Y) / 2, -rv > 300 ? "crash" : Math.Abs((b.Vx - a.Vx) * ny - (b.Vy - a.Vy) * nx) > -rv * 1.5 ? "scrape" : "bump", Clamp(-rv / 300, 0.25, 1), 0.16); double j = -1.3 * rv / (1 / a.Mass + 1 / b.Mass);
         a.Vx -= j * nx / a.Mass; a.Vy -= j * ny / a.Mass; b.Vx += j * nx / b.Mass; b.Vy += j * ny / b.Mass; foreach (var c in new[] { a, b }) { c.Speed = c.Vx * Math.Cos(c.Angle) + c.Vy * Math.Sin(c.Angle); if (-rv > 100 && c.Player) c.Shake = 12; }
     }

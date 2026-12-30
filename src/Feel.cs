@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 /// sums (meshH, deckH, roadEdge, onSide, inRiver, landAt, inBuilding), so what's driven here goes as it does there. Nothing in it changes once it's made, so any thread may ask
 public partial class Feel
 {
-    public record struct Box(double X, double Y, double W, double H, double A) { public bool Low; public Front F; public double Top; } public class Front { public double Ox, Oz, Tx, Tz, Nx, Nz, L, Deep; } public record struct Tree(double X, double Y, double R) { public double Trunk; } // (Trunk: how far out the wood goes at leg height. R is the size of all of it)
+    public record struct Box(double X, double Y, double W, double H, double A) { public bool Low; /* 0 for everybody, 1 only on the bottom deck of the bridge, 2 only on the top one, 3 only on the river (Levels.cs) */ public byte On; public Front F; public double Top; } public class Front { public double Ox, Oz, Tx, Tz, Nx, Nz, L, Deep; } public record struct Tree(double X, double Y, double R) { public double Trunk; } // (Trunk: how far out the wood goes at leg height. R is the size of all of it)
     record struct Pt(double X, double Y, double Hw); record struct Seg(double Ax, double Ay, double Bx, double By, double Hw, bool Foot, int Vil, int Code); class Bridge { public double W, L, Z0, Z1, D0, D1; } record struct Span(double Ax, double Ay, double Bx, double By, double L, double S, Bridge B); record struct Plate(double X, double Y, double Ca, double Sa, double L, double W, double Z); record struct Bank(double Ax, double Ay, double Bx, double By, double Nx, double Ny, double Z); record struct Strip(double Ax, double Ay, double Bx, double By, double W);
     class Poly { public double[] P, B; public double Z; public int Kind; public List<double[]> Holes = new(); } public record Town(string Name, double X, double Y, double R, string Tag);
     /// things put in by box, and got back by point
@@ -56,7 +56,7 @@ public partial class Feel
     public double Deck(double x, double y)
     {
         double h = -1e9; foreach (var d in plates) { double X = x - d.X, Y = y - d.Y; if (Math.Abs(X * d.Ca + Y * d.Sa) <= d.L / 2 && Math.Abs(-X * d.Sa + Y * d.Ca) <= d.W / 2) { h = d.Z; break; } }
-        foreach (var g in spans.At(x, y)) { double dx = g.Bx - g.Ax, dy = g.By - g.Ay, l = g.L == 0 ? 1 : g.L, u = ((x - g.Ax) * dx + (y - g.Ay) * dy) / l, v = Math.Abs((x - g.Ax) * dy - (y - g.Ay) * dx) / l; if (v > g.B.W || u < -3 || u > l + 3) continue; h = Math.Max(h, Top(g.B, g.S + u)); } return h;
+        foreach (var g in spans.At(x, y)) { double dx = g.Bx - g.Ax, dy = g.By - g.Ay, l = g.L == 0 ? 1 : g.L, u = ((x - g.Ax) * dx + (y - g.Ay) * dy) / l, v = Math.Abs((x - g.Ax) * dy - (y - g.Ay) * dx) / l; if (v > g.B.W || u < -3 || u > l + 3) continue; h = Math.Max(h, Top(g.B, g.S + u)); } if (!ByLevels(x, y)) return h; double b = LowDeck(x, y); return eyed && Level(x, y, eye) < 2 ? b : Math.Max(h, b);
     }
     public double Ground(double x, double y) => y < RoomY ? RoomZ : Math.Max(Land(x, y), Deck(x, y));
     /// how far outside the road's edge (less than 0: on it): the lap of the first two villages
@@ -78,10 +78,10 @@ public partial class Feel
     }
     /// more to bump into, and more to walk over: only while the game is starting, before anything else asks
     /// takes away whatever boxes have their middles there. (Only while the map is being made)
-    public void Drop(double x, double y, double r) => boxes.Drop(b => Math.Abs(b.X - x) < r && Math.Abs(b.Y - y) < r && b.Low);
-    public void Add(Box b) { double r = (b.W + b.H) / 2 + 100; boxes.Put(b, b.X - r, b.Y - r, b.X + r, b.Y + r); }
+    public void Drop(double x, double y, double r) { foreach (var g in new[] { boxes, onLow, onWater }) g.Drop(b => Math.Abs(b.X - x) < r && Math.Abs(b.Y - y) < r && b.Low); }
+    public void Add(Box b) { double r = (b.W + b.H) / 2 + 100; void In(Grid<Box> g) => g.Put(b, b.X - r, b.Y - r, b.X + r, b.Y + r); if (b.On is 0 or 2) In(boxes); if (!ByLevels(b.X, b.Y)) return; if (b.On is 0 or 1) In(onLow); if (b.On is 0 or 3) In(onWater); }
     public void Add(double ax, double ay, double bx, double by, double w, double z0, double z1) { double l = Math.Sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay)); spans.Put(new Span(ax, ay, bx, by, l, 0, new Bridge { W = w, L = l, Z0 = z0, Z1 = z1 }), Math.Min(ax, bx) - w, Math.Min(ay, by) - w, Math.Max(ax, bx) + w, Math.Max(ay, by) + w); }
-    public List<Box> BoxesBy(double x, double y) => y < RoomY ? rooms.At(x, y) : boxes.At(x, y);
+    public List<Box> BoxesBy(double x, double y) => y < RoomY ? rooms.At(x, y) : BoxesOn(x, y);
     /// the insides of buildings (Rooms.cs): all that is north of here is one of those, with a floor of its own that high up. Top: how high over the floor each thing in them stands
     public const double RoomY = -66000, RoomZ = 6000; readonly Grid<Box> rooms = new(120); public void Indoor(Box b) { double ca = Math.Abs(Math.Cos(b.A)), sa = Math.Abs(Math.Sin(b.A)), w = (b.W * ca + b.H * sa) / 2 + 60, h = (b.W * sa + b.H * ca) / 2 + 60; rooms.Put(b, b.X - w, b.Y - h, b.X + w, b.Y + h); }
     /// is something in there, that comes up as high as h
