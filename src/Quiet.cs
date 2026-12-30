@@ -11,7 +11,7 @@ public partial class Main
     static bool ByDay(string kind) => kind is "hearse" or "icecream"; bool Dark => hour is > 18.5 or < 8;
     int CarsOut => drivers.FindAll(d => !d.Home).Count; int FolkOut() { int n = 0; foreach (var w in folk) if (Comes(w) && w.B.Root.Visible) n++; return n; }
     /// he's only one of the crowd
-    static bool Comes(Walker w) => w.Law == null && w.Ex == null && w.In == null && !w.Stays;
+    static bool Comes(Walker w) => w.Law == null && w.Ex == null && w.In == null && !w.Stays && !w.Glass;
     // is this driver's car nobody's business but his?
     bool Loose(Traffic.Driver d) { var c = d.C; return c != car && c != mine && !c.Kept && !c.Ablaze && !wrecks.ContainsKey(c) && !Burnt(c) && CopOf(c) == null && JobOf(c) == null && !c.In.Exists(r => r.Put || r.Me); }
     /// is there one too many on the road, and can this one go home without it being seen? Then he does

@@ -85,7 +85,9 @@ public partial class People
             var A = slow ? K.Stand : K.Walk; var B = slow ? K.Walk : K.Run; var a = new Vector4(A.Row, A.N, (float)(slow ? stand : step), 0); var b = new Vector4(B.Row, B.N, (float)step, (float)(slow ? Math.Clamp(speed / 24, 0, 1) : t)); Drop(); la = a; lb = b; foreach (var m in M) if (m != null) { m.SetInstanceShaderParameter(clipA, a); m.SetInstanceShaderParameter(clipB, b); }
         }
         /// how far through a step he is, how high his eyes are, and the head off him so he can see past it (his shadow keeps it)
-        public double Step => step; public double Eye = 24.2; public void Cut(bool on) { foreach (var m in M) m?.SetInstanceShaderParameter("headless", on ? 1f : 0f); }
+        public double Step => step; /// the plainer shapes that many times further off than by eye: he's being looked at down a scope (Glass.cs)
+        public void Reach(float k) { if (M[1] == null) return; for (int i = 0; i < 3; i++) { M[i].VisibilityRangeBegin = Ats[i] * k; M[i].VisibilityRangeEnd = Ats[i + 1] * k; } }
+        public double Eye = 24.2; public void Cut(bool on) { foreach (var m in M) m?.SetInstanceShaderParameter("headless", on ? 1f : 0f); }
         internal void Start(double q) { stand = q; step = q * 7 % 1; }
     }
     /// the three sorts of the Ra, after everybody who's picked at random: each walks and stands as the man he was made from (tools/ra.py)
@@ -105,9 +107,10 @@ public partial class People
     }
     /// which of the Ra it is: 0 to 2 for which corner, and the one with the good balaclava (Ra.cs)
     public static void Masked(Body b, int corner, bool flag = false) { foreach (var m in b.M) m?.SetInstanceShaderParameter(forceN, 2 + corner * .2f + (flag ? 1 : 0)); }
+    static readonly float[] Ats = { 0, 45, 150, 0 };
     public Body Make(Node3D to, int kind, double start)
     {
-        var b = new Body { K = kinds[kind], Of = this, Kind = kind }; b.Start(start); to?.AddChild(b.Root); float[] at = { 0, 45, 150, 0 }; bool one = kind == 0;
+        var b = new Body { K = kinds[kind], Of = this, Kind = kind }; b.Start(start); to?.AddChild(b.Root); float[] at = Ats; bool one = kind == 0;
         for (int i = 0; i < (one ? 1 : 3); i++) { var m = new MeshInstance3D { Mesh = b.K.Lod[i], MaterialOverride = mat }; if (!one) { m.VisibilityRangeBegin = at[i]; m.VisibilityRangeEnd = at[i + 1]; } b.M[i] = m; b.Root.AddChild(m); if (b.K.Green) m.SetInstanceShaderParameter(forceN, 1f); } return b;
     }
 }

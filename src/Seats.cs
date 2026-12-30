@@ -82,7 +82,7 @@ public partial class Main
     void Unsit(Rider r) { if (r.At == null) return; var s = r.At; r.At = null; s.Of = null; s.In = null; s.At.GetParent()?.RemoveChild(s.At); if (r.Wounds != null) s.B.Mend(); satFree.Push(s); }
     void Sit(Car c, Rider r)
     {
-        var s = satFree.Count > 0 ? satFree.Pop() : NewSat(); r.At = s; s.Of = r; s.In = c; s.B.Become(r.Kind); s.B.InCar(r.Me ? 400 : SatFar); var (at, size) = Chair(c, r.Seat); s.At.Transform = new Transform3D(Basis.FromScale(Vector3.One * size), at); s.Wheel.Visible = r.Seat == 0; c.Body.AddChild(s.At); if (r.Wounds != null) foreach (var (w, to) in r.Wounds) s.B.Wound(w, to); Posed(c, r, 0);
+        var s = satFree.Count > 0 ? satFree.Pop() : NewSat(); r.At = s; s.Of = r; s.In = c; s.B.Become(r.Kind); s.B.InCar(r.Me ? 400 : SatNow, glassK); var (at, size) = Chair(c, r.Seat); s.At.Transform = new Transform3D(Basis.FromScale(Vector3.One * size), at); s.Wheel.Visible = r.Seat == 0; c.Body.AddChild(s.At); if (r.Wounds != null) foreach (var (w, to) in r.Wounds) s.B.Wound(w, to); Posed(c, r, 0);
     }
     void Posed(Car c, Rider r, double dt)
     {
@@ -98,10 +98,10 @@ public partial class Main
     }
     void SeatsOn(double dt)
     {
-        if (!ready || args.ContainsKey("noseats")) return; seatFrame++; var eye = cam.GlobalPosition * U; double far = SatFar * U, far2 = far * far; foreach (var c in cars) c.Has = null; foreach (var d in drivers) d.C.Has = d;
+        if (!ready || args.ContainsKey("noseats")) return; seatFrame++; var eye = cam.GlobalPosition * U; double far = SatNow * U, far2 = far * far, eye2 = (double)SatFar * U * SatFar * U * 1.1; foreach (var c in cars) c.Has = null; foreach (var d in drivers) d.C.Has = d;
         for (int i = 0; i < cars.Count; i++)
         {
-            var c = cars[i]; Whose(c, CopOf(c), dt); Knocks(c, dt); double dx = c.Sim.X - eye.X, dy = c.Sim.Y - eye.Z, d2 = dx * dx + dy * dy; bool near = c.Root.Visible && d2 < (c == car ? 1e9 : c.In.Count > 0 && c.In[0].At != null ? far2 * 1.05 : far2); int shown = Room(c).Shown;
+            var c = cars[i]; Whose(c, CopOf(c), dt); Knocks(c, dt); double dx = c.Sim.X - eye.X, dy = c.Sim.Y - eye.Z, d2 = dx * dx + dy * dy; bool near = c.Root.Visible && d2 < (c == car ? 1e9 : c.In.Count > 0 && c.In[0].At != null ? far2 * 1.05 : far2) && (c == car || d2 < eye2 || InGlass(c.Sim.X, c.Sim.Y)); int shown = Room(c).Shown;
             foreach (var r in c.In) { bool on = near && r.Seat < shown && !(r.Me && first); if (on != (r.At != null)) { if (on) Sit(c, r); else Unsit(r); } if (on && (d2 < 300 * 300 || (seatFrame + i) % 5 == 0)) Posed(c, r, d2 < 300 * 300 ? dt : dt * 5); }
         }
         foreach (var s in satAll) if (s.Of != null && !s.In.Root.Visible) Unsit(s.Of);

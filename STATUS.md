@@ -180,6 +180,8 @@ Eleven things to carry besides his fists: the good hurl, the slash hook, the wee
 
 Smoke is drawn twice: the second pass (`smokehaze`) writes how much shows through into the picture's alpha, and `look.glsl` thins the haze by that. Without it smoke in front of a far hill gets the hill's haze.
 
+**Down the scope he sees people further off** (`src/Glass.cs`, 30 December 2026). By eye the crowd is kept within 280 m and people in cars within 118 m. With the scope up, up to 34 others are put out where it's pointed, 200 to 680 m off, on streets he has a clear line to; far cars have somebody at the wheel (to 640 m); and the plainer shapes come in as many times further off as the scope makes things nearer. Nobody comes or goes in the glass. They're gone 8 s after he puts it down. The streets are looked over a few at a time from when he has the rifle in his hands, so there's no hitch. Costs about 0.4 ms a frame. **Test:** `--glass`. Picture: `--glasspic=X,Y,TURN,UP`; `--noglass` is without it, `--glasstime` times it. **Not checked:** by hand.
+
 **Tests.** `--guns` (headless, fixed fps, about a minute): all as it should be. Pictures: `--gunpic=ID,TURN,UP,FAR,HOW` (add `--first=0,0` for his own eyes), `--gunscene=fire|cars|boom|lying|wheel|scope|window|marks`, `--gunsheet=FILE,HOW,TURN,UP,FAR,WIDE`.
 
 **Known.** `--chase` now and then says "lifted when he stops: NO". Run at 11 different frame rates, the game with the guns and the game before them each failed 2, so it isn't the guns. One picture run crashed once (exit 139) and never again in 15 tries. Aiming the assault rifle in first person, his sleeve covers a lot of the lower left.
