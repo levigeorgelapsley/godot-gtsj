@@ -13,7 +13,6 @@ What's already built isn't here: that's in [STATUS.md](STATUS.md). Take a thing 
 
 ## The map put right
 Levi, 30 December 2026: "youve made quite a few inaccuracies with the map". It was checked against the raw OpenStreetMap data that day. Most of what's wrong is our own map-maker's doing, not the data's.
-- **The Polestar, Manor and Dry Arch roundabouts look wrong** (Levi, 30 December 2026). Check each against its real layout, first in the raw map data and then in open photographs: how many roads meet there, how the lanes run, how big the middle is, what stands on it.
 - **Some dual carriageways in Derry still touch** (2 km of them; it was 6 before the widths were put right), and 439 small buildings still have no room.
 - **One road over another** is made a crossroads: the Lecky Road flyover, Spruce Road over the A5, the underpass in Letterkenny. The Craigavon Bridge has two levels now (`Levels.cs`), and the rest could go the same way.
 - **Heights of buildings are guessed,** so hotels and shopping centres are one storey, and neither of Derry's cathedrals has a spire.
@@ -39,7 +38,6 @@ Checked 30 December 2026 against the raw data, and gone over a second time. Plac
 - **The railway:** `LINE()` takes only disused ones. 3.4 km of live line and the station (54.99309, -7.31282) are in the raw data, with 16 artworks, 9 memorials and 5 monuments.
 - **Not a mistake:** hills are twice as steep as life on purpose (`VEX = 2` in the browser game), to go with people and cars twice life size. Leave it be. New height data has to be doubled too.
 - **The river bank** is up to 37 m out at the north end (55.00616, -7.31958).
-- **The Polestar, Manor and Dry Arch roundabouts weren't looked at.**
 
 Where the better data is, and what it lacks:
 - **OSNI River Basin LiDAR:** https://admin.opendatani.gov.uk/dataset/abf2ea3d-0ba2-4235-869c-d2dbcfdfdf4f (Open Government Licence). Take "Londonderry" 2009, 151 squares of 1 km, bare ground and with roofs; and "Strabane" 2004. Irish Grid, heights above Belfast mean sea level. It lacks the city's western edge (E237-239, N415-423) and some corners, which need the 10 m model below or what we have, blended in, or there'll be a cliff. The Peace Bridge isn't in it.

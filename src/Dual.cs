@@ -10,7 +10,7 @@ public class Dual
     public sealed class Side { public readonly List<int> At = new(); public readonly List<double> Off = new(); public double Long; public int Other = -1; }
     public readonly List<Side> Sides = new(); readonly HashSet<long> wrong = new(), on = new(); static long K(int a, int b) => (long)a * 1000003 + b;
     /// is it against the traffic to go from a to b?
-    public bool Wrong(int a, int b) => wrong.Contains(K(a, b)); /* is that bit of road one side of it? */ public bool On(int a, int b) => on.Contains(K(a, b)); public bool Any => Sides.Count > 0;
+    public bool Wrong(int a, int b) => wrong.Contains(K(a, b)); /* (the roundabouts: Rounds.cs) */ public void OneWay(int a, int b) { wrong.Add(K(b, a)); wrong.Remove(K(a, b)); } public void BothWays(int a, int b) { wrong.Remove(K(a, b)); wrong.Remove(K(b, a)); } /* is that bit of road one side of it? */ public bool On(int a, int b) => on.Contains(K(a, b)); public bool Any => Sides.Count > 0;
     const double Near = 95, Far = 430;
 
     public Dual(Traffic t, Func<double, double, bool> about)
