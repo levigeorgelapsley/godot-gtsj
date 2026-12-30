@@ -8,7 +8,7 @@ public partial class Main
     enum Beat { Off, Patrol, Chase, Block, Leave, Taken, /* stopped at the border, and he's over it */ Line }
     class Cop
     {
-        /* as fast as it'll go, whatever it's told */ public double Top = 1e9; public Force F; /* none: somebody's own car, driven by the same rules */ public Crossing Over; public Car C; public Traffic.Driver D; public Beat Do; public int In, Role, At, Wedged; public bool Sees, Lit, Straight, Way1; public readonly List<int> Way = new(); public double T, WayT, Stuck, Back, BackS, RoadT, Ram = 3, Keen = 9, Dodge, Near = 1e9, Still, SpotX, SpotY, SpotT, PVx, PVy, Want, OutT, WatchX, WatchY, WatchT, AX, AY, A;
+        /* how far round it has turned since it last got anywhere, and where that was */ public double Wound, WasA, AtX, AtY; /* as fast as it'll go, whatever it's told */ public double Top = 1e9; public Force F; /* none: somebody's own car, driven by the same rules */ public Crossing Over; public Car C; public Traffic.Driver D; public Beat Do; public int In, Role, At, Wedged; public bool Sees, Lit, Straight, Way1; public readonly List<int> Way = new(); public double T, WayT, Stuck, Back, BackS, RoadT, Ram = 3, Keen = 9, Dodge, Near = 1e9, Still, SpotX, SpotY, SpotT, PVx, PVy, Want, OutT, WatchX, WatchY, WatchT, AX, AY, A;
         public MeshInstance3D[] Lens = new MeshInstance3D[2], Halo = new MeshInstance3D[2]; public OmniLight3D Glow; public int Blink = -1; public Sound.Engine Siren;
     }
     readonly List<Cop> cops = new(); const int Fleets = 11, Gardai = 6; Cop CopOf(Car c) { foreach (var q in cops) if (q.C == c) return q; return null; }
@@ -148,7 +148,7 @@ public partial class Main
     {
         var c = q.C.Sim; var h = Him(); double d = Far(c.X, c.Y, h.x, h.y), v, st; if (liftT >= 0 || MeDown && d < 300) { q.Want = 0; return Whoa(c); } if (q.Back > 0) { q.Back -= dt; return new Pedals { Down = true, DownAmt = 1, Steer = q.BackS }; } q.RoadT -= dt;
         double ca = Math.Cos(c.Angle), sa = Math.Sin(c.Angle), look = 90 + Math.Max(0, c.Speed) * .3; if (feel.Wet(c.X + ca * look, c.Y + sa * look, -5) || c.Speed > -10 && Past(q.F, c.X + ca * look, c.Y + sa * look)) { if (Math.Abs(c.Speed) < 30) { q.Back = 1; q.BackS = q.Role % 2 * 2 - 1; q.RoadT = 3; } q.Want = 0; return Whoa(c); }   // (not in after him, thanks)
-        q.WayT -= dt; bool know = hunted || unseen < Told_, near = know && q.RoadT <= 0 && d < (car == null ? 420 : 620); if ((q.OutT -= dt) <= 0) { q.OutT = .25; q.Straight = near && (d < 80 || Open(c.X, c.Y, h.x, h.y, true, 14) && !feel.LowBetween(c.X, c.Y, h.x, h.y, 14, true)); }
+        q.WayT -= dt; bool know = hunted || unseen < Told_, near = know && q.RoadT <= 0 && d < (car == null ? 420 : 620); if ((q.OutT -= dt) <= 0) { q.OutT = .25; q.Straight = near && (d < 80 || Open(c.X, c.Y, h.x, h.y, true, 14) && !feel.LowBetween(c.X, c.Y, h.x, h.y, 14, !feel.OnTar(h.x, h.y, 2))); }
         if (near && q.Straight)
         {
             // straight at him
@@ -176,7 +176,8 @@ public partial class Main
     // he is on foot: pulled up a bit short of him, and not in his lap
     static double Pull(double d) => d < 150 ? 0 : Math.Min(420, 60 + Math.Sqrt(620 * (d - 150)));
     // wedged against something: back off and go round
-    Pedals Going(Cop q, CarSim c, double st, double v, double slack, double dt) { q.Want = v; if (Math.Abs(c.Speed) < 16 && v > 60) { q.Stuck += dt; if (q.Stuck > .9) { q.Stuck = 0; q.Back = Dice(.7, 1.2); q.BackS = st == 0 ? 1 : -Math.Sign(st); if (++q.Wedged > 1) { q.RoadT = 2.5; q.WayT = 0; } } } else if (Math.Abs(c.Speed) > 90) q.Stuck = 0; return To(c, st, v, slack); }
+    // (round and round on the one spot after something nearer than he can turn: back a bit, the other way)
+    Pedals Going(Cop q, CarSim c, double st, double v, double slack, double dt) { q.Want = v; q.Wound += CarSim.WrapA(c.Angle - q.WasA); q.WasA = c.Angle; if (Math.Abs(c.X - q.AtX) + Math.Abs(c.Y - q.AtY) > 260) { q.AtX = c.X; q.AtY = c.Y; q.Wound = 0; } if (Math.Abs(q.Wound) > Math.PI * 2.5) { q.BackS = -Math.Sign(q.Wound); q.Back = 1.3; q.Wound = 0; q.WayT = 0; } if (Math.Abs(c.Speed) < 16 && v > 60) { q.Stuck += dt; if (q.Stuck > .9) { q.Stuck = 0; q.Back = Dice(.7, 1.2); q.BackS = st == 0 ? 1 : -Math.Sign(st); if (++q.Wedged > 1) { q.RoadT = 2.5; q.WayT = 0; } } } else if (Math.Abs(c.Speed) > 90) q.Stuck = 0; return To(c, st, v, slack); }
     // the clear way nearest to the one he wants: a feel ahead, then to either side
     double Clearest(CarSim c, double to, double d)
     {
