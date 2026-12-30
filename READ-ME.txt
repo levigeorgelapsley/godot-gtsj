@@ -40,6 +40,9 @@ A game saved with an older version is game 1.
 TO START: follow the yellow mark on the map to whoever has work for ye, and press E.
 It saves by itself. J with the game stopped shows what ye have done.
 
+WHEN IT STARTS it asks GitHub if there's a newer version, and tells ye if there is. It sends nothing about ye or yer game.
+F3 with the game stopped (or the left stick in) turns that off.
+
 If it runs slowly, press G for lower graphics.
 
 Everybody and every business in it is made up.
