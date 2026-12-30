@@ -106,6 +106,12 @@ public partial class Feel
         Each((c, _) => lowAt[c + 1]++); for (int i = 0; i < lowW * lowH; i++) lowAt[i + 1] += lowAt[i]; lowIn = new int[lowAt[^1]]; var fill = (int[])lowAt.Clone(); Each((c, k) => lowIn[fill[c]++] = k); LowMs = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
     }
     public ref readonly Low LowNo(int i) => ref lows[i];
+    /// cuts any wall or hedge near there back to the longest bit of it that's clear of what `there` says. One with nothing left is put away off the map
+    public void LowsCut(double x0, double y0, double x1, double y1, Func<double, double, bool> there)
+    {
+        var l = new HashSet<int>(); for (double x = x0; x < x1 + LowC; x += LowC) for (double y = y0; y < y1 + LowC; y += LowC) foreach (int i in LowsBy(x, y)) l.Add(i);
+        foreach (int i in l) { var w = lows[i]; int n = (int)Math.Ceiling(Math.Sqrt((w.Bx - w.Ax) * (w.Bx - w.Ax) + (w.By - w.Ay) * (w.By - w.Ay)) / 4) + 1, a = 0, best = 0, at = 0; for (int k = 0; k <= n; k++) { if (there(w.Ax + (w.Bx - w.Ax) * (double)k / n, w.Ay + (w.By - w.Ay) * (double)k / n)) { a = k + 1; continue; } if (k - a > best) { best = k - a; at = a; } } if (best == n) continue; float f = at / (float)n, t = (at + best) / (float)n; lows[i] = best < 2 ? new Low(-1e7f, -1e7f, -1e7f, -1e7f, w.T, w.W4, w.H4) : new Low(w.Ax + (w.Bx - w.Ax) * f, w.Ay + (w.By - w.Ay) * f, w.Ax + (w.Bx - w.Ax) * t, w.Ay + (w.By - w.Ay) * t, w.T, w.W4, w.H4); }
+    }
     /// the ones that come within LowPad of there, and maybe some that don't
     public ReadOnlySpan<int> LowsBy(double x, double y) { int i = (int)Math.Floor((x - X0) / LowC), j = (int)Math.Floor((y - Y0) / LowC); if (i < 0 || j < 0 || i >= lowW || j >= lowH) return default; int c = j * lowW + i; return new(lowIn, lowAt[c], lowAt[c + 1] - lowAt[c]); }
     /// how far to the side of the nearest (less than 0: in it), so far as LowPad; past that, 999

@@ -120,7 +120,7 @@ public partial class Main
     double ToDock(double x, double y) { double b = 1e9; foreach (var d in docks) { double X = x - d.x, Y = y - d.y, u = Math.Clamp(X * d.dx + Y * d.dy, -8, d.len); b = Math.Min(b, Far(X, Y, d.dx * u, d.dy * u) - d.hw); } return b; }
     void Drift(Craft c, Pedals p, double dt)
     {
-        if (c.Row != null) Rowed(c, p, dt); else {
+        using var lev = Feel.From(c.Z); if (c.Row != null) Rowed(c, p, dt); else {
         double top = c.Ski ? 600 : 400, push = c.Ski ? 330 : 165; if (p.Boost && c == boat && wind > .02) { top *= 1.25; push *= 1.3; wind = Math.Max(0, wind - dt * .12); } if (p.Up) c.V += push * (.35 + .65 * p.UpAmt) * Math.Max(0, 1 - c.V / top) * 1.25 * dt; if (p.Down) c.V -= push * (c.V > 0 ? 1.3 : .5) * dt; c.V -= c.V * (p.Up ? .12 : .42) * dt; c.V = Math.Max(c.V, -90); c.Steer += (p.Steer - c.Steer) * Math.Min(1, dt * 5); c.A += c.Steer * (c.Ski ? 1.75 : .95) * Math.Min(1, Math.Abs(c.V) / 120) * Math.Sign(c.V) * dt; }
         double u = Math.Abs(c.V), g = Math.Min(1, (c.Ski ? 2.1 : 1.3) * dt), hx = Math.Cos(c.A), hy = Math.Sin(c.A); c.Vx += (hx * c.V - c.Vx) * g; c.Vy += (hy * c.V - c.Vy) * g; double ox = c.X, oy = c.Y; c.X += c.Vx * dt; c.Y += c.Vy * dt; if (u < .5 && c != boat) { Wakes(c, dt); return; }
         // the bank, whichever end of it gets there first; and whatever stands in the water

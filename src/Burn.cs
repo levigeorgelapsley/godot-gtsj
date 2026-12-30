@@ -20,7 +20,7 @@ public partial class Main
         // the ground, houses, walls and trees, a step at a time; then back a bit to the very spot
         for (float u = 0, was = 0; u < h.Far;)
         {
-            var p = o + d * u; double g = feel.Ground(p.X, p.Z); if (InTheWay(p, g, out var w, out var n)) { float a = was, b = u; for (int i = 0; i < 6; i++) { float m = (a + b) / 2; var q = o + d * m; if (InTheWay(q, feel.Ground(q.X, q.Z), out var w2, out var n2)) { b = m; w = w2; n = n2; } else a = m; } h.Is = w; h.N = n; h.Far = b; break; }
+            var p = o + d * u; using var lev = Feel.From(p.Y); double g = feel.Ground(p.X, p.Z); if (InTheWay(p, g, out var w, out var n)) { float a = was, b = u; for (int i = 0; i < 6; i++) { float m = (a + b) / 2; var q = o + d * m; if (InTheWay(q, feel.Ground(q.X, q.Z), out var w2, out var n2)) { b = m; w = w2; n = n2; } else a = m; } h.Is = w; h.N = n; h.Far = b; break; }
             was = u; float clear = (float)(p.Y - g); u += clear > 85 ? Math.Min(30, 6 + (clear - 85) * .6f) : 6;
         }
         foreach (var c in cars) { if (c == not || !c.Root.Visible) continue; var m = new Vector3((float)c.Sim.X, o.Y, (float)c.Sim.Y) - o; float along = m.X * d.X + m.Z * d.Z; if (along < -60 || along > h.Far + 60 || Math.Abs(m.X * d.Z - m.Z * d.X) > 60) continue; if (Through(c, o, d, h.Far, out float far, out var n)) { h.Is = What.Car; h.C = c; h.Far = far; h.N = n; } }
@@ -39,7 +39,7 @@ public partial class Main
     // a car is two boxes: the body, and what's above the doors
     bool Through(Car c, Vector3 o, Vector3 d, float reach, out float far, out Vector3 n)
     {
-        var s = c.Sim; float ca = (float)Math.Cos(s.Angle), sa = (float)Math.Sin(s.Angle), g = (float)feel.Ground(s.X, s.Y); Vector3 In(Vector3 v) => new(v.X * ca + v.Z * sa, v.Y, -v.X * sa + v.Z * ca); var q = In(o - new Vector3((float)s.X, g, (float)s.Y)); var e = In(d); float l = (float)s.Len / 2 - 1, w = (float)s.Wid / 2 - 1.5f; bool tall = s.Len > 78; float best = reach; var m = Vector3.Zero;
+        var s = c.Sim; using var lev = Feel.From(s.Lev.Z); float ca = (float)Math.Cos(s.Angle), sa = (float)Math.Sin(s.Angle), g = (float)feel.Ground(s.X, s.Y); Vector3 In(Vector3 v) => new(v.X * ca + v.Z * sa, v.Y, -v.X * sa + v.Z * ca); var q = In(o - new Vector3((float)s.X, g, (float)s.Y)); var e = In(d); float l = (float)s.Len / 2 - 1, w = (float)s.Wid / 2 - 1.5f; bool tall = s.Len > 78; float best = reach; var m = Vector3.Zero;
         void Box(float x0, float x1, float y0, float y1, float z) { float a = 0, b = best; int axis = -1; for (int i = 0; i < 3; i++) { float lo = i == 0 ? x0 : i == 1 ? y0 : -z, hi = i == 0 ? x1 : i == 1 ? y1 : z; if (Math.Abs(e[i]) < 1e-6f) { if (q[i] < lo || q[i] > hi) return; continue; } float t0 = (lo - q[i]) / e[i], t1 = (hi - q[i]) / e[i]; if (t0 > t1) (t0, t1) = (t1, t0); if (t0 > a) { a = t0; axis = i; } b = Math.Min(b, t1); if (a > b) return; } if (axis < 0 || a >= best) return; best = a; m = Vector3.Zero; m[axis] = -Math.Sign(e[axis]); }
         if (tall) { Box(-l, l * .72f, 4, 37, w); Box(l * .7f, l, 4, 22, w); } else { Box(-l, l, 3.5f, 15, w); Box(-l * .72f, l * .42f, 15, 24.5f, w * .86f); } far = best; n = new Vector3(m.X * ca - m.Z * sa, m.Y, m.X * sa + m.Z * ca); return best < reach;
     }

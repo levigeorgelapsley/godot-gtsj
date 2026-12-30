@@ -38,7 +38,7 @@ public partial class Main
         batT -= dt;
         foreach (var w in law)
         {
-            if (!w.B.Root.Visible) continue; var g = w.Law; if (w.Mood is Mood.Calm or Mood.Flee or Mood.Fight) { w.Mood = Mood.Duty; w.Wits = 45; } double d = Far(w.X, w.Y, h.x, h.y); if (w.Rag != null) { g.Reach = false; g.Stick.Visible = g.Gun.Visible = g.Flash.Visible = false; } if (w.In != null) continue;
+            if (!w.B.Root.Visible) continue; using var lev = Feel.From(w.Lev.At(feel, w.X, w.Y)); var g = w.Law; if (w.Mood is Mood.Calm or Mood.Flee or Mood.Fight) { w.Mood = Mood.Duty; w.Wits = 45; } double d = Far(w.X, w.Y, h.x, h.y); if (w.Rag != null) { g.Reach = false; g.Stick.Visible = g.Gun.Visible = g.Flash.Visible = false; } if (w.In != null) continue;
             // gone, when nobody's looking: the dead after a while, and those left behind
             g.Idle = w.Mood == Mood.Dead || stars == 0 || g.F != Here || g.Of == null && d > 700 ? g.Idle + dt : 0; if ((g.Idle > (w.Mood == Mood.Dead ? 25 : 12) || d > (g.Post ? 4300 : 2300)) && (d > 3200 || !Seen(w.X, w.Y))) { var q = g.Of; bool alive = w.Mood != Mood.Dead; Home(w); if (alive && q != null && q.Do is Beat.Chase or Beat.Block or Beat.Leave or Beat.Line && q.In < 2) { q.In++; Aboard(q); } }
         }
@@ -63,7 +63,7 @@ public partial class Main
         }
         else
         {
-            g.BackT = 0; double reach = d; if (car != null) { var c = car.Sim; double ca = Math.Cos(c.Angle), sa = Math.Sin(c.Angle), lx = Math.Max(0, Math.Abs(dx * ca + dy * sa) - c.Len / 2), ly = Math.Max(0, Math.Abs(-dx * sa + dy * ca) - c.Wid / 2); reach = Math.Sqrt(lx * lx + ly * ly); }
+            g.BackT = 0; double reach = d; bool apart = feel.Apart(w.X, w.Y, w.Lev.Z, h.x, h.y, myLev.Z); if (car != null) { var c = car.Sim; double ca = Math.Cos(c.Angle), sa = Math.Sin(c.Angle), lx = Math.Max(0, Math.Abs(dx * ca + dy * sa) - c.Len / 2), ly = Math.Max(0, Math.Abs(-dx * sa + dy * ca) - c.Wid / 2); reach = Math.Sqrt(lx * lx + ly * ly); } if (apart) reach = Math.Max(reach, 60);   // (over him or under him, on the bridge: he can't be got at from there)
             if (g.Post && d > 380 || g.Post && car != null && h.v > 60) { if (!Fire()) Stand(Math.Atan2(dy, dx)); }
             else if (car != null && (h.v > 130 && d > 90 || d > 330) && g.Of != null && !g.Post) { if (!Fire()) Homeward(118); }
             else if (reach > 40 && Fire()) { }
