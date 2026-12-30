@@ -96,11 +96,12 @@ public partial class Main
     // where a walker is making for: the footpath by the next bit of road, or the nearest clear ground to it if there's a house there
     (double x, double y) Aim(Walker w)
     {
-        if (w.Ga == w.A && w.Gb == w.To && w.Gs == (int)w.Side) return (w.Gx, w.Gy); w.Ga = w.A; w.Gb = w.To; w.Gs = (int)w.Side; w.Best = 1e9; w.Since = 0; (w.Gx, w.Gy) = Beside(w, traffic.ND[w.To]); if (feel.OnTar(w.Gx, w.Gy, -8)) { var was = (w.Gx, w.Gy); w.Side = -w.Side; w.Gs = (int)w.Side; (w.Gx, w.Gy) = Beside(w, traffic.ND[w.To]); if (feel.OnTar(w.Gx, w.Gy, -8)) { (w.Gx, w.Gy) = was; w.Side = -w.Side; w.Gs = (int)w.Side; } } return (w.Gx, w.Gy);
+        if (w.Ga == w.A && w.Gb == w.To && w.Gs == (int)w.Side) return (w.Gx, w.Gy); w.Ga = w.A; w.Gb = w.To; w.Gs = (int)w.Side; w.Best = 1e9; w.Since = 0; (w.Gx, w.Gy) = Beside(w, traffic.ND[w.To]); if (feel.OnTar(w.Gx, w.Gy, -8) || traffic.Ring.Middle(w.Gx, w.Gy)) { var was = (w.Gx, w.Gy); w.Side = -w.Side; w.Gs = (int)w.Side; (w.Gx, w.Gy) = Beside(w, traffic.ND[w.To]); if (feel.OnTar(w.Gx, w.Gy, -8)) { (w.Gx, w.Gy) = was; w.Side = -w.Side; w.Gs = (int)w.Side; } } return (w.Gx, w.Gy);
     }
     static readonly double[] Outs = { 0, 0, 0, 8, 14, 20, 27, 35, -4, 45, 58, -11, 75, 95, 120, 150 };
     (double x, double y) Beside(Walker w, in Traffic.Node at)
     {
+        { var (qx, qy) = Path(w, at); if (traffic.Ring.Middle(qx, qy)) w.Side = -w.Side; }   // (nobody walks round the middle of a roundabout)
         var n = traffic.ND[w.A]; var m = traffic.ND[w.To]; double a = Math.Atan2(m.Y - n.Y, m.X - n.X), sa = Math.Sin(a), ca = Math.Cos(a), was = w.Off; (double, double) best = Path(w, at); double bd = 1e9;
         // out from the kerb and back along the way he came, a bit at a time: the first that's clear, and not on another road, does
         for (int j = 0; j < 7; j++) for (int i = 0; i < Outs.Length; i++) { double o = (at.Hw + (i == 0 ? was : i < 3 ? was - i * 3 : Outs[i])) * w.Side, back = j * 14, x = at.X + sa * o - ca * back, y = at.Y - ca * o - sa * back; if (!Clear(x, y, 8) || feel.Wet(x, y, 0)) continue; double d = (i < 3 ? i * 2 : Math.Abs(Outs[i])) + back + (feel.OnTar(x, y, -12) ? 200 : feel.OnTar(x, y, 0) ? 40 : 0); if (d < bd) { bd = d; best = (x, y); } if (bd < 1) return best; } return best;

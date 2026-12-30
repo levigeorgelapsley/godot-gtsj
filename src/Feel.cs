@@ -58,7 +58,10 @@ public partial class Feel
         double h = -1e9; foreach (var d in plates) { double X = x - d.X, Y = y - d.Y; if (Math.Abs(X * d.Ca + Y * d.Sa) <= d.L / 2 && Math.Abs(-X * d.Sa + Y * d.Ca) <= d.W / 2) { h = d.Z; break; } }
         foreach (var g in spans.At(x, y)) { double dx = g.Bx - g.Ax, dy = g.By - g.Ay, l = g.L == 0 ? 1 : g.L, u = ((x - g.Ax) * dx + (y - g.Ay) * dy) / l, v = Math.Abs((x - g.Ax) * dy - (y - g.Ay) * dx) / l; if (v > g.B.W || u < -3 || u > l + 3) continue; h = Math.Max(h, Top(g.B, g.S + u)); } if (!ByLevels(x, y)) return h; double b = LowDeck(x, y); return eyed && Level(x, y, eye) < 2 ? b : Math.Max(h, b);
     }
-    public double Ground(double x, double y) => y < RoomY ? RoomZ : Math.Max(Land(x, y), Deck(x, y));
+    public double Ground(double x, double y) => y < RoomY ? RoomZ : Math.Max(Land(x, y) + (mounds.Count == 0 || x > moundX ? 0 : OnMound(x, y)), Deck(x, y));
+    /// the raised middles of the big roundabouts (Rounds.cs)
+    readonly List<(double x, double y, double r)> mounds = new(); double moundX = -1e9; public void Mound(double x, double y, double r) { mounds.Add((x, y, r)); moundX = Math.Max(moundX, x + r); }
+    double OnMound(double x, double y) { foreach (var m in mounds) { double d = (x - m.x) * (x - m.x) + (y - m.y) * (y - m.y); if (d < m.r * m.r) return Roundabouts.Up(Math.Sqrt(d), m.r); } return 0; }
     /// how far outside the road's edge (less than 0: on it): the lap of the first two villages
     public double Edge(double x, double y) { double best = 600 * 2 - 85; for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) foreach (var p in lap.At(x + a * 600, y + b * 600)) { double d = Math.Sqrt((p.X - x) * (p.X - x) + (p.Y - y) * (p.Y - y)) - p.Hw; if (d < best) best = d; } return best; }
     public bool OnSide(double x, double y, double m) { foreach (var s in side.At(x, y)) if (SegD(x, y, s.Ax, s.Ay, s.Bx, s.By) < s.Hw + m) return true; return false; }
