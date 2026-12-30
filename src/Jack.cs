@@ -31,7 +31,7 @@ public partial class Main
     }
     static (double f, double r) Stick() => ((K(Key.W) || K(Key.Up) ? 1 : 0) - (K(Key.S) || K(Key.Down) ? 1 : 0) - Curve(Axis(JoyAxis.LeftY), .2, 1), (K(Key.D) || K(Key.Right) ? 1 : 0) - (K(Key.A) || K(Key.Left) ? 1 : 0) + Curve(Axis(JoyAxis.LeftX), .18, 1.7));
     // the right stick looks about, whatever he's at
-    void PadLook(double dt) { double lx = Curve(Axis(JoyAxis.RightX), .2, 1), ly = Curve(Axis(JoyAxis.RightY), .2, 1); if (lx == 0 && ly == 0 || wheelOpen || Look(lx * 2.8 * dt, ly * 1.8 * dt)) return; yaw += lx * 2.6 * dt; pitch = Math.Clamp(pitch + ly * 1.4 * dt, -.05, .9); lookT = t; }
+    void PadLook(double dt) { double lx = Curve(Axis(JoyAxis.RightX), .2, 1), ly = Curve(Axis(JoyAxis.RightY), .2, 1); if (lx == 0 && ly == 0 || wheelOpen || Look(lx * 2.8 * dt, ly * 1.8 * dt)) return; yaw += lx * 2.6 * dt; pitch = Math.Clamp(pitch + ly * 1.4 * dt, aiming ? -.5 : -.05, .9); lookT = t; }
     /// is there no room to stand there, or a wall between that and the car
     bool Tight(CarSim s, double x, double y) => feel.Shut(x, y, 5) || feel.LowBetween(s.X, s.Y, x, y, 6);
     void ClimbOut()

@@ -15,7 +15,7 @@ public partial class Main
     (double a, double h) OffAim(Vector3 at) { var d = at - cam.GlobalPosition * U; var z = -cam.GlobalTransform.Basis.Z; return (CarSim.WrapA(Math.Atan2(d.Z, d.X) - Math.Atan2(z.Z, z.X)), Math.Atan2(d.Y, Math.Sqrt(d.X * d.X + d.Z * d.Z)) - Math.Atan2(z.Y, Math.Sqrt(z.X * z.X + z.Z * z.Z))); }
     bool AtHim(Walker w) => w.Mood == Mood.Fight || w.Foe != null || w.Law != null && stars > 0;
     /// can he see them from where he's standing? (Houses, walls, trees and cars are in the way; other people aren't)
-    bool Sees(Walker w) { var from = new Vector3((float)px, (float)feel.Ground(px, py) + 24, (float)py); var d = Chest(w) - from; float l = d.Length(); return l < 1 || Cast(from, d / l, l, null, false).Far > l - 8; }
+    bool Sees(Walker w) { var from = new Vector3((float)px, (float)Footing(px, py) + 24, (float)py); var d = Chest(w) - from; float l = d.Length(); return l < 1 || Cast(from, d / l, l, null, false).Far > l - 8; }
     /// the best one to aim at, no further than that from the middle
     Walker ToAimAt(double wide)
     {
