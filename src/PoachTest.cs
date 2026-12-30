@@ -60,7 +60,7 @@ public partial class Main
         // the empty boat by day: nothing to them
         bag.Clear(); hour = 13; SetNight(true); Put(L.x, L.y, A); yield return .3; Bailiffs(true); bool after = false; for (int i = 0; i < 500 && patrol != null; i++) { after |= patrol.Do == Rounds.Chase; if (patrol.Do == Rounds.Home && patrol.Age > 20) break; yield return .1; } Is("by day, with nothing in it, they leave him be", !after); PatrolGone();
         // and one put out with nobody by it is lifted
-        hour = 23; SetNight(true); hasNet = true; yield return .3; Use(); Go(true); for (int i = 0; i < 100 && net == Net.Paying; i++) yield return .1; Go(false); bailT = -1; c.V = 0; boat = null; px = G.x + 60; py = G.y; Bailiffs(true); for (int i = 0; i < 600 && patrol != null && net == Net.Out; i++) yield return .1; Is("left by itself, the net's lifted", net == Net.None && !hasNet); PatrolGone();
+        hour = 23; SetNight(true); hasNet = true; yield return .3; Use(); Go(true); for (int i = 0; i < 100 && net == Net.Paying; i++) yield return .1; Go(false); bailT = -1; c.V = 0; boat = null; px = G.x + 60; py = G.y; Bailiffs(true); for (int i = 0; i < 600 && patrol != null && net == Net.Out; i++) yield return .1; GD.Print("    " + $"{net}, patrol {(patrol == null ? "gone" : $"{patrol.Who} {patrol.Do} age {patrol.Age:0} at {patrol.C.X:0},{patrol.C.Y:0} for {patrol.Gx:0},{patrol.Gy:0}, corks {corks.Count} mid {(corks.Count > 0 ? corks[corks.Count / 2].X : 0):0},{(corks.Count > 0 ? corks[corks.Count / 2].Z : 0):0}")}, boat {boat != null}"); Is("left by itself, the net's lifted", net == Net.None && !hasNet); PatrolGone();
         Is("nothing left over", corkM.Multimesh.VisibleInstanceCount == 0 || net == Net.None);
     }
 }
