@@ -75,11 +75,12 @@ public partial class Main : Node3D
 
     // ---- what's pressed. The stick: nothing under 0.18, then a soft curve; the triggers from 0.06. As the browser game has it
     static bool K(Key k) => Input.IsPhysicalKeyPressed(k);
+    const double StickSharp = 1.15;   // how much sharper the controller's stick steers than it did to begin with: how far the wheel goes round for it, and how fast. The keys are as they were
     static double Curve(double v, double dz, double p) { double a = Math.Abs(v); return a < dz ? 0 : Math.Sign(v) * Math.Pow(Math.Min(1, (a - dz) / (1 - dz)), p); }
     static Pedals Hands()
     {
         double up = Axis(JoyAxis.TriggerRight), dn = Axis(JoyAxis.TriggerLeft); up = up < 0.06 ? 0 : (up - 0.06) / 0.94; dn = dn < 0.06 ? 0 : (dn - 0.06) / 0.94; bool ku = K(Key.W) || K(Key.Up), kd = K(Key.S) || K(Key.Down);
-        return new Pedals { Up = ku || up > 0, Down = kd || dn > 0, UpAmt = ku ? 1 : up, DownAmt = kd ? 1 : dn, Hand = K(Key.Space) || Btn(JoyButton.A), Boost = K(Key.Shift) || Btn(JoyButton.B), Steer = Math.Clamp((K(Key.D) || K(Key.Right) ? 1 : 0) - (K(Key.A) || K(Key.Left) ? 1 : 0) + Curve(Axis(JoyAxis.LeftX), 0.18, 1.7) + (Btn(JoyButton.DpadRight) ? 1 : 0) - (Btn(JoyButton.DpadLeft) ? 1 : 0), -1, 1) };
+        return new Pedals { Up = ku || up > 0, Down = kd || dn > 0, UpAmt = ku ? 1 : up, DownAmt = kd ? 1 : dn, Hand = K(Key.Space) || Btn(JoyButton.A), Boost = K(Key.Shift) || Btn(JoyButton.B), Steer = Math.Clamp((K(Key.D) || K(Key.Right) ? 1 : 0) - (K(Key.A) || K(Key.Left) ? 1 : 0) + Curve(Axis(JoyAxis.LeftX), 0.18, 1.7) * StickSharp + (Btn(JoyButton.DpadRight) ? 1 : 0) - (Btn(JoyButton.DpadLeft) ? 1 : 0), -1, 1), Quick = Math.Abs(Axis(JoyAxis.LeftX)) > 0.18 ? StickSharp - 1 : 0 };
     }
     public override void _UnhandledInput(InputEvent e)
     {

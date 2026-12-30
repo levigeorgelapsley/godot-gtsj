@@ -44,7 +44,7 @@ Keys: W A S D, shift to run or boost, space for the handbrake, F in and out of a
 Tests, after `dotnet build`:
 - `$GODOT --path . --headless -- --check`: the map's counts, and the car against the browser game's recorded drive
 - `$GODOT --path . --disable-vsync -- --play`: presses the keys itself: walks at a wall, gets in, drives, gets out
-- `$GODOT --path . --headless --fixed-fps 60 -- --pad`: every stick and button of a controller, pretended. Tried 26 December 2026 with a PDP Faceoff (Switch) pad plugged in: Godot knows it and its map is by position, but nobody has yet played with it
+- `$GODOT --path . --headless --fixed-fps 60 -- --pad`: every stick and button of a controller, pretended. Tried 26 December 2026 with a PDP Faceoff (Switch) pad plugged in: Godot knows it and its map is by position, but nobody has yet played with it In a car the left stick steers about 15% sharper since 30 December 2026 (`StickSharp` in `src/Main.cs`: how far the wheel goes round, and how fast); the keys are as they were.
 - `$GODOT --path . --disable-vsync -- --shot=FILE.png --hour=23 [--auto --after=600] [--cam=x,y,z,tx,ty,tz,fov]`: a picture. Also `--q=low|medium|high|ultra`, `--at=x,y,face` (where he stands), `--empty` (his parked car out of the way)
 - `$GODOT --path . --disable-vsync --fullscreen -- --bench=300 [--cars=70 --people=87]`: the timing
 - The browser game's half (its `export-godot` branch): `SIZE=1920,1080 LONG=340 bash tools/test/t.sh dr "q=high" "return await W.DRIVE(W, 300, 13)"`

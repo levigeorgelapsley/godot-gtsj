@@ -1,6 +1,6 @@
 using System;
 
-public struct Pedals { public bool Up, Down, Hand, Boost; public double Steer, UpAmt, DownAmt; }
+public struct Pedals { public bool Up, Down, Hand, Boost; public double Steer, UpAmt, DownAmt, Quick; }
 
 /// updateCar from the browser game's index.html, in the same order and with the same numbers. Change it there and here together
 public class CarSim
@@ -25,7 +25,7 @@ public class CarSim
         if (Speed > maxSp) Speed += (maxSp - Speed) * Math.Min(1, 2.5 * dt); if (Speed < -maxSp * 0.35) Speed = -maxSp * 0.35;
         if (Player)
         {
-            bool back = Math.Abs(p.Steer) < Math.Abs(Steer) || p.Steer * Steer < 0; double sp01 = Clamp(Math.Abs(Speed) / MaxSpeed, 0, 1), rate = back ? 4 : 1.5 - 0.45 * sp01, want = Clamp(p.Steer - Steer, -rate * dt, rate * dt);
+            bool back = Math.Abs(p.Steer) < Math.Abs(Steer) || p.Steer * Steer < 0; double sp01 = Clamp(Math.Abs(Speed) / MaxSpeed, 0, 1), rate = back ? 4 : (1.5 - 0.45 * sp01) * (1 + p.Quick), want = Clamp(p.Steer - Steer, -rate * dt, rate * dt);
             Steer += want * (back ? 1 : 0.55 + 0.45 * (1 - Math.Abs(Steer)));
         }
         else Steer += (p.Steer - Steer) * Math.Min(1, 12 * dt);
