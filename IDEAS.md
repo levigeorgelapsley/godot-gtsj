@@ -9,8 +9,7 @@ What's already built isn't here: that's in [STATUS.md](STATUS.md). Take a thing 
 2. **Gunrunning for "the Boys"**, on top of the fuel smuggling there is. Price, load and heat go up together.
 3. **Trouble at the businesses he owns:** hit, raided, rent, thieves, inspectors.
 4. **More vehicles:** horsebox, quad, motorbike, bus, combine.
-6. **Who is about in each town** (Levi, 30 December 2026: people from the African community have told him there are too many of them in the villages and too few in Letterkenny). A big, very visible African community in Letterkenny, well past the real figures, some of them in robes and the rest in everyday clothes, in all the same jobs, queues and cars as anybody. The villages and the country mostly white, with the odd exception. The crowd is one lot for the whole map now (`People.cs`, `Fill` in `Main.cs`), so it needs a mix for each place.
-7. Other Donegal shenanigans in the same line.
+5. Other Donegal shenanigans in the same line.
 
 ## The map put right
 Levi, 30 December 2026: "youve made quite a few inaccuracies with the map". It was checked against the raw OpenStreetMap data that day. Most of what's wrong is our own map-maker's doing, not the data's.
