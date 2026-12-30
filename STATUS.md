@@ -67,7 +67,7 @@ Tests: `--walls`; `--folk --people=60 --cars=40 --mute` (or `--folk=derry`), wit
 - **Tests:** `--walls=stop`, `--over`. **Pictures:** `--overpic=FILE.png` (him going over a wall, a hedge and a gate), `--lowpic` with `--shot` (draws them in red as they're felt; `--lowsort=0` to `4` goes to one of that sort with his car run at it), `--nored` without the red, `--lowfar` from the other side. `--nolows` plays without them.
 - **Not checked:** nothing driven or walked by hand, and frame time not measured. Guards getting out at a wall, the side he gets out on beside a wall, sheds behind a wall, and bodies on a slope have no test of their own. `--jobs=1/2` still fails now and then on the turnip van, the same with `--nolows`.
 
-**Traffic doesn't go round and round** (`src/Traffic.cs`, 30 December 2026). A car can't turn in less than about 7 m, and drivers were missing corners tighter than that, or going into dead ends and wee closed-off loops, and circling what they'd missed. Now they turn in the road (`Turning`), take the next bit of road once they're past a corner (`Nearer`), and keep out of bits that go nowhere (`Stub`). **Test:** `--spin`, about 30 s: 30 hours of driving round all 15 towns, half of it with cars shoved off the road. 402 went round and round before, 1 after. **Not checked:** watched by hand.
+**Traffic doesn't go round and round** (`src/Traffic.cs`, 30 December 2026). A car can't turn in less than about 7 m, and drivers were missing corners tighter than that, or going into dead ends and wee closed-off loops, and circling what they'd missed. Now they turn in the road (`Turning`), take the next bit of road once they're past a corner (`Nearer`), and keep out of bits that go nowhere (`Stub`). **Test:** `--spin`, about 30 s: 30 hours of driving round all 15 towns, half of it with cars shoved off the road. 402 went round and round before, between none and 5 after, so it isn't quite gone and the test still says WRONG. It also drives a guard's car on the scraps of lane at the border: one of them stopped the game for good for an hour or two on 30 December (mended). **Not checked:** watched by hand.
 
 Known: the camera goes through hedges; guards see and shoot over them; the drawn gates stay shut. In 2 places of 541,605 a car keeping to its side would touch one (near -139994,-14471). People walk well out on the road in Derry (about 21 in 100 of the time, the same with `--nolows`). A car catches on a tight corner now and then.
 
@@ -143,6 +143,8 @@ Tests: `--check` also says whether every gate, every street by the walls and the
 Known: he can't get up on top of the walls; the Guildhall is a plain block behind its tower, and the cathedral has no spire; houses on steep hills stand on tall black plinths; grass strips at some road edges; one car in one drive got stuck after hitting somebody and was put back on the road (not seen again in two more). Not checked: walking over the Peace Bridge by the keys (only by the sums), the tops of the walls close up, night away from the Guildhall, low and ultra settings.
 
 Next: the outer estates (Creggan, Shantallow, the rest of the Waterside), if the owner wants them.
+
+Known: `--jack` passes where it starts (Carrigans road), but started in some other towns (`--town=lifford`, `carrigans`, `letterkenny`) a check or two in it fails, as it did before 30 December: mostly his hands an inch or two off the collar.
 
 ## Letterkenny
 
