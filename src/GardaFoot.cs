@@ -12,7 +12,7 @@ public partial class Main
     {
         var one = folk.Find(w => w.B.Name == "garda"); for (int i = 1; i < people.Kinds; i++) { var b = people.Make(root, i, 0); if (b.Name == "garda") gardaKind = i; b.Free(); }
         // nobody goes about dressed as a guard but the guards
-        foreach (var w in folk) if (w.B.Kind == gardaKind && !gardaOff) { var tr = w.B.Root.Visible; w.B.Free(); int k = 1 + dice.Next(people.Kinds - 1); while (k == gardaKind) k = 1 + dice.Next(people.Kinds - 1); w.B = people.Make(root, k, dice.NextDouble()); w.B.Root.Visible = tr; }
+        foreach (var w in folk) if (w.B.Kind == gardaKind && !gardaOff) { var tr = w.B.Root.Visible; w.B.Free(); int k = 1 + dice.Next(people.Kinds - 1); while (k == gardaKind) k = 1 + dice.Next(people.Kinds - 1); w.B = people.Make(root, Math.Max(1, Local(w.X, w.Y, mixDice)), dice.NextDouble()); w.B.Root.Visible = tr; }
         if (gardaOff) return; ShaderMaterial M(float r, float g, float b) { var m = new ShaderMaterial { Shader = world.Sh("plain") }; m.SetShaderParameter("col", new Vector4(r, g, b, 1)); m.SetShaderParameter("grain", 0f); return m; } var black = M(.012f, .012f, .014f); var stick = new CylinderMesh { TopRadius = .36f, BottomRadius = .3f, Height = 8, RadialSegments = 8, Rings = 1 };
         var fm = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, AlbedoColor = new Color(1, .75f, .35f), BlendMode = BaseMaterial3D.BlendModeEnum.Add, Transparency = BaseMaterial3D.TransparencyEnum.Alpha }; var fl = new SphereMesh { Radius = 1.3f, Height = 5, RadialSegments = 8, Rings = 4 };
         for (int i = 0; i < 18; i++)

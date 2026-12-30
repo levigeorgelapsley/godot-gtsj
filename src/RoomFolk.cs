@@ -15,6 +15,8 @@ public partial class Main
 
     int KindOf(params string[] names) { foreach (var n in names) for (int i = 1; i < people.Kinds; i++) if (people.NameOf(i) == n) return i; return 1; }
     // (nobody in uniform sits in a pub. Not in uniform)
+    /// somebody for a crowd in there: whoever lives round about (Mix.cs)
+    int InRoom(string id, Random d) { var s = SpotOf(id); int k = s == null ? 0 : Local(s.X, s.Y, d); return k > 0 ? k : Anybody(d); }
     int Anybody(Random r) { for (int k = 0; k < 9; k++) { int i = r.Next(1, people.Kinds); if (i != gardaKind && people.NameOf(i) != "garda") return i; } return 1; }
     // (1 granny, 2 farmer, 3 and 9 women, 4 and 8 men, 5 lad, 7 priest)
     static readonly Dictionary<string, (string name, int kind)> Servers = new() { ["pub_stjohnston"] = ("FRANCIE", 2), ["pub_carrigans"] = ("OUL' PACKIE", 8), ["pub_lifford"] = ("SKIPPER ROSE", 1), ["pub_strabane"] = ("BIG EAMON", 4), ["pub_derry"] = ("GUNNER McGLINCHEY", 2), ["chipper"] = ("MAIREAD", 3), ["chipper_derry"] = ("TONY CODD", 5), ["shop"] = ("MISS HARRIGAN", 1), ["shop_strabane"] = ("WEE GERRY", 5), ["post"] = ("NUALA", 9), ["bingo"] = ("CONCEPTA", 1), ["bookies"] = ("HOPELESS SENIOR", 8), ["bookies_derry"] = ("SURE THING SHEILA", 3), ["pub_letterkenny"] = ("DEACON DOYLE", 8), ["pub_letterkenny2"] = ("HILLY MARGE", 1), ["chipper_letterkenny"] = ("SALTY SEAMUS", 2), ["shop_letterkenny"] = ("BRENDA BITS", 3), ["bookies_letterkenny"] = ("NEARLY NOEL", 5), ["guns"] = ("BARNEY BANG", 2) };
@@ -30,7 +32,7 @@ public partial class Main
         double hr = hour, busy = r.Kind switch { "pub" => hr > 18 || hr < 1.5 ? .95 : hr > 12 ? .5 : .28, "bingo" => hr > 17 && hr < 23 ? .95 : .5, "chipper" => hr > 17 || hr < 2 ? 1 : .6, "home" => 0, _ => hr is > 8 and < 19 ? .8 : .35 }; var d = new Random(r.No * 77 + (int)hour + days * 24); int most = r.Kind is "pub" or "bingo" ? 15 : 5, had = 0; var order = new List<Inn.Seat>(r.Seats); for (int i = order.Count - 1; i > 0; i--) { int j = d.Next(i + 1); (order[i], order[j]) = (order[j], order[i]); } var door = r.Spots["door"];
         foreach (var q in order)
         {
-            if (had >= most * busy) break; if (d.NextDouble() > busy + .15 || new Vector2(q.X, q.Z).DistanceTo(door) < 20) continue; bool taken = false; foreach (var o in folk) if (o.In == r.Id && Math.Abs(o.X - r.X - q.X) < 9 && Math.Abs(o.Y - r.Y - q.Z) < 9) taken = true; if (taken) continue; had++; var w = Put(Anybody(d), q.X, q.Z, q.Face, q.Do); w.High = q.High; if (q.Drink && r.Kind is "pub" or "bingo" && d.NextDouble() < (r.Kind == "pub" ? .85 : .4)) Hand(w, r.Kind == "pub" ? 0 : 1);
+            if (had >= most * busy) break; if (d.NextDouble() > busy + .15 || new Vector2(q.X, q.Z).DistanceTo(door) < 20) continue; bool taken = false; foreach (var o in folk) if (o.In == r.Id && Math.Abs(o.X - r.X - q.X) < 9 && Math.Abs(o.Y - r.Y - q.Z) < 9) taken = true; if (taken) continue; had++; var w = Put(InRoom(r.Id, d), q.X, q.Z, q.Face, q.Do); w.High = q.High; if (q.Drink && r.Kind is "pub" or "bingo" && d.NextDouble() < (r.Kind == "pub" ? .85 : .4)) Hand(w, r.Kind == "pub" ? 0 : 1);
         }
         foreach (var w in crowd) { w.B.Show(w.X, w.Y, Feel.RoomZ, w.Face, 0, .016); Stance(w, 0); }
     }
