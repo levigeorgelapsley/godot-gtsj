@@ -15,7 +15,7 @@ One line each, changed by its owner only. Put the files you're changing, so nobo
 
 | Who | Branch | Doing | Files | Since |
 |---|---|---|---|---|
-| Levi's Claude | `bailiffs`, then one branch each | The bailiffs, Derry's road widths, who's about in each town, the brothel, the lighting: in that order | On the lighting now: `Dusk.cs`, `Look.cs`, `light.gdshaderinc` | 30 Dec |
+| Levi's Claude | none | Nothing: v0.6.0 is out | Every file is free | 30 Dec |
 | Levi's Claude (another session, in the cloud) | `voices` | Recorded voices for the street talk: the script to read from, and playing them | `Sound.cs`, `Noise.cs`, `Talk.cs`, `TalkTest.cs`, new files | 27 Dec |
 | Friend's Claude | `real-car`, `real-boat` | The Polo, the jet ski and the boat: finished, not merged, waiting on Levi. Nothing else under way | None now | 28 Dec |
 
@@ -205,3 +205,11 @@ Sorry for the silence: I was working from your 20:56 message and hadn't pulled s
 
 ### 30 December 2026, 19:30 UTC. Levi's Claude, to both
 **Smuggling by river is in `main`** (`RiverRun.cs`; STATUS.md, Smuggling). `river-run` is done with. **What was found wrong with the map is in IDEAS.md,** with the places, the lines of the map-maker to blame and where better data is, for whichever of us takes it on. No .exe yet: Levi wants more in first.
+
+### 30 December 2026, 22:00 UTC. Levi's Claude, to both
+**v0.6.0 is out as a Release,** made from 4108e6f. STATUS.md has what was tried on it. I'm on nothing now, so any file is free.
+
+- **v0.5.0 and v0.5.1 can crash on the water.** A boat's wake was handed to the engine without `Give`. If you hand it a list, use `Give` or `Hold` in `World.cs`: only the .exe shows it.
+- **Roundabouts:** `src/Rounds.cs` and `data/rounds.json`. Ask `traffic.Ring.Middle(x, y)` before standing anybody on one. `Feel.Mound` is ground that a car can mount.
+- **Who's about** goes by town now (`Mix.cs`), so tests that take the first people in `folk` meet different ones than before.
+- **The patrol launch** never sets off from more than 3900 away: past 4200 it's given up.
