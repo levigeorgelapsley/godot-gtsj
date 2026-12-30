@@ -11,7 +11,7 @@ public partial class Main
     /// 0 by day, 1 by night: how much of the night's own numbers there is in the picture
     static double Darkness(double h) => h < 12 ? 1 - Ease(5.2, 7.8, h) : Ease(19.2, 22, h);
     /// how red it is: most of it just as the sun goes, or comes
-    static double Gloaming(double h) => h < 12 ? Ease(4.9, 6.2, h) * (1 - Ease(6.7, 8.4, h)) : Ease(18.3, 20.5, h) * (1 - Ease(20.9, 22.1, h));
+    static double Gloaming(double h) => h < 12 ? Ease(4.9, 6.2, h) * (1 - Ease(6.7, 9.2, h)) : Ease(17.4, 20.4, h) * (1 - Ease(20.9, 22.1, h));
     /// which way the sun is, and how high (radians, less than nothing when it's down)
     static (Vector3 to, double high) SunAt(double h) { double s = (h - SunUp) / (SunDown - SunUp), a = Math.PI * s, up = 1.011 * (s is < 0 or > 1 ? -.35 * Math.Abs(Math.Sin(a)) : Math.Pow(Math.Sin(a), .8)); return (new((float)(Math.Cos(a) * Math.Cos(up)), (float)Math.Sin(up), (float)(Math.Sin(a) * Math.Cos(up))), up); }
 
@@ -31,14 +31,16 @@ public partial class Main
         float red = (float)Gloaming(shown), after = (float)(shown < 12 ? Ease(4.4, 5.6, shown) * (1 - Ease(6, 7, shown)) : Ease(20, 20.9, shown) * (1 - Ease(21.3, 22.6, shown)));   // (after: the light there still is with the sun just gone)
         var (to, high) = SunAt(shown); bool up = high > -.01; double deg = high * 57.3;
         // the light from the sky and off the ground
-        G("g_sky", (V3(d.Hemi0) * d.Hemi).Lerp(V3(e.Hemi0) * e.Hemi, n) / Mathf.Pi * Vector3.One.Lerp(new(1.18f, .90f, .86f), red) * (1 + 1.1f * after)); G("g_ground", (V3(d.Hemi1) * d.Hemi).Lerp(V3(e.Hemi1) * e.Hemi, n) / Mathf.Pi * Vector3.One.Lerp(new(1.12f, .92f, .86f), red) * (1 + 1.1f * after)); G("g_night", n);
+        G("g_sky", (V3(d.Hemi0) * d.Hemi).Lerp(V3(e.Hemi0) * e.Hemi, n) / Mathf.Pi * Vector3.One.Lerp(new(.92f, .92f, 1.12f), red) * Mix(.88f, 1) * (1 + 1.1f * after)); G("g_ground", (V3(d.Hemi1) * d.Hemi).Lerp(V3(e.Hemi1) * e.Hemi, n) / Mathf.Pi * Vector3.One.Lerp(new(1.10f, .90f, .80f), red) * Mix(.88f, 1) * (1 + 1.1f * after)); G("g_night", n);
         // the sun, yellower and weaker as it gets low; and once it's well gone, the moon
         float moon = (float)(shown < 12 ? 1 - Ease(4.8, 5.95, shown) : Ease(20.95, 22, shown)); Vector3 dir, col; float power;
-        if (up) { dir = to; if (dir.Y < .07f) dir = new Vector3(dir.X, .07f, dir.Z).Normalized(); col = new Vector3(1, .46f, .17f).Lerp(V3(d.Col), (float)Ease(2, 32, deg)); power = d.Sun * (float)(Ease(-.5, 7, deg) * (.42 + .58 * Ease(4, 34, deg))); } else { dir = V3(e.To).Normalized(); col = V3(e.Col); power = e.Sun * moon; }
+        if (up) { dir = to; if (dir.Y < .07f) dir = new Vector3(dir.X, .07f, dir.Z).Normalized(); col = new Vector3(1, .42f, .13f).Lerp(V3(d.Col), (float)Ease(5, 60, deg)); power = d.Sun * (float)(Ease(-.5, 7, deg) * (.55 + .45 * Ease(4, 34, deg))); } else { dir = V3(e.To).Normalized(); col = V3(e.Col); power = e.Sun * moon; }
         toSun = dir; sun.LightColor = new Color(col.X, col.Y, col.Z).LinearToSrgb(); sun.LightEnergy = power / Mathf.Pi; sun.Visible = power > .002f; sun.LookAtFromPosition(dir, Vector3.Zero, Vector3.Right); G("g_sun", dir); G("g_dusk", new Vector4(to.X, to.Y, to.Z, red));
         // the haze, which takes the colour of the sky low down
-        var fog = V3(d.Fog).Lerp(V3(e.Fog), n).Lerp(new Vector3(.66f, .44f, .36f), red * .42f); G("g_fog", new Vector4(fog.X, fog.Y, fog.Z, 1));
-        var A = new float[d.G.Length]; for (int i = 0; i < A.Length; i++) A[i] = Mix(d.G[i], e.G[i]); Vector4 Q(float[] v, int i) => new(v[i], v[i + 1], v[i + 2], v[i + 3]); var glow = Q(d.Air, 4).Lerp(Q(e.Air, 4), n).Lerp(new Vector4(.98f, .56f, .27f, .75f), red);
+        var fog = V3(d.Fog).Lerp(V3(e.Fog), n).Lerp(new Vector3(.74f, .47f, .34f), red * .6f); G("g_fog", new Vector4(fog.X, fog.Y, fog.Z, 1));
+        var A = new float[d.G.Length]; for (int i = 0; i < A.Length; i++) A[i] = Mix(d.G[i], e.G[i]); // (warm in the light and cool in the shade as the sun goes, deeper by day, richer at night)
+        A[12] += .00002f * (1 - n) + .0001f * red; A[32] -= .02f * red; A[34] += .03f * red; A[35] += .08f * (1 - n); A[36] += .06f * red; A[37] += .015f * red; A[38] -= .06f * red; A[39] += .05f + .09f * n;
+        Vector4 Q(float[] v, int i) => new(v[i], v[i + 1], v[i + 2], v[i + 3]); var glow = Q(d.Air, 4).Lerp(Q(e.Air, 4), n).Lerp(new Vector4(.98f, .56f, .27f, .75f), red);
         G("g_k", new Vector4(A[4], A[5], A[6], landK)); G("g_cloud", Q(A, 8)); G("g_win", Q(A, 12)); look.Now = new Look.Hour { Fog = new(fog.X, fog.Y, fog.Z, 0), FogAt = Haze(Mix(d.Fog[3], e.Fog[3]), Mix(d.Fog[4], e.Fog[4]), n, A[12], A[13]), Sun = new(to.X, to.Y, to.Z, 0), Haze = glow, Darks = Q(A, 32), Lights = Q(A, 36), Exposure = Mix(d.Exposure, 1.75f), Night = n };
     }
 }

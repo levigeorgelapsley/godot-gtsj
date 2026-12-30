@@ -52,6 +52,6 @@ void fragment() {
 	ALBEDO = col3; EMISSION = vec3(0.0); LIT
 
       if (gwG > 0.01) { vec3 V = normalize(g_eye - wxP); vec2 pn = floor(UV * vec2(8.0, 4.0)); vec3 n = normalize(wxNw + (vec3(wxH(pn + floor(vLit * 900.0)), wxH(pn + 5.0), wxH(pn + 11.0)) - 0.5) * 0.045 + (texture(dz, wxP.xz * 0.011 + wxP.y * 0.013).rgb - 0.5) * 0.05); vec3 R = reflect(-V, n); float c5 = 1.0 - clamp(dot(n, V), 0.0, 1.0), fr = 0.085 + 0.8 * c5 * c5 * c5 * c5;
-        vec3 sk = mix(textureLod(sky_day, vec3(R.x, abs(R.y), R.z), 1.0).rgb, textureLod(sky_night, vec3(R.x, abs(R.y), R.z), 1.0).rgb, g_night); sk = mix(vec3(0.2, 0.19, 0.17) * (0.12 + (1.0 - g_night)), sk, smoothstep(-0.02, 0.2, R.y + (texture(dz, R.xz * 0.35 + pn * 0.07).r - 0.5) * 0.3)); ALBEDO *= 1.0 - fr * gwG; emi = mix(emi, sk, fr * gwG); }
+        vec3 sk = gloaming(mix(textureLod(sky_day, vec3(R.x, abs(R.y), R.z), 1.0).rgb, textureLod(sky_night, vec3(R.x, abs(R.y), R.z), 1.0).rgb, g_night), vec3(R.x, abs(R.y), R.z)); sk = mix(vec3(0.2, 0.19, 0.17) * (0.12 + (1.0 - g_night)), sk, smoothstep(-0.02, 0.2, R.y + (texture(dz, R.xz * 0.35 + pn * 0.07).r - 0.5) * 0.3)); ALBEDO *= 1.0 - fr * gwG; emi = mix(emi, sk, fr * gwG); }
 	EMISSION = emi; LIT
 }

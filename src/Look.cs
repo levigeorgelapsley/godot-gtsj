@@ -7,7 +7,7 @@ using System.Collections.Generic;
 public partial class Look : CompositorEffect
 {
     /// fog r g b; from, to, mist, 1 / its depth; towards the sun; the haze round the sun; the grade of the darks, and of the lights
-    public class Hour { public Vector4 Fog, FogAt, Sun, Haze, Darks, Lights; public float Exposure = 1.4f, Night; } public Hour Now = new(); public bool Corners = true, Glow;
+    public class Hour { public Vector4 Fog, FogAt, Sun, Haze, Darks, Lights; public float Exposure = 1.4f, Night, Bloom; } public Hour Now = new(); public bool Corners = true, Glow;
     RenderingDevice rd; Rid sh, pipe, shH, pipeH, near, soft, ubo; readonly byte[] b = new byte[12 * 16], h = new byte[48]; const string C = "gtsj"; Vector2I was;
     public Look() { EffectCallbackType = EffectCallbackTypeEnum.PostTransparent; AccessResolvedColor = true; AccessResolvedDepth = true; }
     bool Ready()
@@ -31,9 +31,9 @@ public partial class Look : CompositorEffect
         Rid T(string k, Vector2I s) => B.HasTexture(C, k) ? B.GetTexture(C, k) : B.CreateTexture(C, k, RenderingDevice.DataFormat.R16G16B16A16Sfloat, use, RenderingDevice.TextureSamples.Samples1, s, 1, 1, true, false);
         Rid ao = T("ao", a), ao2 = T("ao2", a), g0 = T("glow0", a);
         if (Corners) { Half(ao, dep, near, a, lens, 0); Half(ao2, ao, near, a, lens, 1, 1f / a.X, 0); Half(ao, ao2, near, a, lens, 1, 0, 1f / a.Y); }
-        if (Glow) { var l = new List<(Rid t, Vector2I s)> { (g0, a) }; for (int i = 1; i < 6; i++) { var q = new Vector2I(Math.Max(1, a.X >> i), Math.Max(1, a.Y >> i)); l.Add((T("glow" + i, q), q)); } Half(g0, pic, soft, a, lens, 2, 1.35f * (1 + 0.5f * n.Night)); for (int i = 1; i < 6; i++) Half(l[i].t, l[i - 1].t, soft, l[i].s, lens, 3); for (int i = 4; i >= 0; i--) Half(l[i].t, l[i + 1].t, soft, l[i].s, lens, 4, 0.8f); }
+        if (Glow) { var l = new List<(Rid t, Vector2I s)> { (g0, a) }; for (int i = 1; i < 6; i++) { var q = new Vector2I(Math.Max(1, a.X >> i), Math.Max(1, a.Y >> i)); l.Add((T("glow" + i, q), q)); } Half(g0, pic, soft, a, lens, 2, Mathf.Lerp(1.8f, 1.05f, Math.Max(n.Night, n.Bloom))); for (int i = 1; i < 6; i++) Half(l[i].t, l[i - 1].t, soft, l[i].s, lens, 3); for (int i = 4; i >= 0; i--) Half(l[i].t, l[i + 1].t, soft, l[i].s, lens, 4, 0.8f); }
         void V(int o, Vector4 v) { for (int i = 0; i < 4; i++) BitConverter.TryWriteBytes(b.AsSpan(o * 16 + i * 4), v[i]); } Vector4 W(Vector3 v, float w = 0) => new(v.X, v.Y, v.Z, w);
-        V(0, new(z.X, z.Y, 1f / z.X, 1f / z.Y)); V(1, lens); V(2, W(X.Basis.X.Normalized())); V(3, W(X.Basis.Y.Normalized())); V(4, W(X.Basis.Z.Normalized(), X.Origin.Y * U)); V(5, n.Fog); V(6, n.FogAt); V(7, n.Sun); V(8, n.Haze); V(9, n.Darks); V(10, n.Lights); V(11, new(n.Exposure, Corners ? 1 : 0, Glow ? (0.5f + n.Night * 0.12f) * 0.3f : 0, Glow ? 0.2f : 0));
+        V(0, new(z.X, z.Y, 1f / z.X, 1f / z.Y)); V(1, lens); V(2, W(X.Basis.X.Normalized())); V(3, W(X.Basis.Y.Normalized())); V(4, W(X.Basis.Z.Normalized(), X.Origin.Y * U)); V(5, n.Fog); V(6, n.FogAt); V(7, n.Sun); V(8, n.Haze); V(9, n.Darks); V(10, n.Lights); V(11, new(n.Exposure, Corners ? 1 : 0, Glow ? .15f + .15f * Math.Max(n.Night, n.Bloom) : 0, Glow ? 0.2f : 0));
         rd.BufferUpdate(ubo, 0, (uint)b.Length, b); var ub = new RDUniform { UniformType = RenderingDevice.UniformType.UniformBuffer, Binding = 4 }; ub.AddId(ubo);
         var set = Hold.Set(sh, Im(0, pic), Tx(1, near, dep), Tx(2, near, ao), Tx(3, soft, g0), ub); long c = rd.ComputeListBegin(); rd.ComputeListBindComputePipeline(c, pipe); rd.ComputeListBindUniformSet(c, set, 0); rd.ComputeListDispatch(c, (uint)(z.X + 7) / 8, (uint)(z.Y + 7) / 8, 1); rd.ComputeListEnd();
     }

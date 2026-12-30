@@ -20,9 +20,10 @@ void main() {
 	if (p.more.z > 0.0) c += textureLod(glow, uv, 0.0).rgb * p.more.z;
 	if (p.more.w > 0.0) { vec2 q = (uv - 0.5) * vec2(mix(1.0, p.size.x * p.size.w, 0.35), 1.0); c *= 1.0 - p.more.w * smoothstep(0.12, 0.75, dot(q, q) * 1.6); }
 	c = enc(agx(c * p.more.x));
-	if (d > 0.0) { vec3 v = vec3((uv.x * 2.0 - 1.0) * p.lens.x, (1.0 - uv.y * 2.0) * p.lens.y, -1.0), w = p.right.xyz * v.x + p.up.xyz * v.y - p.back.xyz; float f = smoothstep(p.fogAt.x, p.fogAt.y, z), far = p.fogAt.y;
+	if (d > 0.0) { vec3 v = vec3((uv.x * 2.0 - 1.0) * p.lens.x, (1.0 - uv.y * 2.0) * p.lens.y, -1.0), w = p.right.xyz * v.x + p.up.xyz * v.y - p.back.xyz; float f = smoothstep(p.fogAt.x, p.fogAt.y, z), far = p.fogAt.y; float lit = dot(c, Y);
 		f *= 1.0 - 0.3 * smoothstep(2800.0, 4100.0, far) * (1.0 - smoothstep(far * 1.5, far * 9.0, z));
 		if (p.fogAt.z > 0.0) { float y0 = p.back.w * p.fogAt.w, y1 = (p.back.w + w.y * z) * p.fogAt.w, dy = y1 - y0, k = abs(dy) < 0.02 ? exp(-y0) : (exp(-y0) - exp(-y1)) / dy; f = 1.0 - (1.0 - f) * exp(-min(k, 3.0) * z * p.fogAt.z); }
+		f *= 1.0 - 0.45 * smoothstep(0.45, 0.9, lit) * smoothstep(0.30, 0.10, dot(p.fog.rgb, Y));   // (lights carry through the haze at night)
 		c = mix(c, mix(p.fog.rgb, p.haze.rgb, pow(max(dot(normalize(w), p.sunAt.xyz), 0.0), 3.0) * 0.75), f * clamp(pc.a, 0.0, 1.0)); }   // (smoke says in the fourth part how much is seen through it: shaders/smokehaze)
 	c = clamp(c, 0.0, 1.0); c = mix(c, c * c * (3.0 - 2.0 * c), p.darks.w); float l = dot(c, Y); c = max(mix(vec3(l), c, 1.0 + p.lights.w), 0.0) * (1.0 + mix(p.darks.rgb, p.lights.rgb, smoothstep(0.02, 0.7, l)));
 	c += (ign(vec2(i)) + ign(vec2(i.yx) + 37.0) - 1.0) / 255.0; imageStore(pic, i, vec4(dec(clamp(c, 0.0, 1.0)), 1.0));
