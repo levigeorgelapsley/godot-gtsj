@@ -13,7 +13,8 @@ public partial class Main
         public Do Kind; public string Text; public Func<string> Words; public Func<(double x, double y)> To; public double R = 95; /// the car he has to be in for it: one of the job's own by name, "any", "foot" (none), or null (it doesn't matter)
         public string Ride; public bool Slow = true, Check; /// seconds: starts the clock. Less than 0 stops it
         public double Time; public string Late; public (string who, string words)[] Say; public Action On, End; public Func<double, bool> Tick; /// the room it's in, if there is one there to go into; the words by the key; how long to stay; who gets in
-        public string In, Ask, Who; public double Secs; public bool Armed;
+        public string In, Ask, Who; public double Secs; public bool Armed; /// how fast the robot in the tests may go (it isn't told off by what he's carryin')
+        public double Top = 620;
     }
     class Job { public string Id, Name, Who; public string[] After = Array.Empty<string>(); public int Pay; public bool Side; public (string who, string words)[] Intro, Outro; public Func<JobRun, List<Step>> Make; }
     /// a job being done

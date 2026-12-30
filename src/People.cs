@@ -81,13 +81,13 @@ public partial class People
         /// how fast he's going says what his legs do
         public void Show(double x, double y, double z, double face, double speed, double dt, bool back = false)
         {
-            Root.Transform = new Transform3D(way = new Basis(Vector3.Up, (float)-face).Scaled(Vector3.One * K.Tall), new Vector3((float)x, (float)(z + Lift), (float)y)); Up = Lift; Lift = 0; stand = (stand + dt / K.Stand.Secs) % 1; double lw = K.Walk.V * K.Walk.Secs, lr = K.Run.V * K.Run.Secs, t = Math.Clamp((speed - K.Walk.V) / (K.Run.V - K.Walk.V), 0, 1); step = (step + (back ? -1 : 1) * dt * speed / (lw + (lr - lw) * t)) % 1; if (step < 0) step++; bool slow = speed < K.Walk.V;
+            Root.Transform = new Transform3D(way = new Basis(Vector3.Up, (float)-face).Scaled(Vector3.One * K.Tall * Size), new Vector3((float)x, (float)(z + Lift), (float)y)); Up = Lift; Lift = 0; stand = (stand + dt / K.Stand.Secs) % 1; double lw = K.Walk.V * K.Walk.Secs, lr = K.Run.V * K.Run.Secs, t = Math.Clamp((speed - K.Walk.V) / (K.Run.V - K.Walk.V), 0, 1); step = (step + (back ? -1 : 1) * dt * speed / (lw + (lr - lw) * t)) % 1; if (step < 0) step++; bool slow = speed < K.Walk.V;
             var A = slow ? K.Stand : K.Walk; var B = slow ? K.Walk : K.Run; var a = new Vector4(A.Row, A.N, (float)(slow ? stand : step), 0); var b = new Vector4(B.Row, B.N, (float)step, (float)(slow ? Math.Clamp(speed / 24, 0, 1) : t)); Drop(); la = a; lb = b; foreach (var m in M) if (m != null) { m.SetInstanceShaderParameter(clipA, a); m.SetInstanceShaderParameter(clipB, b); }
         }
         /// how far through a step he is, how high his eyes are, and the head off him so he can see past it (his shadow keeps it)
         public double Step => step; /// the plainer shapes that many times further off than by eye: he's being looked at down a scope (Glass.cs)
         public void Reach(float k) { if (M[1] == null) return; for (int i = 0; i < 3; i++) { M[i].VisibilityRangeBegin = Ats[i] * k; M[i].VisibilityRangeEnd = Ats[i + 1] * k; } }
-        public double Eye = 24.2; public void Cut(bool on) { foreach (var m in M) m?.SetInstanceShaderParameter("headless", on ? 1f : 0f); }
+        public float Size = 1; public double Eye = 24.2; public void Cut(bool on) { foreach (var m in M) m?.SetInstanceShaderParameter("headless", on ? 1f : 0f); }
         internal void Start(double q) { stand = q; step = q * 7 % 1; }
     }
     /// the three sorts of the Ra, after everybody who's picked at random: each walks and stands as the man he was made from (tools/ra.py)

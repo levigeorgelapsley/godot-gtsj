@@ -132,7 +132,7 @@ public partial class Main
         for (int i = 0; i < cars.Count; i++) if (Far(cars[i].Sim.X, cars[i].Sim.Y, x, y) < 42) { CarShot(cars[i], at, 32, his); break; } foreach (var w in folk) if (w.B.Root.Visible && Far(w.X, w.Y, x, y) < 26) Torch(w, 6, his);
     }
     /// somebody set alight
-    void Torch(Walker w, double secs, bool his) { if (w.Lit > 0 || !w.B.Root.Visible || lit.Count >= 10 || feel.Wet(w.X, w.Y, 0)) return; w.Lit = secs; w.LitByHim = his; lit.Add(w); if (w.Mood == Mood.Dead) return; Cry(w.X, w.Y, .75f, 1, .05); if (w.Law == null && w.Rag == null) { w.Mood = Mood.Flee; w.T = secs + 4; w.FromX = w.X + Rn(-9, 9); w.FromY = w.Y + Rn(-9, 9); } if (his && w.Told < t - 1.5) { w.Told = t; Crime(w.X, w.Y, w.Law != null ? 3 : 1.9); } }
+    void Torch(Walker w, double secs, bool his) { if (Young(w) || w.Lit > 0 || !w.B.Root.Visible || lit.Count >= 10 || feel.Wet(w.X, w.Y, 0)) return; w.Lit = secs; w.LitByHim = his; lit.Add(w); if (w.Mood == Mood.Dead) return; Cry(w.X, w.Y, .75f, 1, .05); if (w.Law == null && w.Rag == null) { w.Mood = Mood.Flee; w.T = secs + 4; w.FromX = w.X + Rn(-9, 9); w.FromY = w.Y + Rn(-9, 9); } if (his && w.Told < t - 1.5) { w.Told = t; Crime(w.X, w.Y, w.Law != null ? 3 : 1.9); } }
     static readonly int[] torchAt = { Rag.HD, Rag.SL, Rag.SR, Rag.HL, Rag.EL, Rag.KR, Rag.HR, Rag.ER };
     void Flames(Transform3D[] m, Vector3 b, float k, float seed) { Rag.Points(m, pts); for (int i = 0; i < torchAt.Length; i++) { float hi = (9 + 6 * ((i * .618f + seed) % 1)) * (.5f + .5f * k); reek.Flame(b + pts[torchAt[i]] - Vector3.Up * 2.5f, hi * .62f, hi, k, seed + i * .29f); } }
     void Burning(float dt)
