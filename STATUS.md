@@ -1,7 +1,7 @@
 # Where things are
 
 ## Being worked on
-Levi's Claude: Letterkenny jobs, after cars going through hedges and people seen further off through the scope (30 December 2026). Traffic going round and round is mended and in `main`. (Solid walls and hedges, car doors, hold to aim, and Shun's Polo, boats and eight pints are in `main`.) Salmon poaching is in `main`. Smuggling by river is put by till Levi wants it (28 December 2026): `river-run` has `src/RiverRun.cs`, both quays, the drums, the customs launch, all written and none of it tried. It doesn't build: `Emptied` is a name `TalkTest.cs` has already, and `RiverTest` isn't written. Levi's list before that is done and is out as v0.4.0. (28 December 2026). (27 December 2026: guns, rooms, jobs, people in cars, Letterkenny, sounds, vehicles, money, smuggling, businesses, the border, taking a car, street talk and tempers all went into `main` as v0.2.0. `IDEAS.md` has what is wanted next.)
+Levi's Claude: nothing under way (30 December 2026). Traffic going round and round, cars through hedges, people further off through the scope and four jobs in Letterkenny are in `main`. (Solid walls and hedges, car doors, hold to aim, and Shun's Polo, boats and eight pints are in `main`.) Salmon poaching is in `main`. Smuggling by river is put by till Levi wants it (28 December 2026): `river-run` has `src/RiverRun.cs`, both quays, the drums, the customs launch, all written and none of it tried. It doesn't build: `Emptied` is a name `TalkTest.cs` has already, and `RiverTest` isn't written. Levi's list before that is done and is out as v0.4.0. (28 December 2026). (27 December 2026: guns, rooms, jobs, people in cars, Letterkenny, sounds, vehicles, money, smuggling, businesses, the border, taking a car, street talk and tempers all went into `main` as v0.2.0. `IDEAS.md` has what is wanted next.)
 
 The owner asked for these next (26 December 2026), **one at a time, each finished, merged and pushed before the next is begun**:
 
@@ -145,6 +145,8 @@ Known: he can't get up on top of the walls; the Guildhall is a plain block behin
 Next: the outer estates (Creggan, Shantallow, the rest of the Waterside), if the owner wants them.
 
 ## Letterkenny
+
+**Four jobs** (30 December 2026, `src/JobList.cs`), by themselves: the bigger story is Levi's to say. TWELFTH TIME LUCKY (Goretti, after LAST ORDERS: he sits her grown son's driving test, under 60 and no bumps), THE CARRY-OUT (Caolan), THE GOOD OIL (Sadie), THE LATE JOE (Malachy, after the oil). The three lads in THE CARRY-OUT are teenagers: Levi said there can be, in that one, and the rule is as it was everywhere else. Nothing can hurt them (`Young`, `src/JobFolk.cs`; `--jobs=save` checks it). **Tests:** `--jobs=drivingtest,carryout,goodoil,latejoe`, and with `--real`. **Not checked:** played by hand; whether the driving test is too hard or too easy for a person.
 The town, Manorcunningham, and the roads out to them from Lifford and St Johnston, on the end of the valley. The map now goes about 12 km further west.
 - `src/PackWest.cs` joins the west map on to the valley (`--headless -- --pack=FOLDER --old=FOLDER`); 58 of the 64 old data files are the same inside as they were. `src/Letterkenny.cs` is what the map can't say: the cathedral with its spire, and the ring of poles at the roundabout.
 - The houses stand level with the street in front of them, and run back into the hill.
