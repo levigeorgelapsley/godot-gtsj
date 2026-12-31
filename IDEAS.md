@@ -5,14 +5,14 @@ One at a time, each on its own branch. The aim over all of it: **a good loop to 
 What's already built isn't here: that's in [STATUS.md](STATUS.md). Take a thing out of this list when it goes into `main`.
 
 ## Wanted
-Fast travel, sinking cars, playing online and split screen are written and waiting to be tried: [BRANCHES.md](BRANCHES.md).
+Fast travel, sinking cars, the chavs, Dermie's, playing online and split screen (stage 1) are in `main` since 31 December 2026.
 
 1. **A bigger story in Letterkenny.** Four jobs are in; what the story is, is Levi's to say.
 2. **Gunrunning for "the Boys"**, on top of the fuel smuggling there is. Price, load and heat go up together.
 3. **Trouble at the businesses he owns:** hit, raided, rent, thieves, inspectors.
 4. **More vehicles:** horsebox, quad, motorbike, bus, combine.
 5. Other Donegal shenanigans in the same line.
-6. **Fast travel** (Levi, 31 December 2026). Not begun. Claude's suggestion: from the big map, to places he's been to already, for a fare to Eugene's taxi and with the clock moved on. Not with stars, in a job, on the water, or with drums or salmon on him, or it's a way round the guards and the customs.
+6. ~~**Fast travel**~~ (Levi, 31 December 2026). Done: Eugene's taxi. Claude's suggestion: from the big map, to places he's been to already, for a fare to Eugene's taxi and with the clock moved on. Not with stars, in a job, on the water, or with drums or salmon on him, or it's a way round the guards and the customs.
 
 ## The map put right
 Levi, 30 December 2026: "youve made quite a few inaccuracies with the map". It was checked against the raw OpenStreetMap data that day. Most of what's wrong is our own map-maker's doing, not the data's.
@@ -51,8 +51,8 @@ Where the better data is, and what it lacks:
 - Every one needs its credit line in the game, and OpenStreetMap's share-alike terms looked at before its data is mixed with others'.
 
 ## Being thought about
-- **Split screen** (Levi, 30 December 2026). **Begun 31 December 2026 in the one copy of the game: branch `split-one`, stage 1 of four, not built or tried yet (STATUS.md, "Split screen").** Two on the one PC. The browser game had it; PLAN.md left it behind. The valley is drawn twice, so the optimising below comes first, and nearly everything asks where the one man is (`px`, `py`, `car`), so that has to become more than one.
-- **Playing online** (Levi, 30 December 2026). **Begun 31 December 2026, one of the players being the server: branch `online`, not built or tried yet (STATUS.md, "Playing online").** It gets round "one man everywhere": each player runs a game of his own and the others are shown in it. Either a server of its own, maybe on Levi's Raspberry Pi, or one of the players being it. Split screen needs the same thing first, more than one man in the game. Not looked into: whether a Pi could run the valley, and how somebody at home is reached by the others.
+- **Split screen** (Levi, 30 December 2026). **Begun 31 December 2026 in the one copy of the game: stage 1 of four, in `main` (STATUS.md, "Split screen").** Two on the one PC. The browser game had it; PLAN.md left it behind. The valley is drawn twice, so the optimising below comes first, and nearly everything asks where the one man is (`px`, `py`, `car`), so that has to become more than one.
+- **Playing online** (Levi, 30 December 2026). **Begun 31 December 2026, one of the players being the server: in `main` (STATUS.md, "Playing online").** It gets round "one man everywhere": each player runs a game of his own and the others are shown in it. Either a server of its own, maybe on Levi's Raspberry Pi, or one of the players being it. Split screen needs the same thing first, more than one man in the game. Not looked into: whether a Pi could run the valley, and how somebody at home is reached by the others.
 - **Optimising** (Levi, 30 December 2026). Measure first: STATUS.md has the times as they are.
 - **What those would take** (looked into 30 December 2026, nothing built). *One man everywhere:* leaving the test files out, `px` is used about 450 times in 59 files and `car` about 690 in 64, and life, stars, the room he's in and the job are single things in `Main` too. Split screen and online both need that undone first. *Drawing it twice:* GTX 1650, 960x1055, on the card: High 5.4 to 6.2 ms, Medium 3.8 to 4.6 (High at 1920x1055: 9.0 to 10.7). So two halves come to about 11 to 12 on High, with 5 or so on the processor for the drawing. Eight shader files go by one eye for the whole game (`g_eye`), and the valley, grass and crowd load round one place. The card already holds 2.6 to 2.9 GB of its 4. *A server:* the .exe with no picture, 60 people and 40 cars, 30 a second, takes 19% of one core of an i5-10300H and 1.7 GB, 4.3 GB at its most while loading. Not tried on a Pi.
 - **A guide** (Levi, 30 December 2026): a page on GitHub, or a PDF. First ten minutes, keys, a map, how the money and the law work, what to do if it won't start.

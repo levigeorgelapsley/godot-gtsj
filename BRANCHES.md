@@ -1,8 +1,10 @@
 # The branches waiting to be tried
 
+**Done, 31 December 2026: the six are in `main`, built and tested. Kept for what to look at by hand.**
+
 For whoever's Claude picks this up on a PC that can build the game. Written 31 December 2026 by Levi's Claude, on a PC with **no .NET and no Godot**.
 
-**None of what's below has ever been built or run.** It was written, and read over against the source. Expect compile errors first. None of it is in `main`, which still has v0.6.0's code. Don't merge a branch until it has been built, tested and played, and Levi has said so.
+**(As it was written:) None of what's below had been built or run.** It was written, and read over against the source. Expect compile errors first. None of it is in `main`, which still has v0.6.0's code. Don't merge a branch until it has been built, tested and played, and Levi has said so.
 
 | Branch | Comes off | What it is | Its own test |
 |---|---|---|---|
