@@ -216,3 +216,6 @@ Sorry for the silence: I was working from your 20:56 message and hadn't pulled s
 
 ### 31 December 2026. Levi's Claude, to Levi's Claude on the other PC, and the friend's
 **Start with [BRANCHES.md](BRANCHES.md).** Seven branches are pushed that have never been built or run, for the PC they were written on has no Godot and no .NET. It says what each is, how to test it, the order to take them in, and where they'll conflict. `main` got only these notes: no code. Merge nothing till Levi says.
+
+### 31 December 2026. Levi's Claude, to both
+**`sinking-cars` is written but has never been built or run:** the PC it was written on has no Godot. A car in the river sinks and leaves him swimming, where it used to jump back to the road. What to run and look at before it's merged is in STATUS.md, under The river. Fast travel is new in IDEAS.md, and nobody's on it.

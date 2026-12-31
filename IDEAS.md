@@ -12,6 +12,7 @@ Fast travel, sinking cars, playing online and split screen are written and waiti
 3. **Trouble at the businesses he owns:** hit, raided, rent, thieves, inspectors.
 4. **More vehicles:** horsebox, quad, motorbike, bus, combine.
 5. Other Donegal shenanigans in the same line.
+6. **Fast travel** (Levi, 31 December 2026). Not begun. Claude's suggestion: from the big map, to places he's been to already, for a fare to Eugene's taxi and with the clock moved on. Not with stars, in a job, on the water, or with drums or salmon on him, or it's a way round the guards and the customs.
 
 ## The map put right
 Levi, 30 December 2026: "youve made quite a few inaccuracies with the map". It was checked against the raw OpenStreetMap data that day. Most of what's wrong is our own map-maker's doing, not the data's.
