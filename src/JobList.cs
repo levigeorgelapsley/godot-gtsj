@@ -58,7 +58,7 @@ public partial class Main
             L("noah", "Granda, that was CLASS! Can we do it again?", "dermie", "Ye can NOT. Twenty-two, and lifted over a snack box! Get in. Yer dinner's in the oven since Tuesday.", "dezzie", "It runs in the family, son.", "dermie", "It RUNS because YE never taught it to SIT."),
             r =>
             {
-                void Locked() { if (r.Men.ContainsKey("noah")) return; var c = roomBy["garda"]; Actor("noah", c.X + 62, c.Y + 10, Math.PI); }
+                void Locked() { if (r.Men.ContainsKey("noah")) return; var c = roomBy["garda"]; var w = Actor("noah", c.X + 62, c.Y + 10, Math.PI); w.B.Show(w.X, w.Y, Feel.RoomZ, w.Face, 0, .016); }   // (shown there now: he was last seen in the street, if it's gone back to)
                 // (out of the cell, and into the street beside the door: on the other side of it from Eugene)
                 void Loose() { if (r.Men.TryGetValue("noah", out var w)) { if (w.In == null) return; r.Men.Remove("noah"); Leave(w, true); } var p = JobPlace("garda"); Actor("noah", p.x + Math.Sin(p.face) * 24, p.y - Math.Cos(p.face) * 24, p.face); }
                 bool Dead(double dt) { if (r.Men.TryGetValue("noah", out var w) && w.Mood == Mood.Dead) Fail("Ye were to get him OUT, not get him KILT"); return false; }
