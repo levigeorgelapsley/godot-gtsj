@@ -29,6 +29,9 @@ Up on the cross  graphics              Down on the cross   sound on or off
 Right on it      talk, buy, go in doors  Left on it         bubbles or subtitles
 Plug it in before or after starting, whichever.
 
+SPLIT SCREEN, a first go at it: stop the game, press K (A (B) on a controller), and player 2 presses B (A) on another controller. One of ye can have
+the keyboard. Player 2 can walk, drive, and get in beside player 1, and no more than that yet. K again ends it.
+
 IN THE RIVER: he swims by himself. F or E gets on and off a boat or a jet ski, and they go like a car.
 
 WALLS, FENCES AND GATES stop a car. HEDGES only slow it: go on through. On foot, keep pushing on into one and he climbs over.

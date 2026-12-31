@@ -73,7 +73,7 @@ public partial class Main
     void CarShot(Car c, Vector3 at, double hurt) => CarShot(c, at, hurt, true);
     void CarShot(Car c, Vector3 at, double hurt, bool his)
     {
-        if (!wrecks.TryGetValue(c, out var w)) { wrecks[c] = w = new Wreck(); wreckL.Add(c); } CarHit?.Invoke(c, at, hurt); if (w.Dead >= 0) return; w.Hp -= hurt * Armoured(c); w.His |= his; // (frightening whoever is driving is Panic's work, in SeatsOut.cs)
+        if (c.Remote != null) { RemoteCarHurt(c, hurt, his); return; } if (!wrecks.TryGetValue(c, out var w)) { wrecks[c] = w = new Wreck(); wreckL.Add(c); } CarHit?.Invoke(c, at, hurt); if (w.Dead >= 0) return; w.Hp -= hurt * Armoured(c); w.His |= his; // (frightening whoever is driving is Panic's work, in SeatsOut.cs)
         if (his && c != mine && c != car && t - w.Told > 3) { w.Told = t; Crime(c.Sim.X, c.Sim.Y, CopOf(c) != null ? 1.6 : .7); } if (w.Hp <= 0 && w.Lit < 0) Alight(c, w);
     }
     void Alight(Car c, Wreck w)
@@ -146,7 +146,7 @@ public partial class Main
         }
         for (int i = lit.Count - 1; i >= 0; i--)
         {
-            var w = lit[i]; w.Lit -= dt; if (w.Lit <= 0 || !w.B.Root.Visible || feel.Wet(w.X, w.Y, 0)) { w.Lit = 0; lit.RemoveAt(i); continue; } Flames(Bones(w), Base(w), (float)Math.Min(1, w.Lit), w.Side > 0 ? .2f : .7f); if (w.Mood == Mood.Dead) continue; double was = w.Life; w.Life -= dt * 17; if (w.Mood == Mood.Flee && rnd2.NextDouble() < dt * 1.7) { double a = rnd2.NextDouble() * 6.28; w.FromX = w.X + Math.Cos(a) * 60; w.FromY = w.Y + Math.Sin(a) * 60; w.T = Math.Max(w.T, 4); } if ((int)(was / 24) != (int)(w.Life / 24)) Cry(w.X, w.Y, .7f, .8);
+            var w = lit[i]; w.Lit -= dt; if (w.Lit <= 0 || !w.B.Root.Visible || feel.Wet(w.X, w.Y, 0)) { w.Lit = 0; lit.RemoveAt(i); continue; } Flames(Bones(w), Base(w), (float)Math.Min(1, w.Lit), w.Side > 0 ? .2f : .7f); if (w.Mood == Mood.Dead) continue; if (w.Remote != null) { if (w.LitByHim && (int)(w.Lit * 2) != (int)((w.Lit + dt) * 2)) Harm(w, 8.5, Vector3.Up, 0, new(), -1, false); continue; } double was = w.Life; w.Life -= dt * 17; if (w.Mood == Mood.Flee && rnd2.NextDouble() < dt * 1.7) { double a = rnd2.NextDouble() * 6.28; w.FromX = w.X + Math.Cos(a) * 60; w.FromY = w.Y + Math.Sin(a) * 60; w.T = Math.Max(w.T, 4); } if ((int)(was / 24) != (int)(w.Life / 24)) Cry(w.X, w.Y, .7f, .8);
             if (w.Life <= 0) { if (w.Rag == null) Fell(w, new Vector3((float)Math.Cos(w.Face) * 40, 10, (float)Math.Sin(w.Face) * 40), .3f, .2f); Die(w); w.Lit = Math.Max(w.Lit, 7); if (w.LitByHim) { killed++; Blame(w, true, false); } }
         }
         if (meLit > 0) { meLit -= dt; if (car != null || liftT >= 0 || feel.Wet(px, py, 0)) meLit = 0; else { var g = (float)feel.Ground(px, py); Flames(meRag != null ? meRag.M : meUp != null ? meUp.M : me.Take(), meRag != null ? new((float)meRag.Ax, (float)meRag.Ah, (float)meRag.Ay) : meUp != null ? new((float)meUp.X, (float)feel.Ground(meUp.X, meUp.Y), (float)meUp.Y) : new((float)px, g, (float)py), (float)Math.Min(1, meLit) * (first ? .35f : 1), .4f); if (meRag == null) { life -= dt * 16; hurtT = t; if ((singeT -= dt) < 0) { singeT = .7; Grunt(); } if (life <= 0) Floor(new Vector3((float)pvx, 30, (float)pvy)); } } }

@@ -44,7 +44,7 @@ public partial class Main
     void TaxiGo(Feel.Town q)
     {
         if (TaxiNo() is { } no) { Note(no); return; } double km = TaxiKm(q), hours = TaxiHours(km); int fare = TaxiFare(km); if (money < fare) { Say("Ye haven't the money"); return; }
-        taxiTows = (car == mine || Far(mine.Sim.X, mine.Sim.Y, car?.Sim.X ?? px, car?.Sim.Y ?? py) < TaxiNear) && mine.Hold == null && !Burnt(mine) && !mine.Ablaze && !feel.Wet(mine.Sim.X, mine.Sim.Y, 0);
+        taxiTows = (car == mine || Far(mine.Sim.X, mine.Sim.Y, car?.Sim.X ?? px, car?.Sim.Y ?? py) < TaxiNear) && mine != pal?.Car && mine.Hold == null && !Burnt(mine) && !mine.Ablaze && !feel.Wet(mine.Sim.X, mine.Sim.Y, 0);
         if (car != null) { car.Sim.Speed = car.Sim.Vx = car.Sim.Vy = 0; InOut(); } At("latch", px, py, .8f); dimTo = null; dimT = 0; dimSwap = false;
         // (it's black by now. If he was knocked down or lifted while it went black, Rooms.cs drops this, and nothing is paid)
         dimRest = () =>

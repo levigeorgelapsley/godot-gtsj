@@ -80,7 +80,7 @@ public partial class Main
     // ---------------------------------------------------------------- pulling the trigger
     Vector3 Look3() { if (aimAt is { } a) return a; return -cam.GlobalTransform.Basis.Z.Normalized(); }
     /// every frame: was it pulled just now, is it still held?
-    void Pull(bool now, bool held) { if (!held && !now) { trigOn = false; return; } if (wheelOpen) return; if (now) { trigOn = true; Trigger(); } else if (trigOn && Now.Auto) Trigger(); }
+    void Pull(bool now, bool held) { if (deaf || !held && !now) { trigOn = false; return; } if (wheelOpen) return; if (now) { trigOn = true; Trigger(); } else if (trigOn && Now.Auto) Trigger(); }
     void Trigger()
     {
         if (car != null || meRag != null || liftT >= 0) return; var a = Now; if (a.Grip is Grip.Fists or Grip.Swing) { if (swingT > a.Rate) { swingT = 0; swung = false; swingSide ^= 1; if (a.Grip == Grip.Fists) Whoosh(px, py); else { Synth(Sound.Wave.Band, 300, 1300, .26f, .3f, px, py, .08); At("bump", px, py, .14f, 1.3f); } } return; }

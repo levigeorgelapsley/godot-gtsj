@@ -91,7 +91,7 @@ public partial class Main
     Mesh BoardMesh { get { if (boardM != null) return boardM; var k = new Kit(); var leg = Kit.Of(Stuff.Metal, "8a8d90", .4f); foreach (int s in new[] { -1, 1 }) { k.Pipe(.6f, leg, 6, new(-4, 0, s * 13), new(1, 30, s * 13)); k.Pipe(.6f, leg, 6, new(6, 0, s * 13), new(1, 30, s * 13)); } k.Box(1.8f, 12, 0, 1.2f, 20, 34, Kit.Of(Stuff.Paint, "14305c", .3f), 0, .3f); k.Card(2.6f, 22, 0, 32, 18, 0, customsArt, .7f, .3f, 6); return boardM = k.Mesh(); } }
     Rect2 customsArt;
     void CheckOff() { if (check == null) return; if (car?.Hold == null) check.Done = true; }
-    void CheckGone() { var k = check; check = null; foreach (var w in k.Men) if (folk.Contains(w)) Unstand(w); k.Things.QueueFree(); if (k.C == car) { k.C.Kept = false; return; } Clear(k.C, true); Mend(k.C); cars.Remove(k.C); sims.Remove(k.C.Sim); if (knownCar == k.C) knownCar = null; if (cameIn == k.C) cameIn = null; k.C.Root.QueueFree(); }
+    void CheckGone() { var k = check; check = null; foreach (var w in k.Men) if (folk.Contains(w)) Unstand(w); k.Things.QueueFree(); if (AtWheel(k.C)) { k.C.Kept = false; return; } Clear(k.C, true); Mend(k.C); cars.Remove(k.C); sims.Remove(k.C.Sim); if (knownCar == k.C) knownCar = null; if (cameIn == k.C) cameIn = null; k.C.Root.QueueFree(); }
     void CheckOn(double dt)
     {
         if (check is not { } k) return; var (hx, hy) = Street(); double d = Far(hx, hy, k.X, k.Y); if (d > 1600 && !Seen(k.X, k.Y) && (k.Done || run != null) || d > 400000) { CheckGone(); return; } if (k.Done || car == null || inRoom != null || run != null) return; bool up = k.Men[0].Mood == Mood.Calm || k.Men[1].Mood == Mood.Calm; if (!up) { k.Done = true; return; }

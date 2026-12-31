@@ -123,7 +123,7 @@ public partial class Main
     // ---------------------------------------------------------------- what's in him
     const double CokeFor = 52, CokeAfter = 14; double cokeT, cokeDown, cokeSay;
     /// how fast he goes on foot, and how fast his fists go (not a gun), against the usual
-    double FootK => cokeT > 0 ? 2 : cokeDown > 0 ? .75 : 1; double FistK => cokeT > 0 ? 2 : 1;
+    double FootK => noKeys ? 1 : cokeT > 0 ? 2 : cokeDown > 0 ? .75 : 1; double FistK => cokeT > 0 ? 2 : 1;
     void CokeUp() { cokeT = CokeFor; cokeDown = 0; cokeSay = CokeFor * .55; wind = 1; Synth(Sound.Wave.Band, 700, 2600, .35f, .16f, px, py); Mouth(One(CokeOnSay, chavDice), 3.6); }
     void CokeOff() { cokeT = cokeDown = 0; }
     void CokeOn(double dt)

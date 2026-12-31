@@ -29,7 +29,7 @@ public partial class Main
         pool.Clear(); void Add(string who) { if (who != null && Lines_.TryGetValue(who + "." + what, out var l)) foreach (var s in l) if (!spokenS.Contains(s)) pool.Add(s); } Add(sort); if (sort is not ("drunk" or "tourist" or "nightout") || pool.Count == 0) { if (body != sort) Add(body); Add("any"); } return pool.Count == 0 ? null : pool[talkDice.Next(pool.Count)];
     }
     /// anybody who is only out for a walk: no guard, nobody a job has put there, nobody indoors, and nobody with business of his own
-    static bool Plain(Walker w) => w.In == null && w.Law == null && w.Foe == null && w.Who == null && !w.Staff && w.Ex is not { Do: not 0 };
+    static bool Plain(Walker w) => w.Remote == null && w.In == null && w.Law == null && w.Foe == null && w.Who == null && !w.Staff && w.Ex is not { Do: not 0 };
     static bool Upright(Walker w) => w.Rag == null && w.Mood is not (Mood.Dead or Mood.Down) && w.B.Root.Visible;
     /// is there a clear look at it from where the picture is taken? (a bubble is drawn over everything, walls and all)
     bool Shows(double x, double y) => Open(cam.GlobalPosition.X * U, cam.GlobalPosition.Z * U, x, y);
@@ -106,7 +106,7 @@ public partial class Main
         {
             var p = chatP[i]; if (i >= chatL.Count || subtitles || !hud.Visible || !chatL[i].Sees) { p.Visible = false; if (i < chatL.Count) chatL[i].Up = -1; continue; } var c = chatL[i]; double x = XOf(c), y = YOf(c); var at = P(x, feel.Ground(x, y) + (c.Me ? 34 : c.C != null ? c.C.Kind.Name is "van" or "tractor" ? 39 : 29 : HeadOf(c.W)), y); if (cam.IsPositionBehind(at)) { p.Visible = false; c.Up = -1; continue; }
             if (c.L == null) { c.L = Evenly(c.S, z, indoor ? 380 : 330); foreach (var o in c.L) c.Wide = Math.Max(c.Wide, Piece.Wide(Piece.Bold, o, z)); c.Wide += 32; c.High = c.L.Count * row + 16; }
-            var q = cam.UnprojectPosition(at) / scale; if (!indoor && (q.X < -60 || q.X > page.X + 60 || q.Y > page.Y + 60)) { p.Visible = false; c.Up = -1; continue; } c.At = new Vector2(Math.Clamp(q.X, c.Wide / 2 + 12, page.X - c.Wide / 2 - 12), Math.Clamp(q.Y, c.High + 26, page.Y - 90)); float up = 0; Rect2 R() => new(c.At.X - c.Wide / 2 - 3, c.At.Y - up - c.High - 18, c.Wide + 6, c.High + 6); for (int go = 0; go < 4; go++) foreach (var r in chatR) if (R().Intersects(r)) up += R().End.Y - r.Position.Y + 2; if (c.At.Y - up - c.High < 14) { p.Visible = false; continue; } chatR.Add(R());
+            var q = OnPage(at); if (!indoor && (q.X < -60 || q.X > page.X + 60 || q.Y > page.Y + 60)) { p.Visible = false; c.Up = -1; continue; } c.At = new Vector2(Math.Clamp(q.X, c.Wide / 2 + 12, page.X - c.Wide / 2 - 12), Math.Clamp(q.Y, c.High + 26, page.Y - 90)); float up = 0; Rect2 R() => new(c.At.X - c.Wide / 2 - 3, c.At.Y - up - c.High - 18, c.Wide + 6, c.High + 6); for (int go = 0; go < 4; go++) foreach (var r in chatR) if (R().Intersects(r)) up += R().End.Y - r.Position.Y + 2; if (c.At.Y - up - c.High < 14) { p.Visible = false; continue; } chatR.Add(R());
             c.Up = c.Up < 0 ? up : Mathf.MoveToward(c.Up, up, (float)dt * 420); p.Visible = chatUp = true; p.Position = (c.At - new Vector2(0, c.Up)).Round(); p.Modulate = new Color(1, 1, 1, (float)(Math.Clamp(c.T * 4, 0, 1) * Math.Clamp(c.Age * 9, 0, 1) * (indoor ? 1 : Math.Clamp((Earshot - c.Far) / 40, 0, 1)))); p.Say(c.S.GetHashCode() * 1000L + (int)(c.Up / 2));
         }
     }

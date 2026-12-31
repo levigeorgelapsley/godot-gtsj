@@ -75,6 +75,55 @@ Tests: `--walls`; `--folk --people=60 --cars=40 --mute` (or `--folk=derry`), wit
 
 Known: the camera goes through hedges; guards see and shoot over them; the drawn gates stay shut. In 2 places of 541,605 a car keeping to its side would touch one (near -139994,-14471). People walk well out on the road in Derry (about 21 in 100 of the time, the same with `--nolows`). A car catches on a tight corner now and then.
 
+## Playing online
+`src/Online.cs`, first go, 31 December 2026, branch `online`. **Not built, not run, not looked at.** Only read over, and its brackets counted.
+
+**How it works.** One player is the host, up to seven join. Stop the game (Esc): **O** to be the host, **I** to type in the join code off the host's screen, or an address. The code is the host's address in eight letters, with a check in it, and nothing more: no server is asked, so over the internet it does only what the address would. It's made from the addresses the PC has itself (home network, Tailscale), not the public one: that has a code of its own, once the router has let them in. On a controller: the top button (Y) to be the host, the bottom one (A) to join, and the address is picked off a board of letters with the cross or the left stick (A puts one in, X rubs one out, Start joins, B gives up). Or `--host`, `--join=ADDRESS`, `--name=NAME`. UDP, port 24680. Everybody has to have the same version.
+
+- **The host's people and traffic are everybody's.** His game runs them and says where they are 15 times a second. A joiner within 270 m or so of the host sees those, and his own are put by. More than 370 m from him he gets his own back, as the game only fills the streets round one man, and that man is the host. So two joiners off together, away from the host, see each other but not the same people.
+- **Everybody's own:** jobs, money, stars, police, the saved game. The hour is the host's.
+- **Players** see each other walk, swim, drive, fall and hold a gun, with a name overhead and a green dot on the maps. They can hurt each other, each other's cars, and the host's people. A joiner can take one of the host's cars, and it's gone off the host's road.
+- **The game doesn't stop for the map, a menu or Esc** while anybody's in it with ye. The keys are just let go of.
+
+**Not in it yet:** boats (somebody on one is seen standing on the water), what the host's people are at (they stand or walk, nobody's seen sitting, smoking or boxing), passengers, lifts from each other, a joiner's own police as others see them, doors opening, shooting the driver out of one of the host's cars, jobs together, a list of games to pick from.
+
+**To try, in this order:**
+1. `dotnet build`. Send back whatever it says.
+2. `$GODOT --path . --headless --fixed-fps 60 -- --online`: a pretend player joins him, then he joins a pretend host.
+3. The tests for what was touched, for the game by yerself must be as it was: `--quiet --jack --seats --guns --aim --pad --hudkeys --slots --jobs --folk`.
+4. Two of them on the one PC, windowed: `-- --host --name=One` and `-- --join=127.0.0.1 --name=Two`. These use the real saved games, so pick a different one in each.
+5. Two PCs in the one house. Windows will ask about the firewall the first time: private networks is enough.
+6. Over the internet: the host presses **I** (A on a controller) once he's the host. His router is asked to open UDP 24680 (UPnP, Godot's own `Upnp`), and another join code comes up, for his public address. **Try it from another house, or a phone's hotspot:** from inside the same house the internet code may not work, and that's the router, not the game. It's asked for an hour at a time and again every 25 minutes, and shut when he stops or quits. Some routers will only open it for good, and with those a crash leaves it open till he hosts and stops again, or takes it out on the router's own page. It can't be done if his router has UPnP off or his internet company shares one address out between houses (it says which): then it's Tailscale, or letting the port in by hand. `--online` never asks a router anything, so this has to be tried for real.
+
+`LinkWords` in `Online.cs` goes up by one whenever what's sent changes. Open `src/Online.cs` and `src/OnlineTest.cs` once in Godot and commit the `.uid` files it makes.
+
+## Split screen
+`src/Halves.cs`, stage 1 of four, 31 December 2026, branch `split-one` (off `online`). **Not built, not run, not looked at.** Only read over, and its brackets counted. It's the one copy of the game; the branch `split-screen` is the other way of doing it, a second copy of the game joined to the first.
+
+**How to play it.** Stop the game: **K** (or the right button of player 1's controller), then player 2 presses the bottom button on another controller. K again ends it. Player 1 keeps the keyboard, so one controller is enough.
+
+**How it works.** Everything in `Main` that belongs to whoever's playing (`px`, `car`, `cam`, `yaw`, `pad`...) is still one man's. Player 2's are kept in `Pal`, and `PalSwap` puts them in place of player 1's while `OnFoot`, `Behind`, `Chase` and his car's `Step` run for him, and then takes them out. So the walking, driving and cameras aren't written twice. **If you add something to `Main` that those touch and that's one player's, add it to `PalSwap`.** Each view is a `SubViewport` on the one world; the main one draws no 3D while it's split.
+
+- **Player 2 can** walk, run, climb walls, look about, take a car (nobody is wanted for it), drive, and ride along with player 1. His Start stops the game for both.
+- **Not in it yet:** guns, fists, being hurt, police, money, jobs, going in at doors, boats, swimming (he's put back where he was dry). While player 1's indoors, player 2 waits.
+- **He has to stay about player 1.** At 200 m he's warned, at 280 m he's put back beside him.
+
+**Known, and left alone so that the game by yerself is as it was:**
+- `g_eye` is player 1's. So in player 2's half the rooms behind windows and the shine on water are drawn for the wrong eye, trees go flat and grass stops by where player 1 is. For the fragments (`water`, `window`) it's likely only `CAMERA_POSITION_WORLD * U` in place of `g_eye`; for the vertices (`detail`, `tree`, `treefar`) `MAIN_CAM_INV_VIEW_MATRIX[3].xyz * U`. Try it once the rest runs.
+- Both of them are Dezzie, and look the same. If player 1's in first person, player 2 sees him with no head.
+- The sound is what player 1 hears.
+
+**To try, in this order:**
+1. `dotnet build`. Send back whatever it says.
+2. `$GODOT --path . --headless --fixed-fps 60 -- --halves`: a pretend player 2 does all of the above.
+3. The game by yerself must be as it was: `--pad --hudkeys --jack --seats --quiet --folk --guns --aim --jobs --online`.
+4. Play it. Look for: is each half the right shape and as sharp as before, is the picture graded the same in both, is player 1's display all inside his half, does the crowd come and go where player 2 can see it.
+5. Time it, on Medium and on High. Two halves were reckoned at 11 to 12 ms on the card on High (IDEAS.md).
+
+**After it, a stage at a time, each tried before the next:** (2) fists, guns, life and a display of his own; (3) the police, and whether money and jobs are shared; (4) going as far apart as they like, which means the map, grass, crowd and traffic round two places.
+
+Open `src/Halves.cs` and `src/HalvesTest.cs` once in Godot and commit the `.uid` files it makes.
+
 ## The Garda
 `src/Garda.cs` (heat, stars, being lifted), `GardaCar.cs`, `GardaFoot.cs`, `GardaTest.cs`; `shaders/beacon`, `beaconhalo`, and the livery in `car.gdshader`.
 - `Crime(x, y, bad)` adds heat: more if a guard sees it, less if nobody is near. Five stars, at 2.2, 5.5, 10, 17 and 27; no more than two from one act.

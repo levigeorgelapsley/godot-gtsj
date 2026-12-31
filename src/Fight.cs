@@ -38,7 +38,7 @@ public partial class Main
     // somebody hurt. way: which way it was going; off: the zone that comes off, or -1
     void Harm(Walker w, double n, Vector3 way, float shove, List<(Vector3 at, int zone)> hits, int off, bool gunshot)
     {
-        if (Young(w)) return;
+        if (Young(w)) return; if (w.Remote != null) { RemoteHurt(w, n, way, shove, hits, off, gunshot); return; }
         bool was = w.Mood == Mood.Dead; w.Life -= n; Blow(w.X, w.Y, gunshot); if (!was && off != 0) Cry(w.X, w.Y, gunshot ? .55f : .4f, gunshot ? .7 : .35, .05); w.Wits -= n; w.Hit = .35; w.FromX = px; w.FromY = py; var b = Base(w); var m = Bones(w); int wounds = 0; foreach (var (at, z) in hits) { int bone = z == 1 && at.Y - b.Y < 17 && w.Rag == null ? Rag.Abd : ZoneBone[z]; if (wounds++ < 4) w.B.Wound(m[bone].AffineInverse() * (at - b), gunshot ? Rn(.07, .16) : Rn(.03, .06)); blood.Burst(at.X, at.Y, at.Z, way, gunshot ? 9 : 5, gunshot ? 210 : 90, gunshot ? 45 : 35, gunshot ? 1.25f : .8f); if (gunshot) blood.Burst(at.X, at.Y, at.Z, -way, 2, 70, 30); }
         if (off >= 0) w.Life = Math.Min(w.Life, off is 0 or 2 or 3 ? -20 : w.Life); bool dead = w.Life <= 0; if (dead || w.Wits <= 0 || off >= 0 || gunshot && n > 40 || w.Rag != null)
         {

@@ -11,7 +11,7 @@ public partial class Main
     string keepFile = ""; string keptWas = ""; double keepT; Task keepJob; readonly object keepLock = new(); string keepSaid = "";
     void KeepMake()
     {
-        foreach (var (k, v) in keeps) blank[k] = v.get(); bool test = false; foreach (var k in args.Keys) test |= k is not ("q" or "mute"); keepFile = args.TryGetValue("save", out var f) && f != "" ? f : ""; if (keepFile != "") KeepRead(); else if (!test) { SlotsOpen("gtsj"); UpdateLook(); } if (args.TryGetValue("newer", out var nw)) newer = Numbered(nw);   // (a real game: which of the three is picked on the loading card, and read then)
+        foreach (var (k, v) in keeps) blank[k] = v.get(); bool test = false; foreach (var k in args.Keys) test |= k is not ("q" or "mute" or "host" or "join" or "name"); keepFile = args.TryGetValue("save", out var f) && f != "" ? f : ""; if (keepFile != "") KeepRead(); else if (!test) { SlotsOpen("gtsj"); UpdateLook(); } if (args.TryGetValue("newer", out var nw)) newer = Numbered(nw);   // (a real game: which of the three is picked on the loading card, and read then)
     }
     readonly Dictionary<string, string> blank = new(); string KeepPath => ProjectSettings.GlobalizePath("user://" + keepFile);
     void KeepOn(double dt) { if (keepFile == "" || (keepT += dt) < 60 || run != null) return; keepT = 0; KeepNow(); }

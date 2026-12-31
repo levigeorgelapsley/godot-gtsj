@@ -156,7 +156,7 @@ public partial class Main
         var o = owned[ownI]; var l = new List<(string words, int price, Action pick)>(); foreach (var (name, paint) in Coats) l.Add(Buy(name, CoatCost, () => { o.Paint = paint; Repaint(o); Synth(Sound.Wave.Hiss, 5000, 3000, 1.2f, .12f, px, py); Done(o, false); })); Menu("A COAT O' PAINT", l);
     }
     /// the colour changed where it stands, with him still in it. The guards don't know it after
-    void Repaint(Owned o) { var k = new Color((o.Paint << 8) | 255).SrgbToLinear(); foreach (var b in mine.Bits) b.SetInstanceShaderParameter("paint", new Vector3(k.R, k.G, k.B)); if (knownCar == mine) knownCar = null; }
+    void Repaint(Owned o) { var k = new Color((o.Paint << 8) | 255).SrgbToLinear(); mine.Paint = k; foreach (var b in mine.Bits) b.SetInstanceShaderParameter("paint", new Vector3(k.R, k.G, k.B)); if (knownCar == mine) knownCar = null; }
     void HornList()
     {
         var o = owned[ownI]; var l = new List<(string words, int price, Action pick)>(); for (int i = 0; i < Horns.Length; i++) { int n = i + 1; if (o.Mods[Mod.Horn] != n) l.Add(Buy(Horns[i].name, HornCost, () => { o.Mods[Mod.Horn] = n; Done(o, false); tuneHornT = -9; OwnHorn(mine, .8f); })); } if (o.Mods[Mod.Horn] > 0) l.Add(("The one it came with", 0, () => { o.Mods[Mod.Horn] = 0; Done(o, false); })); Menu("A HORN", l);
