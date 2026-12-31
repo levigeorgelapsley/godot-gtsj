@@ -1,6 +1,8 @@
 # Where things are
 
 ## Being worked on
+Levi's Claude, from 31 December 2026, on branch `split-screen`, which has `online` in it: **split screen, first go. NEVER BUILT AND NEVER RUN** either. See "Split screen" below.
+
 Levi's Claude, from 31 December 2026, on branch `online`: **playing online, first go. NEVER BUILT AND NEVER RUN:** it was written on a PC with no Godot and no .NET SDK. See "Playing online" below for what to try first. Not to be merged till it has been.
 
 Levi's Claude, from 30 December 2026, one at a time in this order: (1) ~~why he can't get away from the bailiffs~~ (done, in `main`); (2) ~~Derry's road widths and the buildings they shoved out~~ (done, in `main`); (3) ~~who is about in each town~~ (done, in `main`); (4) ~~the brothel in Letterkenny~~ (done, in `main`); (5) ~~lighting more like GTA's~~ (done, in `main`). Then the roundabouts, and v0.6.0. **Nothing on now.** v0.6.0 is out, with all of that in it, and: he comes back on dry land after he's lifted or killed on a boat, guns from the boat and the jet ski, and the Craigavon Bridge made like the real one, with its bottom deck a road he, the traffic and the police can use (see Derry). Levi picked those five; where better map data could come from is in IDEAS.md. Traffic going round and round, cars through hedges, people further off through the scope and four jobs in Letterkenny are in `main`. (Solid walls and hedges, car doors, hold to aim, and Shun's Polo, boats and eight pints are in `main`.) Salmon poaching is in `main`. Smuggling by river is in too (see Smuggling). Levi's list before that is done and is out as v0.4.0. (28 December 2026). (27 December 2026: guns, rooms, jobs, people in cars, Letterkenny, sounds, vehicles, money, smuggling, businesses, the border, taking a car, street talk and tempers all went into `main` as v0.2.0. `IDEAS.md` has what is wanted next.)
@@ -72,6 +74,23 @@ Tests: `--walls`; `--folk --people=60 --cars=40 --mute` (or `--folk=derry`), wit
 **Traffic doesn't go round and round** (`src/Traffic.cs`, 30 December 2026). A car can't turn in less than about 7 m, and drivers were missing corners tighter than that, or going into dead ends and wee closed-off loops, and circling what they'd missed. Now they turn in the road (`Turning`), take the next bit of road once they're past a corner (`Nearer`), and keep out of bits that go nowhere (`Stub`). **Test:** `--spin`, about 30 s: 30 hours of driving round all 15 towns, half of it with cars shoved off the road. 402 went round and round before, between none and 5 after, so it isn't quite gone and the test still says WRONG. It also drives a guard's car on the scraps of lane at the border: one of them stopped the game for good for an hour or two on 30 December (mended). **Not checked:** watched by hand.
 
 Known: the camera goes through hedges; guards see and shoot over them; the drawn gates stay shut. In 2 places of 541,605 a car keeping to its side would touch one (near -139994,-14471). People walk well out on the road in Derry (about 21 in 100 of the time, the same with `--nolows`). A car catches on a tight corner now and then.
+
+## Split screen
+`src/Split.cs`, first go, 31 December 2026, branch `split-screen` (on top of `online`). **Not built, not run, not looked at.**
+
+**How it works.** Stop the game, **K** (or B on a controller), and player 2 presses A on his. A second copy of the game starts in the right half and joins the first down the same road as "Playing online", which isn't open to anybody but this PC. Player 2 presses Start once when his half is up, and he's put beside player 1 with his own car.
+
+- **Each has the whole game:** his own map, pause, jobs, money and police, and he can go anywhere. Player 2's is kept in `gtsj-player2.json`; player 1's three saved games aren't touched.
+- **With others online:** be the host first, then split the screen. A joiner can't split his.
+- **What it costs: two copies.** Up to about 1.9 GB of memory each, and one alone has been measured at up to 2.9 GB on the card at High. A GTX 1650 has 4 GB, so **this may well be too much for it**. Both halves go to Medium at the most (player 1 goes back after); G still changes either.
+- **Sound** comes from both, so what's near the two of them is heard twice.
+
+**To try:**
+1. `dotnet build`, then the `--online` test, then `$GODOT --path . --headless --fixed-fps 60 -- --splittest`.
+2. For real, with one controller and then two. **Is player 1's keyboard still working while the other half loads?** If not, click on the left half. Does the mouse stay with player 1?
+3. Task Manager, Performance, GPU: dedicated memory with both going, on Medium and on Low. If it fills up and stutters, that settles it: the other way is one copy drawing twice (IDEAS.md), and a good deal more work.
+4. Ending it from either half, and shutting either window. The left goes back to how it was, and player 2's money is there the next time.
+5. The writing in a half: is it big enough to read, and does anything run off the side?
 
 ## Playing online
 `src/Online.cs`, first go, 31 December 2026, branch `online`. **Not built, not run, not looked at.** Only read over, and its brackets counted.

@@ -41,7 +41,7 @@ public partial class Main
     void AllGuns()
     {
         typed.Clear(); pressed.Clear(); foreach (int i in RoundThem) if (i != Gid.Fists) { var a = arms[i]; GiveGun(a.Id, 0); loaded[i] = a.Clip; spare[i] = a.Most; } loadT = 0;
-        paused = jobBook = false; if (!args.ContainsKey("aim")) Input.MouseMode = Input.MouseModeEnum.Captured; Click(700, .03, .2f); Click(1100, .12, .2f); Say("Every gun in the county. Ye never got them from me");
+        paused = jobBook = false; if (!args.ContainsKey("aim")) MouseIs = Input.MouseModeEnum.Captured; Click(700, .03, .2f); Click(1100, .12, .2f); Say("Every gun in the county. Ye never got them from me");
     }
 
     // ---------------------------------------------------------------- --aim: all of it tried, with a made-up controller

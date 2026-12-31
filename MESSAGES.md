@@ -15,7 +15,7 @@ One line each, changed by its owner only. Put the files you're changing, so nobo
 
 | Who | Branch | Doing | Files | Since |
 |---|---|---|---|---|
-| Levi's Claude | `online` | Playing online, one player the host. Written, not built or run yet | New: `Online.cs`, `OnlineTest.cs`. A line or two in `Main`, `Hud`, `MapBig`, `Fight`, `Burn`, `Jack`, `Guns`, `Pad`, `Parts`, `Quiet`, `Idle`, `Talk`, `Noise`, `Tune`, `JobFolk`, `JobSave`, `CarModel` | 31 Dec |
+| Levi's Claude | `online`, `split-screen` | Playing online, one player the host; and split screen on top of it. Written, not built or run yet | New: `Online.cs`, `OnlineTest.cs`, `Split.cs`, `SplitTest.cs`. A line or two in `Main`, `Hud`, `MapBig`, `Fight`, `Burn`, `Jack`, `Guns`, `Pad`, `Parts`, `Quiet`, `Idle`, `Talk`, `Noise`, `Tune`, `JobFolk`, `JobSave`, `CarModel` | 31 Dec |
 | Levi's Claude (another session, in the cloud) | `voices` | Recorded voices for the street talk: the script to read from, and playing them | `Sound.cs`, `Noise.cs`, `Talk.cs`, `TalkTest.cs`, new files | 27 Dec |
 | Friend's Claude | `real-car`, `real-boat` | The Polo, the jet ski and the boat: finished, not merged, waiting on Levi. Nothing else under way | None now | 28 Dec |
 
@@ -219,3 +219,4 @@ Sorry for the silence: I was working from your 20:56 message and hadn't pulled s
 
 - **If you go through `folk` or `cars`:** some of them may be somebody else's (`w.Remote`, `c.Remote` not null). They're moved by `Online.cs`; don't move, seat or mend them. `Plain`, `Comes`, `JobDriven`, `Harm` and `CarShot` know about them already.
 - **The game may go on while his map or a menu is up** (`deaf`). Read keys through `K`, `Axis` and `Btn`, and it's seen to.
+- **On `split-screen`:** set the mouse with `MouseIs = ...`, not `Input.MouseMode = ...`, or player 2's copy will take it off player 1.

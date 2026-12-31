@@ -29,7 +29,7 @@ public partial class Main
     void UpdateLook() { asksOut = !System.IO.File.Exists(NoAsk); if (asksOut && OS.HasFeature("template")) UpdateAsk(OutNow); }
     Task UpdateAsk(string at) { string mine = Mine_; return Task.Run(async () => { var v = await Newer(at, mine).ConfigureAwait(false); if (asksOut) newer = v; }); }
     void UpdateOnOff() { asksOut = !asksOut; try { if (asksOut) System.IO.File.Delete(NoAsk); else System.IO.File.WriteAllText(NoAsk, "The game doesn't ask GitHub whether there's a newer one while this file is here. F3 with the game stopped puts it back."); } catch (Exception e) { GD.Print("asking for updates: " + e.Message); } newer = null; if (asksOut && OS.HasFeature("template")) UpdateAsk(OutNow); }
-    void UpdateOpen() { if (newer == null) return; openedPage = OutPage; if (args.ContainsKey("update")) return; Input.MouseMode = Input.MouseModeEnum.Visible; OS.ShellOpen(OutPage); }
+    void UpdateOpen() { if (newer == null) return; openedPage = OutPage; if (args.ContainsKey("update")) return; MouseIs = Input.MouseModeEnum.Visible; OS.ShellOpen(OutPage); }
     /// the keys for it, on the loading card and with the game stopped. True: it was one of them
     bool UpdateKey(Key k) { if (k == Key.F2 && newer != null) { UpdateOpen(); return true; } if (k == Key.F3) { UpdateOnOff(); return true; } return false; }
     bool UpdatePad(JoyButton b) => b == JoyButton.RightStick ? UpdateKey(Key.F2) : b == JoyButton.LeftStick && UpdateKey(Key.F3);

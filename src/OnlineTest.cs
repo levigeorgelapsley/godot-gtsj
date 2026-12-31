@@ -11,8 +11,8 @@ public partial class Main
     IEnumerator<int> onT; int onWait, onBad; ENetMultiplayerPeer farEnd; readonly List<byte[]> farGot = new(); bool farOff;
     void OnlineTest()
     {
-        if (!ready || t < .5) return; onT ??= OnlineGo(); if (farEnd != null) { if (farEnd.GetConnectionStatus() == MultiplayerPeer.ConnectionStatus.Disconnected) farOff = true; else { farEnd.Poll(); while (farEnd.GetAvailablePacketCount() > 0) farGot.Add(farEnd.GetPacket()); } }
-        if (onWait-- > 0) return; if (onT.MoveNext()) { onWait = onT.Current; return; } GD.Print(onBad == 0 ? "online: all as it should be" : $"online: {onBad} WRONG"); args.Remove("online"); GetTree().Quit(onBad == 0 ? 0 : 1);
+        if (!ready || t < .5) return; bool halved = args.ContainsKey("splittest"); string its = halved ? "split" : "online"; onT ??= halved ? SplitGoes() : OnlineGo(); if (farEnd != null) { if (farEnd.GetConnectionStatus() == MultiplayerPeer.ConnectionStatus.Disconnected) farOff = true; else { farEnd.Poll(); while (farEnd.GetAvailablePacketCount() > 0) farGot.Add(farEnd.GetPacket()); } }
+        if (onWait-- > 0) return; if (onT.MoveNext()) { onWait = onT.Current; return; } GD.Print(onBad == 0 ? $"{its}: all as it should be" : $"{its}: {onBad} WRONG"); args.Remove(its == "split" ? "splittest" : its); GetTree().Quit(onBad == 0 ? 0 : 1);
     }
     void OnIs(string s, bool ok, string more = "") { GD.Print($"  {s}: {(ok ? "yes" : "NO")}{(more == "" ? "" : $" ({more})")}"); if (!ok) onBad++; }
     void FarSay(int to, byte[] b, bool sure = true) { farEnd.SetTargetPeer(to); farEnd.TransferMode = sure ? MultiplayerPeer.TransferModeEnum.Reliable : MultiplayerPeer.TransferModeEnum.UnreliableOrdered; farEnd.PutPacket(b); }

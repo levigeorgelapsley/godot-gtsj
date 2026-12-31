@@ -57,13 +57,14 @@ public partial class Main
     void LinkMake()
     {
         linkKinds = new List<string>(kinds.Keys).ToArray(); Array.Sort(linkKinds, StringComparer.Ordinal); guest = deaf = false;
-        linkP = new Piece { On = LinkCard, Visible = false }; front.AddChild(linkP); tagP = new Piece { On = LinkTags, Visible = false }; face.AddChild(tagP);
+        linkP = new Piece { On = LinkCard, Visible = false }; front.AddChild(linkP); tagP = new Piece { On = LinkTags, Visible = false }; face.AddChild(tagP); SplitMake();
     }
 
     // ---------------------------------------------------------------- starting and stopping
-    bool LinkHost(int port = LinkPort)
+    /// here: only for this PC (Split.cs), so nobody else can knock and Windows has nothing to ask about
+    bool LinkHost(int port = LinkPort, bool here = false)
     {
-        if (link != null) return false; var l = new ENetMultiplayerPeer(); var e = l.CreateServer(port, LinkMost); if (e != Error.Ok) { linkSaid = $"Couldn't be the host ({e}). Is there another one on this PC?"; return false; }
+        if (link != null) return false; var l = new ENetMultiplayerPeer(); if (here) l.SetBindIP("127.0.0.1"); var e = l.CreateServer(port, LinkMost); if (e != Error.Ok) { linkSaid = $"Couldn't be the host ({e}). Is there another one on this PC?"; return false; }
         link = l; hosting = true; linkSaid = ""; linkMine = null; linkPort = port; l.PeerConnected += id => linkNew[(int)id] = linkT; l.PeerDisconnected += id => { linkNew.Remove((int)id); MateGone((int)id, true); }; return true;
     }
     /// a join code, ADDRESS or ADDRESS:PORT
@@ -76,14 +77,14 @@ public partial class Main
     }
     void LinkEnd(string why)
     {
-        if (link == null) return; var l = link; link = null; hosting = joined = linkHello = false; deaf = false; LinkShutOut(); foreach (int id in new List<int>(mates.Keys)) MateGone(id, false); LinkGuest(false); linkNew.Clear(); tookAt.Clear(); folkTag.Clear(); carTag.Clear(); linkCar = null; l.Close(); linkSaid = why; if (why != "") Note(why);
+        if (link == null) return; var l = link; link = null; hosting = joined = linkHello = false; deaf = false; LinkShutOut(); foreach (int id in new List<int>(mates.Keys)) MateGone(id, false); LinkGuest(false); linkNew.Clear(); tookAt.Clear(); folkTag.Clear(); carTag.Clear(); linkCar = null; l.Close(); linkSaid = why; if (why != "") Note(why); if (Second) GetTree().Quit(); else SplitEnd(null);
     }
     // ---------------------------------------------------------------- over the internet: his router asked to let the others in
     // Everything asked of the router goes on another thread, for it can be seconds answering, and one thing after another, so that a way opened late is still shut after. Off, asking, open, or it wouldn't
     enum WayIn { Off, Asking, Open, No } WayIn linkOut; string linkOutAt, linkOutSaid = ""; int linkPort = LinkPort; double linkOutT; bool linkOutAsked; Task<(string at, string why)> linkAsks; Task linkRouter = Task.CompletedTask; Upnp router; bool routerOpen;   // (the last two are the other thread's)
     const int OutFor = 3600, OutAgain = 1500;   // (seconds: if the game falls over the router shuts it by itself, so it has to be asked again now and then)
     Task<T> AskRouter<T>(Func<T> what) { var was = linkRouter; var k = Task.Run(async () => { await was.ConfigureAwait(false); return what(); }); linkRouter = k; return k; }
-    void LinkOutKey() { if (!hosting || linkOut == WayIn.Asking) return; if (linkOut == WayIn.Open) { LinkShutOut(); return; } linkOut = WayIn.Asking; LinkAskOut(); }
+    void LinkOutKey() { if (!hosting || splitAlone || linkOut == WayIn.Asking) return; if (linkOut == WayIn.Open) { LinkShutOut(); return; } linkOut = WayIn.Asking; LinkAskOut(); }
     void LinkAskOut() { linkOutAsked = true; linkOutT = linkT; int port = linkPort; linkAsks = AskRouter(() => RouterOpens(port)); }
     void LinkShutOut() { linkOut = WayIn.Off; linkOutAt = null; linkOutSaid = ""; linkAsks = null; if (!linkOutAsked) return; linkOutAsked = false; int port = linkPort; AskRouter(() => RouterShuts(port)); }
     /// what the router said, once it has; and asking it again before it forgets
@@ -117,7 +118,7 @@ public partial class Main
         return !(a[0] is 0 or 10 or 127 or >= 224 || a[0] == 100 && a[1] is >= 64 and < 128 || a[0] == 169 && a[1] == 254 || a[0] == 172 && a[1] is >= 16 and < 32 || a[0] == 192 && a[1] == 168 || a[0] == 192 && a[1] == 0 && a[2] == 0);
     }
     /// the game's shutting: nobody left on the line, and no way left open. It waits for the router, but not for ever
-    void LinkClose() { link?.Close(); LinkShutOut(); try { linkRouter.Wait(6000); } catch (AggregateException) { } }
+    void LinkClose() { if (halves == Halves.Loading && splitPid > 0 && OS.IsProcessRunning(splitPid)) OS.Kill(splitPid); link?.Close(); LinkShutOut(); try { linkRouter.Wait(6000); } catch (AggregateException) { } }
     void MateGone(int id, bool tell)
     {
         if (!mates.Remove(id, out var m)) return; if (m.W != null) { m.W.Remote.Gun?.QueueFree(); Unstand(m.W); } if (m.C != null) CarAway(m.C); if (tell && link != null) Note($"{m.Name} is away"); if (hosting) foreach (int to in mates.Keys) LinkSend(to, Said(Word.Gone, w => w.Write(id)), true);
@@ -170,7 +171,7 @@ public partial class Main
     // ---------------------------------------------------------------- every frame, whether the game's stopped or not, and before anything goes through the people or the cars
     void LinkOn(double raw)
     {
-        linkT += raw; if (!ready) return; LinkShow(); if (!linkAsked) { linkAsked = true; if (args.ContainsKey("host")) LinkHost(); else if (args.TryGetValue("join", out var to)) LinkJoin(to); if (linkSaid != "") Note(linkSaid); } if (link == null) return;
+        linkT += raw; if (!ready) return; SplitOn(); LinkShow(); if (!linkAsked) { linkAsked = true; if (args.ContainsKey("host")) LinkHost(); else if (args.TryGetValue("join", out var to)) LinkJoin(to); if (linkSaid != "") Note(linkSaid); } if (link == null) return;
         if (link.GetConnectionStatus() == MultiplayerPeer.ConnectionStatus.Disconnected) { LinkEnd(joined ? "The host is away" : "Nobody answered there"); return; }
         link.Poll(); for (int n = 0; link != null && n < 600 && link.GetAvailablePacketCount() > 0; n++)
         {
@@ -236,7 +237,7 @@ public partial class Main
     {
         using var r = new BinaryReader(new MemoryStream(b, false), Encoding.UTF8); var what = (Word)r.ReadByte();
         if (what == Word.No) { LinkEnd(CutTo(r.ReadString(), 70)); return; }
-        if (what == Word.Welcome) { r.ReadInt32(); int id = r.ReadInt32(); string name = NameOnly(r.ReadString()); if (mates.Count >= LinkMost || mates.ContainsKey(id)) return; mates[id] = new Mate { Id = id, Name = name, Heard = linkT }; if (id == 1) { joined = true; if (paused) { paused = false; Input.MouseMode = Input.MouseModeEnum.Captured; } Note($"Ye're in with {name}"); } else Note($"{name} is in"); return; }
+        if (what == Word.Welcome) { r.ReadInt32(); int id = r.ReadInt32(); string name = NameOnly(r.ReadString()); if (mates.Count >= LinkMost || mates.ContainsKey(id)) return; mates[id] = new Mate { Id = id, Name = name, Heard = linkT }; if (id == 1) { joined = true; if (paused) { paused = false; MouseIs = Input.MouseModeEnum.Captured; } Note($"Ye're in with {name}"); } else Note($"{name} is in"); return; }
         if (!joined) return;
         switch (what)
         {
@@ -388,7 +389,7 @@ public partial class Main
             void Put(char q) { if (linkAt.Length < 60 && (char.IsAsciiLetterOrDigit(q) || q is '.' or ':' or '-')) linkAt += q; }
             if (c == Key.Escape) linkTyping = false; else if (c is Key.Enter or Key.KpEnter) { linkTyping = false; LinkJoin(linkAt); } else if (c == Key.Backspace) { if (linkAt.Length > 0) linkAt = linkAt[..^1]; } else if (k.CtrlPressed && c == Key.V) { foreach (char q in DisplayServer.ClipboardGet().Trim()) Put(q); } else if (k.Unicode is > 32 and < 127) Put((char)k.Unicode); return true;
         }
-        if (k.Echo || jobBook) return false; if (c == Key.O) { LinkHostKey(); return true; } if (c == Key.I && link == null) { LinkAsk(); return true; } if (c == Key.I && hosting) { LinkOutKey(); return true; } return false;
+        if (k.Echo || jobBook) return false; if (halves == Halves.Asking) { if (c is Key.Escape or Key.K) halves = Halves.Off; return true; } if (c == Key.K && !Second && (link == null || hosting)) { SplitKey(); return true; } if (c == Key.O) { LinkHostKey(); return true; } if (c == Key.I && link == null) { LinkAsk(); return true; } if (c == Key.I && hosting) { LinkOutKey(); return true; } return false;
     }
     // the address on a controller: a board of letters, gone round with the cross or the left stick
     const int LinkCols = 13; static readonly string[] linkBoard = { "1234567890.:-", "abcdefghijklm", "nopqrstuvwxyz" }; int linkCol, linkRow; (int x, int y) linkHeld; double linkNext;
@@ -407,6 +408,7 @@ public partial class Main
             }
             return true;   // (and nothing else on it does anything till he's done: Back would have shut the game)
         }
+        if (halves == Halves.Asking) { if (b == JoyButton.A) SplitGo(pad); else if (b == JoyButton.B) halves = Halves.Off; return true; } if (b == JoyButton.B && !Second && (link == null || hosting)) { SplitKey(); return true; }
         if (b == JoyButton.Y) { LinkHostKey(); return true; } if (b == JoyButton.A && link == null) { LinkAsk(); return true; } if (b == JoyButton.A && hosting) { LinkOutKey(); return true; } return false;
     }
     void LinkHostKey() { if (link == null) LinkHost(); else LinkEnd(hosting ? "Nobody's playin' with ye now" : "Ye left"); }
@@ -442,12 +444,13 @@ public partial class Main
     }
     void LinkShow()
     {
-        if (!paused) linkTyping = false; LinkHold(); linkP.Visible = hud.Visible && paused && !bigOpen && !jobBook; if (linkP.Visible) { linkP.Position = new(page.X / 2 - 720, Math.Max(10, Math.Min(page.Y / 2 + 322, page.Y - 226) - (linkTyping && byPad ? 170 : hosting ? 46 : 0))); linkP.Say(HashCode.Combine(link != null, hosting, joined, linkTyping, linkAt, linkSaid, mates.Count, HashCode.Combine((int)(ui * 2) % 2, byPad, pad, linkCol, linkRow, linkOut, linkOutAt, linkOutSaid))); }
+        if (!paused) linkTyping = false; LinkHold(); linkP.Visible = hud.Visible && paused && !bigOpen && !jobBook; if (linkP.Visible) { linkP.Position = new(page.X / 2 - 720, Math.Max(10, Math.Min(page.Y / 2 + 322, page.Y - 226) - (linkTyping && byPad ? 170 : hosting ? 46 : 0))); linkP.Say(HashCode.Combine(link != null, hosting, joined, linkTyping, linkAt, linkSaid, mates.Count, HashCode.Combine((int)(ui * 2) % 2, byPad, pad, linkCol, linkRow, linkOut, linkOutAt, HashCode.Combine(linkOutSaid, halves, splitAlone)))); }
         tagP.Visible = mates.Count > 0; if (tagP.Visible) tagP.QueueRedraw();
     }
     void LinkCard(Piece p)
     {
-        const float w = 1440; bool board = linkTyping && byPad; float h = board ? 274 : hosting ? 150 : 104; string host = byPad ? top : "O", join = byPad ? bottom : "I"; p.Plate(new Rect2(4, 5, w, h), new Color(0, 0, 0, .3f), 11); p.Plate(new Rect2(0, 0, w, h), Stamp.Paper, 11, 3, Stamp.Ink); float x = 22; void K_(string k, string s, float y = 36) { x += p.Key(k, x, y, 38) + 12; x += p.Text(Piece.Bold, s, x, y + 9, 26, Stamp.Ink) + 40; } void Under_2(string s) => p.Text(Piece.Plain, s, 22, 86, 24, Stamp.Ink);
+        const float w = 1440; bool board = linkTyping && byPad; float h = board ? 274 : hosting ? 150 : 104; string host = byPad ? top : "O", join = byPad ? bottom : "I", split = byPad ? right : "K"; p.Plate(new Rect2(4, 5, w, h), new Color(0, 0, 0, .3f), 11); p.Plate(new Rect2(0, 0, w, h), Stamp.Paper, 11, 3, Stamp.Ink); float x = 22; void K_(string k, string s, float y = 36) { x += p.Key(k, x, y, 38) + 12; x += p.Text(Piece.Bold, s, x, y + 9, 26, Stamp.Ink) + 40; } void Under_2(string s) => p.Text(Piece.Plain, s, 22, 86, 24, Stamp.Ink);
+        if (halves == Halves.Asking) { x += p.Text(Piece.Bold, "Player 2:", x, 45, 26, Stamp.Red) + 16; K_(byPad ? bottom : "A", "on yer own controller"); K_(byPad ? right : "Esc", "Never mind"); Under_2("Player 1 has the keyboard and mouse, or the other controller. It's the game twice over, so it wants a good PC"); return; }
         if (linkTyping) { x += p.Text(Piece.Bold, "Their code?", x, 45, 26, Stamp.Ink) + 16; p.Plate(new Rect2(x, 14, 560, 44), Colors.White, 6, 2, Stamp.Ink); p.Text(Piece.Bold, linkAt + ((int)(ui * 2) % 2 == 0 ? "|" : ""), x + 12, 45, 26, Stamp.Ink);
             if (board)
             {
@@ -455,12 +458,14 @@ public partial class Main
                 x = 22; K_(bottom, "Put it in", 244); K_(left, "Rub one out", 244); K_(start, "Join them", 244); K_(right, "Never mind", 244); return;
             }
             x += 590; K_("Enter", "Join them"); K_("Esc", "Never mind"); Under_2("The join code off the host's screen, or their address. Ctrl+V puts in one ye've copied"); return; }
-        if (link == null) { x += p.Text(Piece.Bold, "PLAY ONLINE", x, 45, 26, Stamp.Red) + 34; K_(host, "Be the host"); K_(join, "Join somebody"); Under_2(linkSaid != "" ? linkSaid : "One of ye's the host. The rest join, on the same version of the game"); return; }
-        if (hosting) { x += p.Text(Piece.Bold, mates.Count == 0 ? "Ye're the host. Nobody's in yet" : $"Ye're the host. In with ye: {Names()}", x, 45, 26, Stamp.Ink) + 34; K_(host, "Stop it"); Under_2($"Join code in the one house:  {Addresses()}"); x = 22;
+        if (link == null) { x += p.Text(Piece.Bold, "PLAY ONLINE", x, 45, 26, Stamp.Red) + 34; K_(host, "Be the host"); K_(join, "Join somebody"); K_(split, "Split screen"); Under_2(linkSaid != "" ? linkSaid : "One of ye's the host. The rest join, on the same version of the game"); return; }
+        if (hosting) { x += p.Text(Piece.Bold, mates.Count == 0 ? "Ye're the host. Nobody's in yet" : $"Ye're the host. In with ye: {Names()}", x, 45, 26, Stamp.Ink) + 34; K_(host, "Stop it"); K_(split, halves == Halves.Off ? "Split screen" : "End split screen");
+            if (splitAlone) { Under_2(halves == Halves.Loading ? "Player 2's half is on its way. Give it a minute" : "Player 2's money and jobs are kept by themselves, for the next time"); p.Text(Piece.Plain, "Only this PC can get in. For others to join as well: stop it, be the host, and split the screen after", 22, 128, 24, Stamp.Ink); return; }
+            Under_2($"Join code in the one house:  {Addresses()}"); x = 22;
             if (linkOut == WayIn.Asking) p.Text(Piece.Plain, "Askin' yer router to let them in...", 22, 128, 24, Stamp.Ink); else if (linkOut == WayIn.Open) { x += p.Text(Piece.Bold, $"Join code over the internet:  {JoinCode(linkOutAt)}", x, 128, 26, Stamp.Ink) + 34; K_(join, "Shut it", 119); } else { K_(join, linkOut == WayIn.No ? "Try again" : "Let them in over the internet", 119); p.Text(Piece.Plain, linkOut == WayIn.No ? linkOutSaid : "It opens a way in on yer router, and shuts it when ye stop", x - 14, 128, 24, Stamp.Ink); } return; }
         x += p.Text(Piece.Bold, joined ? $"In with {Names()}" : $"Knockin' at {linkAt}...", x, 45, 26, Stamp.Ink) + 34; K_(host, "Leave"); Under_2("Yer jobs, money and stars are yer own. The people about are the host's, when ye're near them");
     }
-    string Names() { var l = new List<string>(); foreach (var m in mates.Values) l.Add(m.Name); return CutTo(string.Join(", ", l), 60); }
+    string Names() { var l = new List<string>(); foreach (var m in mates.Values) l.Add(m.Name); return CutTo(string.Join(", ", l), 42); }
     (double x, double y) MateIs(Mate m) => m.At.Is(Bearing.Driving) && m.C != null ? (m.C.Sim.X, m.C.Sim.Y) : m.W is { X: < 9e6 } w ? (w.X, w.Y) : (m.At.X, m.At.Y);
     // a name over each head, and a dot for each on the small map
     void LinkTags(Piece p)

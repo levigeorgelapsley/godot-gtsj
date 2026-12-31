@@ -15,7 +15,7 @@ public partial class Main
     }
     void BigOpen(bool on)
     {
-        if (on == bigOpen) return; bigOpen = on; bigWell.Visible = on; dragging = false; if (on) { BigHome(); bigZoom = Math.Clamp(bigZoom, BigLeast, BigMost); mouseAt = page / 2; } if (!args.ContainsKey("shot") && !args.ContainsKey("pad")) Input.MouseMode = on ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Captured; bigFrame.QueueRedraw(); bigBack.QueueRedraw(); bigMarks.QueueRedraw();
+        if (on == bigOpen) return; bigOpen = on; bigWell.Visible = on; dragging = false; if (on) { BigHome(); bigZoom = Math.Clamp(bigZoom, BigLeast, BigMost); mouseAt = page / 2; } if (!args.ContainsKey("shot") && !args.ContainsKey("pad")) MouseIs = on ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Captured; bigFrame.QueueRedraw(); bigBack.QueueRedraw(); bigMarks.QueueRedraw();
     }
     void BigZoom(double by, Vector2 at) { var (x, y) = bigMap.From(at); bigZoom = Math.Clamp(bigZoom * by, BigLeast, BigMost); bigMap.Zoom = bigZoom; var (u, v) = bigMap.From(at); bigMap.Px += x - u; bigMap.Py += y - v; }
     void BigKey(InputEvent e)

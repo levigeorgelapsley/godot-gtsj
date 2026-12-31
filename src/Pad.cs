@@ -14,6 +14,7 @@ public partial class Main
     }
     public override void _Input(InputEvent e)
     {
+        if (SplitClaim(e) || e is InputEventJoypadButton or InputEventJoypadMotion && !OurPad(e.Device)) { GetViewport().SetInputAsHandled(); return; }   // (the other player's: Split.cs)
         if (e is InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: false }) rmb = false;   // (heard here, before anything on the screen can keep it to itself: he'd go on aiming till the next click)
         if (e is InputEventKey or InputEventMouseButton) { byPad = false; return; } bool hit = e is InputEventJoypadButton { Pressed: true } || e is InputEventJoypadMotion m && Math.Abs(m.AxisValue) > .4; if (!hit) return; byPad = true; if (e.Device == pad) return; pad = e.Device;
         string n = Input.GetJoyName(pad).ToLowerInvariant(); bool nin = n.Contains("nintendo") || n.Contains("switch") || n.Contains("pro controller") || n.Contains("joy-con"), ps = n.Contains("ps4") || n.Contains("ps5") || n.Contains("dualsense") || n.Contains("dualshock") || n.Contains("playstation");
@@ -21,7 +22,7 @@ public partial class Main
     }
     void PadDown(JoyButton b)
     {
-        if (menuOpen) { MenuPad(b); return; } if (LinkPad(b)) return; if (BigPad(b)) return; if (b == JoyButton.Start) { paused = !paused; if (!paused) Input.MouseMode = Input.MouseModeEnum.Captured; return; } if (b == JoyButton.DpadLeft && (paused || car == null)) { TalkWay(); return; } if (paused) { if (CheatPad(b)) return; if (b == JoyButton.DpadRight) { AimWay(); return; } if (!jobBook && UpdatePad(b)) return; if (!jobsOff && BookPad(b)) return; if (b == JoyButton.Back) GetTree().Quit(); return; }
+        if (menuOpen) { MenuPad(b); return; } if (LinkPad(b)) return; if (BigPad(b)) return; if (b == JoyButton.Start) { paused = !paused; if (!paused) MouseIs = Input.MouseModeEnum.Captured; return; } if (b == JoyButton.DpadLeft && (paused || car == null)) { TalkWay(); return; } if (paused) { if (CheatPad(b)) return; if (b == JoyButton.DpadRight) { AimWay(); return; } if (!jobBook && UpdatePad(b)) return; if (!jobsOff && BookPad(b)) return; if (b == JoyButton.Back) GetTree().Quit(); return; }
         if (PartsPad(b)) return;
         if (b == JoyButton.Y) Climb(); if (b == JoyButton.X) { if (car == null) lmb = true; else Horn(car); } if (b == JoyButton.RightStick) FirstOn(!first); if (b == JoyButton.Back) hour = nightTo > 0.5 ? 13 : 23; if (b == JoyButton.DpadUp) Tier((tier + 1) % 4); if (b == JoyButton.DpadDown) Mute();
     }

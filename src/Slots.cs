@@ -18,7 +18,7 @@ public partial class Main
     }
     /// asked at the start of a real game (KeepMake): nothing is read till he has picked, and the last one played is the one it starts on
     void SlotsOpen(string stem) { slotStem = stem; choosing = true; slotSure = -1; slots = new SlotIs[Slots]; for (int i = 0; i < Slots; i++) slots[i] = SlotRead(i); slotI = 0; for (int i = 1; i < Slots; i++) if (slots[i].Any && (!slots[slotI].Any || slots[i].At > slots[slotI].At)) slotI = i; }
-    void SlotPick() { if (!choosing) return; choosing = false; keepFile = SlotFile(slotI); KeepRead(); if (!args.ContainsKey("slots")) Input.MouseMode = Input.MouseModeEnum.Captured; loadCard?.QueueRedraw(); }
+    void SlotPick() { if (!choosing) return; choosing = false; keepFile = SlotFile(slotI); KeepRead(); if (!args.ContainsKey("slots")) MouseIs = Input.MouseModeEnum.Captured; loadCard?.QueueRedraw(); }
     void SlotGo(int by) { slotSure = -1; slotI = ((slotI + by) % Slots + Slots) % Slots; }
     void SlotThrow() { if (!slots[slotI].Any) return; if (slotSure != slotI) { slotSure = slotI; return; } slotSure = -1; foreach (string x in new[] { "", ".old" }) { string f = UserPath(SlotFile(slotI)) + x; if (System.IO.File.Exists(f)) System.IO.File.Move(f, f + ".thrown", true); } slots[slotI] = SlotRead(slotI); }
     void SlotEvent(InputEvent e)
@@ -28,7 +28,7 @@ public partial class Main
         if (e is InputEventJoypadButton { Pressed: true } j) switch (j.ButtonIndex) { case JoyButton.DpadLeft: SlotGo(-1); break; case JoyButton.DpadRight: SlotGo(1); break; case JoyButton.A or JoyButton.Start: SlotPick(); break; case JoyButton.Y: SlotThrow(); break; case JoyButton.B: slotSure = -1; break; case JoyButton.RightStick or JoyButton.LeftStick: UpdatePad(j.ButtonIndex); break; }
     }
     // every frame of the loading card: the stick, a push at a time
-    void SlotsOn() { if (!choosing) return; if (Input.MouseMode != Input.MouseModeEnum.Visible) Input.MouseMode = Input.MouseModeEnum.Visible; double x = Axis(JoyAxis.LeftX); int way = x > .55 ? 1 : x < -.55 ? -1 : 0; if (way != 0 && slotStick == 0) SlotGo(way); slotStick = way; }
+    void SlotsOn() { if (!choosing) return; if (Input.MouseMode != Input.MouseModeEnum.Visible) MouseIs = Input.MouseModeEnum.Visible; double x = Axis(JoyAxis.LeftX); int way = x > .55 ? 1 : x < -.55 ? -1 : 0; if (way != 0 && slotStick == 0) SlotGo(way); slotStick = way; }
     long SlotSay => !choosing ? 0 : 1000 * (1 + slotI + 4 * (slotSure + 1) + (byPad ? 20 + pad * 40 : 0) + (slots[slotI].Any ? 7000 : 0));
 
     // ---- how it looks: three plates along the foot of the big road sign
