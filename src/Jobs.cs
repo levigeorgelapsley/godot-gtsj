@@ -122,7 +122,7 @@ public partial class Main
     }
     /// has he a gun in his hands. (When Guns.cs has more of them than the shotgun: any of them, and not his fists)
     bool Pulled() => GunOut;
-    void NearCar((double x, double y, double vx, double vy, double v) h) { Car b = null; double bd = 1e18; foreach (var c in cars) { if (Burnt(c) || Alight(c) || CopOf(c) != null || JobDriven(c) || JobOf(c) is { Mode: not Drive.Parked }) continue; double d = Far(c.Sim.X, c.Sim.Y, h.x, h.y) * (c == mine ? .3 : 1); if (d < bd) { bd = d; b = c; } } if (b != null) { goal = (b.Sim.X, b.Sim.Y); goalCar = true; } }
+    void NearCar((double x, double y, double vx, double vy, double v) h) { Car b = null; double bd = 1e18; foreach (var c in cars) { if (Burnt(c) || Alight(c) || CopOf(c) != null || JobDriven(c) || JobOf(c) is { Mode: not Drive.Parked }) continue; double d = Far(c.Sim.X, c.Sim.Y, h.x, h.y) * (c == mine ? .3 : 1); if (d < bd && !Sunk(c)) { bd = d; b = c; } } if (b != null) { goal = (b.Sim.X, b.Sim.Y); goalCar = true; } }
 
     // ---- somebody waiting on a lift: pull up, and over they come
     bool Fetching(Step s, (double x, double y, double vx, double vy, double v) h, double dt)

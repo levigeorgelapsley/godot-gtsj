@@ -46,7 +46,7 @@ public partial class Main
     }
 
     // ---- Wee Hughie, before his garage
-    Walker hughie; double hughieT;
+    Walker hughie; double hughieT, sunkT;
     void PurseOn(double dt)
     {
         played += dt; if (stars > 0) worstStars = Math.Max(worstStars, stars); else if (liftT < 0 && meRag == null) worstStars = 0;
@@ -55,6 +55,8 @@ public partial class Main
         if (ownShown != owned[ownI] && car != mine) Bring(ownI);
         // burnt out, and he's away from it: what's left goes to Hughie, and he has the oul' one again
         if (ownI > 0 && car != mine && wrecks.TryGetValue(mine, out var w) && w.Dead > 12 && w.Unseen > 8) { var o = owned[ownI]; o.Burnt = true; var h = JobPlace("home"); Bring(0, KerbCar(h.x, h.y)); Note($"Hughie has what's left o' {CarSaid(o.Kind)}. Yer own one's outside the house"); }
+        // at the bottom of the river, and he's away from it: somebody pulls it out, and it's outside the house
+        if (car == mine || Burnt(mine) || !Sunk(mine)) sunkT = 0; else if ((sunkT = Seen(mine.Sim.X, mine.Sim.Y) || Far(mine.Sim.X, mine.Sim.Y, px, py) < 300 ? 0 : sunkT + dt) > 8) { sunkT = 0; var home = JobPlace("home"); var kerb = KerbCar(home.x, home.y); SetCar(mine, kerb.x, kerb.y, kerb.a); Note("They pulled yer car out o' the river. It's outside the house, drippin'"); }
         if (args.ContainsKey("jobs")) return; var g = JobPlace("garage"); var (hx, hy) = Street(); double d = Far(hx, hy, g.x, g.y); hughieT -= dt;
         if (hughie == null) { if (hughieT <= 0 && d < 1500 && (d > 300 || !Seen(g.x, g.y)) && run == null && indoors == null) HughieOut(YardSpot("garage")); } else if (d > 2100 || run != null || hughie.Mood == Mood.Dead && d > 700) { Unstand(hughie); hughie = null; hughieT = 4; }
         if (car != null || run != null || inRoom != null || hughie == null || hughie.Mood != Mood.Calm) return; HomeAgain(hughie, dt); double n = Far(px, py, hughie.X, hughie.Y); if (n < 34) Offer(stars > 0 ? "Hughie's shut (get rid o' the guards)" : "See Hughie about a car", n, () => { if (stars > 0) Note("\"Not wi' THEM after ye! Come back when ye're quiet\""); else Yard(); });

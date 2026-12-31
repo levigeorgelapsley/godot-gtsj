@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 
 /// Into the river. He wades till it's up to his chest and then he swims, as far as he likes; and here and there along the Foyle, where a road comes near it, there's a wee jetty with a boat and a jet ski that anybody could walk off with.
-/// Both are ways of going about that Main asks for each frame (Afloat). While either is on he's nowhere else: not walking, with nothing in his hands. A car that goes in is still fished out (Wet, in Main.cs)
+/// Both are ways of going about that Main asks for each frame (Afloat). While either is on he's nowhere else: not walking, with nothing in his hands. A car wades in the shallows and sinks in the deep (Sinking), and leaves him swimming
 public partial class Main
 {
     /// how deep it is there (0 on dry land, and under a bridge he's standing on), and how high the water is
@@ -11,6 +11,23 @@ public partial class Main
     const double Afoot = 15.5; bool swims; double swimK, swimA, swimSplash, swamFor; Craft boat; float overK;
     /// how much slower the water makes him before he has to swim
     double Wade { get { double d = Depth(px, py, out _); return d < 3 ? 1 : 1 - .6 * Math.Min(1, d / Afoot); } }
+
+    // ---- a car in the river
+    const double Drowns = Afoot + 2; double drownT; bool splashed;
+    /// left standing in water too deep to walk in: nobody gets into it, or is sent to it
+    bool Sunk(Car c) { if (c == car) return false; using var at = Feel.From(c.Sim.High); return Depth(c.Sim.X, c.Sim.Y, out double z) > Drowns; }
+    /// what the water does to the car he's in, each frame before it moves. It drags at her in the shallows; in the deep the engine dies (drownT: how long since, and she answers to nothing), and then he's out of her and swimming
+    void Sinking(double dt)
+    {
+        if (car == null) { drownT = 0; splashed = false; return; }
+        var c = car; var s = c.Sim; double d = 0, z = 0; using (Feel.From(s.High)) if (feel.Wet(s.X, s.Y, -10) || feel.Under(s.X, s.Y, 8)) d = Depth(s.X, s.Y, out z);
+        if (d <= 0) { drownT = 0; splashed = false; return; }
+        if (!splashed) { splashed = true; At("splash", s.X, s.Y); for (int i = 0; i < 14; i++) reek.Smoke(new((float)s.X + Rn(-24, 24), (float)z + 2, (float)s.Y + Rn(-24, 24)), new(Rn(-40, 40), Rn(40, 110), Rn(-40, 40)), 3, Rn(10, 20), .9f, new Color(.82f, .86f, .88f, .35f), -90, 1.2f); }
+        bool deep = d > Drowns; double k = Math.Exp(-dt * (deep ? 3.5 : 2.2 * Math.Min(1, d / Afoot))); s.Vx *= k; s.Vy *= k; s.Speed *= k; if (!deep) { drownT = 0; return; }
+        if (drownT == 0) { Synth(Sound.Wave.Hiss, 900, 120, 1.1f, .5f, s.X, s.Y); Say("She's goin' down!"); } drownT += dt; if (drownT < 1.2) return;
+        bool wanted = run != null && (run.Lift == c || c.Hold is { Job: true } || JobOf(c) is { Loose: false }); string said = JobOf(c)?.Name ?? "the car"; s.Speed = s.Vx = s.Vy = 0; InOut(); if (car != null) return;   // (he can't get out just now: next time round)
+        drownT = 0; splashed = false; if (wanted) Fail($"Ye left {said} at the bottom o' the river"); else if (c.Hold != null) { Unload(c); CheckOff(); Note("There goes the profit"); } else Say(c == mine ? "That's me car drowned" : "Ach, it wasn't mine anyway");
+    }
 
     // ---- the boats
     sealed class Craft { public bool Ski; public double X, Y, A, V, Vx, Vy, Z, Roll, Pitch, Steer, Len, Wid, HomeX, HomeY, HomeA; public Node3D Root; public Node3D Helm; public float Deck, Foot, Hold; public Sound.Engine Hum; public Wake Wake; public Node3D Pole; public double Up; public Oars Row; /* room in it for a net */ public bool Nets => !Ski && Row == null; public string Said => Row != null ? "the rowing boat" : Ski ? "the jet ski" : "the boat"; }

@@ -23,7 +23,7 @@ public partial class Main
                 }
                 break;
             case 6: DocksTest(Is); Next(); break;
-            case 7: if (f == 0) { px = traffic.ND[Near(px, py)].X; py = traffic.ND[Near(px, py)].Y; GetIn(mine); mine.Sim.X = j.x + ca * 500; mine.Sim.Y = j.y + sa * 500; } if (f == 10) { Is("a car in the river is still fished out", car == mine && !feel.Wet(mine.Sim.X, mine.Sim.Y, 0)); Next(); } break;
+            case 7: if (f == 0) { px = traffic.ND[Near(px, py)].X; py = traffic.ND[Near(px, py)].Y; GetIn(mine); mine.Sim.X = j.x + ca * 500; mine.Sim.Y = j.y + sa * 500; } if (f == 30) Is("a car in the deep isn't put back on the road", car == mine && drownT > 0 && feel.Wet(mine.Sim.X, mine.Sim.Y, 0)); if (f == 150) { Is("it sinks, and he's out of it and swimming", car == null && swims && Sunk(mine)); FmKey(Key.F, true); FmKey(Key.F, false); } if (f == 155) { Is("and he can't get back into it", car == null); StandBy(j.x - ca * 5000, j.y - sa * 5000); cinit = false; } if (f == 1000) { Is("away from it, his own car's back on dry land", !Sunk(mine) && !feel.Wet(mine.Sim.X, mine.Sim.Y, 0)); Next(); } break;
             // lifted, killed or knocked down out there: he's never left on the boat, or brought back to it
             case 8: case 9: case 10: case 11:
                 {
