@@ -55,6 +55,7 @@ public partial class Main
             case "bandit": PlayStart(new Reels()); break;
             case "creeps": Mouth(Creeps, 9); break; case "bags": TwoBags(); break; case "kettle": Sup(20, -.3, "Tay ye could stand a spoon in"); TwoBags(); break;
             case "stash": if (stashDay >= 0) { Say("It says NOT MONEY. It's tellin' the truth now"); break; } stashDay = days; Earn(35); Say("There was money in it! Who'd have thought"); break;
+            case "tin": Say(One(new[] { "There's no biscuits in it. There's a parkin' ticket. It's yers", "Buttons. It's always buttons", "One fig roll, and a note: I COUNTED THEM, DA" }, rnd2)); break;
             case "bed": if (stars > 0) { Say("Ye can't sleep wi' that racket outside"); break; } Sleep(); break;
         }
     }

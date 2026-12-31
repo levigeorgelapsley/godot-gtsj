@@ -13,7 +13,7 @@ public partial class Main
         public Do Kind; public string Text; public Func<string> Words; public Func<(double x, double y)> To; public double R = 95; /// the car he has to be in for it: one of the job's own by name, "any", "foot" (none), or null (it doesn't matter)
         public string Ride; public bool Slow = true, Check; /// seconds: starts the clock. Less than 0 stops it
         public double Time; public string Late; public (string who, string words)[] Say; public Action On, End; public Func<double, bool> Tick; /// the room it's in, if there is one there to go into; the words by the key; how long to stay; who gets in
-        public string In, Ask, Who; public double Secs; public bool Armed; /// how fast the robot in the tests may go (it isn't told off by what he's carryin')
+        public string In, Ask, Who; /* which of the room's places to stand (Room.Marks) */ public int Mark; public double Secs; public bool Armed; /// how fast the robot in the tests may go (it isn't told off by what he's carryin')
         public double Top = 620;
     }
     class Job { public string Id, Name, Who; public string[] After = Array.Empty<string>(); public int Pay; public bool Side; public (string who, string words)[] Intro, Outro; public Func<JobRun, List<Step>> Make; }
@@ -108,7 +108,7 @@ public partial class Main
         {
             case Do.Go: { var q = s.To(); goal = q; bool near = There(s, q, h, s.R + (car != null ? 25 : 0)); if (near && s.Slow && h.v > 75) { bid = "Pull up"; return false; } return near; }
             case Do.Ride: { if (InIt(s.Ride) && car != null) return true; if (r.Cars.TryGetValue(s.Ride, out var q)) { goal = (q.C.Sim.X, q.C.Sim.Y); goalCar = true; } else NearCar(h); return false; }
-            case Do.Use: { var q = s.In != null && indoors == s.In ? RoomSpot(s.In, 0) : s.To(); goal = indoors == null ? q : null; if (car != null) { if (Far(q.x, q.y, h.x, h.y) < 260) bid = "Get out"; return false; } double d = Far(q.x, q.y, px, py); if (d < 42 && (s.In == null || SpotOf(s.In)?.Inside != true || indoors == s.In)) Offer(s.Ask, d * .5, () => { if (run == r && r.Now == s) StepNext(); }); return false; }
+            case Do.Use: { var q = s.In != null && indoors == s.In ? RoomSpot(s.In, s.Mark) : s.To(); goal = indoors == null ? q : null; if (car != null) { if (Far(q.x, q.y, h.x, h.y) < 260) bid = "Get out"; return false; } double d = Far(q.x, q.y, px, py); if (d < (s.Mark > 0 ? 20 : 42) && (s.In == null || SpotOf(s.In)?.Inside != true || indoors == s.In)) Offer(s.Ask, d * .5, () => { if (run == r && r.Now == s) StepNext(); }); return false; }
             case Do.Beat: { int left = 0; Walker near = null; double bd = 1e18; foreach (var w in r.Foes) if (!w.Foe.Out) { left++; double d = Far(w.X, w.Y, h.x, h.y); if (d < bd) { bd = d; near = w; } } if (near?.In != null) goal = indoors == near.In ? null : s.To(); else if (near != null && bd > 260) goal = (near.X, near.Y); if (r.Count == "" || !r.Count.Contains("wave")) r.Count = left > 0 ? $"{left} left" : ""; if (s.To != null && Far(s.To().x, s.To().y, h.x, h.y) > 1500) { r.Lost += dt; bid = "Get back there!"; goal = s.To(); if (r.Lost > 12) { Fail("Ye ran away on them"); return false; } } else r.Lost = 0; return left == 0 && s.Tick == null; }
             case Do.Lose: { if (stars == 0) return true; bid = ""; return false; }
             case Do.Fetch: return Fetching(s, h, dt);

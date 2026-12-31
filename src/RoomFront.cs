@@ -8,7 +8,7 @@ using Inn = Room; // (Main has a Room() of its own)
 public partial class Main
 {
     /// where the middle of the front is, which way it looks, and how wide it can be
-    record struct Wall(double X, double Y, double A, double L);
+    record struct Wall(double X, double Y, double A, double L, double? Door = null) { /* where along it the door is */ public double Dz => Door ?? DoorAt(L); }
     readonly Dictionary<string, Wall> walls_ = new(); readonly List<(Spot s, OmniLight3D l, Node3D n)> fronts = new();
 
     void FrontsFind()
@@ -17,7 +17,7 @@ public partial class Main
         foreach (var p in Inn.Places)
         {
             if (!walls_.TryGetValue(p.id, out var w)) { var l = Sides(p.x, p.y, 1500); foreach (var (q, _) in l) if (used.Add((Math.Round(q.X / 60), Math.Round(q.Y / 60)))) { w = q; break; } if (w.L == 0) { GD.Print($"no wall for {p.id}"); continue; } walls_[p.id] = w; }
-            double ca = Math.Cos(w.A), sa = Math.Sin(w.A), z = DoorAt(w.L), x = w.X + ca * 14 - sa * z, y = w.Y + sa * 14 + ca * z; Push(ref x, ref y, 7.5, false); spots.Add(new Spot { Id = p.id, Kind = p.kind, Name = p.name, Town = p.town, X = x, Y = y, Face = w.A + Math.PI, Inside = true });
+            double ca = Math.Cos(w.A), sa = Math.Sin(w.A), z = w.Dz, x = w.X + ca * 14 - sa * z, y = w.Y + sa * 14 + ca * z; Push(ref x, ref y, 7.5, false); spots.Add(new Spot { Id = p.id, Kind = p.kind, Name = p.name, Town = p.town, X = x, Y = y, Face = w.A + Math.PI, Inside = true }); if (p.id == "dermies") DermieFence(w);
         }
     }
     static readonly Wall TuneWall = new(7003.2, -8658.7, -2.9208, 112);
@@ -47,7 +47,7 @@ public partial class Main
     {
         frontMat = new ShaderMaterial { Shader = world.Sh("room") }; frontMat.SetShaderParameter("stuff", sheet); frontMat.SetShaderParameter("box", Vector4.Zero); int no = 0; foreach (var p in Inn.Places)
         {
-            if (!walls_.TryGetValue(p.id, out var w)) continue; var k = new Kit(); float L = (float)Math.Min(w.L, 84); double g = feel.Ground(w.X + Math.Cos(w.A) * 8, w.Y + Math.Sin(w.A) * 8), low = g, high = g; for (double u = -L / 2; u <= L / 2; u += L / 8) { double h = feel.Ground(w.X + Math.Cos(w.A) * 7 - Math.Sin(w.A) * u, w.Y + Math.Sin(w.A) * 7 + Math.Cos(w.A) * u); low = Math.Min(low, h); high = Math.Max(high, h); } double dz = DoorAt(w.L), gd = feel.Ground(w.X + Math.Cos(w.A) * 7 - Math.Sin(w.A) * dz, w.Y + Math.Sin(w.A) * 7 + Math.Cos(w.A) * dz); Front(k, p.kind, p.name, p.style, p.paint, p.trim, L, (float)dz, (float)(gd - low) + 6, no++); Flags(k, w, L, gd);
+            if (!walls_.TryGetValue(p.id, out var w)) continue; var k = new Kit(); float L = (float)Math.Min(w.L, 84); double g = feel.Ground(w.X + Math.Cos(w.A) * 8, w.Y + Math.Sin(w.A) * 8), low = g, high = g; for (double u = -L / 2; u <= L / 2; u += L / 8) { double h = feel.Ground(w.X + Math.Cos(w.A) * 7 - Math.Sin(w.A) * u, w.Y + Math.Sin(w.A) * 7 + Math.Cos(w.A) * u); low = Math.Min(low, h); high = Math.Max(high, h); } double dz = w.Dz, gd = feel.Ground(w.X + Math.Cos(w.A) * 7 - Math.Sin(w.A) * dz, w.Y + Math.Sin(w.A) * 7 + Math.Cos(w.A) * dz); if (p.id == "dermies") { DermieFront(k, (float)dz, (float)(gd - low) + 8, no++); DermieGarden(k, w, gd); } else { Front(k, p.kind, p.name, p.style, p.paint, p.trim, L, (float)dz, (float)(gd - low) + 6, no++); Flags(k, w, L, gd); }
             var n = new Node3D { Transform = new Transform3D(new Basis(Vector3.Up, (float)-w.A), new Vector3((float)w.X, (float)gd, (float)w.Y)) }; root.AddChild(n); n.AddChild(new MeshInstance3D { Mesh = k.Mesh(), MaterialOverride = frontMat, VisibilityRangeEnd = 420 }); var l = new OmniLight3D { LightColor = new Color(1, .8f, .52f), OmniRange = 9, LightEnergy = 1.6f, Visible = false, DistanceFadeEnabled = true, DistanceFadeBegin = 60, DistanceFadeLength = 20, Position = P(w.X + Math.Cos(w.A) * 13 - Math.Sin(w.A) * dz * .4, gd + 33, w.Y + Math.Sin(w.A) * 13 + Math.Cos(w.A) * dz * .4) }; AddChild(l); fronts.Add((SpotOf(p.id), l, n));
         }
         YardsMake(); TunePlace();

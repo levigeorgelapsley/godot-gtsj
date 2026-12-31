@@ -5,6 +5,7 @@ public partial class Main
 {
     static readonly Dictionary<string, Wall> Found = new()
     {
+        ["dermies"] = new(-5937.5, 2555.4, -2.7408, 103, -14),   // (by hand, not by --fronts: the middle house of the terrace, and its own door. src/Dermie.cs)
         ["pub_stjohnston"] = new(-7271.1, 4256.9, 1.4692, 98), ["chipper"] = new(-6159.9, 4095.2, -2.5341, 171), ["shop"] = new(-6487.4, 4069.4, 0.4537, 84), ["garda"] = new(-6997.9, 4453.5, -1.6700, 70),
         ["home"] = new(6841.4, -9122.4, 1.9408, 113), ["post"] = new(6443.0, -8935.9, -1.2649, 130), ["bingo"] = new(10150.6, -8542.0, 1.7216, 149), ["pub_carrigans"] = new(6704.1, -8837.5, -1.1637, 88), ["guns"] = new(6306.5, -8980.8, -1.2670, 88),
         ["pub_lifford"] = new(-18806.7, 88739.5, -1.1700, 94), ["bookies"] = new(-18611.4, 88687.5, 1.9824, 166), ["garda_lifford"] = new(-18887.4, 88810.0, -2.7408, 193),
