@@ -12,6 +12,7 @@ V                view                   N             day or night
 G                graphics               F11           window
 H                horn                   M             sound on or off
 Tab              the big map (drag, wheel, click to put a pin in it)
+                 F on it: Eugene's taxi, to a town he has been in already
 F1               shows the keys, or hides them
 Esc              stops the game and lets the mouse go; again to quit, or click to carry on
 
@@ -21,7 +22,8 @@ X (Y)            in and out of a car    ZR (RT)       drive; on foot, hit or fir
 B (A)            run; handbrake         ZL (LT)       brake and reverse; on foot, aim
 A (B)            boost; load the gun    R (RB)        guns (hold: the lot)
 Y (X)            hit or fire; horn     Minus (Back)  day or night
-L (LB)           the big map: left stick moves it, the triggers go in and out, B (A) puts a pin in it
+L (LB)           the big map: left stick moves it, the triggers go in and out, B (A) puts a pin in it,
+                 R (RB) is Eugene's taxi, to a town he has been in already
 Plus (Start)     stops the game, shows the controls, and Minus (Back) then quits
 Up on the cross  graphics              Down on the cross   sound on or off
 Right on it      talk, buy, go in doors  Left on it         bubbles or subtitles
