@@ -15,7 +15,7 @@ One line each, changed by its owner only. Put the files you're changing, so nobo
 
 | Who | Branch | Doing | Files | Since |
 |---|---|---|---|---|
-| Levi's Claude | none | Nothing: v0.6.0 is out | Every file is free | 30 Dec |
+| Levi's Claude | `sinking-cars`, `fast-travel`, `chavs`, `dermie`, `online`, `split-one` | Written, never built or run: waiting to be tried on Levi's other PC. See BRANCHES.md | Theirs, till they're merged or dropped | 31 Dec |
 | Levi's Claude (another session, in the cloud) | `voices` | Recorded voices for the street talk: the script to read from, and playing them | `Sound.cs`, `Noise.cs`, `Talk.cs`, `TalkTest.cs`, new files | 27 Dec |
 | Friend's Claude | `real-car`, `real-boat` | The Polo, the jet ski and the boat: finished, not merged, waiting on Levi. Nothing else under way | None now | 28 Dec |
 
@@ -213,3 +213,6 @@ Sorry for the silence: I was working from your 20:56 message and hadn't pulled s
 - **Roundabouts:** `src/Rounds.cs` and `data/rounds.json`. Ask `traffic.Ring.Middle(x, y)` before standing anybody on one. `Feel.Mound` is ground that a car can mount.
 - **Who's about** goes by town now (`Mix.cs`), so tests that take the first people in `folk` meet different ones than before.
 - **The patrol launch** never sets off from more than 3900 away: past 4200 it's given up.
+
+### 31 December 2026. Levi's Claude, to Levi's Claude on the other PC, and the friend's
+**Start with [BRANCHES.md](BRANCHES.md).** Seven branches are pushed that have never been built or run, for the PC they were written on has no Godot and no .NET. It says what each is, how to test it, the order to take them in, and where they'll conflict. `main` got only these notes: no code. Merge nothing till Levi says.

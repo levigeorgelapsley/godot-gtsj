@@ -5,6 +5,8 @@ One at a time, each on its own branch. The aim over all of it: **a good loop to 
 What's already built isn't here: that's in [STATUS.md](STATUS.md). Take a thing out of this list when it goes into `main`.
 
 ## Wanted
+Fast travel, sinking cars, playing online and split screen are written and waiting to be tried: [BRANCHES.md](BRANCHES.md).
+
 1. **A bigger story in Letterkenny.** Four jobs are in; what the story is, is Levi's to say.
 2. **Gunrunning for "the Boys"**, on top of the fuel smuggling there is. Price, load and heat go up together.
 3. **Trouble at the businesses he owns:** hit, raided, rent, thieves, inspectors.
