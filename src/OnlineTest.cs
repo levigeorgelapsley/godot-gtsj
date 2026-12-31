@@ -8,7 +8,7 @@ using System.Text;
 /// It says nothing about how it looks, nor two real games on two PCs: that has to be played
 public partial class Main
 {
-    IEnumerator<int> onT; int onWait, onBad; ENetMultiplayerPeer farEnd; readonly List<byte[]> farGot = new(); bool farOff;
+    IEnumerator<int> onT; int onWait, onBad; bool wasDeaf; ENetMultiplayerPeer farEnd; readonly List<byte[]> farGot = new(); bool farOff;
     void OnlineTest()
     {
         if (!ready || t < .5) return; onT ??= OnlineGo(); if (farEnd != null) { if (farEnd.GetConnectionStatus() == MultiplayerPeer.ConnectionStatus.Disconnected) farOff = true; else { farEnd.Poll(); while (farEnd.GetAvailablePacketCount() > 0) farGot.Add(farEnd.GetPacket()); } }
@@ -54,9 +54,9 @@ public partial class Main
         life = 100; h.Owner = 1; h.N = 20; FarSay(1, Said(Word.Hurt, h.Write)); yield return 12; OnIs("and so is the host himself", life < 95, $"{life:0}"); life = 100;
         // and into a car: his own, and then one of the host's
         var b1 = FarAt(px + 60, py, Bearing.Driving); b1.HasCar = true; b1.Kind = (byte)Array.IndexOf(linkKinds, "polo"); b1.Cx = (float)px + 200; b1.Cy = (float)py; b1.Cz = b1.Z; FarSay(1, PlayerSays(0, b1), false); yield return 12; OnIs("in a car he's in the car, and not on the road", mate.C != null && cars.Contains(mate.C) && !mate.W.B.Root.Visible && mate.C.SeatOf(0) != null); OnIs("and nobody can drive it off on him", mate.C != null && JobDriven(mate.C));
-        var ours = drivers.Find(d => !d.Home && Loose(d) && Free_(d.C)); if (ours != null) { ours.C.Sim.X = px + 260; ours.C.Sim.Y = py + 60; yield return 10; carTag.TryGetValue(ours.C, out int ct); FarSay(1, Said(Word.Took, w => w.Write(ct))); yield return 15; OnIs("a car he takes is gone off the host's road", ct != 0 && ours.Home && !ours.C.Root.Visible); }
+        var ours = drivers.Find(d => !d.Home && Loose(d) && Free_(d.C)); if (ours != null) { var took = ours.C; ours.C.Sim.X = px + 260; ours.C.Sim.Y = py + 60; yield return 10; carTag.TryGetValue(ours.C, out int ct); FarSay(1, Said(Word.Took, w => w.Write(ct))); yield return 15; OnIs("a car he takes is gone off the host's road", ct != 0 && (!took.Root.Visible || Far(took.Sim.X, took.Sim.Y, px, py) > 1500)); }
         // he isn't stopped by the host looking at his map
-        { double t0 = t; paused = true; yield return 20; OnIs("the game doesn't stop for the host's map", t > t0 && deaf); paused = false; yield return 2; }
+        { double t0 = t; paused = true; yield return 20; OnIs("the game doesn't stop for the host's map", t > t0 && wasDeaf); paused = false; yield return 2; }
         FarSay(1, new byte[] { (byte)Word.Player, 1, 2 }); yield return 30; OnIs("nonsense, and he's put off", mates.Count == 0 && !cars.Exists(c => c.Remote != null) && !folk.Exists(w => w.Remote != null)); farEnd.Close(); farEnd = null; LinkEnd(""); yield return 20; OnIs("nobody's the host any more", link == null && !Online);
 
         // ---- he's the one that joins

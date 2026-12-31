@@ -53,7 +53,7 @@ public partial class Main
     }
     bool PalButton(JoyButton b)
     {
-        if (palIs == PalIs.Asking) { if (b == JoyButton.B) palIs = PalIs.Off; return true; } if (b == JoyButton.B && link == null) { PalAsk(pad); return true; } return palIs == PalIs.On && b is JoyButton.Y or JoyButton.A && PalNo();
+        if (palIs == PalIs.Asking) { if (b is JoyButton.B or JoyButton.Start) palIs = PalIs.Off; return b != JoyButton.Start; } if (b == JoyButton.B && link == null) { PalAsk(pad); return true; } return palIs == PalIs.On && b is JoyButton.Y or JoyButton.A && PalNo();
     }
     bool PalNo() { if (palIs != PalIs.On) return false; linkSaid = "Not with the screen split. End that first"; return true; }
     void PalAsk(int from)
@@ -145,7 +145,12 @@ public partial class Main
     /// beside player 1, or if there's nowhere to stand there, on the nearest footpath
     void PalBeside(double hx, double hy, double face_, double wide)
     {
-        px = hx + Math.Sin(face_) * wide; py = hy - Math.Cos(face_) * wide; pface = yaw = face_; myLev.Set(px, py, pal.Lev.Z); Push(ref px, ref py, 7, true); if (feel.Inside(px, py, 4) || Depth(px, py, out _) > Afoot) StandBy(hx, hy); pvx = pvy = 0; cinit = false; me.Root.Visible = true; pal.Dry0 = pal.Dry1 = (px, py, pface); pal.DryT = .7;
+        // (to his right, or his left, behind him or before him: whichever has room)
+        pface = yaw = face_; bool room = false; foreach (double turn in new[] { 0, Math.PI, Math.PI / 2, -Math.PI / 2 })
+        {
+            px = hx + Math.Sin(face_ + turn) * wide; py = hy - Math.Cos(face_ + turn) * wide; myLev.Set(px, py, pal.Lev.Z); Push(ref px, ref py, 7, true); room = !feel.Inside(px, py, 4) && Depth(px, py, out _) <= Afoot && Far(px, py, hx, hy) < wide * 2 + 14; if (room) break;
+        }
+        if (!room) StandBy(hx, hy); pvx = pvy = 0; cinit = false; me.Root.Visible = true; pal.Dry0 = pal.Dry1 = (px, py, pface); pal.DryT = .7;
     }
     void PalIn(Car his)
     {
