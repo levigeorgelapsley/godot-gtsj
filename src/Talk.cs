@@ -29,7 +29,7 @@ public partial class Main
         pool.Clear(); void Add(string who) { if (who != null && Lines_.TryGetValue(who + "." + what, out var l)) foreach (var s in l) if (!spokenS.Contains(s)) pool.Add(s); } Add(sort); if (sort is not ("drunk" or "tourist" or "nightout") || pool.Count == 0) { if (body != sort) Add(body); Add("any"); } return pool.Count == 0 ? null : pool[talkDice.Next(pool.Count)];
     }
     /// anybody who is only out for a walk: no guard, nobody a job has put there, nobody indoors, and nobody with business of his own
-    static bool Plain(Walker w) => w.In == null && w.Law == null && w.Foe == null && w.Who == null && !w.Staff && w.Ex is not { Do: not 0 };
+    static bool Plain(Walker w) => w.Remote == null && w.In == null && w.Law == null && w.Foe == null && w.Who == null && !w.Staff && w.Ex is not { Do: not 0 };
     static bool Upright(Walker w) => w.Rag == null && w.Mood is not (Mood.Dead or Mood.Down) && w.B.Root.Visible;
     /// is there a clear look at it from where the picture is taken? (a bubble is drawn over everything, walls and all)
     bool Shows(double x, double y) => Open(cam.GlobalPosition.X * U, cam.GlobalPosition.Z * U, x, y);

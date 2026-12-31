@@ -6,7 +6,7 @@ public partial class Main
 {
     /// how much of the day's crowd is about: hour, cars, people. In between it slides
     static readonly (double h, double cars, double folk)[] Abroad = { (0, .20, .17), (1, .14, .10), (5, .14, .07), (6.5, .5, .3), (8, 1, .9), (9, 1, 1), (18, 1, 1), (19.5, .7, .7), (21, .42, .42), (22.5, .3, .3), (24, .20, .17) };
-    static (double cars, double folk) Busy(double h) { for (int i = 1; i < Abroad.Length; i++) if (h <= Abroad[i].h) { var (a, b) = (Abroad[i - 1], Abroad[i]); double k = Math.Clamp((h - a.h) / (b.h - a.h), 0, 1); return (a.cars + (b.cars - a.cars) * k, a.folk + (b.folk - a.folk) * k); } return (1, 1); }
+    static (double cars, double folk) Busy(double h) { if (guest) return (0, 0); /* (the ones about are the host's: Online.cs) */ for (int i = 1; i < Abroad.Length; i++) if (h <= Abroad[i].h) { var (a, b) = (Abroad[i - 1], Abroad[i]); double k = Math.Clamp((h - a.h) / (b.h - a.h), 0, 1); return (a.cars + (b.cars - a.cars) * k, a.folk + (b.folk - a.folk) * k); } return (1, 1); }
     /// nobody's buried in the dark, or buys a cone in it
     static bool ByDay(string kind) => kind is "hearse" or "icecream"; bool Dark => hour is > 18.5 or < 8;
     int CarsOut => drivers.FindAll(d => !d.Home).Count; int FolkOut() { int n = 0; foreach (var w in folk) if (Comes(w) && w.B.Root.Visible) n++; return n; }

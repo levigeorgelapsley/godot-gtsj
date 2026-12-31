@@ -73,7 +73,7 @@ public partial class Main
     void CarShot(Car c, Vector3 at, double hurt) => CarShot(c, at, hurt, true);
     void CarShot(Car c, Vector3 at, double hurt, bool his)
     {
-        if (!wrecks.TryGetValue(c, out var w)) { wrecks[c] = w = new Wreck(); wreckL.Add(c); } CarHit?.Invoke(c, at, hurt); if (w.Dead >= 0) return; w.Hp -= hurt * Armoured(c); w.His |= his; // (frightening whoever is driving is Panic's work, in SeatsOut.cs)
+        if (c.Remote != null) { RemoteCarHurt(c, hurt, his); return; } if (!wrecks.TryGetValue(c, out var w)) { wrecks[c] = w = new Wreck(); wreckL.Add(c); } CarHit?.Invoke(c, at, hurt); if (w.Dead >= 0) return; w.Hp -= hurt * Armoured(c); w.His |= his; // (frightening whoever is driving is Panic's work, in SeatsOut.cs)
         if (his && c != mine && c != car && t - w.Told > 3) { w.Told = t; Crime(c.Sim.X, c.Sim.Y, CopOf(c) != null ? 1.6 : .7); } if (w.Hp <= 0 && w.Lit < 0) Alight(c, w);
     }
     void Alight(Car c, Wreck w)

@@ -49,7 +49,7 @@ public partial class Main
 
     void IdleOn(double dt)
     {
-        if (args.ContainsKey("idlers")) IdleTest(dt); if (idleOff || natureOff || inRoom != null || liftT >= 0 || goreN > 0) return; if ((idleTick -= dt) > 0) return; idleTick = .4; var h = Him(); int n = 0;
+        if (args.ContainsKey("idlers")) IdleTest(dt); if (guest || idleOff || natureOff || inRoom != null || liftT >= 0 || goreN > 0) return; if ((idleTick -= dt) > 0) return; idleTick = .4; var h = Him(); int n = 0;
         foreach (var w in folk) if (w.Idle is { } i)
         {
             if (w.In != null || w.X > 9e6 || !Comes(w)) { Unidle(w); continue; } n++;

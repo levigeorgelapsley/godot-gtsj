@@ -5,7 +5,7 @@ using System;
 public partial class Main
 {
     static int pad = -1; static bool byPad; bool paused; string top = "Y", left = "X", bottom = "A", right = "B", view = "Back", start = "Start", rt = "RT", lt = "LT", rb = "RB";
-    static double Axis(JoyAxis a) => pad < 0 ? 0 : Input.GetJoyAxis(pad, a); static bool Btn(JoyButton b) => pad >= 0 && Input.IsJoyButtonPressed(pad, b);
+    static double Axis(JoyAxis a) => pad < 0 || deaf ? 0 : Input.GetJoyAxis(pad, a); static bool Btn(JoyButton b) => pad >= 0 && !deaf && Input.IsJoyButtonPressed(pad, b);
 
     void PadsOn()
     {
@@ -21,7 +21,7 @@ public partial class Main
     }
     void PadDown(JoyButton b)
     {
-        if (menuOpen) { MenuPad(b); return; } if (BigPad(b)) return; if (b == JoyButton.Start) { paused = !paused; if (!paused) Input.MouseMode = Input.MouseModeEnum.Captured; return; } if (b == JoyButton.DpadLeft && (paused || car == null)) { TalkWay(); return; } if (paused) { if (CheatPad(b)) return; if (b == JoyButton.DpadRight) { AimWay(); return; } if (!jobBook && UpdatePad(b)) return; if (!jobsOff && BookPad(b)) return; if (b == JoyButton.Back) GetTree().Quit(); return; }
+        if (menuOpen) { MenuPad(b); return; } if (LinkPad(b)) return; if (BigPad(b)) return; if (b == JoyButton.Start) { paused = !paused; if (!paused) Input.MouseMode = Input.MouseModeEnum.Captured; return; } if (b == JoyButton.DpadLeft && (paused || car == null)) { TalkWay(); return; } if (paused) { if (CheatPad(b)) return; if (b == JoyButton.DpadRight) { AimWay(); return; } if (!jobBook && UpdatePad(b)) return; if (!jobsOff && BookPad(b)) return; if (b == JoyButton.Back) GetTree().Quit(); return; }
         if (PartsPad(b)) return;
         if (b == JoyButton.Y) Climb(); if (b == JoyButton.X) { if (car == null) lmb = true; else Horn(car); } if (b == JoyButton.RightStick) FirstOn(!first); if (b == JoyButton.Back) hour = nightTo > 0.5 ? 13 : 23; if (b == JoyButton.DpadUp) Tier((tier + 1) % 4); if (b == JoyButton.DpadDown) Mute();
     }

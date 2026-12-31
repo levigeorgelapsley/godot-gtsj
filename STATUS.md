@@ -1,6 +1,8 @@
 # Where things are
 
 ## Being worked on
+Levi's Claude, from 31 December 2026, on branch `online`: **playing online, first go. NEVER BUILT AND NEVER RUN:** it was written on a PC with no Godot and no .NET SDK. See "Playing online" below for what to try first. Not to be merged till it has been.
+
 Levi's Claude, from 30 December 2026, one at a time in this order: (1) ~~why he can't get away from the bailiffs~~ (done, in `main`); (2) ~~Derry's road widths and the buildings they shoved out~~ (done, in `main`); (3) ~~who is about in each town~~ (done, in `main`); (4) ~~the brothel in Letterkenny~~ (done, in `main`); (5) ~~lighting more like GTA's~~ (done, in `main`). Then the roundabouts, and v0.6.0. **Nothing on now.** v0.6.0 is out, with all of that in it, and: he comes back on dry land after he's lifted or killed on a boat, guns from the boat and the jet ski, and the Craigavon Bridge made like the real one, with its bottom deck a road he, the traffic and the police can use (see Derry). Levi picked those five; where better map data could come from is in IDEAS.md. Traffic going round and round, cars through hedges, people further off through the scope and four jobs in Letterkenny are in `main`. (Solid walls and hedges, car doors, hold to aim, and Shun's Polo, boats and eight pints are in `main`.) Salmon poaching is in `main`. Smuggling by river is in too (see Smuggling). Levi's list before that is done and is out as v0.4.0. (28 December 2026). (27 December 2026: guns, rooms, jobs, people in cars, Letterkenny, sounds, vehicles, money, smuggling, businesses, the border, taking a car, street talk and tempers all went into `main` as v0.2.0. `IDEAS.md` has what is wanted next.)
 
 The owner asked for these next (26 December 2026), **one at a time, each finished, merged and pushed before the next is begun**:
@@ -70,6 +72,28 @@ Tests: `--walls`; `--folk --people=60 --cars=40 --mute` (or `--folk=derry`), wit
 **Traffic doesn't go round and round** (`src/Traffic.cs`, 30 December 2026). A car can't turn in less than about 7 m, and drivers were missing corners tighter than that, or going into dead ends and wee closed-off loops, and circling what they'd missed. Now they turn in the road (`Turning`), take the next bit of road once they're past a corner (`Nearer`), and keep out of bits that go nowhere (`Stub`). **Test:** `--spin`, about 30 s: 30 hours of driving round all 15 towns, half of it with cars shoved off the road. 402 went round and round before, between none and 5 after, so it isn't quite gone and the test still says WRONG. It also drives a guard's car on the scraps of lane at the border: one of them stopped the game for good for an hour or two on 30 December (mended). **Not checked:** watched by hand.
 
 Known: the camera goes through hedges; guards see and shoot over them; the drawn gates stay shut. In 2 places of 541,605 a car keeping to its side would touch one (near -139994,-14471). People walk well out on the road in Derry (about 21 in 100 of the time, the same with `--nolows`). A car catches on a tight corner now and then.
+
+## Playing online
+`src/Online.cs`, first go, 31 December 2026, branch `online`. **Not built, not run, not looked at.** Only read over, and its brackets counted.
+
+**How it works.** One player is the host, up to seven join. Stop the game (Esc): **O** to be the host, **I** to type in the join code off the host's screen, or an address. The code is the host's address in eight letters, with a check in it, and nothing more: no server is asked, so over the internet it does only what the address would. It's made from the addresses the PC has itself (home network, Tailscale), not the public one: that has a code of its own, once the router has let them in. On a controller: the top button (Y) to be the host, the bottom one (A) to join, and the address is picked off a board of letters with the cross or the left stick (A puts one in, X rubs one out, Start joins, B gives up). Or `--host`, `--join=ADDRESS`, `--name=NAME`. UDP, port 24680. Everybody has to have the same version.
+
+- **The host's people and traffic are everybody's.** His game runs them and says where they are 15 times a second. A joiner within 270 m or so of the host sees those, and his own are put by. More than 370 m from him he gets his own back, as the game only fills the streets round one man, and that man is the host. So two joiners off together, away from the host, see each other but not the same people.
+- **Everybody's own:** jobs, money, stars, police, the saved game. The hour is the host's.
+- **Players** see each other walk, swim, drive, fall and hold a gun, with a name overhead and a green dot on the maps. They can hurt each other, each other's cars, and the host's people. A joiner can take one of the host's cars, and it's gone off the host's road.
+- **The game doesn't stop for the map, a menu or Esc** while anybody's in it with ye. The keys are just let go of.
+
+**Not in it yet:** boats (somebody on one is seen standing on the water), what the host's people are at (they stand or walk, nobody's seen sitting, smoking or boxing), passengers, lifts from each other, a joiner's own police as others see them, doors opening, shooting the driver out of one of the host's cars, jobs together, a list of games to pick from.
+
+**To try, in this order:**
+1. `dotnet build`. Send back whatever it says.
+2. `$GODOT --path . --headless --fixed-fps 60 -- --online`: a pretend player joins him, then he joins a pretend host.
+3. The tests for what was touched, for the game by yerself must be as it was: `--quiet --jack --seats --guns --aim --pad --hudkeys --slots --jobs --folk`.
+4. Two of them on the one PC, windowed: `-- --host --name=One` and `-- --join=127.0.0.1 --name=Two`. These use the real saved games, so pick a different one in each.
+5. Two PCs in the one house. Windows will ask about the firewall the first time: private networks is enough.
+6. Over the internet: the host presses **I** (A on a controller) once he's the host. His router is asked to open UDP 24680 (UPnP, Godot's own `Upnp`), and another join code comes up, for his public address. **Try it from another house, or a phone's hotspot:** from inside the same house the internet code may not work, and that's the router, not the game. It's asked for an hour at a time and again every 25 minutes, and shut when he stops or quits. Some routers will only open it for good, and with those a crash leaves it open till he hosts and stops again, or takes it out on the router's own page. It can't be done if his router has UPnP off or his internet company shares one address out between houses (it says which): then it's Tailscale, or letting the port in by hand. `--online` never asks a router anything, so this has to be tried for real.
+
+`LinkWords` in `Online.cs` goes up by one whenever what's sent changes. Open `src/Online.cs` and `src/OnlineTest.cs` once in Godot and commit the `.uid` files it makes.
 
 ## The Garda
 `src/Garda.cs` (heat, stars, being lifted), `GardaCar.cs`, `GardaFoot.cs`, `GardaTest.cs`; `shaders/beacon`, `beaconhalo`, and the livery in `car.gdshader`.
