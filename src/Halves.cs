@@ -44,7 +44,7 @@ public partial class Main
         if (palIs == PalIs.Asking) { if (e.Device == askPad) return false; if (a) palSoon = e.Device; return true; }
         if (pal.Pad < 0 && e.Device != pad) { if (a) { pal.Pad = e.Device; linkSaid = ""; } return true; }   // (his went dead: this is it back, or another one)
         if (e.Device != pal.Pad) return false; if (b is not { Pressed: true }) return true;
-        if (b.ButtonIndex == JoyButton.Start && !menuOpen && !bigOpen) { paused = !paused; if (!paused) Input.MouseMode = Input.MouseModeEnum.Captured; } if (b.ButtonIndex == JoyButton.Y && !paused && !bigOpen && !menuOpen) pal.Wants = true; return true;
+        if (b.ButtonIndex == JoyButton.Start && !menuOpen && !bigOpen) { paused = !paused; if (!paused) Input.MouseMode = Input.MouseModeEnum.Captured; } if (b.ButtonIndex == JoyButton.Y && !paused && !bigOpen && !menuOpen && inRoom == null) pal.Wants = true; return true;
     }
     /// with the game stopped, from the keyboard and from player 1's controller. True: it's been dealt with
     bool PalKey(Key c)
@@ -81,7 +81,7 @@ public partial class Main
         o.ViewA.RemoveChild(cam); AddChild(cam); cam.Current = true; GetViewport().Disable3D = false; o.Me.Free(); pal = null; palIs = PalIs.Off; PalHalf(false); foreach (Node n in new Node[] { o.Under, o.Over_, o.ViewA, o.ViewB }) n.QueueFree();
     }
     // what lies over the whole of the picture lies over player 1's half of it, and what he's shown doesn't run over into the other
-    void PalHalf(bool on) { foreach (var c in new Control[] { black, dim, veil, drain, hurtP }) c?.SetAnchor(Side.Right, on ? .5f : 1, true); face.ClipContents = front.ClipContents = on; }
+    void PalHalf(bool on) { foreach (var c in new Control[] { black, dim, veil, drain, hurtP, scopeP }) c?.SetAnchor(Side.Right, on ? .5f : 1, true); face.ClipContents = front.ClipContents = on; }
 
     // ---- every frame, whether the game's stopped or not
     void PalShow()
@@ -97,6 +97,8 @@ public partial class Main
         var z = GetViewport().GetVisibleRect().Size; float h = z.X / 2; o.Back.Size = z; o.PicA.Position = Vector2.Zero; o.PicB.Position = new(h, 0); o.PicA.Size = o.PicB.Size = new(h, z.Y); o.Line.Position = new(h - 2, 0); o.Line.Size = new(4, z.Y); o.Page.Position = new(h, 0); o.Page.Scale = Vector2.One * scale; o.Page.Size = page;
         o.Page.Visible = hud.Visible; o.Card.Say(HashCode.Combine(PalSays(), inRoom != null, ui - o.Since < 12, page));
     }
+    /// where something in the world comes on player 1's page. (His picture is as big as the window has dots while it's split, and the page isn't)
+    Vector2 OnPage(Vector3 at) { var q = cam.UnprojectPosition(at); if (palIs == PalIs.On && pal != null) { Vector2 v = cam.GetViewport().GetVisibleRect().Size, z = GetViewport().GetVisibleRect().Size; q *= new Vector2(z.X / 2 / v.X, z.Y / v.Y); } return q / scale; }
     string PalSays() => pal.Pad < 0 ? "Yer controller's away" : inRoom == null && palFar ? "Too far. Ye'll be brought back to player 1" : ui - pal.SaidT < 3 ? pal.Said : ""; bool palFar;
     void PalTell(string s) { pal.Said = s; pal.SaidT = ui; }
     void PalCard(Piece p)
@@ -110,7 +112,8 @@ public partial class Main
     /// his car, along with everybody else's, before they're seen to hit each other
     void PalDrive(double dt)
     {
-        if (palIs != PalIs.On || inRoom != null || pal.Car == null || Burnt(pal.Car)) return; PalSwap(); try { using var lev = Feel.From(MyLevel()); car.Sim.Step(Hands(), dt); } finally { PalSwap(); }
+        if (palIs != PalIs.On || pal.Car == null || Burnt(pal.Car)) return; if (inRoom != null) { var s = pal.Car.Sim; s.Speed = s.Vx = s.Vy = 0; return; }   // (stopped where he is till player 1 is out again)
+        PalSwap(); try { using var lev = Feel.From(MyLevel()); car.Sim.Step(Hands(), dt); } finally { PalSwap(); }
     }
     /// the rest of him, once player 1's are done
     void PalOn(double dt)

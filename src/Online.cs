@@ -468,7 +468,7 @@ public partial class Main
         foreach (var m in mates.Values)
         {
             if (!m.Seen) continue; var (x, y) = MateIs(m); var q = mini.On(x, y) - Hub; float most = MR - 10; if (q.Length() > most) q *= most / q.Length(); q += Hub; p.DrawCircle(q, 9, Stamp.Ink); p.DrawCircle(q, 6, Stamp.Leaf); if (m.At.Is(Bearing.Hid) || inRoom != null) continue;
-            var h = Him(); if (Far(h.x, h.y, x, y) > 1500) continue; var at = P(x, (m.At.Is(Bearing.Driving) ? m.At.Cz : m.At.Z) + 42, y); if (cam.IsPositionBehind(at)) continue; var s = cam.UnprojectPosition(at) / scale; float w = Piece.Wide(Piece.Bold, m.Name, 20) + 18; p.Plate(new Rect2(s.X - w / 2, s.Y - 26, w, 28), new Color(Stamp.Ink, .72f), 7); p.Text(Piece.Bold, m.Name, s.X, s.Y - 5, 20, Stamp.Cream, .5f);
+            var h = Him(); if (Far(h.x, h.y, x, y) > 1500) continue; var at = P(x, (m.At.Is(Bearing.Driving) ? m.At.Cz : m.At.Z) + 42, y); if (cam.IsPositionBehind(at)) continue; var s = OnPage(at); float w = Piece.Wide(Piece.Bold, m.Name, 20) + 18; p.Plate(new Rect2(s.X - w / 2, s.Y - 26, w, 28), new Color(Stamp.Ink, .72f), 7); p.Text(Piece.Bold, m.Name, s.X, s.Y - 5, 20, Stamp.Cream, .5f);
         }
     }
     void LinkBig(Piece p) { foreach (var m in mates.Values) { if (!m.Seen) continue; var (x, y) = MateIs(m); var q = bigMap.On(x, y); p.DrawCircle(q, 13, Stamp.Ink); p.DrawCircle(q, 9, Stamp.Leaf); p.Text(Piece.Bold, m.Name, q.X, q.Y - 18, 21, Stamp.Ink, .5f, 6, new Color(1, .98f, .9f, .92f)); } }

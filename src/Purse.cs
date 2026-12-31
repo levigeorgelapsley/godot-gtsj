@@ -64,7 +64,7 @@ public partial class Main
     string[] Board() { var l = new List<string>(); foreach (var k in kinds.Keys) if (k is not ("asu" or "lorry")) l.Add(k); l.Sort(string.CompareOrdinal); var r = new Random(9176 + days * 7919); var o = new string[3]; for (int i = 0; i < 3; i++) { int j = r.Next(l.Count); o[i] = l[j]; l.RemoveAt(j); } return o; }
     int Offered(Car c) { if (soldDay != days) { soldDay = days; sold.Clear(); } if (CopOf(c) != null) return 300; string k = c.Kind.Name; int n = Worth(k) * (Array.IndexOf(Board(), k) >= 0 ? 5 : Owns("garage") ? 3 : 2) / 10; return Math.Max(5, sold.Contains(k) ? n / 2 : n); }
     /// what he cameIn in, if it's here, isn't his, and isn't some job's
-    Car Hot() { var g = JobPlace("garage"); return cameIn != null && cameIn != mine && cameIn != car && cars.Contains(cameIn) && !Burnt(cameIn) && !cameIn.Ablaze && !cameIn.Kept && JobOf(cameIn) == null && Far(cameIn.Sim.X, cameIn.Sim.Y, g.x, g.y) < 420 ? cameIn : null; }
+    Car Hot() { var g = JobPlace("garage"); return cameIn != null && cameIn != mine && cameIn != car && !PalHas(cameIn) && cars.Contains(cameIn) && !Burnt(cameIn) && !cameIn.Ablaze && !cameIn.Kept && JobOf(cameIn) == null && Far(cameIn.Sim.X, cameIn.Sim.Y, g.x, g.y) < 420 ? cameIn : null; }
     void SellHot(Car c)
     {
         int n = Offered(c); string k = c.Kind.Name; Clear(c, true); if (CopOf(c) is { } q) Off(q); else { if (knownCar == c) knownCar = null; sold.Add(k); int i = Ahead(px, py, 2000); c.Sim.Player = false; if (i >= 0) { var v = new Traffic.Driver { C = c, V0 = k == "tractor" ? 110 : Showroom.Of(k)?.V0 is > 0 and var z ? z : 190 }; Another(v); traffic.Put(v, i); drivers.Add(v); } }
