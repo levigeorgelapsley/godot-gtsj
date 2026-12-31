@@ -30,7 +30,7 @@ public partial class Main
         kerbs["packie"] = (-1662, -11650, .1);   // (before his own front door, not in the field across the road from it)
     }
     /// every place a job sends him
-    static readonly string[] Wanted_ = { "start", "post", "bingo", "packie", "chipper", "garda", "hall_killea", "west", "pub_carrigans", "killea", "health", "garage", "oldstation", "liffordgarda", "pub_strabane", "tinnie", "ballindrait", "bapvan", "shed", "quay", "pub_derry", "pub_stjohnston", "church", "shop", "bridie", "green", "chapel", "mart", "bookies", "tinnies", "bridge", "lifford", "courthouse", "dogs", "monreagh", "racers", "station", "foyle", "home", "diamond", "shop_letterkenny", "bookies_letterkenny", "chipper_letterkenny", "pub_letterkenny", "pub_letterkenny2", "cathedral", "poles", "manor", "newtown" };
+    static readonly string[] Wanted_ = { "start", "post", "bingo", "packie", "chipper", "garda", "hall_killea", "west", "pub_carrigans", "killea", "health", "garage", "oldstation", "liffordgarda", "pub_strabane", "tinnie", "ballindrait", "bapvan", "shed", "quay", "pub_derry", "pub_stjohnston", "church", "shop", "bridie", "green", "chapel", "mart", "bookies", "tinnies", "bridge", "lifford", "courthouse", "dogs", "monreagh", "racers", "station", "foyle", "home", "diamond", "shop_letterkenny", "bookies_letterkenny", "chipper_letterkenny", "pub_letterkenny", "pub_letterkenny2", "cathedral", "poles", "manor", "newtown", "dermies" };
     /// where a job wants him: in the street before the door, and the way he'd look coming out of it. Rooms.cs's own spots come first, and where there is none (or Rooms.cs isn't in yet) a clear bit of footpath in the right town.
     /// AT THE JOIN: nothing to change if the rooms use the ids in JobList.cs (pub_carrigans, post ...). Anything they call otherwise wants a line in JobPlaces
     (double x, double y, double face) JobPlace(string id)
@@ -80,7 +80,7 @@ public partial class Main
         foreach (int k in new[] { 4, 5, 8, 2, 5, 4 }) { var w = Stand(k, 1e7, 1e7, 0); actors.Add(w); Leave(w, true); }
     }
     /// a bit to the side of the door, so as not to be in the way of it
-    (double x, double y, double face) CastAt(string id) { if (id == "bridie" && !homeB) return JobPlace("start"); var p = JobPlace(id == "bridie" && homeB ? "bridie" : People_[id].at); foreach (double o in new[] { 26.0, -26, 40, -40, 0 }) { double x = p.x - Math.Sin(p.face) * o, y = p.y + Math.Cos(p.face) * o; if (o == 0 || Bare(x, y, 9) && !feel.OnTar(x, y, 0) && !feel.Wet(x, y, 0)) return (x, y, p.face); } return p; }
+    (double x, double y, double face) CastAt(string id) { if (id == "bridie" && !homeB) return JobPlace("start"); var p = JobPlace(id == "bridie" && homeB ? "bridie" : People_[id].at); foreach (double o in new[] { 26.0, -26, 40, -40, 0 }) { double x = p.x - Math.Sin(p.face) * o, y = p.y + Math.Cos(p.face) * o; if (o == 0 || Bare(x, y, id == "dermie" ? 6 : 9) && !feel.OnTar(x, y, 0) && !feel.Wet(x, y, 0)) return (x, y, p.face); } return p; }
     string Called(string id) => id != null && People_.TryGetValue(id, out var q) ? q.name : "They"; int KindOf(string id) => id != null && People_.TryGetValue(id, out var q) ? q.kind : 4;
     bool homeB; void CastOn(double dt)
     {

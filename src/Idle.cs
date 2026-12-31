@@ -30,7 +30,7 @@ public partial class Main
     // along the wall from the door: away from the end the door is at. (The door's a bit short of one end: RoomFront.cs)
     (double x, double y, double face) Place_(Spot s, Doing d, int k)
     {
-        var w = walls_[s.Id]; double door = DoorAt(w.L), room = Math.Max(20, door + Math.Min(w.L, 84) * .5 - 8), z, o, f;
+        var w = walls_[s.Id]; double door = w.Dz, room = Math.Max(20, door + Math.Min(w.L, 84) * .5 - 8), z, o, f;
         switch (d)
         {
             case Doing.Queue: z = door - 15 - k * 13.5; o = 13; f = w.A + Math.PI / 2; break;
@@ -144,7 +144,7 @@ public partial class Main
     double[] ipCam; void IdlePic()
     {
         if (!args.ContainsKey("idlepic") || !ready || t < 1) return; hud.Visible = false; var s = SpotOf(args.GetValueOrDefault("place", "pub_stjohnston")); var w = walls_[s.Id]; double ca = Math.Cos(w.A), sa = Math.Sin(w.A), back = double.Parse(args.GetValueOrDefault("back", "95")), side = double.Parse(args.GetValueOrDefault("side", "30"));
-        if (ipN++ == 0) { double z = DoorAt(w.L); px = w.X + ca * 500 - sa * z; py = w.Y + sa * 500 + ca * z; px = w.X - ca * 160; py = w.Y - sa * 160; me.Root.Visible = false; foreach (var c in cars) if (Far(c.Sim.X, c.Sim.Y, w.X, w.Y) < 300) c.Sim.X += 1e6; }
+        if (ipN++ == 0) { double z = w.Dz; px = w.X + ca * 500 - sa * z; py = w.Y + sa * 500 + ca * z; px = w.X - ca * 160; py = w.Y - sa * 160; me.Root.Visible = false; foreach (var c in cars) if (Far(c.Sim.X, c.Sim.Y, w.X, w.Y) < 300) c.Sim.X += 1e6; }
         double g = feel.Ground(w.X + ca * 15, w.Y + sa * 15), X = w.X + ca * back - sa * side, Y = w.Y + sa * back + ca * side; if (ipN > 200) { cam.Position = P(X, feel.Ground(X, Y) + 30, Y); cam.LookAt(P(w.X + ca * 8, g + 14, w.Y + sa * 8)); cam.Fov = float.Parse(args.GetValueOrDefault("fov", "42")); } if (ipN == int.Parse(args.GetValueOrDefault("frames", "420"))) { foreach (var o in folk) if (o.Idle is { } i && Far(o.X, o.Y, w.X, w.Y) < 250) GD.Print($"{o.B.Name} {i.Do} {i.Slot} there {i.There} at {o.X:0},{o.Y:0} {i.K:0.0}"); CallDeferred(nameof(IdleShot)); }
     }
 }
