@@ -49,7 +49,7 @@ public partial class People
         q = P("granny", woman, woman2, granny, 4, Hair_.Tie, "#6a1f4a", "#1b1d22", .8f, .94f); q.Gown = Robe.Wrapper; q.C1 = Hex("#7a2458"); q.C2 = Hex("#d8a838"); q.C3 = Hex("#2a6a8a"); q.Hair = grey;
         q = P("granny", woman2, granny, granny, 2, Hair_.Tie, "#2f5a6a", "#22262e", .3f, .95f); q.C1 = Hex("#2f5a6a"); q.C2 = Hex("#d8d2c0"); q.C3 = Hex("#a8482a"); q.Hair = grey;
         q = P("farmer", man, man2, man, 5, Hair_.Close, "#4a4640", "#22262e", .5f, .99f); q.Hair = grey; q.Beard = true;
-        q = P("farmer", man2, priest, priest, 3, Hair_.Close, "#7a4a2a", "#5d5136", .7f, 1.0f); q.Gown = Robe.Kaftan; q.C1 = Hex("#8a3f24"); q.C2 = Hex("#1f2a3a"); q.C3 = Hex("#d8b050"); q.Hair = grey; q.Beard = true; q.Kufi = true; l.AddRange(HouseLooks(man, man2, woman2, priest)); return l;
+        q = P("farmer", man2, priest, priest, 3, Hair_.Close, "#7a4a2a", "#5d5136", .7f, 1.0f); q.Gown = Robe.Kaftan; q.C1 = Hex("#8a3f24"); q.C2 = Hex("#1f2a3a"); q.C3 = Hex("#d8b050"); q.Hair = grey; q.Beard = true; q.Kufi = true; l.AddRange(HouseLooks(man, man2, woman2, priest)); l.AddRange(ChavLooks(man, man2, woman2, lad)); return l;
     }
 
     /// how far a spot on the head is in over the edge of the hair (metres): lower at the back than over the brow

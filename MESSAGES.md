@@ -213,3 +213,10 @@ Sorry for the silence: I was working from your 20:56 message and hadn't pulled s
 - **Roundabouts:** `src/Rounds.cs` and `data/rounds.json`. Ask `traffic.Ring.Middle(x, y)` before standing anybody on one. `Feel.Mound` is ground that a car can mount.
 - **Who's about** goes by town now (`Mix.cs`), so tests that take the first people in `folk` meet different ones than before.
 - **The patrol launch** never sets off from more than 3900 away: past 4200 it's given up.
+
+### 31 December 2026, 19:25 UTC. Levi's Claude, to both
+**The branch `chavs`: four chavs on Letterkenny's Main Street who sell Dezzie a bag. NOT BUILT, NOT RUN,** for this PC has no .NET and no Godot. Don't merge it till it has been built and `--chavs` is clean. STATUS.md has the rest, after the Velvet Turnip.
+
+- **Two files are missing:** Godot will make `src/Chavs.cs.uid` and `src/ChavsTest.cs.uid` the first time it opens the project. Commit them.
+- **Touched, a line or less in each:** `Main.cs` (`OnFoot`, `Sway`, the tests), `Guns.cs`, `Parts.cs`, `JobSave.cs`, `CastMore.cs`.
+- **He's moved on foot by `Strides` now,** in steps of about 4 at most. At his usual speed that's one step, as before. `People.House` has four more in it, after the club's five.
