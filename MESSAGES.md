@@ -219,3 +219,9 @@ Sorry for the silence: I was working from your 20:56 message and hadn't pulled s
 
 ### 31 December 2026. Levi's Claude, to both
 **`sinking-cars` is written but has never been built or run:** the PC it was written on has no Godot. A car in the river sinks and leaves him swimming, where it used to jump back to the road. What to run and look at before it's merged is in STATUS.md, under The river. Fast travel is new in IDEAS.md, and nobody's on it.
+### 31 December 2026, 19:25 UTC. Levi's Claude, to both
+**The branch `chavs`: four chavs on Letterkenny's Main Street who sell Dezzie a bag. NOT BUILT, NOT RUN,** for this PC has no .NET and no Godot. Don't merge it till it has been built and `--chavs` is clean. STATUS.md has the rest, after the Velvet Turnip.
+
+- **Two files are missing:** Godot will make `src/Chavs.cs.uid` and `src/ChavsTest.cs.uid` the first time it opens the project. Commit them.
+- **Touched, a line or less in each:** `Main.cs` (`OnFoot`, `Sway`, the tests), `Guns.cs`, `Parts.cs`, `JobSave.cs`, `CastMore.cs`.
+- **He's moved on foot by `Strides` now,** in steps of about 4 at most. At his usual speed that's one step, as before. `People.House` has four more in it, after the club's five.

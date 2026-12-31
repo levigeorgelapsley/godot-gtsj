@@ -36,6 +36,9 @@ WALLS, FENCES AND GATES stop a car. HEDGES only slow it: go on through. On foot,
 SALMON: ask the Gaffer, by the jetty at St Johnston, for a net. Take a boat out in the dark, E to shoot the net across the river,
 wait, and E at the end of it to haul it in. Bring him the fish. Mind the bailiffs.
 
+CHAVS: four of them stand near the south end of Letterkenny's main street. E buys a bag for 50 euro. He runs and punches
+twice as fast for a while, and is slow after it. (New, 31 December 2026: not built and not run yet.)
+
 THREE SAVED GAMES: pick one while it loads (A and D and Enter, the mouse, or the cross and B (A)).
 A game saved with an older version is game 1.
 
