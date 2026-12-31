@@ -26,7 +26,7 @@ public partial class Main
         bool deep = d > Drowns; double k = Math.Exp(-dt * (deep ? 3.5 : 2.2 * Math.Min(1, d / Afoot))); s.Vx *= k; s.Vy *= k; s.Speed *= k; if (!deep) { drownT = 0; return; }
         if (drownT == 0) { Synth(Sound.Wave.Hiss, 900, 120, 1.1f, .5f, s.X, s.Y); Say("She's goin' down!"); } drownT += dt; if (drownT < 1.2) return;
         bool wanted = run != null && (run.Lift == c || c.Hold is { Job: true } || JobOf(c) is { Loose: false }); string said = JobOf(c)?.Name ?? "the car"; s.Speed = s.Vx = s.Vy = 0; InOut(); if (car != null) return;   // (he can't get out just now: next time round)
-        drownT = 0; splashed = false; if (wanted) Fail($"Ye left {said} at the bottom o' the river"); else if (c.Hold != null) { Unload(c); CheckOff(); Note("There goes the profit"); } else Say(c == mine ? "That's me car drowned" : "Ach, it wasn't mine anyway");
+        drownT = 0; splashed = false; if (wanted) { Fail($"Ye left {said} at the bottom o' the river"); if (c.Hold != null) { Unload(c); CheckOff(); } } else if (c.Hold != null) { Unload(c); CheckOff(); Note("There goes the profit"); } else Say(c == mine ? "That's me car drowned" : "Ach, it wasn't mine anyway");
     }
 
     // ---- the boats
