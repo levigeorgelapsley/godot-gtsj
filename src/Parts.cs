@@ -35,10 +35,10 @@ public partial class Main
     /// somebody new who stays where he's put. Kind: which of the people (1 and up)
     Walker Stand(int kind, double x, double y, double face) { var w = new Walker { B = people.Make(root, kind, rnd.NextDouble()), Stays = true, X = x, Y = y, Face = face, StayX = x, StayY = y, StayFace = face, A = Near(x, y) }; w.To = traffic.ND[w.A].To[0]; folk.Add(w); return w; }
 
-    void PartsMake() { FoyleMake(); PoachMake(); RiverMake(); keeps["money"] = (() => money.ToString(), s => money = int.Parse(s)); PurseMake(); TuneMake(); SmuggleMake(); TradeMake(); NatureMake(); GunsMake(); SeatsMake(); RoomsMake(); TalkMake(); AimMake(); JobsMake(); }
+    void PartsMake() { FoyleMake(); PoachMake(); RiverMake(); keeps["money"] = (() => money.ToString(), s => money = int.Parse(s)); PurseMake(); TuneMake(); SmuggleMake(); TradeMake(); TaxiMake(); NatureMake(); GunsMake(); SeatsMake(); RoomsMake(); TalkMake(); AimMake(); JobsMake(); }
     void PartsOn(double dt)
     {
-        offerFar = 1e9; offer = ""; offerAct = null; Watch.At = "the purse"; PurseOn(dt); Watch.At = "smuggling"; SmuggleOn(dt); TuneOn(dt); TradeOn(dt); FoyleOn(dt); Watch.At = "salmon"; PoachOn(dt); RiverOn(dt); Watch.At = "guns"; GunsOn(dt); Watch.At = "people in cars"; SeatsOn(dt); Watch.At = "rooms"; RoomsOn(dt); Watch.At = "jobs"; JobsOn(dt); Watch.At = "talk"; NatureOn(dt); IdleOn(dt); TalkOn(dt); TalkPic(); NaturePic(); offerNow = !MeDown && liftT < 0 && jack == null ? offer : ""; offerDo = offerNow == "" ? null : offerAct;
+        offerFar = 1e9; offer = ""; offerAct = null; Watch.At = "the purse"; PurseOn(dt); Watch.At = "smuggling"; SmuggleOn(dt); TuneOn(dt); TradeOn(dt); FoyleOn(dt); TaxiOn(); Watch.At = "salmon"; PoachOn(dt); RiverOn(dt); Watch.At = "guns"; GunsOn(dt); Watch.At = "people in cars"; SeatsOn(dt); Watch.At = "rooms"; RoomsOn(dt); Watch.At = "jobs"; JobsOn(dt); Watch.At = "talk"; NatureOn(dt); IdleOn(dt); TalkOn(dt); TalkPic(); NaturePic(); offerNow = !MeDown && liftT < 0 && jack == null ? offer : ""; offerDo = offerNow == "" ? null : offerAct;
     }
     bool PartsKey(Key k) => k == Key.E && Use() || GunsKey(k) || RoomsKey(k) || JobsKey(k);
     bool PartsPad(JoyButton b) => b == JoyButton.DpadRight && (car == null || offerNow == yardSays) && Use() || GunsPad(b) || RoomsPad(b) || JobsPad(b);

@@ -22,7 +22,7 @@ public partial class Main
     {
         if (e is InputEventMouseMotion m) { mouseAt = m.Position / scale; if (dragging) { dragged += m.Relative.Length(); bigMap.Px -= m.Relative.X / scale / bigZoom; bigMap.Py -= m.Relative.Y / scale / bigZoom; } return; }
         if (e is InputEventMouseButton b) { mouseAt = b.Position / scale; if (b.ButtonIndex == MouseButton.WheelUp && b.Pressed) BigZoom(1.25, mouseAt); if (b.ButtonIndex == MouseButton.WheelDown && b.Pressed) BigZoom(.8, mouseAt); if (b.ButtonIndex == MouseButton.Left) { if (b.Pressed) { dragging = true; dragged = 0; } else { if (dragging && dragged < 8) { var (x, y) = bigMap.From(mouseAt); Mark(x, y); } dragging = false; } } if (b.ButtonIndex == MouseButton.Right && b.Pressed) Unmark(); return; }
-        if (e is InputEventKey { Pressed: true, Echo: false } k) switch (k.PhysicalKeycode) { case Key.Tab: case Key.Escape: BigOpen(false); break; case Key.Enter: case Key.KpEnter: Mark(bigMap.Px, bigMap.Py); break; case Key.Delete: case Key.Backspace: Unmark(); break; case Key.Space: BigHome(); break; }
+        if (e is InputEventKey { Pressed: true, Echo: false } k) switch (k.PhysicalKeycode) { case Key.Tab: case Key.Escape: BigOpen(false); break; case Key.Enter: case Key.KpEnter: Mark(bigMap.Px, bigMap.Py); break; case Key.Delete: case Key.Backspace: Unmark(); break; case Key.Space: BigHome(); break; case Key.F: BigTaxi(); break; }
         if (e is InputEventJoypadButton { Pressed: true } j) PadDown(j.ButtonIndex);
     }
     void BigHome() => (bigMap.Px, bigMap.Py) = Street();
@@ -30,7 +30,7 @@ public partial class Main
     bool BigPad(JoyButton b)
     {
         if (!bigOpen) { if (b != JoyButton.LeftShoulder || paused || !ready) return false; BigOpen(true); return true; }
-        if (b is JoyButton.LeftShoulder or JoyButton.B or JoyButton.Back or JoyButton.Start) BigOpen(false); if (b == JoyButton.A) Mark(bigMap.Px, bigMap.Py); if (b == JoyButton.X) Unmark(); if (b == JoyButton.Y) BigHome(); return true;
+        if (b is JoyButton.LeftShoulder or JoyButton.B or JoyButton.Back or JoyButton.Start) BigOpen(false); if (b == JoyButton.A) Mark(bigMap.Px, bigMap.Py); if (b == JoyButton.X) Unmark(); if (b == JoyButton.Y) BigHome(); if (b == JoyButton.RightShoulder) BigTaxi(); return true;
     }
     bool padWas; void BigShow(double dt)
     {
@@ -57,7 +57,7 @@ public partial class Main
         p.Plate(new Rect2(26, 26, 430, 112), Stamp.Green, 0); p.DrawRect(new Rect2(26, 26, 430, 112), Stamp.Cream, false, 3); p.Text(Piece.Tight, "THE FOYLE VALLEY", 48, 82, 54, Colors.White); p.Text(Piece.Plain, "Letterkenny to Derry, and down to Lifford", 49, 116, 24, Stamp.Whin);
         // so far to so long
         double km = 1; foreach (double k in new[] { .1, .2, .5, 1, 2, 5 }) if (k * 7500 * bigZoom < 260) km = k; float l = (float)(km * 7500 * bigZoom), x = W - 60 - l, y = H - 112; p.Plate(new Rect2(x - 20, y - 42, l + 40, 62), new Color(Stamp.Cream, .94f), 8, 2, Stamp.Ink); p.DrawRect(new Rect2(x, y, l, 8), Stamp.Ink); p.DrawRect(new Rect2(x + l / 2, y + 2, l / 2 - 2, 4), Stamp.Cream); p.Text(Piece.Bold, km < 1 ? $"{km * 1000:0} m" : $"{km:0} km", x + l / 2, y - 12, 22, Stamp.Ink, .5f);
-        x = 48; y = H - 38; void K(string k, string s) { x += p.Key(k, x, y, 38) + 12; x += p.Text(Piece.Bold, s, x, y + 9, 24, Stamp.Cream) + 38; } if (byPad) { K("L stick", "Move"); K($"{lt}  {rt}", "Out and in"); K(bottom, "Put a pin in it"); K(left, "Take it out"); K(top, "Where am I?"); K(lb, "Fold it up"); } else { K("Drag", "Move"); K("Wheel", "In and out"); K("Click", "Put a pin in it"); K("Right click", "Take it out"); K("Space", "Where am I?"); K("Tab", "Fold it up"); }
+        x = 48; y = H - 38; void K(string k, string s) { x += p.Key(k, x, y, 38) + 12; x += p.Text(Piece.Bold, s, x, y + 9, 24, Stamp.Cream) + 38; } if (byPad) { K("L stick", "Move"); K($"{lt}  {rt}", "Out and in"); K(bottom, "Put a pin in it"); K(left, "Take it out"); K(top, "Where am I?"); K(rb, "Taxi"); K(lb, "Fold it up"); } else { K("Drag", "Move"); K("Wheel", "In and out"); K("Click", "Put a pin in it"); K("Right click", "Take it out"); K("Space", "Where am I?"); K("F", "Taxi"); K("Tab", "Fold it up"); }
     }
     List<(double, double, float)> foyle; List<(double, double, float)> Foyle()
     {

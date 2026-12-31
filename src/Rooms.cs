@@ -82,11 +82,11 @@ public partial class Main
 
     void RoomsOn(double dt)
     {
-        RoomPics(dt); if (args.ContainsKey("rooms")) RoomsTest(dt); if (args.ContainsKey("club")) ClubTest(dt); ClubStreet(dt); Fronts(dt); Drink(dt); PlayOn2(dt);
+        RoomPics(dt); if (args.ContainsKey("rooms")) RoomsTest(dt); if (args.ContainsKey("club")) ClubTest(dt); if (args.ContainsKey("travel")) TaxiTest(dt); ClubStreet(dt); Fronts(dt); Drink(dt); PlayOn2(dt);
         if (dimT >= 0)
         {
             dimT += dt; if (!dimSwap) { dim.Visible = true; dim.Color = new Color(0, 0, 0, (float)Math.Min(1, dimT / DimOut)); if (dimT >= DimOut + .02) { var rest = dimRest; dimRest = null; if (car != null || meRag != null || liftT >= 0) { } else if (rest != null) rest(); else Swap(dimTo); dimSwap = true; dimHold = 3; dimT = 0; } }
-            else if (dimHold > 0) { dimHold--; dimT = 0; } else { dim.Color = new Color(0, 0, 0, (float)Math.Max(0, 1 - dimT / DimIn)); if (dimT >= DimIn) { dimT = -1; dim.Visible = false; } }
+            else if (dimHold > 0) { if (!TaxiWaits(dt)) dimHold--; dimT = 0; } else { dim.Color = new Color(0, 0, 0, (float)Math.Max(0, 1 - dimT / DimIn)); if (dimT >= DimIn) { dimT = -1; dim.Visible = false; } }
         }
         if (inRoom != null && !IsIndoors(px, py)) { Shut(); Inside(null); eyeZ = double.NaN; }
         if (inRoom != null) { Lit(); double d = Far(px, py, inRoom.X + inRoom.DoorX, inRoom.Y + inRoom.D / 2 - 6); if (d < 17 && dimT < 0 && play == null) Offer("Out intil the street", d, () => GoOut()); InThere(dt); ClubOn(dt); if (inRoom != null) Raid(dt); /* (he may just have been put out) */ return; }
