@@ -22,7 +22,7 @@ public partial class Main
     /// the button: into the nearest car, or out of this one. Again while he's still going over to it, and he thinks better of it
     void Climb()
     {
-        if (FoyleClimb()) return; if (jack != null) { if (jack.Step < Go.Haul) JackStop(); else jack.Cling = 0; return; } if (MeDown || liftT >= 0 || dimT >= 0 && !dimSwap) return; if (car != null) { ClimbOut(); return; }   // (nor on his way in at a door)
+        if (taxiT >= 0) return; if (FoyleClimb()) return; if (jack != null) { if (jack.Step < Go.Haul) JackStop(); else jack.Cling = 0; return; } if (MeDown || liftT >= 0 || dimT >= 0 && !dimSwap) return; if (car != null) { ClimbOut(); return; }   // (nor on his way in at a door)
         Car best = null, fast = null; double bd = 62, fd = 62; foreach (var c in cars) { if (JobDriven(c) || Burnt(c) || Over_(c)) continue; double d = Far(c.Sim.X, c.Sim.Y, px, py); bool quick = Math.Abs(c.Sim.Speed) > 90; if (quick ? d < fd : d < bd) if (quick) { fd = d; fast = c; } else { bd = d; best = c; } }
         if (best == null) { if (fast != null) Say("Ye'd need to stop it first"); return; }
         if (CopOf(best) is { Do: not Beat.Taken }) { Evict(best); Nick(best); GetIn(best); return; }
