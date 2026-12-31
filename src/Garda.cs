@@ -120,7 +120,7 @@ public partial class Main
     }
 
     // a car out of the traffic that he took and left: once it's well out of sight somebody has come for it
-    int orphanI; void Orphans() { if (cars.Count == 0) return; var c = cars[orphanI++ % cars.Count]; if (c == car || c == mine || c.Kept || c.In.Exists(r => r.Put) || CopOf(c) != null || JobOf(c) != null || drivers.Exists(d => d.C == c)) return; var h = Him(); if (Far(c.Sim.X, c.Sim.Y, h.x, h.y) < 2600 || Seen(c.Sim.X, c.Sim.Y)) return; int i = Ahead(h.x, h.y, 2000); if (i < 0) return; c.Sim.Player = false; Clear(c, true); var n = new Traffic.Driver { C = c, V0 = c.Kind.Name == "tractor" ? 110 : Dice(165, 245) }; traffic.Put(n, i); drivers.Add(n); }
+    int orphanI; void Orphans() { if (cars.Count == 0) return; var c = cars[orphanI++ % cars.Count]; if (AtWheel(c) || c == mine || c.Kept || c.In.Exists(r => r.Put) || CopOf(c) != null || JobOf(c) != null || drivers.Exists(d => d.C == c)) return; var h = Him(); if (Far(c.Sim.X, c.Sim.Y, h.x, h.y) < 2600 || Seen(c.Sim.X, c.Sim.Y)) return; int i = Ahead(h.x, h.y, 2000); if (i < 0) return; c.Sim.Player = false; Clear(c, true); var n = new Traffic.Driver { C = c, V0 = c.Kind.Name == "tractor" ? 110 : Dice(165, 245) }; traffic.Put(n, i); drivers.Add(n); }
     /// he's about to get into a car. Whose is it?
     void Nick(Car c)
     {

@@ -67,7 +67,7 @@ public partial class Main
     {
         if (jack is { Step: not Go.Out } jk && jk.C == c) { c.WasX = c.Sim.X; c.WasY = c.Sim.Y; c.HadOne = true; return; }   // (he's at it: Jack.cs says who's in it)
         var s = c.Sim; bool moved = Math.Abs(s.X - c.WasX) + Math.Abs(s.Y - c.WasY) > 420; c.WasX = s.X; c.WasY = s.Y;
-        if (c == car) { var me = c.SeatOf(0); if (me is not { Me: true }) { if (me != null) Leave(c, me); Seat(c, 0, 0).Me = true; } for (int i = c.In.Count - 1; i >= 0; i--) { var r = c.In[i]; if (r.Me || r.Put) continue; if (r.Dead) Tip(c, r); else Leave(c, r); } c.Held = null; c.Stun = 0; return; }
+        if (AtWheel(c)) { var me = c.SeatOf(0); if (me is not { Me: true }) { if (me != null) Leave(c, me); Seat(c, 0, 0).Me = true; } for (int i = c.In.Count - 1; i >= 0; i--) { var r = c.In[i]; if (r.Me || r.Put) continue; if (r.Dead) Tip(c, r); else Leave(c, r); } c.Held = null; c.Stun = 0; return; }
         if (c.SeatOf(0) is { Me: true } was) Leave(c, was);
         if (q != null)
         {
@@ -101,14 +101,14 @@ public partial class Main
         if (!ready || args.ContainsKey("noseats")) return; seatFrame++; var eye = cam.GlobalPosition * U; double far = SatNow * U, far2 = far * far, eye2 = (double)SatFar * U * SatFar * U * 1.1; foreach (var c in cars) c.Has = null; foreach (var d in drivers) d.C.Has = d;
         for (int i = 0; i < cars.Count; i++)
         {
-            var c = cars[i]; Whose(c, CopOf(c), dt); Knocks(c, dt); double dx = c.Sim.X - eye.X, dy = c.Sim.Y - eye.Z, d2 = dx * dx + dy * dy; bool near = c.Root.Visible && d2 < (c == car ? 1e9 : c.In.Count > 0 && c.In[0].At != null ? far2 * 1.05 : far2) && (c == car || d2 < eye2 || InGlass(c.Sim.X, c.Sim.Y)); int shown = Room(c).Shown;
-            foreach (var r in c.In) { bool on = near && r.Seat < shown && !(r.Me && first); if (on != (r.At != null)) { if (on) Sit(c, r); else Unsit(r); } if (on && (d2 < 300 * 300 || (seatFrame + i) % 5 == 0)) Posed(c, r, d2 < 300 * 300 ? dt : dt * 5); }
+            var c = cars[i]; Whose(c, CopOf(c), dt); Knocks(c, dt); double dx = c.Sim.X - eye.X, dy = c.Sim.Y - eye.Z, d2 = dx * dx + dy * dy; bool near = c.Root.Visible && d2 < (AtWheel(c) ? 1e9 : c.In.Count > 0 && c.In[0].At != null ? far2 * 1.05 : far2) && (AtWheel(c) || d2 < eye2 || InGlass(c.Sim.X, c.Sim.Y)); int shown = Room(c).Shown;
+            foreach (var r in c.In) { bool on = near && r.Seat < shown && !(r.Me && first && !PalHas(c)); if (on != (r.At != null)) { if (on) Sit(c, r); else Unsit(r); } if (on && (d2 < 300 * 300 || (seatFrame + i) % 5 == 0)) Posed(c, r, d2 < 300 * 300 ? dt : dt * 5); }
         }
         foreach (var s in satAll) if (s.Of != null && !s.In.Root.Visible) Unsit(s.Of);
         SeatsOut(dt); DoorsStep(dt); if (args.ContainsKey("seats")) SeatsTest(dt); if (args.ContainsKey("seatpic")) SeatsPic();
     }
     /// nobody at the wheel, nor anybody who'll be back to it
-    bool Empty(Car c) => c != car && jack?.C != c && c.SeatOf(0) == null && CopOf(c) is not { Do: not Beat.Taken };
+    bool Empty(Car c) => !AtWheel(c) && jack?.C != c && c.SeatOf(0) == null && CopOf(c) is not { Do: not Beat.Taken };
 
     // ---------------------------------------------------------------- a look at them
     // --seatpic=SORT,TURN,UP,FAR[,ROW[,WHO]] stands one in the road, full, and looks at it from there (add --shot=FILE.png). More than one with ; between them: all on one sheet, three across. --bare: without the car, --alone: only the driver, --steer=1, --zoom=.5 how much of the middle of each is kept

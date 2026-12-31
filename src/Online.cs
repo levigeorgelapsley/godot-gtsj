@@ -388,7 +388,7 @@ public partial class Main
             void Put(char q) { if (linkAt.Length < 60 && (char.IsAsciiLetterOrDigit(q) || q is '.' or ':' or '-')) linkAt += q; }
             if (c == Key.Escape) linkTyping = false; else if (c is Key.Enter or Key.KpEnter) { linkTyping = false; LinkJoin(linkAt); } else if (c == Key.Backspace) { if (linkAt.Length > 0) linkAt = linkAt[..^1]; } else if (k.CtrlPressed && c == Key.V) { foreach (char q in DisplayServer.ClipboardGet().Trim()) Put(q); } else if (k.Unicode is > 32 and < 127) Put((char)k.Unicode); return true;
         }
-        if (k.Echo || jobBook) return false; if (c == Key.O) { LinkHostKey(); return true; } if (c == Key.I && link == null) { LinkAsk(); return true; } if (c == Key.I && hosting) { LinkOutKey(); return true; } return false;
+        if (k.Echo || jobBook) return false; if (PalKey(c)) return true; if (c == Key.O) { LinkHostKey(); return true; } if (c == Key.I && link == null) { LinkAsk(); return true; } if (c == Key.I && hosting) { LinkOutKey(); return true; } return false;
     }
     // the address on a controller: a board of letters, gone round with the cross or the left stick
     const int LinkCols = 13; static readonly string[] linkBoard = { "1234567890.:-", "abcdefghijklm", "nopqrstuvwxyz" }; int linkCol, linkRow; (int x, int y) linkHeld; double linkNext;
@@ -407,7 +407,7 @@ public partial class Main
             }
             return true;   // (and nothing else on it does anything till he's done: Back would have shut the game)
         }
-        if (b == JoyButton.Y) { LinkHostKey(); return true; } if (b == JoyButton.A && link == null) { LinkAsk(); return true; } if (b == JoyButton.A && hosting) { LinkOutKey(); return true; } return false;
+        if (PalButton(b)) return true; if (b == JoyButton.Y) { LinkHostKey(); return true; } if (b == JoyButton.A && link == null) { LinkAsk(); return true; } if (b == JoyButton.A && hosting) { LinkOutKey(); return true; } return false;
     }
     void LinkHostKey() { if (link == null) LinkHost(); else LinkEnd(hosting ? "Nobody's playin' with ye now" : "Ye left"); }
     void LinkAsk() { linkTyping = true; linkSaid = ""; linkCol = linkRow = 0; linkHeld = (0, 0); }
@@ -442,7 +442,7 @@ public partial class Main
     }
     void LinkShow()
     {
-        if (!paused) linkTyping = false; LinkHold(); linkP.Visible = hud.Visible && paused && !bigOpen && !jobBook; if (linkP.Visible) { linkP.Position = new(page.X / 2 - 720, Math.Max(10, Math.Min(page.Y / 2 + 322, page.Y - 226) - (linkTyping && byPad ? 170 : hosting ? 46 : 0))); linkP.Say(HashCode.Combine(link != null, hosting, joined, linkTyping, linkAt, linkSaid, mates.Count, HashCode.Combine((int)(ui * 2) % 2, byPad, pad, linkCol, linkRow, linkOut, linkOutAt, linkOutSaid))); }
+        if (!paused) linkTyping = false; LinkHold(); linkP.Visible = hud.Visible && paused && !bigOpen && !jobBook; if (linkP.Visible) { linkP.Position = new(page.X / 2 - 720, Math.Max(10, Math.Min(page.Y / 2 + 322, page.Y - 226) - (linkTyping && byPad ? 170 : hosting ? 46 : 0))); linkP.Say(HashCode.Combine(link != null, hosting, joined, (linkTyping, palIs), linkAt, linkSaid, mates.Count, HashCode.Combine((int)(ui * 2) % 2, byPad, pad, linkCol, linkRow, linkOut, linkOutAt, linkOutSaid))); }
         tagP.Visible = mates.Count > 0; if (tagP.Visible) tagP.QueueRedraw();
     }
     void LinkCard(Piece p)
@@ -455,7 +455,7 @@ public partial class Main
                 x = 22; K_(bottom, "Put it in", 244); K_(left, "Rub one out", 244); K_(start, "Join them", 244); K_(right, "Never mind", 244); return;
             }
             x += 590; K_("Enter", "Join them"); K_("Esc", "Never mind"); Under_2("The join code off the host's screen, or their address. Ctrl+V puts in one ye've copied"); return; }
-        if (link == null) { x += p.Text(Piece.Bold, "PLAY ONLINE", x, 45, 26, Stamp.Red) + 34; K_(host, "Be the host"); K_(join, "Join somebody"); Under_2(linkSaid != "" ? linkSaid : "One of ye's the host. The rest join, on the same version of the game"); return; }
+        if (link == null) { x += p.Text(Piece.Bold, "PLAY ONLINE", x, 45, 26, Stamp.Red) + 34; K_(host, "Be the host"); K_(join, "Join somebody"); K_(byPad ? right : "K", palIs == PalIs.Off ? "Split screen" : palIs == PalIs.On ? "End split screen" : "Never mind"); Under_2(palIs == PalIs.Asking ? "Player 2: press the bottom button on yer own controller (A, or Cross)" : linkSaid != "" ? linkSaid : "One of ye's the host. The rest join, on the same version of the game"); return; }
         if (hosting) { x += p.Text(Piece.Bold, mates.Count == 0 ? "Ye're the host. Nobody's in yet" : $"Ye're the host. In with ye: {Names()}", x, 45, 26, Stamp.Ink) + 34; K_(host, "Stop it"); Under_2($"Join code in the one house:  {Addresses()}"); x = 22;
             if (linkOut == WayIn.Asking) p.Text(Piece.Plain, "Askin' yer router to let them in...", 22, 128, 24, Stamp.Ink); else if (linkOut == WayIn.Open) { x += p.Text(Piece.Bold, $"Join code over the internet:  {JoinCode(linkOutAt)}", x, 128, 26, Stamp.Ink) + 34; K_(join, "Shut it", 119); } else { K_(join, linkOut == WayIn.No ? "Try again" : "Let them in over the internet", 119); p.Text(Piece.Plain, linkOut == WayIn.No ? linkOutSaid : "It opens a way in on yer router, and shuts it when ye stop", x - 14, 128, 24, Stamp.Ink); } return; }
         x += p.Text(Piece.Bold, joined ? $"In with {Names()}" : $"Knockin' at {linkAt}...", x, 45, 26, Stamp.Ink) + 34; K_(host, "Leave"); Under_2("Yer jobs, money and stars are yer own. The people about are the host's, when ye're near them");

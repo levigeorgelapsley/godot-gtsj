@@ -18,7 +18,7 @@ public partial class Main
     readonly List<JobCar> jcars = new(); readonly List<Walker> actors = new(); readonly Dictionary<string, Walker> givers = new(); Mesh hurlMesh, pistolMesh, flashMesh; Material hurlM, pistolM, flashM;
     JobCar JobOf(Car c) { foreach (var q in jcars) if (q.C == c) return q; return null; }
     /// has a job's car somebody at the wheel (not him)
-    bool JobDriven(Car c) => c.Remote is { Take: false } || c != car && JobOf(c) is { Loose: false, Who: not null } q && q.Hp > 0;
+    bool JobDriven(Car c) => PalHas(c) || c.Remote is { Take: false } || c != car && JobOf(c) is { Loose: false, Who: not null } q && q.Hp > 0;
 
     // ---------------------------------------------------------------- places
     readonly Dictionary<string, (double x, double y)> spotAt = new(); readonly Dictionary<string, (double x, double y, double face)> kerbs = new();

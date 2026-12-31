@@ -14,6 +14,7 @@ public partial class Main
     }
     public override void _Input(InputEvent e)
     {
+        if (PalHears(e)) { GetViewport().SetInputAsHandled(); return; }   // (player 2's: Halves.cs)
         if (e is InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: false }) rmb = false;   // (heard here, before anything on the screen can keep it to itself: he'd go on aiming till the next click)
         if (e is InputEventKey or InputEventMouseButton) { byPad = false; return; } bool hit = e is InputEventJoypadButton { Pressed: true } || e is InputEventJoypadMotion m && Math.Abs(m.AxisValue) > .4; if (!hit) return; byPad = true; if (e.Device == pad) return; pad = e.Device;
         string n = Input.GetJoyName(pad).ToLowerInvariant(); bool nin = n.Contains("nintendo") || n.Contains("switch") || n.Contains("pro controller") || n.Contains("joy-con"), ps = n.Contains("ps4") || n.Contains("ps5") || n.Contains("dualsense") || n.Contains("dualshock") || n.Contains("playstation");

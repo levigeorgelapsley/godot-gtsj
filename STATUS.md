@@ -1,6 +1,8 @@
 # Where things are
 
 ## Being worked on
+Levi's Claude, from 31 December 2026, on branch `split-one`, which has `online` in it: **split screen in the one copy of the game, stage 1. NEVER BUILT AND NEVER RUN** either. See "Split screen" below. Not to be merged till it has been.
+
 Levi's Claude, from 31 December 2026, on branch `online`: **playing online, first go. NEVER BUILT AND NEVER RUN:** it was written on a PC with no Godot and no .NET SDK. See "Playing online" below for what to try first. Not to be merged till it has been.
 
 Levi's Claude, from 30 December 2026, one at a time in this order: (1) ~~why he can't get away from the bailiffs~~ (done, in `main`); (2) ~~Derry's road widths and the buildings they shoved out~~ (done, in `main`); (3) ~~who is about in each town~~ (done, in `main`); (4) ~~the brothel in Letterkenny~~ (done, in `main`); (5) ~~lighting more like GTA's~~ (done, in `main`). Then the roundabouts, and v0.6.0. **Nothing on now.** v0.6.0 is out, with all of that in it, and: he comes back on dry land after he's lifted or killed on a boat, guns from the boat and the jet ski, and the Craigavon Bridge made like the real one, with its bottom deck a road he, the traffic and the police can use (see Derry). Levi picked those five; where better map data could come from is in IDEAS.md. Traffic going round and round, cars through hedges, people further off through the scope and four jobs in Letterkenny are in `main`. (Solid walls and hedges, car doors, hold to aim, and Shun's Polo, boats and eight pints are in `main`.) Salmon poaching is in `main`. Smuggling by river is in too (see Smuggling). Levi's list before that is done and is out as v0.4.0. (28 December 2026). (27 December 2026: guns, rooms, jobs, people in cars, Letterkenny, sounds, vehicles, money, smuggling, businesses, the border, taking a car, street talk and tempers all went into `main` as v0.2.0. `IDEAS.md` has what is wanted next.)
@@ -94,6 +96,33 @@ Known: the camera goes through hedges; guards see and shoot over them; the drawn
 6. Over the internet: the host presses **I** (A on a controller) once he's the host. His router is asked to open UDP 24680 (UPnP, Godot's own `Upnp`), and another join code comes up, for his public address. **Try it from another house, or a phone's hotspot:** from inside the same house the internet code may not work, and that's the router, not the game. It's asked for an hour at a time and again every 25 minutes, and shut when he stops or quits. Some routers will only open it for good, and with those a crash leaves it open till he hosts and stops again, or takes it out on the router's own page. It can't be done if his router has UPnP off or his internet company shares one address out between houses (it says which): then it's Tailscale, or letting the port in by hand. `--online` never asks a router anything, so this has to be tried for real.
 
 `LinkWords` in `Online.cs` goes up by one whenever what's sent changes. Open `src/Online.cs` and `src/OnlineTest.cs` once in Godot and commit the `.uid` files it makes.
+
+## Split screen
+`src/Halves.cs`, stage 1 of four, 31 December 2026, branch `split-one` (off `online`). **Not built, not run, not looked at.** Only read over, and its brackets counted. It's the one copy of the game; the branch `split-screen` is the other way of doing it, a second copy of the game joined to the first.
+
+**How to play it.** Stop the game: **K** (or the right button of player 1's controller), then player 2 presses the bottom button on another controller. K again ends it. Player 1 keeps the keyboard, so one controller is enough.
+
+**How it works.** Everything in `Main` that belongs to whoever's playing (`px`, `car`, `cam`, `yaw`, `pad`...) is still one man's. Player 2's are kept in `Pal`, and `PalSwap` puts them in place of player 1's while `OnFoot`, `Behind`, `Chase` and his car's `Step` run for him, and then takes them out. So the walking, driving and cameras aren't written twice. **If you add something to `Main` that those touch and that's one player's, add it to `PalSwap`.** Each view is a `SubViewport` on the one world; the main one draws no 3D while it's split.
+
+- **Player 2 can** walk, run, climb walls, look about, take a car (nobody is wanted for it), drive, and ride along with player 1. His Start stops the game for both.
+- **Not in it yet:** guns, fists, being hurt, police, money, jobs, going in at doors, boats, swimming (he's put back where he was dry). While player 1's indoors, player 2 waits.
+- **He has to stay about player 1.** At 200 m he's warned, at 280 m he's put back beside him.
+
+**Known, and left alone so that the game by yerself is as it was:**
+- `g_eye` is player 1's. So in player 2's half the rooms behind windows and the shine on water are drawn for the wrong eye, trees go flat and grass stops by where player 1 is. For the fragments (`water`, `window`) it's likely only `CAMERA_POSITION_WORLD * U` in place of `g_eye`; for the vertices (`detail`, `tree`, `treefar`) `MAIN_CAM_INV_VIEW_MATRIX[3].xyz * U`. Try it once the rest runs.
+- Both of them are Dezzie, and look the same. If player 1's in first person, player 2 sees him with no head.
+- The sound is what player 1 hears.
+
+**To try, in this order:**
+1. `dotnet build`. Send back whatever it says.
+2. `$GODOT --path . --headless --fixed-fps 60 -- --halves`: a pretend player 2 does all of the above.
+3. The game by yerself must be as it was: `--pad --hudkeys --jack --seats --quiet --folk --guns --aim --jobs --online`.
+4. Play it. Look for: is each half the right shape and as sharp as before, is the picture graded the same in both, is player 1's display all inside his half, does the crowd come and go where player 2 can see it.
+5. Time it, on Medium and on High. Two halves were reckoned at 11 to 12 ms on the card on High (IDEAS.md).
+
+**After it, a stage at a time, each tried before the next:** (2) fists, guns, life and a display of his own; (3) the police, and whether money and jobs are shared; (4) going as far apart as they like, which means the map, grass, crowd and traffic round two places.
+
+Open `src/Halves.cs` and `src/HalvesTest.cs` once in Godot and commit the `.uid` files it makes.
 
 ## The Garda
 `src/Garda.cs` (heat, stars, being lifted), `GardaCar.cs`, `GardaFoot.cs`, `GardaTest.cs`; `shaders/beacon`, `beaconhalo`, and the livery in `car.gdshader`.

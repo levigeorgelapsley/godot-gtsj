@@ -26,7 +26,7 @@ public partial class Main
     // the sheet everything is laid out on: 1080 high, a bit less in a small window so that it can still be read there
     void Fit()
     {
-        var v = GetViewport().GetVisibleRect().Size; dots = Math.Max(.2f, GetViewport().GetFinalTransform().Scale.X); float s = 1 + .22f * Math.Clamp((1 - v.Y / 1080 * dots) / .34f, 0, 1); if (page == v / s && scale == s) return; scale = s; page = v / s; foreach (var c in new[] { face, front }) { c.Scale = Vector2.One * s; c.Size = page; }
+        var v = GetViewport().GetVisibleRect().Size; dots = Math.Max(.2f, GetViewport().GetFinalTransform().Scale.X); float s = 1 + .22f * Math.Clamp((1 - v.Y / 1080 * dots) / .34f, 0, 1); if (palIs == PalIs.On) { v.X /= 2; s = Math.Min(s, v.X / 1574); } if (page == v / s && scale == s) return; scale = s; page = v / s; foreach (var c in new[] { face, front }) { c.Scale = Vector2.One * s; c.Size = page; }
         foreach (var c in new[] { face, front }) foreach (var k in c.GetChildren()) if (k is Piece p) p.QueueRedraw();
         ring.Position = marks.Position = halo.Position = Vector2.Zero; Turned(caption, new(page.X / 2, page.Y - 64), -.8f); Turned(prompt, new(page.X / 2, page.Y - 138), 0); Turned(bannerP, page / 2, -2.2f); cross.Position = page / 2; static void Turned(Control c, Vector2 at, float deg) { c.Position = at; c.RotationDegrees = deg; }
     }
