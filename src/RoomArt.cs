@@ -6,7 +6,7 @@ using System.Collections.Generic;
 /// and never again. Every word and face of it is made up
 public static class Art
 {
-    public const int S = 3072, T = 4608; sealed record Bit(int X, int Y, int W, int H, Action<Piece, float, float> On); static readonly List<Bit> bits = new(); static readonly Dictionary<string, Rect2> had = new(); static readonly object gate = new(); static readonly List<(int x, int y, int h)> shelves = new(); public static int Used { get; private set; } public static ImageTexture Sheet;
+    public const int S = 3072, T = 4992;   /* (rooms are made three at a time, so it packs differently each start: keep 150 spare over the worst "signs:" line) */ sealed record Bit(int X, int Y, int W, int H, Action<Piece, float, float> On); static readonly List<Bit> bits = new(); static readonly Dictionary<string, Rect2> had = new(); static readonly object gate = new(); static readonly List<(int x, int y, int h)> shelves = new(); public static int Used { get; private set; } public static ImageTexture Sheet;
     public static Font Serif, Hand, Fat;
     /// room on the sheet for a picture so many dots by so many, and who draws it (told how wide and high)
     public static Rect2 Put(string name, int w, int h, Action<Piece, float, float> on)
