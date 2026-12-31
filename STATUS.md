@@ -592,6 +592,12 @@ Not checked: another PC. It isn't signed, so Windows may warn about it.
 
 **The first build of it crashed in `--foyle` 3 times in 4,** and only as an .exe: `Ski.cs` gave a boat's wake to the engine with `AddSurfaceFromArrays` and not `Give`. That was in v0.5.0 and v0.5.1 as well. So run `--foyle` several times on every .exe, and never call `AddSurfaceFromArrays` outside `World.cs`. (`--ears` wants no `--mute`.)
 
+**v0.7.0** (31 December 2026, from 91bae4d: sinking cars, Eugene's taxi, the chavs, Dermie's and the jailbreak, playing online, split screen). On the .exe itself, GTX 1650: 30 starts drawing (three settings, day and night, five towns), one more out of the zip with a v0.6 save (its jobs, money and guns came through), and 43 test runs without a window: the 27, `--foyle` 7 times, `--travel --chavs --online --halves` twice each, `--jobs=jailbreak`. None crashed and none failed. "Handle is not initialized" 10 times in them; nothing seen to come of it.
+
+**Found while merging:** (1) Godot crashed once on `main`'s way up (exit 139, in `new Look()`, making a C# engine class while `RoomsSoon` had threads going). `Look` is made before any thread is started now, and it hasn't come back, but it was one start in a great many, so that isn't proof. (2) The sheet of signs (`Art.T`) packs differently each start, and Dermie's house filled it: now and then two of the border's daubs came out blank. It's 4992 high now; every start prints `signs: N of 4992` (worst seen 4532). Keep 150 spare.
+
+**Now and then:** `--decks` "the police come to him along the bottom" failed 1 time in 4. `--jobs`, "Meals on Wheels" (the turnip van), failed twice on `dermie` and passed since.
+
 ## Sound
 The browser game's own recordings (engines, horns, animals, crashes, screams: `SOUND-CREDITS.md`, which must go with the game) in `data/sound.gz`, and noises made up as they're wanted (steps, punches, the shotgun, breath).
 - `src/Sound.cs` is the mixer, `sound/sound.js` of the browser game with the browser's half written out as well. It has a thread of its own and works about 55 ms ahead, so slow frames can't be heard. It starts when the loading is over: before that .NET stops everything for a third of a second at a time.

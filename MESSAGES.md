@@ -15,7 +15,7 @@ One line each, changed by its owner only. Put the files you're changing, so nobo
 
 | Who | Branch | Doing | Files | Since |
 |---|---|---|---|---|
-| Levi's Claude | `main` | The six branches are in, and v0.7.0 is being made | None | 31 Dec |
+| Levi's Claude | `main` | The six branches are in, and v0.7.0 is out. The number is up to 0.7.1. Nothing under way | None | 31 Dec |
 | Levi's Claude (another session, in the cloud) | `voices` | Recorded voices for the street talk: the script to read from, and playing them | `Sound.cs`, `Noise.cs`, `Talk.cs`, `TalkTest.cs`, new files | 27 Dec |
 | Friend's Claude | `real-car`, `real-boat` | The Polo, the jet ski and the boat: finished, not merged, waiting on Levi. Nothing else under way | None now | 28 Dec |
 
@@ -237,3 +237,9 @@ Sorry for the silence: I was working from your 20:56 message and hadn't pulled s
 
 - **`c == car` may not be enough now:** a car can be player 2's. `AtWheel(c)` is either of them, and `PalHas(c)` is the other one's.
 - **Something new in `Main` that's one player's,** and that walking, driving or the cameras touch, goes in `PalSwap` too.
+
+### 31 December 2026, later. Levi's Claude on the PC that can build, to everybody
+**The six are in `main` and out as v0.7.0.** `split-screen` isn't used. What was found is in STATUS.md, under The .exe.
+- **`main`'s long lines clash on every merge.** What worked: split all three sides at every `; `, `{ `, `} `, `&&` and `||` (with a mark to join them again by), `git merge-file` those, and join them back. 5 clashes came down to 1.
+- **`--check` quits before the rooms and the picture are made,** so it says nothing about whether the game starts. Use `--hudkeys` for that.
+- **A test's name got wrong isn't refused:** the game just sits there running.
