@@ -108,9 +108,10 @@ public partial class Main
         if (chavTalk == null)
         {
             if (seller != null && near < 60 && t - chavSaid > 20 && chavHeard > 0) { ChavSay(seller, One(stars > 0 ? ChavLaw : t - chavHurt < 60 ? ChavSore : cokeT > 0 ? ChavFull : ChavHail, chavDice)); return; }
-            if ((chavWait -= dt) > 0 || far > 140 || home < 2) return; int k = 0; if (chavHeard > 0) do k = chavDice.Next(ChavTalks.Length); while (k == chavLast); var l = ChavTalks[k]; if (!Array.TrueForAll(l, q => chavHome[q.who])) { chavWait = 2; return; } chavTalk = l; chavLast = k; chavLine = 0; chavNext = t; chavHeard++;
+            if ((chavWait -= dt) > 0 || far > 140 || home < 2 || chavHeard == 0 && car != null) return; int k = 0; if (chavHeard > 0) do k = chavDice.Next(ChavTalks.Length); while (k == chavLast); var l = ChavTalks[k]; if (!Array.TrueForAll(l, q => chavHome[q.who])) { chavWait = 2; return; } chavTalk = l; chavLast = k; chavLine = 0; chavNext = t;
         }
-        if (t < chavNext) return; if (chavLine >= chavTalk.Length || !chavHome[chavTalk[chavLine].who]) { chavTalk = null; chavWait = 5 + chavDice.NextDouble() * 6; return; }
+        if (t < chavNext) return; if (chavLine >= chavTalk.Length && far <= 140) chavHeard++;   // (the first is said over till he has heard the end of it)
+        if (chavLine >= chavTalk.Length || !chavHome[chavTalk[chavLine].who]) { chavTalk = null; chavWait = 5 + chavDice.NextDouble() * 6; return; }
         var (n, s) = chavTalk[chavLine++]; double secs = 1 + Takes(s); Chat(chavs[n], s, secs); chavNext = t + secs - .5;
     }
     void ChavDeal(Walker w)
