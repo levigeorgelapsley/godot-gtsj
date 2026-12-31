@@ -15,7 +15,7 @@ public partial class Main
     IEnumerable<double> ChavTries()
     {
         void Keys(bool on) { foreach (var k in new[] { Key.W, Key.Shift }) Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = k, Keycode = k, Pressed = on }); }
-        void Up() { PutAt(-139578, -9566); StandBy(px, py); pvx = pvy = 0; wind = 1; yaw = pface = Math.Atan2(-9878 + 9566, -139388 + 139578); cinit = false; }   // (up the street, with his back to them)
+        void Up() { PutAt(-139578, -9566); pvx = pvy = 0; wind = 1; yaw = pface = Math.Atan2(-9878 + 9566, -139388 + 139578); cinit = false; }   // (up the street, with his back to them)
         void To() { PutAt(chavMid.x + Math.Cos(chavMid.a) * 9, chavMid.y + Math.Sin(chavMid.a) * 9); pvx = pvy = 0; cinit = false; }
         bool Says(string[] l) => chats.Exists(c => c.W != null && Array.IndexOf(ChavNames, c.W.Who) >= 0 && Array.IndexOf(l, c.S) >= 0);
         gardaOff = true; life = 100; ChavIs("the two of them say what they were told to", ChavTalks[0][0].s == "Dyou ever ride a doll on coke" && ChavTalks[0][1].s == "Mannn its such a good buzz liek" && ChavTalks[0][0].who != ChavTalks[0][1].who); ChavIs("there are bodies made for all of them", people.House.Count >= People.Chavs + ChavNames.Length, $"{people.House.Count}"); if (chavBad > 0) yield break;
