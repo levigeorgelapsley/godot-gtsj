@@ -38,6 +38,7 @@ public partial class Main
     /// something he shouldn't have done, there, and how bad (1: a dig in the gob, 5: a guard killed). It counts for half if nobody saw it, and for more if a guard did
     void Crime(double x, double y, double bad)
     {
+        if (pal != null) palSus = noKeys;   // (it's whoever did the last thing they go for)
         if (gardaOff || hush || liftT >= 0) return; var f = Whose(x, y); bool guard = false; foreach (var q in cops) if (q.F == f && q.Do != Beat.Off && q.Do != Beat.Taken && Far(q.C.Sim.X, q.C.Sim.Y, x, y) < 700 && Open(q.C.Sim.X, q.C.Sim.Y, x, y)) { guard = true; break; } if (!guard) foreach (var w in law) if (w.Law.F == f && w.B.Root.Visible && w.Rag == null && Far(w.X, w.Y, x, y) < 600 && Open(w.X, w.Y, x, y)) { guard = true; break; }
         int near = 0; foreach (var w in folk) if (w.Law == null && w.Rag == null && w.B.Root.Visible && Math.Abs(w.X - x) < 500 && Math.Abs(w.Y - y) < 500) near++; double seen = guard ? 1.6 : near == 0 ? .5 : near > 3 ? 1.2 : 1; if (f != Here) { PutByCrime(f, bad, guard || bad >= 3, seen); return; } heat = Math.Min(40, heat + bad * seen);
         int n = 0; while (n < 5 && heat >= Lines[n]) n++; if (guard && bad >= 1.5) n = Math.Max(n, 1); n = Math.Min(n, stars + 2); if (stars > 0 && (guard || near > 0)) { seekX = x; seekY = y; unseen = Math.Min(unseen, 1); if (!hunted) coolK *= .3; } if (IsIndoors(seekX, seekY)) (seekX, seekY) = Street();
@@ -99,7 +100,7 @@ public partial class Main
         holdT = holders > 0 ? holdT + dt * (.75 + .25 * holders) : Math.Max(0, holdT - dt * 1.5); if (holders > 0 && car == null && holdT > .25) { double k = 1 - Math.Min(1, dt * 6); pvx *= k; pvy *= k; }   // (with a guard hanging out of him he can't run as he would)
         if (holdT > (car != null ? 3.2 : 2.6)) { if (chStage == 1) { grabs++; holdT = 0; } else Lift(); }
     }
-    void Lift() { JackStop(); meUp = null; Fined(); if (car != null) { car.Sim.Speed = car.Sim.Vx = car.Sim.Vy = 0; InOut(); } me.Cut(false); cinit = false; liftT = 0; liftMoved = false; timesLifted++; Banner("LIFTED", Pick(Here.Lift)); hunted = false; pvx = pvy = 0; aiming = false; gun.Visible = dot.Visible = false; At("bump", px, py, .5f, 1.3f); }
+    void Lift() { if (ride != null) RideOut(true); JackStop(); meUp = null; Fined(); if (car != null) { car.Sim.Speed = car.Sim.Vx = car.Sim.Vy = 0; InOut(); } me.Cut(false); cinit = false; liftT = 0; liftMoved = false; timesLifted++; Banner("LIFTED", Pick(Here.Lift)); hunted = false; pvx = pvy = 0; aiming = false; gun.Visible = dot.Visible = false; At("bump", px, py, .5f, 1.3f); }
 
     /// true while they have him: hands up, everything goes black, and he's out again at the nearest barracks
     bool Nicked(double dt)
@@ -112,7 +113,7 @@ public partial class Main
             black.Visible = true; black.Color = new Color(0, 0, 0, (float)Math.Clamp((liftT - 1.6) / .8, 0, 1));
             if (liftT > 2.5)
             {
-                liftMoved = true; boat = null; swims = false; meRag = null; me.Mend(); Feel.Town b = null; if (inRoom != null) (px, py) = Street(); double bd = 1e18; foreach (var q in feel.Towns) if (Array.IndexOf(Here.Stations, q.Name) >= 0) { double d = Far(q.X, q.Y, px, py); if (d < bd) { bd = d; b = q; } } if (b != null) { StandBy(b.X, b.Y); liftedAt = b.Name; } Push(ref px, ref py, 7, true); life = 100; wind = 1; weapon = 0; loadT = 0; hurtT = -99; cinit = false; AllForgiven(); foreach (var q in cops) if (q.Do != Beat.Taken) Off(q); foreach (var w in law) Home(w); foreach (var w in folk) if (w.Mood == Mood.Fight) w.Mood = Mood.Calm;
+                liftMoved = true; boat = null; swims = false; meRag = null; me.Mend(); Feel.Town b = null; if (inRoom != null) (px, py) = Street(); double bd = 1e18; foreach (var q in feel.Towns) if (Array.IndexOf(Here.Stations, q.Name) >= 0) { double d = Far(q.X, q.Y, px, py); if (d < bd) { bd = d; b = q; } } if (noKeys) PalBeside(pal.Car?.Sim.X ?? pal.Px, pal.Car?.Sim.Y ?? pal.Py, pal.Pface, 60); else if (b != null) { StandBy(b.X, b.Y); liftedAt = b.Name; } Push(ref px, ref py, 7, true); life = 100; wind = 1; weapon = 0; loadT = 0; hurtT = -99; cinit = false; AllForgiven(); foreach (var q in cops) if (q.Do != Beat.Taken) Off(q); foreach (var w in law) Home(w); foreach (var w in folk) if (w.Mood == Mood.Fight) w.Mood = Mood.Calm;
             }
             return true;
         }

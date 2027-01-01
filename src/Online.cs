@@ -165,7 +165,7 @@ public partial class Main
         Out_(Word.Cars, 34);
     }
     /// one of the host's that nobody else has a claim on: a joiner may take it
-    bool Free_(Car c) => c != car && c != mine && c != linkCar && c.Remote == null && !c.Kept && jack?.C != c && CopOf(c) == null && JobOf(c) == null && !Burnt(c) && !Alight(c) && !c.In.Exists(r => r.Put || r.Me);
+    bool Free_(Car c) => c != car && c != mine && c != linkCar && c.Remote == null && !c.Kept && !Jacked(c) && CopOf(c) == null && JobOf(c) == null && !Burnt(c) && !Alight(c) && !c.In.Exists(r => r.Put || r.Me);
 
     // ---------------------------------------------------------------- every frame, whether the game's stopped or not, and before anything goes through the people or the cars
     void LinkOn(double raw)

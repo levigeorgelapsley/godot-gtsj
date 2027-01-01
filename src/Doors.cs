@@ -133,7 +133,7 @@ public partial class Main
         if (!ajar.Contains(c)) ajar.Add(c); if (!was && loud) At("bump", c.Sim.X, c.Sim.Y, .2f, 1.7f); return true; }
     void DoorsStep(double dt)
     {
-        for (int i = ajar.Count - 1; i >= 0; i--) { var c = ajar[i]; if (!c.Root.Visible || !cars.Contains(c)) { c.DoorsOff(); ajar.RemoveAt(i); continue; } if (Math.Abs(c.Sim.Speed) > 110 && jack?.C != c) { c.Shut(1); c.Shut(-1); } if (c.Doors(dt) > 0) At("bump", c.Sim.X, c.Sim.Y, .42f, 1.25f); if (!c.AnyDoor) ajar.RemoveAt(i); }
+        for (int i = ajar.Count - 1; i >= 0; i--) { var c = ajar[i]; if (!c.Root.Visible || !cars.Contains(c)) { c.DoorsOff(); ajar.RemoveAt(i); continue; } if (Math.Abs(c.Sim.Speed) > 110 && !Jacked(c)) { c.Shut(1); c.Shut(-1); } if (c.Doors(dt) > 0) At("bump", c.Sim.X, c.Sim.Y, .42f, 1.25f); if (!c.AnyDoor) ajar.RemoveAt(i); }
     }
     /// how far along it whoever is getting in or out stands, so that the door goes by him
     static double Aside(Car c) { double hx = HandleOf(c).X - 3.5; if (c.Kind.Door is not { } d) return hx; double l = d.D1 - d.D0 + 3.4, o = Stood(c) - Math.Abs(d.Hinge[0].Z); return Math.Min(hx, d.D1 - Math.Sqrt(Math.Max(0, l * l - o * o))); }

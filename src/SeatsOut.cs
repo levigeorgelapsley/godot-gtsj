@@ -51,7 +51,7 @@ public partial class Main
     /// everybody out, and away from there. They'll be back for it, if it's still there and not on fire
     void Bail(Car c, double fromX, double fromY)
     {
-        if (c == null || c == car || CopOf(c) != null || Aboard(c) == 0) return; var d = drivers.Find(q => q.C == c); for (int i = c.In.Count - 1; i >= 0; i--) { var r = c.In[i]; if (r.Put || r.Me || r.Dead) continue; bool drove = r.Seat == 0; var w = StepOut(c, r); if (w == null) continue; if (drove && d != null) { c.Held = d; drivers.Remove(d); d = null; } w.Ex.Of = c; w.Ex.Crew = c.Crew; w.Ex.Do = 1; RunFrom(w, fromX, fromY, 7 + seatDice.NextDouble() * 5); ranOff++; } if (d != null && c.Driver == null) { drivers.Remove(d); c.Held = d; } Settled(c);
+        if (c == null || AtWheel(c) || CopOf(c) != null || Aboard(c) == 0) return; var d = drivers.Find(q => q.C == c); for (int i = c.In.Count - 1; i >= 0; i--) { var r = c.In[i]; if (r.Put || r.Me || r.Dead) continue; bool drove = r.Seat == 0; var w = StepOut(c, r); if (w == null) continue; if (drove && d != null) { c.Held = d; drivers.Remove(d); d = null; } w.Ex.Of = c; w.Ex.Crew = c.Crew; w.Ex.Do = 1; RunFrom(w, fromX, fromY, 7 + seatDice.NextDouble() * 5); ranOff++; } if (d != null && c.Driver == null) { drivers.Remove(d); c.Held = d; } Settled(c);
     }
     void Settled(Car c) { if (c.FastT > -1) { c.FastT = -9; var d = c.Held ?? c.Has; if (d != null) d.V0 = c.V0; } }
     /// it's on fire: out they get. Say so once, when it starts
@@ -96,7 +96,7 @@ public partial class Main
     // ---------------------------------------------------------------- run into, and coming round after it
     void Knocks(Car c, double dt)
     {
-        var s = c.Sim; double ax = s.Vx - c.WasVx, ay = s.Vy - c.WasVy, dv = Math.Sqrt(ax * ax + ay * ay), vx = c.WasVx, vy = c.WasVy; c.WasVx = s.Vx; c.WasVy = s.Vy; if (AtWheel(c) || CopOf(c) != null || jack?.C == c) return;
+        var s = c.Sim; double ax = s.Vx - c.WasVx, ay = s.Vy - c.WasVy, dv = Math.Sqrt(ax * ax + ay * ay), vx = c.WasVx, vy = c.WasVy; c.WasVx = s.Vx; c.WasVy = s.Vy; if (AtWheel(c) || CopOf(c) != null || Jacked(c)) return;
         if (c.Honk > 0) { c.Honk -= dt; if (c.SeatOf(0) is { Dead: true }) Horn(c, .55f); else c.Honk = 0; } if (c.FastT > -1 && c.FastT < t && c.Driver != null) Settled(c);
         if (c.Stun > 0) { c.Stun -= dt; if (c.Stun <= 0 && c.Held is { } h && c.Driver != null) { c.Stun = 0; if (c.Honk < 0) c.Honk = 0; if (c.Lone < 0 && ranter == null && car != null && Far(car.Sim.X, car.Sim.Y, s.X, s.Y) < 420) Earful(c); else BackOn(c, h); c.Lone = 0; } return; }
         // shot, and the others still in it: out when it has stopped
@@ -121,7 +121,7 @@ public partial class Main
     bool Homing(Walker w, double dt)
     {
         var e = w.Ex; if (e.Do == 0 || e.Of == null) { e.Do = 0; return false; } var c = e.Of; e.T += dt; double d = Far(w.X, w.Y, c.Sim.X, c.Sim.Y); var h = Him(); double hd = Far(w.X, w.Y, h.x, h.y); void Stop(double to) { w.Speed *= Math.Max(0, 1 - dt * 9); w.Face += CarSim.WrapA(to - w.Face) * Math.Min(1, dt * 8); } void Done() { e.Do = 0; e.Of = null; w.Ga = -2; if (ranter == w) ranter = null; }
-        if (e.Do == 3) { if (c != car && jack?.C != c || e.T > 7 || d > 700) { Done(); if (hd < 600) Shout("\"Ach, it was failin' the NCT anyway\"", .5, w); return false; } Run(w, Math.Atan2(c.Sim.Y - w.Y, c.Sim.X - w.X), d > 45 ? 112 : 0, dt); return true; }
+        if (e.Do == 3) { if (!AtWheel(c) && !Jacked(c) || e.T > 7 || d > 700) { Done(); if (hd < 600) Shout("\"Ach, it was failin' the NCT anyway\"", .5, w); return false; } Run(w, Math.Atan2(c.Sim.Y - w.Y, c.Sim.X - w.X), d > 45 ? 112 : 0, dt); return true; }
         if (e.R.Seat != 0 && c.Held == null && c.Has == null) { Done(); return false; }
         if (c.Crew != e.Crew || c == car || c.Ablaze || !cars.Contains(c) || d > 1700 || e.T > 60) { bool his = c == car; if (his && hd < 700) { Shout(AnyOf(Robbed), .2, w); e.Do = 3; e.T = 0; return true; } Done(); return false; }
         e.Asks = false; if (e.Do == 2)
@@ -143,7 +143,7 @@ public partial class Main
         }
         if (indoors == null && ranter is { Ex: { Asks: true, Do: 2 }, Mood: Mood.Calm } r && !(car != null && byPad)) Twenty(r, Far(r.X, r.Y, h.x, h.y));   // (in a car, right on the cross is the steering: with a controller he gets out to him)
         // off again when all that are coming back are back
-        for (int i = 0; i < cars.Count; i++) { var c = cars[i]; if (c.Held == null || c.Stun > 0 || c == car || jack?.C == c || c.Driver == null || c.Ablaze) continue; bool wait = false; if ((c.Lone += dt) < 9) foreach (var w in exes) wait |= w.B.Root.Visible && w.Ex.Of == c && w.Ex.Crew == c.Crew && w.Ex.Do == 1 && w.Mood is not Mood.Dead && Far(w.X, w.Y, c.Sim.X, c.Sim.Y) < 420; if (!wait) { c.Lone = 0; BackOn(c, c.Held); } }
+        for (int i = 0; i < cars.Count; i++) { var c = cars[i]; if (c.Held == null || c.Stun > 0 || AtWheel(c) || Jacked(c) || c.Driver == null || c.Ablaze) continue; bool wait = false; if ((c.Lone += dt) < 9) foreach (var w in exes) wait |= w.B.Root.Visible && w.Ex.Of == c && w.Ex.Crew == c.Crew && w.Ex.Do == 1 && w.Mood is not Mood.Dead && Far(w.X, w.Y, c.Sim.X, c.Sim.Y) < 420; if (!wait) { c.Lone = 0; BackOn(c, c.Held); } }
         Orphans();
     }
 }
