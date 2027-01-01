@@ -1,7 +1,7 @@
 # Where things are
 
 ## Being worked on
-**Levi's Claude, 1 January 2027, two things, one at a time:** (1) the Velvet Turnip made into Svetlanas, a drab Serbian brothel (branch `svetlanas`); (2) split screen in full: player 2 fights, shoots, is hurt, gets in and out of cars properly, goes in at doors, buys, swims (branch `split-full`).
+**Levi's Claude, 1 January 2027, two things, one at a time:** (1) the Velvet Turnip made into Svetlanas, a drab Serbian brothel (branch `svetlanas`); (2) split screen in full: player 2 fights, shoots, is hurt, gets in and out of cars properly, goes in at doors, buys, swims (branch `split-full`). And, asked for after: the guards park and walk when no car can reach him (done, in `main`).
 
 **Levi's Claude, on the PC that can build, 31 December 2026:** all six branches in BRANCHES.md are built, mended, tested and in `main`: sinking cars, Eugene's taxi, the chavs, Dermie's and the jailbreak, playing online, and split screen (`split-one`; `split-screen` isn't used). Now v0.7.0. **Nobody has played any of it by hand yet**, only the tests and pictures.
 
@@ -130,6 +130,7 @@ Open `src/Halves.cs` and `src/HalvesTest.cs` once in Godot and commit the `.uid`
 - For 5 s after losing sight of him they know which way he went. Then the search runs down, quicker outside the circle and slower inside it. All the stars go at once. Cars sent out by then go to where he was last seen, not to where he is.
 - 6 cars and 10 guards, made once and used over. They come by road from where he can't see, then go straight at him, ram him and box him in. Road blocks from 3 stars, guns from 4.
 - Lifted after about 2 s in their hands, or 2.4 s in a car that has all but stopped; out at the nearest of six stations. Beaten to the ground with no guard near, they leave him lying and the stars go.
+- **Where no car can get to him** (the Peace Bridge, a pier; since 1 January 2027, `src/GardaReach.cs`): the ground is walked outwards from him, a bit each frame, till it comes to roads that join up with the rest. They drive to those, both ends of a bridge, park, get out, and walk in the way it was worked out. A car that can't get to its end in 9 s puts them out where it is, or tries the other end. Test: `--cutoff --hour=13 --mute` with `--headless --fixed-fps 60` (four places; `--cutoff=0` to `3` for one, `--tellall` to follow it, `--noreach` for how it was). They had him in 15 to 45 s.
 - Guards can be hurt and killed, and a Garda car can be taken. A quiet patrol goes about when he has no stars.
 - They are off in the other tests unless `--stars=N` or `--chase` is given.
 

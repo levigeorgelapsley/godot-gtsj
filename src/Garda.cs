@@ -76,7 +76,7 @@ public partial class Main
             }
         }
         else { hunted = false; heat = Math.Max(0, heat - dt * .05); }
-        Fleet(h, dt); Men(h, dt); Holding(h, dt);
+        if (hunted || unseen < Told_) Reaching(h.x, h.y); else Reaching(seekX, seekY); Fleet(h, dt); Men(h, dt); Holding(h, dt);
     }
     void Sight((double x, double y, double vx, double vy, double v) h, double dt)
     {
