@@ -8,7 +8,8 @@ using System.Collections.Generic;
 public class Rider
 {
     public int Kind, Seat; public double Life = 100, Off; /// put there by a job (or he is Dezzie himself): not thrown out, frightened or hurt
-    public bool Put, Me, Dead; public Main.InSeat At; public float Look, LookTo, Phase; public double LookT; public List<(Vector3 at, float to)> Wounds;
+    public bool Put, Me, Dead; /// player 2, or sat in there by him
+    public readonly bool Two = Piece.Two; public Main.InSeat At; public float Look, LookTo, Phase; public double LookT; public List<(Vector3 at, float to)> Wounds;
 }
 public partial class Car
 {
@@ -82,7 +83,7 @@ public partial class Main
     void Unsit(Rider r) { if (r.At == null) return; var s = r.At; r.At = null; s.Of = null; s.In = null; s.At.GetParent()?.RemoveChild(s.At); if (r.Wounds != null) s.B.Mend(); satFree.Push(s); }
     void Sit(Car c, Rider r)
     {
-        var s = satFree.Count > 0 ? satFree.Pop() : NewSat(); r.At = s; s.Of = r; s.In = c; s.B.Become(r.Kind); s.B.InCar(r.Me ? 400 : SatNow, glassK); var (at, size) = Chair(c, r.Seat); s.At.Transform = new Transform3D(Basis.FromScale(Vector3.One * size), at); s.Wheel.Visible = r.Seat == 0; c.Body.AddChild(s.At); if (r.Wounds != null) foreach (var (w, to) in r.Wounds) s.B.Wound(w, to); Posed(c, r, 0);
+        var s = satFree.Count > 0 ? satFree.Pop() : NewSat(); r.At = s; s.Of = r; s.In = c; s.B.Become(r.Kind); if (r.Kind == 0 || s.B.Wine) s.B.Jumper(r.Kind == 0 && r.Two); s.B.InCar(r.Me ? 400 : SatNow, glassK); var (at, size) = Chair(c, r.Seat); s.At.Transform = new Transform3D(Basis.FromScale(Vector3.One * size), at); s.Wheel.Visible = r.Seat == 0; c.Body.AddChild(s.At); if (r.Wounds != null) foreach (var (w, to) in r.Wounds) s.B.Wound(w, to); Posed(c, r, 0);
     }
     void Posed(Car c, Rider r, double dt)
     {

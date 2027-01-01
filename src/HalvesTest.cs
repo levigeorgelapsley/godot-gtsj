@@ -6,10 +6,10 @@ using System.Collections.Generic;
 /// It says nothing about how it looks, or how fast it goes: that has to be played
 public partial class Main
 {
-    IEnumerator<int> haT; int haWait, haBad;
+    IEnumerator<int> haT; int haWait, haBad; double haUi;
     void HalvesTest()
     {
-        if (!ready || t < .5) return; haT ??= HalvesGo(); if (haWait-- > 0) return; if (haT.MoveNext()) { haWait = haT.Current; return; } GD.Print(haBad == 0 ? "split screen: all as it should be" : $"split screen: {haBad} WRONG"); args.Remove("halves"); GetTree().Quit(haBad == 0 ? 0 : 1);
+        if (!ready || t < .5) return; haT ??= HalvesGo(); if (haWait-- > 0 || ui < haUi) return; if (haT.MoveNext()) { haWait = haT.Current; haUi = ui + (haWait + .5) / 60; return;   /* (and in a window, where the frames are shorter, as long as so many of them would be) */ } GD.Print(haBad == 0 ? "split screen: all as it should be" : $"split screen: {haBad} WRONG"); args.Remove("halves"); GetTree().Quit(haBad == 0 ? 0 : 1);
     }
     void HaIs(string s, bool ok, string more = "") { GD.Print($"  {s}: {(ok ? "yes" : "NO")}{(more == "" ? "" : $" ({more})")}"); if (!ok) haBad++; }
     IEnumerator<int> HalvesGo()
@@ -19,13 +19,13 @@ public partial class Main
         var meWas = me; var camWas = cam; var levWas = myLev;
         // --halves=NAME, in a window: pictures as it goes (NAME-1.png...), and how long a frame takes with it whole and split
         string pic = args["halves"] ?? ""; var watch = new System.Diagnostics.Stopwatch(); void Shot(string n) { if (pic != "") GetViewport().GetTexture().GetImage().SavePng($"{pic}-{n}.png"); }
-        if (pic != "") { yield return 300; watch.Restart(); yield return 299; GD.Print($"    whole: {watch.Elapsed.TotalMilliseconds / 300:0.0} ms a frame"); }
+        if (pic != "") { yield return 300; watch.Restart(); ulong f0 = Engine.GetProcessFrames(); yield return 299; GD.Print($"    whole: {watch.Elapsed.TotalMilliseconds / (Engine.GetProcessFrames() - f0):0.0} ms a frame"); }
 
         // ---- asked for, thought better of, and asked for again
         paused = true; yield return 3; Hit(Key.K); yield return 3; HaIs("K asks for player 2", palIs == PalIs.Asking && paused); Hit(Key.K); yield return 3; HaIs("and K again and it doesn't", palIs == PalIs.Off && pal == null); Hit(Key.K); yield return 3; Tap(his, JoyButton.A); yield return 5;
         HaIs("the bottom button on another controller, and he's in", palIs == PalIs.On && pal != null && !paused); if (pal == null) yield break; HaIs("that controller's his, and not player 1's", pal.Pad == his && pad != his); HaIs("two views, a camera in each, and none behind them", GetViewport().Disable3D && cam.GetViewport() == pal.ViewA && pal.Cam.GetViewport() == pal.ViewB && cam.Current && pal.Cam.Current);
         HaIs("both of them look at the one world", pal.ViewA.FindWorld3D().GetInstanceId() == GetViewport().FindWorld3D().GetInstanceId() && pal.ViewB.FindWorld3D().GetInstanceId() == GetViewport().FindWorld3D().GetInstanceId()); HaIs("he's beside player 1", Far(pal.Px, pal.Py, px, py) < 120, $"{Far(pal.Px, pal.Py, px, py):0}");
-        if (pic != "") { yield return 200; Shot("1-beside"); watch.Restart(); yield return 299; GD.Print($"    split: {watch.Elapsed.TotalMilliseconds / 300:0.0} ms a frame"); BigOpen(true); yield return 20; Shot("2-map"); BigOpen(false); paused = true; yield return 10; Shot("3-stopped"); paused = false; yield return 5; }
+        if (pic != "") { yield return 200; Shot("1-beside"); watch.Restart(); ulong f0 = Engine.GetProcessFrames(); yield return 299; GD.Print($"    split: {watch.Elapsed.TotalMilliseconds / (Engine.GetProcessFrames() - f0):0.0} ms a frame"); BigOpen(true); yield return 20; Shot("2-map"); BigOpen(false); paused = true; yield return 10; Shot("3-stopped"); paused = false; yield return 5; }
 
         // ---- each does what his own hands say
         double ax = px, ay = py, bx = pal.Px, by = pal.Py; Pull(his, JoyAxis.LeftY, -1); yield return 60; Pull(his, JoyAxis.LeftY, 0); HaIs("his stick walks him", Far(pal.Px, pal.Py, bx, by) > 15, $"{Far(pal.Px, pal.Py, bx, by):0}"); HaIs("and not player 1", Far(px, py, ax, ay) < 2 && pad != his); yield return 30;

@@ -6,7 +6,7 @@ uniform sampler2D map : source_color, filter_linear_mipmap_anisotropic, repeat_e
 varying vec4 vcol;
 void vertex() {
 	vcol = CUSTOM0;
-	vec3 o = MODEL_MATRIX[3].xyz; vec2 d = normalize(g_eye.xz / U - o.xz); vec3 r = vec3(d.y, 0.0, -d.x); fade = 1.0 - smoothstep(g_far.x * 0.96, g_far.x, distance(g_eye.xz, o.xz * U)); vec2 q = VERTEX.xy; UV.x += INSTANCE_CUSTOM.a * cell; tc = INSTANCE_CUSTOM.rgb * mix(0.62, 1.08, smoothstep(0.25, 0.8, q.y));   // (the shade under its own leaves, which a flat one cannot throw)
+	vec3 o = MODEL_MATRIX[3].xyz; vec2 d = normalize((MAIN_CAM_INV_VIEW_MATRIX[3].xyz * U).xz / U - o.xz); vec3 r = vec3(d.y, 0.0, -d.x); fade = 1.0 - smoothstep(g_far.x * 0.96, g_far.x, distance((MAIN_CAM_INV_VIEW_MATRIX[3].xyz * U).xz, o.xz * U)); vec2 q = VERTEX.xy; UV.x += INSTANCE_CUSTOM.a * cell; tc = INSTANCE_CUSTOM.rgb * mix(0.62, 1.08, smoothstep(0.25, 0.8, q.y));   // (the shade under its own leaves, which a flat one cannot throw)
 	NORMAL = normalize((VIEW_MATRIX * vec4(vec3(d.x, 0.0, d.y) * 0.75 + r * q.x * 1.5 + vec3(0.0, q.y * 1.1 - 0.2, 0.0), 0.0)).xyz); VERTEX = (VIEW_MATRIX * vec4(o + r * q.x * length(MODEL_MATRIX[0].xyz) + vec3(0.0, q.y * length(MODEL_MATRIX[1].xyz), 0.0), 1.0)).xyz;
 	if (fade >= 1.0) VERTEX = vec3(0.0, 0.0, 9.0);
 }

@@ -41,7 +41,7 @@ void fragment() {
 
       float gwG = 0.0; if (vLit > 0.5) {
         float shop = step(2.0, vLit), s = vLit - 1.0 - shop, lum = dot(col3, vec3(0.333)), r = fract(s * 7.31), r2 = fract(r * 13.7), r3 = fract(r * 37.1), kind = shop * floor(s * 10.0 + 0.001); vec2 q = fract(UV * vec2(4.0, 2.0)), uq = UV * vec2(4.0, 2.0);
-        vec3 rel = wxP - g_eye, Tn = normalize(vec3(wxNw.z, 0.0, -wxNw.x) + 1e-5); vec2 du = vec2(dFdx(uq.x), dFdy(uq.x)), dv = vec2(dFdx(uq.y), dFdy(uq.y)), dt = vec2(dFdx(dot(rel, Tn)), dFdy(dot(rel, Tn))), dy = vec2(dFdx(rel.y), dFdy(rel.y)); float W = dot(dt, du) / max(dot(du, du), 1e-12), H = clamp(dot(dy, dv) / max(dot(dv, dv), 1e-12), 8.0, 40.0), sg = W < 0.0 ? -1.0 : 1.0; W = clamp(abs(W), 6.0, 160.0);
+        vec3 rel = wxP - (CAMERA_POSITION_WORLD * U), Tn = normalize(vec3(wxNw.z, 0.0, -wxNw.x) + 1e-5); vec2 du = vec2(dFdx(uq.x), dFdy(uq.x)), dv = vec2(dFdx(uq.y), dFdy(uq.y)), dt = vec2(dFdx(dot(rel, Tn)), dFdy(dot(rel, Tn))), dy = vec2(dFdx(rel.y), dFdy(rel.y)); float W = dot(dt, du) / max(dot(du, du), 1e-12), H = clamp(dot(dy, dv) / max(dot(dv, dv), 1e-12), 8.0, 40.0), sg = W < 0.0 ? -1.0 : 1.0; W = clamp(abs(W), 6.0, 160.0);
         vec2 e = min(q, 1.0 - q) * vec2(W, H); float glass = shop > 0.5 ? smoothstep(0.7, 0.9, min(min(e.x, e.y), abs(q.x - 0.5) * W)) : 1.0 - smoothstep(0.58, 0.74, lum), bare = shop > 0.5 ? glass : 1.0 - smoothstep(0.09, 0.17, lum); gwG = glass;
         float on = shop > 0.5 ? clamp((g_night * 1.25) * 0.8, 0.0, 1.0) : smoothstep(s, s + 0.012, (0.583 * g_night)), tv = shop < 0.5 && r < 0.14 && r2 > 0.3 ? 1.0 : 0.0, day = 0.055 * (1.0 - g_night); vec3 d = rel / max(length(rel), 0.01); d = vec3(dot(d, Tn) * sg, d.y, -dot(d, wxNw));
         vec3 room = on + day > 0.002 && glass > 0.01 && dot(rel, rel) > 1.0 && (on > 0.01 || dot(rel, rel) < 640000.0) ? gwRoom(vec2(q.x * W, q.y * H + (shop > 0.5 ? 8.0 : 12.0)), d, W, shop > 0.5 ? fract(s * 10.0) : r, kind, g_time) : vec3(0.0), hue = shop > 0.5 ? vec3(1.0) : mix(vec3(1.0, 0.47, 0.15), vec3(1.0, 0.63, 0.3), r3), cloth = (r3 < 0.4 ? vec3(1.0, 0.47, 0.14) : r3 < 0.7 ? vec3(0.9, 0.24, 0.1) : vec3(0.85, 0.6, 0.22)) * (0.72 + 0.28 * sin(q.x * (46.0 + 20.0 * r3) + 5.0 * r2)) * (0.62 + 0.38 * smoothstep(1.0, 0.2, abs(q.y - 0.7)));
@@ -51,7 +51,7 @@ void fragment() {
       }
 	ALBEDO = col3; EMISSION = vec3(0.0); LIT
 
-      if (gwG > 0.01) { vec3 V = normalize(g_eye - wxP); vec2 pn = floor(UV * vec2(8.0, 4.0)); vec3 n = normalize(wxNw + (vec3(wxH(pn + floor(vLit * 900.0)), wxH(pn + 5.0), wxH(pn + 11.0)) - 0.5) * 0.045 + (texture(dz, wxP.xz * 0.011 + wxP.y * 0.013).rgb - 0.5) * 0.05); vec3 R = reflect(-V, n); float c5 = 1.0 - clamp(dot(n, V), 0.0, 1.0), fr = 0.085 + 0.8 * c5 * c5 * c5 * c5;
+      if (gwG > 0.01) { vec3 V = normalize((CAMERA_POSITION_WORLD * U) - wxP); vec2 pn = floor(UV * vec2(8.0, 4.0)); vec3 n = normalize(wxNw + (vec3(wxH(pn + floor(vLit * 900.0)), wxH(pn + 5.0), wxH(pn + 11.0)) - 0.5) * 0.045 + (texture(dz, wxP.xz * 0.011 + wxP.y * 0.013).rgb - 0.5) * 0.05); vec3 R = reflect(-V, n); float c5 = 1.0 - clamp(dot(n, V), 0.0, 1.0), fr = 0.085 + 0.8 * c5 * c5 * c5 * c5;
         vec3 sk = gloaming(mix(textureLod(sky_day, vec3(R.x, abs(R.y), R.z), 1.0).rgb, textureLod(sky_night, vec3(R.x, abs(R.y), R.z), 1.0).rgb, g_night), vec3(R.x, abs(R.y), R.z)); sk = mix(vec3(0.2, 0.19, 0.17) * (0.12 + (1.0 - g_night)), sk, smoothstep(-0.02, 0.2, R.y + (texture(dz, R.xz * 0.35 + pn * 0.07).r - 0.5) * 0.3)); ALBEDO *= 1.0 - fr * gwG; emi = mix(emi, sk, fr * gwG); }
 	EMISSION = emi; LIT
 }
