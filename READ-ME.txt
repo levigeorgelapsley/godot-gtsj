@@ -11,6 +11,7 @@ E                talk, buy, go in doors T             bubbles or subtitles
 V                view                   N             day or night
 G                graphics               F11           window
 H                horn                   M             sound on or off
+C                have yer own car sent round to ye
 Tab              the big map (drag, wheel, click to put a pin in it)
                  F on it: Eugene's taxi, to a town he has been in already
 F1               shows the keys, or hides them
@@ -27,6 +28,7 @@ L (LB)           the big map: left stick moves it, the triggers go in and out, B
 Plus (Start)     stops the game, shows the controls, and Minus (Back) then quits
 Up on the cross  graphics              Down on the cross   sound on or off
 Right on it      talk, buy, go in doors  Left on it         bubbles or subtitles
+Left stick in    have yer own car sent round to ye
 Plug it in before or after starting, whichever.
 
 SPLIT SCREEN: stop the game, press K (A (B) on a controller), and player 2 presses B (A) on another controller. One of ye can have the keyboard.
@@ -44,6 +46,8 @@ WALLS, FENCES AND GATES stop a car. HEDGES only slow it: go on through. On foot,
 
 SALMON: ask the Gaffer, by the jetty at St Johnston, for a net. Take a boat out in the dark, E to shoot the net across the river,
 wait, and E at the end of it to haul it in. Bring him the fish. Mind the bailiffs.
+
+PARKED CARS at the kerb can be lifted like any other. Some of them have alarms.
 
 CHAVS: four of them stand near the south end of Letterkenny's main street. E buys a bag for 50 euro. He runs and punches
 twice as fast for a while, and is slow after it.
