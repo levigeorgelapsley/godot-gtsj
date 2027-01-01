@@ -6,7 +6,7 @@ using System.Collections.Generic;
 /// Everybody who turns up somewhere is picked by Local. The people of the jobs and behind the counters are by name, and don't change
 public partial class Main
 {
-    static readonly Dictionary<string, double> AfricanShare = new() { ["LETTERKENNY"] = .9, ["DERRY"] = .1, ["STRABANE"] = .05, ["LIFFORD"] = .05 }; readonly Random mixDice = new(1922);
+    static readonly Dictionary<string, double> AfricanShare = new() { ["LETTERKENNY"] = .9, ["LISMONAGHAN"] = .9, ["DERRY"] = .1, ["STRABANE"] = .05, ["LIFFORD"] = .05 }; readonly Random mixDice = new(1922);
     /// how many of the people out at x, y are African, of one
     double ShareAt(double x, double y) { double s = .012, bd = 1; foreach (var v in feel.Towns) { double d = Far(v.X, v.Y, x, y) / Math.Max(1, v.R); if (d < bd) { bd = d; s = AfricanShare.GetValueOrDefault(v.Name, .02); } } return s; }
     /// somebody for that place, out of those the sort of body suits; not one of those about already, if it can be helped. 0 if there's nobody at all
