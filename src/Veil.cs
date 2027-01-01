@@ -48,7 +48,7 @@ public partial class Main
         if (inRoom?.Id != "veils") { if (veilMan != null) VeilOff(); if (veilDead) veilGone = true; veilQuiet = false; return; }
         VeilThings(); if (veilMan == null) { if (!veilGone) VeilMake(veilDead); else { VeilCushion(0); veilCan.Visible = false; } }
         // the telly jumps about, and the candle does
-        for (int i = 0; i < inRoom.Lamps.Count && i < lamps.Count; i++) { float e = inRoom.Lamps[i].E; if (i == 0) lamps[i].LightEnergy = e * (.72f + .28f * MathF.Sin((float)t * 9 + 2 * MathF.Sin((float)t * 3.7f))); else if (i == 1) lamps[i].LightEnergy = e * (.8f + .2f * MathF.Sin((float)t * 2.3f) * MathF.Sin((float)t * 5.9f)); }
+        for (int i = 0; i < inRoom.Lamps.Count && i < lamps.Count; i++) { float e = inRoom.Lamps[i].E; if (i == 1) lamps[i].LightEnergy = e * (.72f + .28f * MathF.Sin((float)t * 9 + 2 * MathF.Sin((float)t * 3.7f))); else if (i == 0) lamps[i].LightEnergy = e * (.8f + .2f * MathF.Sin((float)t * 2.3f) * MathF.Sin((float)t * 5.9f)); }
     }
     // what's in there that isn't nailed down
     void VeilThings()

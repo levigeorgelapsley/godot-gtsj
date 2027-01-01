@@ -46,10 +46,11 @@ public partial class Main
     Walker LouNow() { if (run != null && run.Men.TryGetValue(Lou, out var q) && q.B.Root.Visible) return q; foreach (var o in leaving) if (o.Who == Lou && o.B.Root.Visible) return o; return givers.TryGetValue(Lou, out var g) && g.B.Root.Visible && g.X < 1e6 ? g : null; }
     void LouOn(double dt)
     {
-        if (!givers.TryGetValue(Lou, out var g)) return; louGone = Math.Max(0, louGone - dt); LouAbroad(g, dt); var w = louW = LouNow(); float want = 1; var h = Him(); if (w != null)
+        bool By(Car c) => c != null && Math.Abs(c.Sim.Speed) > 70 && Far(c.Sim.X, c.Sim.Y, louW.X, louW.Y) < 75;   // (whoever's driving it)
+        if (!givers.TryGetValue(Lou, out var g)) return; louGone = Math.Max(0, louGone - dt); LouAbroad(g, dt); var w = louW = LouNow(); float want = 1; var h = Him(); if (w?.In != null && inRoom != null) h = (px, py, 0, 0, 0); if (w != null)
         {
-            if (w.Mood != Mood.Calm || w.Rag != null) Mended(w); double d = Far(w.X, w.Y, h.x, h.y); bool seen = Seen(w.X, w.Y); double to = Math.Atan2(h.y - w.Y, h.x - w.X); if (!seen) w.Face = to;   // (he's never seen to turn: only to have turned)
-            if (car != null && d < 75 && h.v > 70 && w.In == null) { if (w == g) { louGone = 6; w.B.Root.Visible = false; w.X = w.Y = 1e7; } else Leave(w, true); LouSound(.5f); louSeen++; w = louW = null; }
+            if (w.Mood != Mood.Calm || w.Rag != null) Mended(w); double d = Far(w.X, w.Y, h.x, h.y); bool seen = Seen(w.X, w.Y); double to = Math.Atan2(h.y - w.Y, h.x - w.X); if (!seen) { w.Face = to; if (w.In != null) w.StayFace = to; }   // (he's never seen to turn: only to have turned)
+            if (w.In == null && (By(car) || By(ride) || By(pal?.Car))) { if (w == g) { louGone = 6; w.B.Root.Visible = false; w.X = w.Y = 1e7; } else Leave(w, true); LouSound(.5f); louSeen++; w = louW = null; }
             else
             {
                 want = (float)Math.Clamp((d - 60) / 260, .06, 1); if ((louHum -= dt) < 0 && d < 420) { louHum = 2.4; float q = (float)Math.Clamp(1.2 - d / 420, 0, 1); Synth(Sound.Wave.Sine, 41, 40, 3.4f, .5f * q, w.X, w.Y); Synth(Sound.Wave.Sine, 43.6f, 43, 3.4f, .42f * q, w.X, w.Y); if (louDice.Next(3) == 0) Synth(Sound.Wave.Band, 900, 340, 1.3f, .035f * q, w.X, w.Y); }
@@ -58,7 +59,7 @@ public partial class Main
         louQuiet += (want - louQuiet) * (float)Math.Min(1, dt * 2.5); bool on = w != null; louHorns.Visible = on; bool glow = on && (Dark || w.In != null); foreach (var e in louEyes) e.Visible = glow; if (!on) return;
         var at = w.B.Root.Position; var m = w.Pose ?? w.B.Take(); var hd = new Transform3D(m[Rag.Head].Basis, m[Rag.Head].Origin + at); louHorns.Transform = hd; for (int i = 0; i < 2; i++) louEyes[i].Transform = new Transform3D(hd.Basis, hd * (louAt[i] + new Vector3(.0005f, 0, 0)));
     }
-    void LouSound(float g) { var h = Him(); Synth(Sound.Wave.Sine, 70, 24, 1.6f, g, h.x, h.y); Synth(Sound.Wave.Band, 260, 60, 1.1f, g * .3f, h.x, h.y); }
+    void LouSound(float g) { var h = Him(); if (inRoom != null) h = (px, py, 0, 0, 0); Synth(Sound.Wave.Sine, 70, 24, 1.6f, g, h.x, h.y); Synth(Sound.Wave.Band, 260, 60, 1.1f, g * .3f, h.x, h.y); }
     /// after it's done: once in a while, in the dark, he's standing somewhere down the road
     void LouAbroad(Walker g, double dt)
     {
@@ -86,10 +87,11 @@ public partial class Main
         pwWas = pwK; r.Bar = pwK; r.BarName = "HOLD IT THERE"; r.BarGood = true; SmSays(); if (pwK < 1) return false; pwStep = pwForce = false; VeilStruggle(0); return true;
     }
     /// him bent over with it in his hands, for as long as it's held down. Either of them can
+    /// (the trigger it may be held down with is told it's been pulled, or the gun goes off as he lets go)
     bool Smothers(double dt)
     {
         if (!pwStep || run?.Now?.Kind != Do.Wait || inRoom == null || !OnHisFeet || pwHands) return false; var s = RoomSpot("veils", 0); double d = Far(s.x, s.y, px, py); if (d > 26 || meRag != null) return false; if (!(K(Key.E) || MouseHeld || Btn(JoyButton.DpadRight) || Btn(JoyButton.X) || Axis(JoyAxis.TriggerRight) > .4 || pwForce && !noKeys)) return false;
-        pwHands = true; pvx = pvy = 0; aiming = lmb = false; gun.Visible = dot.Visible = false; PadLook(dt); var v = VeilFaceAt; double q = Math.Min(1, dt * 8); px += (s.x - px) * q; py += (s.y - py) * q; pface += CarSim.WrapA(Math.Atan2(v.y - py, v.x - px) - pface) * q; double g = feel.Ground(px, py); me.Show(px, py, g, pface, 0, dt); SmPose(g, (float)pwP); return true;
+        pwHands = true; trig = true; trigOn = false; pvx = pvy = 0; aiming = lmb = false; gun.Visible = dot.Visible = false; PadLook(dt); var v = VeilFaceAt; double q = Math.Min(1, dt * 8); px += (s.x - px) * q; py += (s.y - py) * q; pface += CarSim.WrapA(Math.Atan2(v.y - py, v.x - px) - pface) * q; double g = feel.Ground(px, py); me.Show(px, py, g, pface, 0, dt); SmPose(g, (float)pwP); return true;
     }
     /// the arms: the two hands on it, and it where it's wanted
     void SmPose(double g, float k)

@@ -87,10 +87,10 @@ public partial class Main
         var h = Him(); if (homeB != Did("pension")) { homeB = !homeB; var b = givers["bridie"]; (b.StayX, b.StayY, b.StayFace) = CastAt("bridie"); b.X = 1e7; b.B.Root.Visible = false; }   // (she's at home once she has been brought there)
         foreach (var (id, w) in givers)
         {
-            bool off = run != null && (run.Men.ContainsKey(id) || run.Aboard.Contains(id) || run.J.Who == id && (run.J.Id == "pension")); off |= id == Lou && louGone > 0; if (off) { if (w.B.Root.Visible) { w.B.Root.Visible = false; w.X = w.Y = 1e7; } continue; }
+            bool off = run != null && (run.Men.ContainsKey(id) || run.Aboard.Contains(id) || run.J.Who == id && (run.J.Id == "pension")); off |= id == Lou && (louGone > 0 || leaving.Exists(o => o.Who == Lou && o.In != null)); if (off) { if (w.B.Root.Visible) { w.B.Root.Visible = false; w.X = w.Y = 1e7; } continue; }
             if (!w.B.Root.Visible || w.X > 1e6) { if (Seen(w.StayX, w.StayY) && Far(w.StayX, w.StayY, h.x, h.y) < 900 && run != null) continue; Mended(w); w.B.Root.Visible = true; w.X = w.StayX; w.Y = w.StayY; w.Face = w.StayFace; w.Tv = 0; foreach (var o in leaving) if (o.Who == id && o.Mood == Mood.Calm) { w.X = o.X; w.Y = o.Y; w.Face = o.Face; Leave(o, true); break; } continue; }   // (the one from the job is the same one)
-            if (w.Mood == Mood.Dead) { if (w.T > 20 && !Seen(w.X, w.Y)) w.X = 1e7; continue; } if (w.Mood != Mood.Calm) continue; double home = Far(w.X, w.Y, w.StayX, w.StayY); if (home > 14 && w.Tv <= 0) { if (!Seen(w.X, w.Y) && !Seen(w.StayX, w.StayY)) { w.X = w.StayX; w.Y = w.StayY; } else w.Go(w.StayX, w.StayY, 60); } if (w.Tv > 0) continue;
-            if (id == Lou) continue; double d = Far(w.X, w.Y, h.x, h.y); w.Face += CarSim.WrapA((d < 170 ? Math.Atan2(h.y - w.Y, h.x - w.X) : w.StayFace) - w.Face) * Math.Min(1, dt * 5);
+            if (w.Mood == Mood.Dead) { if (w.T > 20 && !Seen(w.X, w.Y)) w.X = 1e7; continue; } if (w.Mood != Mood.Calm) continue; double home = Far(w.X, w.Y, w.StayX, w.StayY); if (id == Lou) { if (home > 14 && !Seen(w.X, w.Y)) { w.X = w.StayX; w.Y = w.StayY; } continue; }   /* (nobody sees him walk) */ if (home > 14 && w.Tv <= 0) { if (!Seen(w.X, w.Y) && !Seen(w.StayX, w.StayY)) { w.X = w.StayX; w.Y = w.StayY; } else w.Go(w.StayX, w.StayY, 60); } if (w.Tv > 0) continue;
+            double d = Far(w.X, w.Y, h.x, h.y); w.Face += CarSim.WrapA((d < 170 ? Math.Atan2(h.y - w.Y, h.x - w.X) : w.StayFace) - w.Face) * Math.Min(1, dt * 5);
         }
         LouOn(dt); CastSays();
     }
@@ -132,7 +132,7 @@ public partial class Main
     double foeSayT = -99;
     void FoesOn(double dt)
     {
-        for (int i = leaving.Count - 1; i >= 0; i--) { var w = leaving[i]; if (!w.B.Root.Visible) { Leave(w, true); continue; } if (w.In != null) { if (indoors != w.In) Leave(w, true); else if (w.Mood == Mood.Calm) w.Mood = Mood.Flee; continue; } if (w.Mood == Mood.Calm && w.Tv <= 0 && !w.Got) { var n = traffic.ND[Road(w.X, w.Y) is var q && q >= 0 ? traffic.ND[q].To[0] : 0]; w.Go(n.X + Dice(-300, 300), n.Y + Dice(-300, 300), 48); } if (!Seen(w.X, w.Y) || w.X > 1e6) Leave(w); }
+        for (int i = leaving.Count - 1; i >= 0; i--) { var w = leaving[i]; if (!w.B.Root.Visible) { Leave(w, true); continue; } if (w.In != null) { if (indoors != w.In) Leave(w, true); else if (w.Who == Lou) { if (!Seen(w.X, w.Y)) Leave(w, true); } else if (w.Mood == Mood.Calm) w.Mood = Mood.Flee; continue; } if (w.Mood == Mood.Calm && w.Tv <= 0 && !w.Got) { var n = traffic.ND[Road(w.X, w.Y) is var q && q >= 0 ? traffic.ND[q].To[0] : 0]; w.Go(n.X + Dice(-300, 300), n.Y + Dice(-300, 300), 48); } if (!Seen(w.X, w.Y) || w.X > 1e6) Leave(w); }
         if (run == null) return; foreach (var w in run.Foes)
         {
             var f = w.Foe; if (f == null || f.Out) continue; if (w.Mood == Mood.Dead || w.Life <= f.Yield) { f.Out = true; if (f.Stick != null) f.Stick.Visible = false; if (f.Gun != null) f.Gun.Visible = f.Flash.Visible = false; if (w.Mood != Mood.Dead) { if (w.Rag == null) { w.Mood = Mood.Flee; w.T = 25; } w.Hard = false; w.FromX = px; w.FromY = py; if (t - foeSayT > 5) { foeSayT = t; Speak(f.Name, Pick(Enough)); } } continue; }
