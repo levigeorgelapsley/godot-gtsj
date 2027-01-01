@@ -128,7 +128,11 @@ public partial class Main
     {
         if (!tuneOn) return; float n = Mathf.Clamp(night, 0, 1); tuneLamp.Visible = n > .25f; tuneLamp.LightEnergy = 1.8f * n; if (mine.Extras != null) { bool burnt = Burnt(mine); mine.Extras.Visible = !burnt; if (mine.Under != null) mine.Under.LightEnergy = burnt ? 0 : .5f + 2.6f * n; }
         if (args.ContainsKey("jobs")) return; var g = TuneAt(17, 24); double d = Far(px, py, g.x, g.y); if (car != null) d = Far(car.Sim.X, car.Sim.Y, g.x, g.y); tunerT -= dt; if (tuner == null) { if (tunerT <= 0 && d < 1500 && (d > 300 || !Seen(g.x, g.y)) && run == null && indoors == null) TunerOut(); } else if (d > 2100 || run != null || tuner.Mood == Mood.Dead && d > 700) { Unstand(tuner); tuner = null; tunerT = 4; }
-        if (run != null || inRoom != null || tuner == null || tuner.Mood != Mood.Calm) return; HomeAgain(tuner, dt); if (car != null)
+        if (run != null || inRoom != null || tuner == null || tuner.Mood != Mood.Calm) return; HomeAgain(tuner, dt); TuneSays();
+    }
+    void TuneSays()
+    {
+        if (!tuneOn || run != null || inRoom != null || tuner == null || tuner.Mood != Mood.Calm) return; if (car != null)
         {
             if (Math.Abs(car.Sim.Speed) > 25) return; var q = TunePull(); double far = Far(car.Sim.X, car.Sim.Y, q.x, q.y); if (far < 95) Offer(yardSays = stars > 0 ? "The People's Garage is shut (get rid o' the guards)" : car == mine ? $"Get {CarSaid(car.Kind.Name)} done up" : "Ask about doin' this one up", far, Tune);
         }

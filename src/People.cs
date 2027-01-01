@@ -107,6 +107,8 @@ public partial class People
         }
     }
     /// which of the Ra it is: 0 to 2 for which corner, and the one with the good balaclava (Ra.cs)
+    public partial class Body { /// player 2's jumper is the colour of wine, so that the two of them can be told apart
+        public bool Wine; public void Jumper(bool wine) { if (wine == Wine) return; Wine = wine; foreach (var m in M) m?.SetInstanceShaderParameter(forceN, wine ? -1f : K.Green ? 1f : 0f); } }
     public static void Masked(Body b, int corner, bool flag = false) { foreach (var m in b.M) m?.SetInstanceShaderParameter(forceN, 2 + corner * .2f + (flag ? 1 : 0)); }
     static readonly float[] Ats = { 0, 45, 150, 0 };
     public Body Make(Node3D to, int kind, double start)

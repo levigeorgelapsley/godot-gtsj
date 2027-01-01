@@ -7,9 +7,10 @@ using System.Collections.Generic;
 public partial class Main
 {
     string menuTitle = ""; List<(string words, int price, Action pick)> menuL; int menuI, menuFrom; Piece menuP, moneyP, robP; double menuAt, menuHold, menuStick; int moneyWas; double moneySeen = -99; const int MenuRows = 9;
-    void MenuMake()
+    void MenuMake() { MenuPieces(); moneyWas = money; }
+    void MenuPieces()
     {
-        Piece At(Control on, Action<Piece> a) { var p = new Piece { On = a, Visible = false }; on.AddChild(p); return p; } menuP = At(front, MenuDraw); robP = At(face, RobDraw); playP = At(face, p => play?.Draw(p)); moneyP = At(face, p => { string s = "€" + money.ToString("N0", System.Globalization.CultureInfo.InvariantCulture); float w = Piece.Wide(Piece.Bold, s, 34) + 34; p.Plate(new Rect2(-w, 0, w, 46), Stamp.Ink, 9, 2, Stamp.Cream); p.Text(Piece.Bold, s, -17, 35, 34, Stamp.Whin, 1); int d = moneyLast; if (t - moneyT < 3 && d != 0) p.Text(Piece.Bold, d > 0 ? "+" + d : d.ToString(), -w - 12, 34, 30, d > 0 ? Stamp.Leaf : Stamp.Red, 1, 7); }); moneyWas = money;
+        Piece At(Control on, Action<Piece> a) { var p = new Piece { On = a, Visible = false }; on.AddChild(p); return p; } menuP = At(front, MenuDraw); robP = At(face, RobDraw); playP = At(face, p => play?.Draw(p)); moneyP = At(face, p => { string s = "€" + money.ToString("N0", System.Globalization.CultureInfo.InvariantCulture); float w = Piece.Wide(Piece.Bold, s, 34) + 34; p.Plate(new Rect2(-w, 0, w, 46), Stamp.Ink, 9, 2, Stamp.Cream); p.Text(Piece.Bold, s, -17, 35, 34, Stamp.Whin, 1); int d = moneyLast; if (t - moneyT < 3 && d != 0) p.Text(Piece.Bold, d > 0 ? "+" + d : d.ToString(), -w - 12, 34, 30, d > 0 ? Stamp.Leaf : Stamp.Red, 1, 7); });
     }
     /// a list to pick from: what each is, what it costs (0: nothing said), and what happens. It stops the game till it is shut. What it costs is only said, and he can't pick what he can't pay for: the picking does the Spend.
     /// It's shut before pick is called, so pick may put up another

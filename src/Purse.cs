@@ -59,7 +59,11 @@ public partial class Main
         if (car == mine || Burnt(mine) || !Sunk(mine)) sunkT = 0; else if ((sunkT = Seen(mine.Sim.X, mine.Sim.Y) || Far(mine.Sim.X, mine.Sim.Y, px, py) < 300 ? 0 : sunkT + dt) > 8) { sunkT = 0; var home = JobPlace("home"); var kerb = KerbCar(home.x, home.y); SetCar(mine, kerb.x, kerb.y, kerb.a); Note("They pulled yer car out o' the river. It's outside the house, drippin'"); }
         if (args.ContainsKey("jobs")) return; var g = JobPlace("garage"); var (hx, hy) = Street(); double d = Far(hx, hy, g.x, g.y); hughieT -= dt;
         if (hughie == null) { if (hughieT <= 0 && d < 1500 && (d > 300 || !Seen(g.x, g.y)) && run == null && indoors == null) HughieOut(YardSpot("garage")); } else if (d > 2100 || run != null || hughie.Mood == Mood.Dead && d > 700) { Unstand(hughie); hughie = null; hughieT = 4; }
-        if (car != null || run != null || inRoom != null || hughie == null || hughie.Mood != Mood.Calm) return; HomeAgain(hughie, dt); double n = Far(px, py, hughie.X, hughie.Y); if (n < 34) Offer(stars > 0 ? "Hughie's shut (get rid o' the guards)" : "See Hughie about a car", n, () => { if (stars > 0) Note("\"Not wi' THEM after ye! Come back when ye're quiet\""); else Yard(); });
+        if (car != null || run != null || inRoom != null || hughie == null || hughie.Mood != Mood.Calm) return; HomeAgain(hughie, dt); HughieSays();
+    }
+    void HughieSays()
+    {
+        if (car != null || run != null || inRoom != null || hughie == null || hughie.Mood != Mood.Calm) return; double n = Far(px, py, hughie.X, hughie.Y); if (n < 34) Offer(stars > 0 ? "Hughie's shut (get rid o' the guards)" : "See Hughie about a car", n, () => { if (stars > 0) Note("\"Not wi' THEM after ye! Come back when ye're quiet\""); else Yard(); });
     }
     void HughieOut((double x, double y, double face) g) { hughie = new Walker { B = people.Make(root, 4, spareDice.NextDouble()), Stays = true, X = g.x, Y = g.y, Face = g.face, StayX = g.x, StayY = g.y, StayFace = g.face, A = Near(g.x, g.y) }; hughie.To = traffic.ND[hughie.A].To[0]; folk.Add(hughie); }
     /// the three he's after the day: half of what they're worth, not a fifth. The same three all day

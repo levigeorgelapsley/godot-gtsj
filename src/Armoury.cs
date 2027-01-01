@@ -15,7 +15,7 @@ public partial class Main
         /* rounds in it, the most he can carry besides, how many come with it, how many more in a fill */ public int Clip, Most, With, Fill, Price, FillPrice;
         /* seconds between shots and to load; how many bits come out, how far they wander (radians), how far they carry and how soon they tire */ public double Rate, Load; public int N = 1; public float Spread, Reach, Tires = 1e6f, Dmg, Car, Kick = 1, Crime = .7f, Loud = 950;
         /* the noise: how loud, the pitch of the crack, of the thump, how long */ public float Nl = .8f, Nc = 9000, Nt = 130, Ns = .4f;
-        /* where the end of the barrel is, and where the other hand goes, from the hand on the trigger */ public Vector3 End, Off; public Mesh Mesh, Part; /* the bit that moves: a slide, a pump, barrels that break */ public Vector3 Hinge; public MeshInstance3D Shown, ShownPart;
+        /* where the end of the barrel is, and where the other hand goes, from the hand on the trigger */ public Vector3 End, Off; public Mesh Mesh, Part; /* the bit that moves: a slide, a pump, barrels that break */ public Vector3 Hinge; public MeshInstance3D Shown, ShownPart; public Tool Copy() => (Tool)MemberwiseClone();
     }
     readonly Tool[] arms = {
         new() { Id = "fists", Name = "Yer own two fists", Key = 1, Grip = Grip.Fists, Rate = .34 },

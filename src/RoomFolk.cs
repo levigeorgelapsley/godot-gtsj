@@ -131,8 +131,11 @@ public partial class Main
         // somebody dead or a gun going off, and there's no more talk
         bool quiet = false; foreach (var w in crowd) if (w.Mood != Mood.Calm) quiet = true; var r = inRoom; if (!quiet && crowd.Count > 0 && (lineT -= dt) < 0) { lineT = 5 + rnd2.NextDouble() * 7; Walker best = null; for (int i = 0; i < 6; i++) { var w = crowd[rnd2.Next(crowd.Count)]; if (!w.Staff && Far(w.X, w.Y, px, py) < 105) { best = w; break; } } if (best != null) { best.LineT = 3; Chat(best, Gossip(r), 3.6); } }
         if ((murmurT -= dt) < 0 && sound != null) { murmurT = .16 + rnd2.NextDouble() * .5; Mutter(r, quiet); }
-        foreach (var o in r.Things) { double d = Far(r.X + o.X, r.Y + o.Z, px, py); if (d > o.Near || play != null || dimT >= 0) continue; if (Needs(o.Do) && NoStaff) { if (o.Do != "garda" && d < o.Near * .8) OfferTill(r, d); continue; } if (o.Do == "darts" && !crowd.Exists(w => w.Mood == Mood.Calm)) continue; if (Aimed() != null) continue; OfferDo(o.Words, o.Do, d); }
-        Threat(dt);
+        RoomSays(); Threat(dt);
+    }
+    void RoomSays()
+    {
+        var r = inRoom; foreach (var o in r.Things) { double d = Far(r.X + o.X, r.Y + o.Z, px, py); if (d > o.Near || play != null || dimT >= 0) continue; if (Needs(o.Do) && NoStaff) { if (o.Do != "garda" && d < o.Near * .8) OfferTill(r, d); continue; } if (o.Do == "darts" && !crowd.Exists(w => w.Mood == Mood.Calm)) continue; if (Aimed() != null) continue; OfferDo(o.Words, o.Do, d); }
     }
     // (by themselves, so that a thing he's nowhere near costs nothing)
     void OfferDo(string words, string act, double d) => Offer(char.ToUpperInvariant(words[0]) + words[1..], d, () => Does(act)); void OfferTill(Room r, double d) => Offer(TillLeft(r) ? "Empty the till" : "Ye've cleaned it out", d, () => Grab(r));

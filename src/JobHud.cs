@@ -9,7 +9,15 @@ public partial class Main
     Piece goalP, talkP, purseP, titleP, failCard, bookP, bookHint; readonly List<(string who, string words, double secs)> talk = new(); double talkT, titleT = -99, wordsT, shownMoney = -1; (string big, string small, bool good)? title; string words = "", wordsKm = "", bidNow = ""; List<string> wordsL = new(), talkL = new(); bool jobBook; int sure; double sureT; bool talkUp = false; readonly List<(double x, double y, int kind, bool always, string name)> jobMarks = new();
     void JobHudMake()
     {
-        Piece P(Action<Piece> on, Control at) { var p = new Piece { On = on, Visible = false }; at.AddChild(p); return p; } goalP = P(GoalSign, face); purseP = P(Purse, face); talkP = P(TalkPlate, face); titleP = P(TitleSign, face); failCard = P(FailCard, front); bookHint = P(p => { float w = p.Key(byPad ? left : "J", 0, 0, 40); p.Text(Piece.Bold, "What ye've done so far", w + 14, 9, 26, Stamp.Cream); }, front); bookP = P(Book, front); front.MoveChild(loadCard, -1); starRow.Position = new(0, 62);
+        JobPieces(); front.MoveChild(loadCard, -1); starRow.Position = new(0, 62);
+        JobMarksMake();
+    }
+    void JobPieces()
+    {
+        Piece P(Action<Piece> on, Control at) { var p = new Piece { On = on, Visible = false }; at.AddChild(p); return p; } goalP = P(GoalSign, face); purseP = P(Purse, face); talkP = P(TalkPlate, face); titleP = P(TitleSign, face); failCard = P(FailCard, front); bookHint = P(p => { float w = p.Key(byPad ? left : "J", 0, 0, 40); p.Text(Piece.Bold, "What ye've done so far", w + 14, 9, 26, Stamp.Cream); }, front); bookP = P(Book, front);
+    }
+    void JobMarksMake()
+    {
         var sh = world.Sh("marker"); lampM = new ShaderMaterial { Shader = sh, RenderPriority = 3 }; var post = new CylinderMesh { TopRadius = 1, BottomRadius = 1, Height = 1, RadialSegments = 28, Rings = 1, CapTop = false, CapBottom = false }; var arrow = new CylinderMesh { TopRadius = 4.6f, BottomRadius = 0, Height = 8.5f, RadialSegments = 4, Rings = 1 };
         MeshInstance3D M(Mesh m) { var o = new MeshInstance3D { Mesh = m, MaterialOverride = lampM, Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off }; root.AddChild(o); return o; } for (int i = 0; i < 8; i++) posts.Add((M(post), M(post))); for (int i = 0; i < 12; i++) arrows.Add(M(arrow)); GC.KeepAlive(post); GC.KeepAlive(arrow);
     }
@@ -60,16 +68,16 @@ public partial class Main
     bool BookPad(JoyButton b) { if (b == JoyButton.X) return BookKey(Key.J); if (jobBook && b == JoyButton.Y) return BookKey(Key.Delete); if (jobBook && b is JoyButton.B or JoyButton.Back) { if (!jobBook) return false; return BookKey(Key.Escape); } return false; }
 
     // ---------------------------------------------------------------- every frame, whether the game's stopped or not (Hud.cs calls it before it shows its own)
-    bool talkWas; void JobsShow(double dt)
+    bool talkWas; string talkFor; void JobsShow(double dt)
     {
-        bool on = hud.Visible, live = !paused && !bigOpen && !menuOpen; if (!paused) { jobBook = false; sure = 0; } bookP.Visible = on && paused && !bigOpen && jobBook; bookHint.Visible = on && paused && !bigOpen && !jobBook && !jobsOff; if (bookP.Visible) bookP.Say(done.Count * 100 + sure * 10 + (byPad ? 1 : 0) + (long)page.X * 100000); if (bookHint.Visible) { bookHint.Position = new(page.X / 2 - 705, page.Y - 92); bookHint.Say(byPad ? 1 + pad : 0); }
-        failCard.Visible = on && live && again != null && meRag == null && liftT < 0; if (failCard.Visible) { failCard.Position = new(page.X / 2, page.Y * .5f + (ui - bannerAt < 4.5 ? 170 : -240)); failCard.Say((byPad ? 1 : 0) + (car != null ? 2 : 0)); }
+        bool on = hud.Visible, live = !paused && !bigOpen && !menuOpen; if (!paused) { jobBook = false; sure = 0; } bookP.Visible = on && !noKeys && paused && !bigOpen && jobBook; bookHint.Visible = on && !noKeys && paused && !bigOpen && !jobBook && !jobsOff; if (bookP.Visible) bookP.Say(done.Count * 100 + sure * 10 + (byPad ? 1 : 0) + (long)page.X * 100000); if (bookHint.Visible) { bookHint.Position = new(page.X / 2 - 705, page.Y - 92); bookHint.Say(byPad ? 1 + pad : 0); }
+        failCard.Visible = on && !noKeys && live && again != null && meRag == null && liftT < 0; if (failCard.Visible) { failCard.Position = new(page.X / 2, page.Y * .5f + (ui - bannerAt < 4.5 ? 170 : -240)); failCard.Say((byPad ? 1 : 0) + (car != null ? 2 : 0)); }
         // money: counts up to what it is
         if (shownMoney < 0) shownMoney = money; else if (live || menuOpen) { shownMoney += (money - shownMoney) * Math.Min(1, dt * 6); if (Math.Abs(shownMoney - money) < .6) shownMoney = money; } purseP.Visible = on; purseP.Position = new(page.X - Edge, Edge - 14); purseP.Say((long)Math.Round(shownMoney) * 4 + (t - moneyT < 3.5 ? 1 + (moneyLast > 0 ? 1 : 0) : 0));
         // the talk goes on while the display can be seen
-        if (talk.Count > 0 && live && quietK > .5) { talkT += dt; if (talkT > talk[0].secs) { talk.RemoveAt(0); talkT = 0; talkP.QueueRedraw(); } } talkP.Visible = talk.Count > 0; if (talk.Count > 0) { if (talkT <= dt || talkL.Count == 0) { talkL = Wrap(Piece.Plain, talk[0].words, 30, 880); talkP.QueueRedraw(); } talkP.Position = new(page.X / 2 + (car != null ? 46 : 0), page.Y - 34); talkP.Say(byPad ? 1 : 0); }
+        if (!noKeys && talk.Count > 0 && (live || pal != null && !paused) && quietK > .5) { talkT += dt; if (talkT > talk[0].secs) { talk.RemoveAt(0); talkT = 0; talkP.QueueRedraw(); } } talkP.Visible = talk.Count > 0; if (talk.Count > 0) { if (talkFor != talk[0].words) { talkFor = talk[0].words; talkL = Wrap(Piece.Plain, talk[0].words, 30, 880); talkP.QueueRedraw(); } talkP.Position = new(page.X / 2 + (car != null ? 46 : 0), page.Y - 34); talkP.Say(byPad ? 1 : 0); }
         float lift = talk.Count > 0 ? 30 + talkL.Count * 37 + 34 : 0; if (lift > 0 || talkWas) { caption.Position = new(page.X / 2, page.Y - 64 - lift); prompt.Position = new(page.X / 2, page.Y - 138 - (lift > 0 ? lift : 0)); talkWas = lift > 0; }
-        double age = ui - titleT; float k = Swell(age, title is { good: true } ? 5.5 : 3.8); titleP.Visible = k > 0 && title != null; if (titleP.Visible) { titleP.Modulate = new Color(1, 1, 1, k); titleP.Position = new(page.X / 2 + (run != null && keyCard.Visible ? 200 : 0), page.Y * .19f - 40 * (1 - k)); }
+        double age = ui - titleT; float k = Swell(age, title is { good: true } ? 5.5 : 3.8); titleP.Visible = k > 0 && title != null; if (titleP.Visible) { titleP.Say((long)(titleT * 1000)); titleP.Modulate = new Color(1, 1, 1, k); titleP.Position = new(page.X / 2 + (run != null && keyCard.Visible ? 200 : 0), page.Y * .19f - 40 * (1 - k)); }
         goalP.Visible = run != null; if (run is not { } r) return; bool aside = keyCard.Visible; goalP.Position = new(aside ? Edge + 414 : Edge, Edge - 10); if ((wordsT -= dt) > 0) return; wordsT = .1; var s = r.Now; if (s == null) return;
         string w = s.Words != null ? s.Words() : s.Text, km = ""; if (goal is { } g) { var h = Him(); double d = Far(g.x, g.y, h.x, h.y); if (d > 300) { if (goalPin && wayP != null && wayDone >= 0) d = Math.Max(d, wayRun[^1] - wayDone); km = d > 7500 ? $"{d / 7500:0.0} km" : $"{Math.Round(d / 75) * 10:0} m"; } } if (w != words || wordsL.Count == 0) { words = w; wordsL = Wrap(Piece.Bold, w, 29, GW - 44); goalP.QueueRedraw(); } if (km != wordsKm || bid != bidNow) { wordsKm = km; bidNow = bid; goalP.QueueRedraw(); } goalP.Say(HashCode.Combine((int)Math.Ceiling(r.Clock), r.Count, r.Bar < 0 ? -1 : (int)(r.Bar * 270), r.BarName, r.J.Id));
     }

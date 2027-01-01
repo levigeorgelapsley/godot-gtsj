@@ -94,7 +94,7 @@ public partial class Main
         bool ok = s.Tick != null && s.Tick(dt); if (run != r || r.Now != s) return; if (ok || StepOn(s, h, dt)) { if (run == r && r.Now == s) StepNext(); } Marking();
     }
     (double x, double y)? goal; bool goalCar; string bid = "";   // (where he's to go now, whether that's a car, and anything he should be told)
-    bool InIt(string ride) => ride == null || (ride == "any" ? car != null : ride == "foot" ? car == null : run.Cars.TryGetValue(ride, out var q) && car == q.C);
+    bool InIt(string ride) => ride == null || (ride == "any" ? (car ?? this.ride) != null : ride == "foot" ? (car ?? this.ride) == null : run.Cars.TryGetValue(ride, out var q) && (car ?? this.ride) == q.C);
     /// is he there: at the spot, or in the room if there's one to go into
     bool There(Step s, (double x, double y) q, (double x, double y, double vx, double vy, double v) h, double r) => s.In != null && SpotOf(s.In)?.Inside == true ? indoors == s.In : Far(q.x, q.y, h.x, h.y) < r;
     bool StepOn(Step s, (double x, double y, double vx, double vy, double v) h, double dt)
@@ -107,7 +107,7 @@ public partial class Main
         switch (s.Kind)
         {
             case Do.Go: { var q = s.To(); goal = q; bool near = There(s, q, h, s.R + (car != null ? 25 : 0)); if (near && s.Slow && h.v > 75) { bid = "Pull up"; return false; } return near; }
-            case Do.Ride: { if (InIt(s.Ride) && car != null) return true; if (r.Cars.TryGetValue(s.Ride, out var q)) { goal = (q.C.Sim.X, q.C.Sim.Y); goalCar = true; } else NearCar(h); return false; }
+            case Do.Ride: { if (InIt(s.Ride) && (car ?? ride) != null) return true; if (r.Cars.TryGetValue(s.Ride, out var q)) { goal = (q.C.Sim.X, q.C.Sim.Y); goalCar = true; } else NearCar(h); return false; }
             case Do.Use: { var q = s.In != null && indoors == s.In ? RoomSpot(s.In, s.Mark) : s.To(); goal = indoors == null ? q : null; if (car != null) { if (Far(q.x, q.y, h.x, h.y) < 260) bid = "Get out"; return false; } double d = Far(q.x, q.y, px, py); if (d < (s.Mark > 0 ? 20 : 42) && (s.In == null || SpotOf(s.In)?.Inside != true || indoors == s.In)) Offer(s.Ask, d * .5, () => { if (run == r && r.Now == s) StepNext(); }); return false; }
             case Do.Beat: { int left = 0; Walker near = null; double bd = 1e18; foreach (var w in r.Foes) if (!w.Foe.Out) { left++; double d = Far(w.X, w.Y, h.x, h.y); if (d < bd) { bd = d; near = w; } } if (near?.In != null) goal = indoors == near.In ? null : s.To(); else if (near != null && bd > 260) goal = (near.X, near.Y); if (r.Count == "" || !r.Count.Contains("wave")) r.Count = left > 0 ? $"{left} left" : ""; if (s.To != null && Far(s.To().x, s.To().y, h.x, h.y) > 1500) { r.Lost += dt; bid = "Get back there!"; goal = s.To(); if (r.Lost > 12) { Fail("Ye ran away on them"); return false; } } else r.Lost = 0; return left == 0 && s.Tick == null; }
             case Do.Lose: { if (stars == 0) return true; bid = ""; return false; }
@@ -119,6 +119,11 @@ public partial class Main
             case Do.Catch: return Catching(s, h, dt);
         }
         return false;
+    }
+    /// what the job wants done at a spot, player 2 can do as well
+    void UseSays()
+    {
+        if (run is not { } r || r.Now is not { Kind: Do.Use } s || car != null || ride != null || veilT > 0) return; var q = s.In != null && indoors == s.In ? RoomSpot(s.In, s.Mark) : s.To(); double d = Far(q.x, q.y, px, py); if (d < (s.Mark > 0 ? 20 : 42) && (s.In == null || SpotOf(s.In)?.Inside != true || indoors == s.In)) Offer(s.Ask, d * .5, () => AsFirst(() => { if (run == r && r.Now == s) StepNext(); }));
     }
     /// has he a gun in his hands. (When Guns.cs has more of them than the shotgun: any of them, and not his fists)
     bool Pulled() => GunOut;

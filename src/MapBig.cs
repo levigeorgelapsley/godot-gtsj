@@ -15,7 +15,7 @@ public partial class Main
     }
     void BigOpen(bool on)
     {
-        if (on == bigOpen) return; bigOpen = on; bigWell.Visible = on; dragging = false; if (on) { BigHome(); bigZoom = Math.Clamp(bigZoom, BigLeast, BigMost); mouseAt = page / 2; } if (!args.ContainsKey("shot") && !args.ContainsKey("pad")) Input.MouseMode = on ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Captured; bigFrame.QueueRedraw(); bigBack.QueueRedraw(); bigMarks.QueueRedraw();
+        if (on == bigOpen) return; bigOpen = on; bigWell.Visible = on; dragging = false; if (on) { BigHome(); bigZoom = Math.Clamp(bigZoom, BigLeast, BigMost); mouseAt = page / 2; } if (!noKeys && !args.ContainsKey("shot") && !args.ContainsKey("pad")) Input.MouseMode = on ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Captured; bigFrame.QueueRedraw(); bigBack.QueueRedraw(); bigMarks.QueueRedraw();
     }
     void BigZoom(double by, Vector2 at) { var (x, y) = bigMap.From(at); bigZoom = Math.Clamp(bigZoom * by, BigLeast, BigMost); bigMap.Zoom = bigZoom; var (u, v) = bigMap.From(at); bigMap.Px += x - u; bigMap.Py += y - v; }
     void BigKey(InputEvent e)
@@ -30,7 +30,7 @@ public partial class Main
     bool BigPad(JoyButton b)
     {
         if (!bigOpen) { if (b != JoyButton.LeftShoulder || paused || !ready) return false; BigOpen(true); return true; }
-        if (b is JoyButton.LeftShoulder or JoyButton.B or JoyButton.Back or JoyButton.Start) BigOpen(false); if (b == JoyButton.A) Mark(bigMap.Px, bigMap.Py); if (b == JoyButton.X) Unmark(); if (b == JoyButton.Y) BigHome(); if (b == JoyButton.RightShoulder) BigTaxi(); return true;
+        if (b is JoyButton.LeftShoulder or JoyButton.B or JoyButton.Back or JoyButton.Start) BigOpen(false); if (b == JoyButton.A) Mark(bigMap.Px, bigMap.Py); if (b == JoyButton.X) Unmark(); if (b == JoyButton.Y) BigHome(); if (b == JoyButton.RightShoulder) { if (noKeys) { BigOpen(false); Say("It's player 1 that rings the taxis"); } else BigTaxi(); } return true;
     }
     bool padWas; void BigShow(double dt)
     {
@@ -47,14 +47,14 @@ public partial class Main
         { var g = JobPlace("garage"); var q = bigMap.On(g.x, g.y); if (q.X > 0 && q.Y > 0 && q.X < page.X && q.Y < page.Y && bigZoom > .02) { p.Plate(new Rect2(q.X - 21, q.Y - 14, 42, 28), Stamp.Ink, 7, 2, Stamp.Whin); p.Text(Piece.Bold, "CARS", q.X, q.Y + 6, 16, Stamp.Whin, .5f); if (bigZoom > .1) p.Text(Piece.Bold, "HUGHIE'S", q.X, q.Y + 38, 19, Stamp.Ink, .5f, 6, new Color(1, .98f, .9f, .92f)); } }
         if (tuneOn) { var (gx, gy) = TuneAt(20, 0); var q = bigMap.On(gx, gy); if (q.X > 0 && q.Y > 0 && q.X < page.X && q.Y < page.Y && bigZoom > .02) { p.Plate(new Rect2(q.X - 24, q.Y - 14, 48, 28), new Color("a3161a"), 7, 2, Stamp.Whin); p.Text(Piece.Bold, "PARTS", q.X, q.Y + 6, 16, Stamp.Whin, .5f); if (bigZoom > .1) p.Text(Piece.Bold, TuneName, q.X, q.Y + 38, 19, Stamp.Ink, .5f, 6, new Color(1, .98f, .9f, .92f)); } }
         if (car != mine) { var q = bigMap.On(mine.Sim.X, mine.Sim.Y); p.Pic("car", q.X, q.Y, 19); } if (stars > 0) { int g = 0; foreach (var c in Chasers()) { var q = bigMap.On(c.x, c.y); p.Pic(blink ^ (g++ % 2 == 0) ? "blue" : "red", q.X, q.Y, c.car ? 14 : 11); } } var h = bigMap.On(hx, hy); p.DrawSetTransform(h, (float)((car?.Sim.Angle ?? pface) + Math.PI / 2)); p.Pic("him", 0, 0, 25); p.DrawSetTransform(Vector2.Zero);
-        LinkBig(p); BigJobs(p); if (wayOn) { var q = bigMap.On(wayX, wayY); p.Pic("pin", q.X, q.Y - 26, 31); if (wayP != null) { string s = $"{Math.Max(0, wayRun[^1] - Math.Max(0, wayDone)) / 7500:0.0} km"; float w = Piece.Wide(Piece.Bold, s, 22) + 22; p.Plate(new Rect2(q.X + 24, q.Y - 52, w, 34), Stamp.Ink, 7); p.Text(Piece.Bold, s, q.X + 35, q.Y - 27, 22, Stamp.Cream); } }
+        LinkBig(p); BigJobs(p); if (pal != null) { var q = bigMap.On(pal.Car?.Sim.X ?? pal.Px, pal.Car?.Sim.Y ?? pal.Py); p.Pic("mate", q.X, q.Y, 19); } if (wayOn) { var q = bigMap.On(wayX, wayY); p.Pic("pin", q.X, q.Y - 26, 31); if (wayP != null) { string s = $"{Math.Max(0, wayRun[^1] - Math.Max(0, wayDone)) / 7500:0.0} km"; float w = Piece.Wide(Piece.Bold, s, 22) + 22; p.Plate(new Rect2(q.X + 24, q.Y - 52, w, 34), Stamp.Ink, 7); p.Text(Piece.Bold, s, q.X + 35, q.Y - 27, 22, Stamp.Cream); } }
         if (byPad) { var c = page / 2; foreach (var (k, w) in new[] { (Stamp.Cream, 7f), (Stamp.Ink, 3f) }) foreach (var d in new Vector2[] { new(1, 0), new(-1, 0), new(0, 1), new(0, -1) }) p.DrawLine(c + d * 9, c + d * 26, k, w, true); }
     }
     void BigFrame(Piece p)
     {
         float W = page.X, H = page.Y; foreach (var (r, c) in new[] { (new Rect2(0, 0, W, 26), Stamp.Ink), (new Rect2(0, 0, 26, H), Stamp.Ink), (new Rect2(W - 26, 0, 26, H), Stamp.Ink), (new Rect2(0, H - 78, W, 78), Stamp.Ink) }) p.DrawRect(r, c); p.DrawRect(new Rect2(26, 26, W - 52, H - 104), Stamp.Cream, false, 3);
         // the cover's corner, with its title
-        p.Plate(new Rect2(26, 26, 430, 112), Stamp.Green, 0); p.DrawRect(new Rect2(26, 26, 430, 112), Stamp.Cream, false, 3); p.Text(Piece.Tight, "THE FOYLE VALLEY", 48, 82, 54, Colors.White); p.Text(Piece.Plain, "Letterkenny to Derry, and down to Lifford", 49, 116, 24, Stamp.Whin);
+        float wide = Math.Max(430, Piece.Wide(Piece.Plain, "Letterkenny to Derry, and down to Lifford", 24) + 46); p.Plate(new Rect2(26, 26, wide, 112), Stamp.Green, 0); p.DrawRect(new Rect2(26, 26, wide, 112), Stamp.Cream, false, 3); p.Text(Piece.Tight, "THE FOYLE VALLEY", 48, 82, 54, Colors.White); p.Text(Piece.Plain, "Letterkenny to Derry, and down to Lifford", 49, 116, 24, Stamp.Whin);
         // so far to so long
         double km = 1; foreach (double k in new[] { .1, .2, .5, 1, 2, 5 }) if (k * 7500 * bigZoom < 260) km = k; float l = (float)(km * 7500 * bigZoom), x = W - 60 - l, y = H - 112; p.Plate(new Rect2(x - 20, y - 42, l + 40, 62), new Color(Stamp.Cream, .94f), 8, 2, Stamp.Ink); p.DrawRect(new Rect2(x, y, l, 8), Stamp.Ink); p.DrawRect(new Rect2(x + l / 2, y + 2, l / 2 - 2, 4), Stamp.Cream); p.Text(Piece.Bold, km < 1 ? $"{km * 1000:0} m" : $"{km:0} km", x + l / 2, y - 12, 22, Stamp.Ink, .5f);
         x = 48; y = H - 38; var row = new List<(string k, string s)>(); void K(string k, string s) => row.Add((k, s)); if (byPad) { K("L stick", "Move"); K($"{lt}  {rt}", "Out and in"); K(bottom, "Put a pin in it"); K(left, "Take it out"); K(top, "Where am I?"); K(rb, "Taxi"); K(lb, "Fold it up"); } else { K("Drag", "Move"); K("Wheel", "In and out"); K("Click", "Put a pin in it"); K("Right click", "Take it out"); K("Space", "Where am I?"); K("F", "Taxi"); K("Tab", "Fold it up"); }

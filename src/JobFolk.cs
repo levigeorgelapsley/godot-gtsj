@@ -91,7 +91,14 @@ public partial class Main
             if (!w.B.Root.Visible || w.X > 1e6) { if (Seen(w.StayX, w.StayY) && Far(w.StayX, w.StayY, h.x, h.y) < 900 && run != null) continue; Mended(w); w.B.Root.Visible = true; w.X = w.StayX; w.Y = w.StayY; w.Face = w.StayFace; w.Tv = 0; foreach (var o in leaving) if (o.Who == id && o.Mood == Mood.Calm) { w.X = o.X; w.Y = o.Y; w.Face = o.Face; Leave(o, true); break; } continue; }   // (the one from the job is the same one)
             if (w.Mood == Mood.Dead) { if (w.T > 20 && !Seen(w.X, w.Y)) w.X = 1e7; continue; } if (w.Mood != Mood.Calm) continue; double home = Far(w.X, w.Y, w.StayX, w.StayY); if (home > 14 && w.Tv <= 0) { if (!Seen(w.X, w.Y) && !Seen(w.StayX, w.StayY)) { w.X = w.StayX; w.Y = w.StayY; } else w.Go(w.StayX, w.StayY, 60); } if (w.Tv > 0) continue;
             double d = Far(w.X, w.Y, h.x, h.y); w.Face += CarSim.WrapA((d < 170 ? Math.Atan2(h.y - w.Y, h.x - w.X) : w.StayFace) - w.Face) * Math.Min(1, dt * 5);
-            if (run == null && car == null && indoors == null && d < 46 && meRag == null) { var j = Has(id); string who = Called(id); if (j != null) Offer(j.Side ? $"Ask {who} about the wee job" : $"Talk to {who}", d, () => { if (stars > 0) Speak(who, Pick(Hunted_)); else Begin(j); }); else Offer($"Talk to {who}", d + 10, () => Speak(who, Chat(id))); }
+        }
+        CastSays();
+    }
+    void CastSays()
+    {
+        if (run != null || car != null || indoors != null || meRag != null) return; foreach (var (id, w) in givers)
+        {
+            double d = Far(w.X, w.Y, px, py); if (d < 46 && w.Mood == Mood.Calm && w.Tv <= 0 && w.B.Root.Visible) { var j = Has(id); string who = Called(id); if (j != null) Offer(j.Side ? $"Ask {who} about the wee job" : $"Talk to {who}", d, () => { if (stars > 0) Speak(who, Pick(Hunted_)); else AsFirst(() => Begin(j)); }); else Offer($"Talk to {who}", d + 10, () => Speak(who, Chat(id))); }
         }
     }
     readonly Dictionary<string, int> chatN = new(); string Chat(string id) { if (!Chats_.TryGetValue(id, out var l)) return "Aye."; int n = chatN.GetValueOrDefault(id); chatN[id] = n + 1; return l[n % l.Length]; }

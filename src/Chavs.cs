@@ -98,8 +98,12 @@ public partial class Main
             if (Far(w.X, w.Y, p.x, p.y) > 12 && w.Tv <= 0) { if (!Seen(w.X, w.Y) && !Seen(p.x, p.y)) (w.X, w.Y) = (p.x, p.y); else w.Go(p.x, p.y, 60); } if (w.Tv > 0) continue;
             chavHome[i] = true; home++; double d = Far(w.X, w.Y, px, py); if (foot && d < near) { near = d; seller = w; } w.Face += CarSim.WrapA((foot && d < 80 ? Math.Atan2(py - w.Y, px - w.X) : p.a + Math.Sin(t * .37 + i * 2) * .25) - w.Face) * Math.Min(1, dt * 4);
         }
+        ChavSays(); ChavBanter(dt, far, foot ? seller : null, near, home);
+    }
+    void ChavSays()
+    {
+        if (!chavsOut || chavs == null || car != null || boat != null || inRoom != null || MeDown || liftT >= 0) return; Walker seller = null; double near = 1e9; for (int i = 0; i < chavs.Length; i++) if (chavHome[i] && Far(chavs[i].X, chavs[i].Y, px, py) is var d && d < near) { near = d; seller = chavs[i]; }
         if (seller != null && near < 32) { var who = seller; Offer(cokeT > 0 ? "Talk to the chavs" : $"Buy a bag, €{BagCost}", near, () => ChavDeal(who)); }
-        ChavBanter(dt, far, foot ? seller : null, near, home);
     }
     void ChavSay(Walker w, string s) { chavTalk = null; chavWait = Math.Max(chavWait, 5); chavSaid = t; Chat(w, s, 1 + Takes(s)); }
     void ChavBanter(double dt, double far, Walker seller, double near, int home)

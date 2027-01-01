@@ -18,6 +18,7 @@ public partial class Main
     /// writes it down, on another thread unless the game's on its way out
     void KeepNow(bool last = false)
     {
+        if (noKeys) { AsFirst(() => KeepNow(last)); return; }   // (it's player 1's that are kept)
         if (keepFile == "") return; string s; try { var d = new SortedDictionary<string, string>(); foreach (var (k, v) in keeps) d[k] = v.get(); s = JsonSerializer.Serialize(d); } catch (Exception e) { GD.Print("saving: " + e.Message); return; } if (s == keptWas && !last) return; keptWas = s; keepT = 0; string at = KeepPath; if (last) { try { keepJob?.Wait(2000); } catch { } Write(); } else keepJob = (keepJob ?? Task.CompletedTask).ContinueWith(_ => Write());   // (one after another, so that an older one never lands on top of a newer)
         // written whole beside it first, so that a PC going off half way never leaves half a file
         void Write() { lock (keepLock) try { if (System.IO.File.Exists(at) && System.IO.File.ReadAllText(at) == s) return; System.IO.File.WriteAllText(at + ".new", s); if (System.IO.File.Exists(at) && Whole(at) != null) System.IO.File.Copy(at, at + ".old", true); System.IO.File.Move(at + ".new", at, true); } catch (Exception e) { keptWas = ""; Console.Error.WriteLine("saving: " + e.Message); } }

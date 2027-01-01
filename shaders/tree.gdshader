@@ -6,7 +6,7 @@ uniform sampler2D map : source_color, filter_linear_mipmap_anisotropic, repeat_e
 varying vec4 vcol;
 void vertex() {
 	vcol = CUSTOM0;
-	vec3 o = MODEL_MATRIX[3].xyz * U; fade = 1.0 - smoothstep(g_far.x * 0.96, g_far.x, distance(g_eye.xz, MODEL_MATRIX[3].xz * U)); float w = VERTEX.y * VERTEX.y * 0.0016; tc = INSTANCE_CUSTOM.rgb;
+	vec3 o = MODEL_MATRIX[3].xyz * U; fade = 1.0 - smoothstep(g_far.x * 0.96, g_far.x, distance((MAIN_CAM_INV_VIEW_MATRIX[3].xyz * U).xz, MODEL_MATRIX[3].xz * U)); float w = VERTEX.y * VERTEX.y * 0.0016; tc = INSTANCE_CUSTOM.rgb;
 	if (fade <= 0.0) VERTEX = vec3(0.0); // (all of it put away in a point: nothing to draw)
 	VERTEX.x += w * sin(g_time * 1.1 + o.x * 0.01 + VERTEX.y); VERTEX.z += w * 0.8 * sin(g_time * 0.83 + o.z * 0.013 + VERTEX.x * 2.0); float d2 = dot(VERTEX.xz, VERTEX.xz), lf = 0.014 * d2 / (0.4 + d2); VERTEX += lf * vec3(sin(g_time * 2.9 + VERTEX.y * 9.0 + o.x), sin(g_time * 3.7 + VERTEX.x * 11.0), cos(g_time * 3.1 + VERTEX.z * 9.0 + o.z));
 }
