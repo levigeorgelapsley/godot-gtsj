@@ -77,27 +77,27 @@ public partial class Main
     /// the step of the job that it is: true once he has stopped
     bool Smothered(double dt)
     {
-        var r = run; pwStep = indoors == "veils"; bool on = pwHands; pwHands = false; pwP += ((on ? 1 : 0) - pwP) * Math.Min(1, dt * 7); var v = VeilFace; if (on)
+        var r = run; pwStep = indoors == "veils"; bool on = pwHands; pwHands = false; pwP += ((on ? 1 : 0) - pwP) * Math.Min(1, dt * 7); var v = VeilFaceAt; if (on)
         {
             pwK = Math.Min(1, pwK + dt / SmLong); double fight = pwK < .12 ? pwK / .12 * .5 : pwK < .62 ? .5 + .5 * Math.Sin((pwK - .12) / .5 * Math.PI) : Math.Max(0, 1 - (pwK - .62) / .26) * .5; VeilStruggle(fight);
             if ((louBeat -= dt) < 0) { louBeat = .62 + pwK * .75; Synth(Sound.Wave.Sine, 62, 40, .16f, .55f, px, py); Synth(Sound.Wave.Sine, 54, 36, .18f, .4f, px, py, .2); if (fight > .2) { Synth(Sound.Wave.Band, 230, 130, .5f, (float)(.16 * fight), v.x, v.y, .1); At("bump", v.x, v.y, (float)(.16 * fight), .7f); } }
         }
-        else { if (pwWas > .02 && pwP > .3 && pwP < .9 && louBeat > -5 && pwK > .08) { louBeat = -9; Speak("veil", One(SmLet, louDice)); Synth(Sound.Wave.Band, 700, 1500, .7f, .22f, v.x, v.y); } if (pwP < .05) louBeat = 0; pwK = Math.Max(0, pwK - dt / SmLong * .6); VeilStruggle(pwK > .05 ? .15 : 0); }
+        else { if (pwWas > .02 && pwP > .3 && pwP < .9 && louBeat > -5 && pwK > .08) { louBeat = -9; Speak("veil", One(SmLet, louDice)); Synth(Sound.Wave.Band, 700, 1500, .7f, .22f, v.x, v.y); } if (pwP < .05) louBeat = 0; VeilCushion((float)pwP); pwK = Math.Max(0, pwK - dt / SmLong * .6); VeilStruggle(pwK > .05 ? .15 : 0); }
         pwWas = pwK; r.Bar = pwK; r.BarName = "HOLD IT THERE"; r.BarGood = true; SmSays(); if (pwK < 1) return false; pwStep = pwForce = false; VeilStruggle(0); return true;
     }
     /// him bent over with it in his hands, for as long as it's held down. Either of them can
     bool Smothers(double dt)
     {
-        if (!pwStep || run == null || inRoom == null || !OnHisFeet || pwHands) return false; var s = RoomSpot("veils", 1); double d = Far(s.x, s.y, px, py); if (d > 26) return false; if (!(K(Key.E) || MouseHeld || Btn(JoyButton.DpadRight) || Btn(JoyButton.X) || Axis(JoyAxis.TriggerRight) > .4 || pwForce && !noKeys)) return false;
-        pwHands = true; pvx = pvy = 0; aiming = lmb = false; gun.Visible = dot.Visible = false; PadLook(dt); var v = VeilFace; double q = Math.Min(1, dt * 8); px += (s.x - px) * q; py += (s.y - py) * q; pface += CarSim.WrapA(Math.Atan2(v.y - py, v.x - px) - pface) * q; double g = feel.Ground(px, py); me.Show(px, py, g, pface, 0, dt); SmPose(g, (float)pwP, true); return true;
+        if (!pwStep || run == null || inRoom == null || !OnHisFeet || pwHands) return false; var s = RoomSpot("veils", 0); double d = Far(s.x, s.y, px, py); if (d > 26 || meRag != null) return false; if (!(K(Key.E) || MouseHeld || Btn(JoyButton.DpadRight) || Btn(JoyButton.X) || Axis(JoyAxis.TriggerRight) > .4 || pwForce && !noKeys)) return false;
+        pwHands = true; pvx = pvy = 0; aiming = lmb = false; gun.Visible = dot.Visible = false; PadLook(dt); var v = VeilFaceAt; double q = Math.Min(1, dt * 8); px += (s.x - px) * q; py += (s.y - py) * q; pface += CarSim.WrapA(Math.Atan2(v.y - py, v.x - px) - pface) * q; double g = feel.Ground(px, py); me.Show(px, py, g, pface, 0, dt); SmPose(g, (float)pwP); return true;
     }
     /// the arms: the two hands on it, and it where it's wanted
-    void SmPose(double g, float k, bool lay)
+    void SmPose(double g, float k)
     {
-        var v = VeilFace; var f = new Vector3((float)Math.Cos(pface), 0, (float)Math.Sin(pface)); var side = new Vector3(-f.Z, 0, f.X); var m = me.Take(); float e = k * k * (3 - 2 * k); Limbs.Stoop(m, f, e * .85f, e * 3.5f, e * 2.5f); var face = new Vector3((float)(v.x - px), (float)(v.h - g), (float)(v.y - py)); var top = (Rag.Joint(m, Rag.ArL, Rag.SL) + Rag.Joint(m, Rag.ArR, Rag.SR)) / 2; var hold = top + f * 8 + Vector3.Down * 7; float jig = (float)(Math.Sin(t * 23) * .25 * VeilFight * e);
-        var at = hold.Lerp(face + Vector3.Up * 1.6f, e) + side * jig; foreach (int s in new[] { -1, 1 }) { Rag.Reach(m, s > 0, at + side * (s * 2.6f) + Vector3.Up * 1.3f - f * .8f, Vector3.Down * .4f + side * s); Rag.Fist(m, s > 0, .35f); }
-        if (lay) me.Lay(m, px, g, py); VeilPillow(new Vector3((float)px, (float)g, (float)py) + at, pface, e);
+        var v = VeilFaceAt; var f = new Vector3((float)Math.Cos(pface), 0, (float)Math.Sin(pface)); var side = new Vector3(-f.Z, 0, f.X); var m = me.Take(); float e = k * k * (3 - 2 * k); Limbs.Stoop(m, f, e * .85f, e * 3.5f, e * 2.5f); VeilCushion(e, e * (.6f + .4f * (float)veilFight)); float jig = (float)(Math.Sin(t * 23) * .25 * veilFight * e);
+        var rm = roomBy["veils"]; var c = veilPillow.Transform.Origin; var at = new Vector3((float)(rm.X + c.X - px), (float)(RoomFloor + c.Y - g), (float)(rm.Y + c.Z - py)) + side * jig; foreach (int s in new[] { -1, 1 }) { Rag.Reach(m, s > 0, at + side * (s * 2.6f) + Vector3.Up * 1.3f - f * .8f, Vector3.Down * .4f + side * s); Rag.Fist(m, s > 0, .35f); }
+        me.Lay(m, px, g, py);
     }
     /// what's said by the key while he's near enough
-    void SmSays() { if (!pwStep || run == null || inRoom == null || car != null) return; var s = RoomSpot("veils", 1); double d = Far(s.x, s.y, px, py); if (d < 26) Offer("Hold the pillow over his face (hold it down)", d * .5, () => { }); }
+    void SmSays() { if (!pwStep || run == null || inRoom == null || car != null) return; var s = RoomSpot("veils", 0); double d = Far(s.x, s.y, px, py); if (d < 26) Offer("Hold the pillow over his face (hold it down)", d * .5, () => { }); }
 }
