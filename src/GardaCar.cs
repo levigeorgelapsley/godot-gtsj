@@ -8,7 +8,7 @@ public partial class Main
     enum Beat { Off, Patrol, Chase, Block, Leave, Taken, /* stopped at the border, and he's over it */ Line }
     class Cop
     {
-        /* how far round it has turned since it last got anywhere, and where that was */ public double Wound, WasA, AtX, AtY; /* as fast as it'll go, whatever it's told */ public double Top = 1e9; public Force F; /* none: somebody's own car, driven by the same rules */ public Crossing Over; public Car C; public Traffic.Driver D; public Beat Do; public int In, Role, At, Wedged; public bool Sees, Lit, Straight, Way1; public readonly List<int> Way = new(); public double T, WayT, Stuck, Back, BackS, RoadT, Ram = 3, Keen = 9, Dodge, Near = 1e9, Still, SpotX, SpotY, SpotT, PVx, PVy, Want, OutT, WatchX, WatchY, WatchT, AX, AY, A;
+        /* how far round it has turned since it last got anywhere, and where that was */ public double Wound, WasA, AtX, AtY; /* he has parked as near as the road goes, and is out looking on foot: not twice for the one look */ public bool Parked; /* how near it has got to where it was to park, and how long since it got any nearer */ public double ParkD = 1e9, ParkT; /* it could not get to that end of it, so it tries the other */ public int End; /* as fast as it'll go, whatever it's told */ public double Top = 1e9; public Force F; /* none: somebody's own car, driven by the same rules */ public Crossing Over; public Car C; public Traffic.Driver D; public Beat Do; public int In, Role, At, Wedged; public bool Sees, Lit, Straight, Way1; public readonly List<int> Way = new(); public double T, WayT, Stuck, Back, BackS, RoadT, Ram = 3, Keen = 9, Dodge, Near = 1e9, Still, SpotX, SpotY, SpotT, PVx, PVy, Want, OutT, WatchX, WatchY, WatchT, AX, AY, A;
         public MeshInstance3D[] Lens = new MeshInstance3D[2], Halo = new MeshInstance3D[2]; public OmniLight3D Glow; public int Blink = -1; public Sound.Engine Siren;
     }
     readonly List<Cop> cops = new(); const int Fleets = 11, Gardai = 6; Cop CopOf(Car c) { foreach (var q in cops) if (q.C == c) return q; return null; }
@@ -112,6 +112,8 @@ public partial class Main
         if (q.In == 0) { q.OutT += dt; int about = 0; foreach (var w in law) if (w.Law.Of == q && w.B.Root.Visible && w.Mood != Mood.Dead) about++; if (about == 0 && q.OutT > 4 && d > 900 && !Seen(c.X, c.Y)) Off(q); return; }
         // out they get: he's on foot and they're near, or he's stopped, or this is as near as the road goes
         q.Still = hunted && (car == null ? d < 260 : h.v < 45 && d < 190) || q.Wedged > 3 && d < 900 && hunted && car == null || /* he's stopped in a field, and there's a wall they can't get the car through */ car != null && hunted && h.v < 45 && d < 320 && (q.Wedged > 3 || !feel.OnTar(h.x, h.y, 2) && feel.LowBetween(c.X, c.Y, h.x, h.y, 0, true)) ? q.Still + dt : 0; if (q.Still > (car == null ? .15 : .6) && Math.Abs(c.Speed) < 60) { Out(q, 2); return; }
+        // somewhere no car gets to: parked where the road ends, and the rest of it on foot
+        if (hunted) q.Parked = false; if (car == null && !q.Parked && d < 2400 && RchPark(q, hunted || unseen < Told_ ? h.x : seekX, hunted || unseen < Told_ ? h.y : seekY, out double ex, out double ey) && Far(c.X, c.Y, ex, ey) is var pd && Math.Abs(c.Speed) < 60 && (pd < RchNear || /* (it can't get there) */ q.ParkT > 9 && RchStep(c.X, c.Y, out _, out _, out _))) { q.Parked = !hunted; q.ParkD = 1e9; q.ParkT = 0; Out(q, 2); return; } else if (rch != null && car == null) { double p = Far(c.X, c.Y, rch.Ends.Count > 0 ? rch.Ends[(q.Role + q.End) % rch.Ends.Count].x : rch.X, rch.Ends.Count > 0 ? rch.Ends[(q.Role + q.End) % rch.Ends.Count].y : rch.Y); if (p < q.ParkD - 120) { q.ParkD = p; q.ParkT = 0; } else if (p > q.ParkD + 1500) { q.ParkD = p; q.ParkT = 0; } else if ((q.ParkT += dt) > 14) { q.End++; q.ParkD = 1e9; q.ParkT = 0; } } else { q.ParkD = 1e9; q.ParkT = 0; }
         // too far off to matter, or stuck where nobody can see: they turn up somewhere nearer
         q.WatchT += dt; if (q.WatchT > 3) { if (Far(c.X, c.Y, q.WatchX, q.WatchY) < 70 && q.Want > 60) q.Wedged += 2; else q.Wedged = Math.Max(0, q.Wedged - 1); q.WatchT = 0; q.WatchX = c.X; q.WatchY = c.Y; }
         double off = Lost ? Far(c.X, c.Y, seekX, seekY) : d; if ((off > 2900 || q.Wedged >= 4 && d > 330) && !Seen(c.X, c.Y) && (hunted || coolK < .6) && copT < 3) { copT += .5; int n = q.In; if (Send(q, h, 1000, 2300)) q.In = n; }
@@ -165,7 +167,11 @@ public partial class Main
             }
             double to = Math.Atan2(ty - c.Y, tx - c.X), df = CarSim.WrapA(Clearest(c, to, d) - c.Angle); st = df * 2.6; if (Math.Abs(df) > 1) v = Math.Min(v, 140); return Going(q, c, st, v, 12, dt);
         }
-        double gx = seekX, gy = seekY, top = Tops[stars] * 1.1; if (know) { gx = h.x; gy = h.y; }
+        double gx = seekX, gy = seekY, top = Tops[stars] * 1.1; if (car == null && !q.Parked && RchPark(q, know ? h.x : seekX, know ? h.y : seekY, out double ex, out double ey) && !(d < 900 && Drives(c.X, c.Y, rch.X, rch.Y)))
+        {
+            double e = Far(c.X, c.Y, ex, ey); if (e < RchNear * .8) { q.Want = 0; return Whoa(c); } (st, v) = ByRoad(q, c, ex, ey, top, dt); return Going(q, c, st, Math.Min(v, 70 + Math.Sqrt(620 * Math.Max(0, e - RchNear * .6))), 30, dt);
+        }
+        if (know) { gx = h.x; gy = h.y; }
         else
         {
             // lost him: where he was, then all round it, in a circle that gets smaller

@@ -52,6 +52,8 @@ public partial class Main
         if (RoomDuty(w, dt)) return; var g = w.Law; int stars = g.F == Here ? this.stars : 0; /* (he's nothing to do with them once he's over the line) */ var h = HimFor(w); double x0 = w.X, y0 = w.Y, dx = h.x - w.X, dy = h.y - w.Y, d = Math.Sqrt(dx * dx + dy * dy), ground = feel.Ground(w.X, w.Y); g.Cd -= dt; g.Swing += dt; g.Reach = false; g.Lit -= dt; bool gunUp = false;
         void Stand(double to) { if (Over(ref w.Over, ref w.X, ref w.Y, w.B, dt)) return; w.Speed *= Math.Max(0, 1 - dt * 9); w.X += Math.Cos(w.Face) * w.Speed * dt; w.Y += Math.Sin(w.Face) * w.Speed * dt; w.Face += CarSim.WrapA(to - w.Face) * Math.Min(1, dt * 9); Push(ref w.X, ref w.Y, 6, true); }
         void Go(double x, double y, double v) => Run(w, Way(g.Go, w.X, w.Y, x, y, 6, dt), w.Hit > 0 ? v * .25 : v, dt);
+        // to him, or to where they think he is: round by the way that was walked out from there, if it isn't just over the road (GardaReach.cs)
+        void After(double x, double y, double v) { if (g.F == Here && Far(x, y, w.X, w.Y) > 70 && RchStep(w.X, w.Y, out double tx, out double ty, out _)) Go(tx, ty, v); else Go(x, y, v); }
         // his car coming at him: out of the road
         double off = -dx * h.vy + dy * h.vx; if (car != null && h.v > 160 && d < 60 + h.v * .5 && -(dx * h.vx + dy * h.vy) > 0 && Math.Abs(off) / h.v < 34) { double a = Math.Atan2(h.vy, h.vx) + (off > 0 ? -1 : 1) * Math.PI / 2; Run(w, a, 120, dt); }
         else if (g.F == Here && (liftT >= 0 || MeDown && d < 300)) { if (d > 34 && d < 600) Go(h.x, h.y, 60); else Stand(Math.Atan2(dy, dx)); g.Reach = d < 26; }
@@ -59,7 +61,7 @@ public partial class Main
         else if (!hunted && unseen > 1.5)
         {
             // lost him: a look about where he was, and then back to the car
-            if (g.Of != null && (g.BackT += dt) > 6) Homeward(90); else { if ((g.OffT -= dt) < 0) { g.OffT = Dice(3, 6); double a = Dice(0, 6.283), r = Dice(20, 260); g.OX = seekX + Math.Cos(a) * r; g.OY = seekY + Math.Sin(a) * r; } if (Far(w.X, w.Y, g.OX, g.OY) > 16) Go(g.OX, g.OY, 72); else Stand(t * 1.3 + w.Off * 2); }
+            bool far = g.F == Here && RchStep(w.X, w.Y, out _, out _, out double by0) && by0 > 300; if (g.Of != null && (far ? g.BackT : g.BackT += dt) > 6) Homeward(90); else { if ((g.OffT -= dt) < 0) { g.OffT = Dice(3, 6); double a = Dice(0, 6.283), r = Dice(20, 260); g.OX = seekX + Math.Cos(a) * r; g.OY = seekY + Math.Sin(a) * r; } if (far) After(seekX, seekY, 100); else if (Far(w.X, w.Y, g.OX, g.OY) > 16) Go(g.OX, g.OY, 72); else Stand(t * 1.3 + w.Off * 2); }
         }
         else
         {
@@ -70,7 +72,7 @@ public partial class Main
             else if (reach > (car != null ? 9 : 15))
             {
                 // after him, till he's out of puff
-                g.Post = false; double v = 104 + stars * 2.4; if (g.Puff > 0) { g.Puff -= dt; v = 52; } else if (d > 60 && (g.Ran += dt) > 11 + stars * 2 + w.Off % 3) { g.Ran = 0; g.Puff = 3; } if (d < 45) v = Math.Min(v, 70 + h.v * .6); double side = car == null && d > 40 ? g.Side * 14 : 0; Go(h.x + h.vx * .2 - dy / Math.Max(1, d) * side, h.y + h.vy * .2 + dx / Math.Max(1, d) * side, v); foreach (var o in law) if (o != w && o.Rag == null && Math.Abs(o.X - w.X) < 12 && Math.Abs(o.Y - w.Y) < 12) { double ex = w.X - o.X, ey = w.Y - o.Y, e = Math.Max(.1, Math.Sqrt(ex * ex + ey * ey)); if (e < 12) { w.X += ex / e * 30 * dt; w.Y += ey / e * 30 * dt; } }
+                g.Post = false; double v = 104 + stars * 2.4; if (g.Puff > 0) { g.Puff -= dt; v = 52; } else if (d > 60 && (g.Ran += dt) > 11 + stars * 2 + w.Off % 3) { g.Ran = 0; g.Puff = 3; } if (d < 45) v = Math.Min(v, 70 + h.v * .6); double side = car == null && d > 40 ? g.Side * 14 : 0; After(h.x + h.vx * .2 - dy / Math.Max(1, d) * side, h.y + h.vy * .2 + dx / Math.Max(1, d) * side, v); foreach (var o in law) if (o != w && o.Rag == null && Math.Abs(o.X - w.X) < 12 && Math.Abs(o.Y - w.Y) < 12) { double ex = w.X - o.X, ey = w.Y - o.Y, e = Math.Max(.1, Math.Sqrt(ex * ex + ey * ey)); if (e < 12) { w.X += ex / e * 30 * dt; w.Y += ey / e * 30 * dt; } }
             }
             else Stand(Math.Atan2(dy, dx));
             g.Reach = reach < (car != null ? 16 : 21); if (car == null && d < 25 && stars > 1 && g.Cd < 0 && batT < 0 && w.Hit <= 0 && meRag == null) { g.Cd = Dice(1.1, 1.8); batT = stars > 3 ? .6 : 1; g.Swing = 0; w.Struck = false; Whoosh(w.X, w.Y); }

@@ -37,7 +37,7 @@ public partial class City : Node3D
         world = w; feel = f; J = System.Text.Json.JsonDocument.Parse(FileAccess.GetFileAsString("res://data/city.json")).RootElement; mid = new(59000, 0, -45900); Position = mid;
         Walls(); PeaceBridge(); Craigavon(); Clock();
     }
-    readonly List<(Vector2 c, Vector2 n, float back, float front, string name)> through = new(); Vector2[] walk; float[] walkY;
+    readonly List<(Vector2 c, Vector2 n, float back, float front, string name)> through = new(); Vector2[] walk; float[] walkY; public Vector2[] Walk => walk;
     /// can he get about: through every gate, along every street by the walls, and over the bridge (--check)
     public string Check()
     {
