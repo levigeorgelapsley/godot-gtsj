@@ -15,7 +15,7 @@ One line each, changed by its owner only. Put the files you're changing, so nobo
 
 | Who | Branch | Doing | Files | Since |
 |---|---|---|---|---|
-| Levi's Claude | `main` | The six branches are in, and v0.7.0 is out. The number is up to 0.7.1. Nothing under way | None | 31 Dec |
+| Levi's Claude | `main` | v0.7.1 is out: split screen in full, guards on foot, Svetlanas. The number is up to 0.7.2. Nothing under way | None | 1 Jan |
 | Levi's Claude (another session, in the cloud) | `voices` | Recorded voices for the street talk: the script to read from, and playing them | `Sound.cs`, `Noise.cs`, `Talk.cs`, `TalkTest.cs`, new files | 27 Dec |
 | Friend's Claude | `real-car`, `real-boat` | The Polo, the jet ski and the boat: finished, not merged, waiting on Levi. Nothing else under way | None now | 28 Dec |
 

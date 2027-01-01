@@ -1,7 +1,7 @@
 # Where things are
 
 ## Being worked on
-**Levi's Claude, 1 January 2027: nothing on now.** Done and in `main`: the Velvet Turnip is Svetlanas, a bleak Serbian brothel; the guards park and walk when no car can reach him; and split screen in full ("Split screen", below). **Nobody has played any of it by hand yet.**
+**Levi's Claude, 1 January 2027: nothing on now.** v0.7.1 is out, with these in it: the Velvet Turnip is Svetlanas, a bleak Serbian brothel; the guards park and walk when no car can reach him; and split screen in full ("Split screen", below). **Nobody has played any of it by hand yet.**
 
 **Levi's Claude, on the PC that can build, 31 December 2026:** all six branches in BRANCHES.md are built, mended, tested and in `main`: sinking cars, Eugene's taxi, the chavs, Dermie's and the jailbreak, playing online, and split screen (`split-one`; `split-screen` isn't used). Now v0.7.0. **Nobody has played any of it by hand yet**, only the tests and pictures.
 
@@ -555,7 +555,7 @@ Test: `--trade`; `--trade=look` for a picture. Not made: trouble at them (rent, 
 ## Is there a newer one out?
 `src/Update.cs` (30 December 2026, Levi's ask; first in whatever comes after v0.6.0). As a real game starts, the .exe asks GitHub for the latest Release, once, on another thread. If that's newer, a yellow plate on the loading card and with the game stopped says so, and F2 (right stick in) opens the Releases page. It downloads nothing. With no internet, or an answer that makes no sense, it says nothing. F3 with the game stopped (left stick in) turns it off for all three saved games. Run from Godot it doesn't ask.
 
-**The number is `config/version` in `project.godot`,** and it's what the next build will be called: 0.7.0 now. Once that's out, put it up. `export.sh` won't make one whose tag is out already, or everybody with it would be told for ever to get it again. **The Release's tag must be `v` and the same number,** with nothing after it.
+**The number is `config/version` in `project.godot`,** and it's what the next build will be called: 0.7.2 now. Once that's out, put it up. `export.sh` won't make one whose tag is out already, or everybody with it would be told for ever to get it again. **The Release's tag must be `v` and the same number,** with nothing after it.
 
 **Test:** `--update` (a pretend GitHub on this PC, and every way it could answer; `--update=real` asks the real one too). `--newer=0.9.0` with `--hudshow=pause` or `--slots=FILE.png` for pictures. **Not checked:** the page really opening in a browser from full screen.
 ## The .exe
@@ -598,6 +598,12 @@ Not checked: another PC. It isn't signed, so Windows may warn about it.
 **v0.7.0** (31 December 2026, from 91bae4d: sinking cars, Eugene's taxi, the chavs, Dermie's and the jailbreak, playing online, split screen). On the .exe itself, GTX 1650: 30 starts drawing (three settings, day and night, five towns), one more out of the zip with a v0.6 save (its jobs, money and guns came through), and 43 test runs without a window: the 27, `--foyle` 7 times, `--travel --chavs --online --halves` twice each, `--jobs=jailbreak`. None crashed and none failed. "Handle is not initialized" 10 times in them; nothing seen to come of it.
 
 **Found while merging:** (1) Godot crashed once on `main`'s way up (exit 139, in `new Look()`, making a C# engine class while `RoomsSoon` had threads going). `Look` is made before any thread is started now, and it hasn't come back, but it was one start in a great many, so that isn't proof. (2) The sheet of signs (`Art.T`) packs differently each start, and Dermie's house filled it: now and then two of the border's daubs came out blank. It's 4992 high now; every start prints `signs: N of 4992` (worst seen 4532). Keep 150 spare.
+
+**v0.7.1** (1 January 2027, from c1b2dac: split screen in full, guards who get out and walk, Svetlanas). On the .exe itself, GTX 1650: 30 starts drawing (three settings, day and night, five towns), one more out of the zip with an older save (its jobs, money and guns came through), 48 test runs without a window, and `--halves` in one. None crashed and none failed. "Handle is not initialized" 5 times in them, as before. In a window at 1920x1080, High: 11.2 ms a frame whole and 15.4 split.
+
+**Found by reading it all through before the build, and mended:** ten things. The worst: player 2 could swap the car at Hughie's that player 1 was sitting in; "Try it again" could put two at the one wheel; and the chavs had been given the bodies of the men in Svetlanas (`People.Chavs` has to go up when `HouseLooks` gets longer; `--chavs` catches it now).
+
+**A real controller that's plugged in spoils `--halves` in a window:** if a stick's leaning on something it turns player 1 about, and three checks say NO. Hide it: `export SDL_JOYSTICK_HIDAPI=0 SDL_JOYSTICK_RAWINPUT=0 SDL_JOYSTICK_DIRECTINPUT=0 SDL_XINPUT_ENABLED=0 SDL_JOYSTICK_WGI=0`. The whole of it takes over two minutes in a window.
 
 **Now and then:** `--decks` "the police come to him along the bottom" failed 1 time in 4. `--jobs`, "Meals on Wheels" (the turnip van), failed twice on `dermie` and passed since.
 
