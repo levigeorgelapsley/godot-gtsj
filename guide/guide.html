@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<title>Grand Theft St Johnston: the play guide</title>
+<style>
+@page { size: A4; margin: 0 }
+:root { --ink:#15190f; --cream:#f6efdc; --paper:#ece3c4; --whin:#f7bd1c; --green:#0e6b3f; --red:#d5382a; --line:#cfc39c }
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact }
+body { margin: 0; color: var(--ink); font: 400 10.4pt/1.42 Bahnschrift, "DIN Alternate", Arial, sans-serif }
+.page { width: 210mm; height: 297mm; padding: 15mm 17mm 17mm; position: relative; overflow: hidden; background: #fbf7ea; break-after: page }
+.page:last-child { break-after: auto }
+.foot { position: absolute; left: 17mm; right: 17mm; bottom: 8mm; display: flex; justify-content: space-between; font-size: 8.4pt; color: #6b6650 }
+h1 { margin: 0 0 5mm; background: var(--green); color: #fff; font: 700 25pt/1 Bahnschrift, Arial, sans-serif; font-stretch: condensed; padding: 4.4mm 6mm 3.8mm; border-radius: 3mm; box-shadow: inset 0 0 0 .9mm var(--green), inset 0 0 0 1.5mm #fff }
+h2 { margin: 5mm 0 1.6mm; font-size: 13.5pt; line-height: 1.2; color: var(--green) }
+p { margin: 0 0 2.4mm }
+ul, ol { margin: 0 0 2.6mm; padding-left: 5.4mm } li { margin-bottom: 1.1mm }
+b { font-weight: 700 }
+table { width: 100%; border-collapse: collapse; margin: 1mm 0 3mm; font-size: 9.7pt; line-height: 1.32 }
+th { text-align: left; background: var(--ink); color: var(--whin); padding: 1.5mm 2.4mm; font-weight: 700 }
+td { padding: 1.35mm 2.4mm; border-bottom: .25mm solid var(--line); vertical-align: top }
+td.n, th.n { text-align: right; white-space: nowrap }
+kbd { display: inline-block; font: 700 8.8pt/1 Bahnschrift, Arial, sans-serif; background: #fff; border: .35mm solid var(--ink); border-bottom-width: .9mm; border-radius: 1.1mm; padding: .9mm 1.6mm .7mm; white-space: nowrap }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8mm }
+.shot { display: block; width: 100%; object-fit: cover; border-radius: 2mm; border: .5mm solid var(--ink) }
+.cap { font-size: 8.8pt; color: #5d5842; margin: 1.2mm 0 3.4mm }
+.tip { background: var(--paper); border-radius: 2mm; padding: 3mm 4mm 1.4mm; margin: 3mm 0 }
+.tip h2 { margin-top: 0 }
+.cover { padding: 0; background: var(--green); color: #fff }
+.cover img { position: absolute; inset: 0 0 auto 0; width: 100%; height: 186mm; object-fit: cover; object-position: 48% 50% }
+.cover .sign { position: absolute; left: 15mm; right: 15mm; top: 163mm; background: #fff; color: var(--ink); border-radius: 5mm; padding: 9mm 11mm 8mm; box-shadow: inset 0 0 0 1.5mm #fff, inset 0 0 0 2.6mm var(--ink) }
+.cover .t { font: 700 45pt/1 Bahnschrift, Arial, sans-serif; font-stretch: condensed }
+.cover .s { color: var(--green); font-size: 17pt; margin-top: 2.5mm }
+.cover .b { position: absolute; left: 17mm; right: 17mm; top: 232mm; font-size: 12.5pt; line-height: 1.5 }
+.cover .v { position: absolute; left: 17mm; right: 17mm; bottom: 12mm; font-size: 9.4pt; line-height: 1.45 }
+.toc { columns: 2; column-gap: 8mm; list-style: none; padding: 0; margin: 0 }
+.toc li { display: flex; justify-content: space-between; border-bottom: .25mm solid var(--line); padding: .9mm 0; margin: 0; break-inside: avoid }
+.toc a { color: inherit; text-decoration: none }
+</style>
+</head>
+<body>
+
+<section class="page cover">
+  <img src="pic/cover.jpg" alt="Dezzie beside his orange hatchback in Carrigans at dusk">
+  <div class="sign"><div class="t">GRAND THEFT<br>ST JOHNSTON</div><div class="s">The play guide</div></div>
+  <div class="b">Ye're Dezzie, a pensioner from Carrigans, and the Department has cut yer pension. There's a river, a border, two police forces and an orange hatchback. Away ye go.</div>
+  <div class="v">For version 0.7.2, January 2027. For adults: violence and gore, suicidal misery, prostitution and drugs. Everybody and every business in it is made up.</div>
+</section>
+
+<section class="page">
+  <h1>Startin' out</h1>
+  <h2>Gettin' it goin'</h2>
+  <ol>
+    <li>Unzip <b>all</b> of <b>Gtsj.zip</b>, and keep everything in the folder together. There's nothing to install.</li>
+    <li>Double-click <b>Gtsj.exe</b>. If Windows says it protected yer PC, press <b>More info</b>, then <b>Run anyway</b>. It says that because the game isn't signed.</li>
+    <li>Pick one of the three saved games while the valley loads. It saves by itself from then on.</li>
+  </ol>
+  <h2>Yer first ten minutes</h2>
+  <ol>
+    <li>Ye start in Carrigans. <b>Bridie</b> is standing near ye with a light over her. Press <kbd>E</kbd> beside her for the first job, <b>THE PENSION RUN</b>.</li>
+    <li>What's to be done is on the green sign at the top left, and the way there is drawn on the map.</li>
+    <li>Get that job done first. Seven more open after it.</li>
+    <li>Then call in to the post office in Carrigans and lift yer pension.</li>
+  </ol>
+  <h2>What's on the screen</h2>
+  <div style="display:grid;grid-template-columns:112mm 1fr;gap:0 6mm">
+    <div><img class="shot" src="pic/chase.jpg" style="height:63mm" alt="Dezzie's car in Carrigans with four stars">
+    <p class="cap">Four stars in Carrigans. The list of keys goes away by itself; F1 brings it back.</p></div>
+    <ul>
+      <li><b>Bottom left:</b> the wee map. Green on the ring is yer health. Yellow is yer wind on foot, or yer boost in a car.</li>
+      <li><b>Yellow marks with a !</b> are jobs. Blue ones are on the side.</li>
+      <li><b>Top right:</b> yer money, and the stars when the guards are after ye.</li>
+      <li><b>Bottom right:</b> what's in yer hand.</li>
+    </ul>
+  </div>
+  <h2>In here</h2>
+  <ul class="toc">
+    <li><a href="#keys">Keyboard and mouse</a><span>3</span></li><li><a href="#pad">Controller</a><span>4</span></li><li><a href="#map">The map and the towns</a><span>5</span></li><li><a href="#jobs">The jobs</a><span>6</span></li><li><a href="#guards">The guards and the border</a><span>7</span></li><li><a href="#guns">Fightin', guns and drink</a><span>8</span></li><li><a href="#money">Money and cars</a><span>9</span></li><li><a href="#smug">Smugglin'</a><span>10</span></li><li><a href="#river">The river and the salmon</a><span>11</span></li><li><a href="#biz">Buyin' the place up</a><span>12</span></li><li><a href="#two">Playin' together</a><span>13</span></li><li><a href="#wrong">When it goes wrong</a><span>14</span></li>
+  </ul>
+  <div class="foot"><span>Grand Theft St Johnston</span><span>2</span></div>
+</section>
+
+<section class="page" id="keys">
+  <h1>Keyboard and mouse</h1>
+  <div class="two">
+    <div>
+      <h2>On foot</h2>
+      <table>
+        <tr><td><kbd>W A S D</kbd></td><td>Walk</td></tr>
+        <tr><td><kbd>Shift</kbd></td><td>Run</td></tr>
+        <tr><td><kbd>F</kbd></td><td>Get in a car, or on a boat</td></tr>
+        <tr><td><kbd>E</kbd></td><td>Talk, buy, go in a door</td></tr>
+        <tr><td><kbd>Left click</kbd></td><td>Hit, fire or throw</td></tr>
+        <tr><td><kbd>Right click</kbd></td><td>Hold to aim</td></tr>
+        <tr><td><kbd>Q</kbd></td><td>Next gun. Hold it to see the lot</td></tr>
+        <tr><td><kbd>Wheel</kbd> <kbd>1</kbd>–<kbd>9</kbd></td><td>Pick a gun</td></tr>
+        <tr><td><kbd>R</kbd></td><td>Load it</td></tr>
+      </table>
+    </div>
+    <div>
+      <h2>In a car</h2>
+      <table>
+        <tr><td><kbd>W</kbd> <kbd>S</kbd></td><td>Go, and stop or back</td></tr>
+        <tr><td><kbd>A</kbd> <kbd>D</kbd></td><td>Steer</td></tr>
+        <tr><td><kbd>Space</kbd></td><td>Handbrake</td></tr>
+        <tr><td><kbd>Shift</kbd></td><td>Boost</td></tr>
+        <tr><td><kbd>H</kbd></td><td>Horn</td></tr>
+        <tr><td><kbd>Left click</kbd></td><td>Fire out the window</td></tr>
+        <tr><td><kbd>Q</kbd></td><td>Change what ye fire</td></tr>
+        <tr><td><kbd>F</kbd></td><td>Get out, once ye're slow</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="two">
+    <div>
+      <h2>Any time</h2>
+      <table>
+        <tr><td><kbd>Tab</kbd></td><td>The big map</td></tr>
+        <tr><td><kbd>C</kbd></td><td>Have yer own car sent round</td></tr>
+        <tr><td><kbd>V</kbd></td><td>Through his own eyes, and back</td></tr>
+        <tr><td><kbd>N</kbd></td><td>Day or night</td></tr>
+        <tr><td><kbd>G</kbd></td><td>Graphics: low, medium, high, ultra</td></tr>
+        <tr><td><kbd>M</kbd></td><td>Sound on or off</td></tr>
+        <tr><td><kbd>T</kbd></td><td>Bubbles or subtitles</td></tr>
+        <tr><td><kbd>F1</kbd></td><td>Show or hide the keys</td></tr>
+        <tr><td><kbd>F11</kbd></td><td>Window or whole screen</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td>Stop the game. Again to quit</td></tr>
+      </table>
+    </div>
+    <div>
+      <h2>On the big map</h2>
+      <table>
+        <tr><td>Drag</td><td>Move it</td></tr>
+        <tr><td><kbd>Wheel</kbd></td><td>In and out</td></tr>
+        <tr><td><kbd>Left click</kbd></td><td>Put a pin in it</td></tr>
+        <tr><td><kbd>Right click</kbd></td><td>Take the pin out</td></tr>
+        <tr><td><kbd>Space</kbd></td><td>Where am I?</td></tr>
+        <tr><td><kbd>F</kbd></td><td>Eugene's taxi</td></tr>
+      </table>
+      <h2>With the game stopped</h2>
+      <table>
+        <tr><td><kbd>J</kbd></td><td>What ye've done so far</td></tr>
+        <tr><td><kbd>K</kbd></td><td>Split screen</td></tr>
+        <tr><td><kbd>O</kbd></td><td>Host a game online</td></tr>
+        <tr><td><kbd>I</kbd></td><td>Join one</td></tr>
+        <tr><td><kbd>F3</kbd></td><td>Update check on or off</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="tip"><h2>Sendin' for the car</h2><p>A cousin of Eugene's drives it round, usually inside half a minute. He won't come if the guards are after ye, if ye're on a job, indoors or in the water, or if there's drums in her.</p></div>
+  <div class="foot"><span>Grand Theft St Johnston</span><span>3</span></div>
+</section>
+
+<section class="page" id="pad">
+  <h1>Controller</h1>
+  <p>Plug it in before or after ye start. The game goes by where a button is, and Nintendo and Xbox print different letters in the same place, so find yer own column.</p>
+  <table>
+    <tr><th>Xbox</th><th>Nintendo</th><th>On foot</th><th>In a car</th></tr>
+    <tr><td><kbd>Left stick</kbd></td><td><kbd>Left stick</kbd></td><td>Walk</td><td>Steer</td></tr>
+    <tr><td><kbd>Right stick</kbd></td><td><kbd>Right stick</kbd></td><td>Look about</td><td>Look about</td></tr>
+    <tr><td><kbd>RT</kbd></td><td><kbd>ZR</kbd></td><td>Hit, fire or throw</td><td>Go</td></tr>
+    <tr><td><kbd>LT</kbd></td><td><kbd>ZL</kbd></td><td>Aim</td><td>Brake, and back</td></tr>
+    <tr><td><kbd>RB</kbd></td><td><kbd>R</kbd></td><td>Next gun. Hold: the lot</td><td>Fire out the window</td></tr>
+    <tr><td><kbd>LB</kbd></td><td><kbd>L</kbd></td><td>The big map</td><td>The big map</td></tr>
+    <tr><td><kbd>A</kbd> bottom</td><td><kbd>B</kbd> bottom</td><td>Run</td><td>Handbrake</td></tr>
+    <tr><td><kbd>B</kbd> right</td><td><kbd>A</kbd> right</td><td>Load the gun</td><td>Boost</td></tr>
+    <tr><td><kbd>X</kbd> left</td><td><kbd>Y</kbd> left</td><td>Hit or fire</td><td>Horn</td></tr>
+    <tr><td><kbd>Y</kbd> top</td><td><kbd>X</kbd> top</td><td>Get in a car</td><td>Get out, once slow</td></tr>
+    <tr><td><kbd>Start</kbd></td><td><kbd>Plus</kbd></td><td colspan="2">Stop the game, and see all the buttons</td></tr>
+    <tr><td><kbd>Back</kbd></td><td><kbd>Minus</kbd></td><td colspan="2">Day or night. With the game stopped, quit</td></tr>
+  </table>
+  <div class="two">
+    <div>
+      <h2>The cross</h2>
+      <table>
+        <tr><td><b>Right</b></td><td>Talk, buy, go in a door</td></tr>
+        <tr><td><b>Up</b></td><td>Graphics</td></tr>
+        <tr><td><b>Down</b></td><td>Sound on or off</td></tr>
+        <tr><td><b>Left</b></td><td>Bubbles or subtitles</td></tr>
+      </table>
+      <p>That's on foot. In a car, left and right steer. With a gun out the window, up and down change it. Down a scope, they go in and out.</p>
+    </div>
+    <div>
+      <h2>Pressin' the sticks in</h2>
+      <table>
+        <tr><td><b>Left</b></td><td>Have yer own car sent round</td></tr>
+        <tr><td><b>Right</b></td><td>Through his own eyes, and back</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="two">
+    <div>
+      <h2>On the big map</h2>
+      <ul>
+        <li>The left stick moves it, and the triggers go in and out.</li>
+        <li>The bottom button puts a pin in where the middle of the map is. The left one takes it out.</li>
+        <li><kbd>RB</kbd> or <kbd>R</kbd> is Eugene's taxi.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Help with yer aim</h2>
+      <p>On a controller, pullin' the left trigger swings the gun to whoever's nearest the middle. Push the stick hard to break off. To turn it off, stop the game and press right on the cross.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Grand Theft St Johnston</span><span>4</span></div>
+</section>
+
+<section class="page" id="map">
+  <h1>The map and the towns</h1>
+  <img class="shot" src="pic/map.jpg" style="height:78mm;object-position:50% 0" alt="The big map, with Carrigans, St Johnston and the River Foyle">
+  <p class="cap">The big map. The dashed purple line down the river is the border.</p>
+  <table>
+    <tr><th style="width:31mm">Town</th><th>What's in it</th></tr>
+    <tr><td><b>Carrigans</b></td><td>Yer own house, the post office, the bingo, The Low Wall pub, Bang On Country Sports (guns), and the People's Garage, which does cars up</td></tr>
+    <tr><td><b>St Johnston</b></td><td>Francie's pub, The Golden Batter (chips), Harrigan &amp; Daughters (shop), a Garda station, Dermie's house, Wee Hughie's yard, and the Gaffer down at the jetty</td></tr>
+    <tr><td><b>Lifford</b></td><td>The Drowned Anchor pub, Hopeless &amp; Sons (bookies), a Garda station, and a fuel yard</td></tr>
+    <tr><td><b>Strabane</b></td><td>The Three Dry Boots pub and The Crooked Till shop. Over the bridge from Lifford, in the North</td></tr>
+    <tr><td><b>Derry</b></td><td>The Wee Cannon pub, Codswallop (chips), Sure Thing (bookies), and Oonagh's bap van. In the North</td></tr>
+    <tr><td><b>Letterkenny</b></td><td>The Crooked Pew and The Last Hill pubs, The Salty Spud (chips), Bits &amp; Bobs &amp; Bread (shop), Nearly Won (bookies), Sergeant Blitman's barracks, and Svetlanas, a brothel and a bleak one</td></tr>
+  </table>
+  <div class="two">
+    <div>
+      <h2>Gettin' about</h2>
+      <ul>
+        <li>Put a pin in the map and the way there is drawn by road.</li>
+        <li><b>Eugene's taxi</b> goes to any town ye've been in already: €4, and €1.20 a kilometre. Not with stars, on a job, or with drums or salmon on ye.</li>
+        <li>Any car on the road can be lifted. So can the parked ones, but three in ten have an alarm.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Off the road</h2>
+      <ul>
+        <li>Walls, fences and gates stop a car. Hedges only slow it.</li>
+        <li>On foot, keep walkin' at a wall and he'll climb it.</li>
+        <li>Deep water sinks a car. He swims by himself, and he can't drown.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Grand Theft St Johnston</span><span>5</span></div>
+</section>
+
+<section class="page" id="jobs">
+  <h1>The jobs</h1>
+  <p>Whoever has work stands in the street with a light over them. There's twenty-one jobs, and three on the side ye can do as often as ye like. Here's who to see and what has to be done first, but not what happens.</p>
+  <table style="font-size:8.9pt;line-height:1.22">
+    <tr><th>Job</th><th>Who, and where</th><th>Opens after</th><th class="n">Pays</th></tr>
+    <tr><td>The Pension Run</td><td>Bridie, Carrigans</td><td>The start</td><td class="n">€60</td></tr>
+    <tr><td>Time Off for Bad Behaviour</td><td>Dermie, St Johnston</td><td>The Pension Run</td><td class="n">€200</td></tr>
+    <tr><td>Signed For</td><td>Nuala, post office, Carrigans</td><td>The Pension Run</td><td class="n">€150</td></tr>
+    <tr><td>Three Tiers</td><td>Mairead, chipper, St Johnston</td><td>The Pension Run</td><td class="n">€180</td></tr>
+    <tr><td>A Loan of a Tractor</td><td>Big Packie, west of Carrigans</td><td>The Pension Run</td><td class="n">€220</td></tr>
+    <tr><td>A Kindness</td><td>Loucifer, by the cathedral, Letterkenny</td><td>The Pension Run</td><td class="n">€600</td></tr>
+    <tr><td>Near Enough</td><td>Big Packie</td><td>A Loan of a Tractor</td><td class="n">€120</td></tr>
+    <tr><td>Last Orders</td><td>Big Rosaleen, The Low Wall, Carrigans</td><td>Signed For; A Loan of a Tractor</td><td class="n">€250</td></tr>
+    <tr><td>Eyes Down</td><td>Bridie, St Johnston</td><td>Signed For; Three Tiers</td><td class="n">€200</td></tr>
+    <tr><td>Boy Racer</td><td>Young Ciarán, St Johnston</td><td>A Loan of a Tractor; Three Tiers</td><td class="n">€300</td></tr>
+    <tr><td>The Long Way Round</td><td>Nuala</td><td>Last Orders</td><td class="n">€260</td></tr>
+    <tr><td>Twelfth Time Lucky</td><td>Goretti, the shop, Letterkenny</td><td>Last Orders</td><td class="n">€280</td></tr>
+    <tr><td>The Siege of Packie's</td><td>Big Packie</td><td>Boy Racer; Last Orders</td><td class="n">€400</td></tr>
+    <tr><td>The Good Book</td><td>Father Fintan, Killea</td><td>The Long Way Round</td><td class="n">€450</td></tr>
+    <tr><td>The Carry-Out</td><td>Caolan, The Crooked Pew, Letterkenny</td><td>Twelfth Time Lucky</td><td class="n">€260</td></tr>
+    <tr><td>The Good Oil</td><td>Sadie, The Salty Spud, Letterkenny</td><td>Twelfth Time Lucky</td><td class="n">€350</td></tr>
+    <tr><td>The Late Joe</td><td>Malachy, The Last Hill, Letterkenny</td><td>The Good Oil</td><td class="n">€420</td></tr>
+    <tr><td>The Biscuit Fund</td><td>Concepta, the courthouse, Lifford</td><td>The Good Book</td><td class="n">€900</td></tr>
+    <tr><td>Wee Hughie Is Missin'</td><td>Hughie's mammy, The Drowned Anchor, Lifford</td><td>The Siege of Packie's; Eyes Down</td><td class="n">€600</td></tr>
+    <tr><td>The Bookkeeper</td><td>Oonagh, the bap van, Derry</td><td>The Biscuit Fund; Wee Hughie Is Missin'</td><td class="n">€700</td></tr>
+    <tr><td>The Big Give Back</td><td>Nuala</td><td>The Bookkeeper</td><td class="n">€5000</td></tr>
+    <tr><th colspan="4">On the side, as often as ye like</th></tr>
+    <tr><td>Eugene's Taxi</td><td>Eugene, the Garda station, St Johnston</td><td>The Pension Run</td><td class="n">By the run</td></tr>
+    <tr><td>Meals on Wheels</td><td>Dolores, The Three Dry Boots, Strabane</td><td>The Pension Run</td><td class="n">€85</td></tr>
+    <tr><td>The Killea Grand Prix</td><td>Jimmy the Fridge, Killea</td><td>Boy Racer</td><td class="n">If ye win</td></tr>
+  </table>
+  <div class="two">
+    <ul>
+      <li>Nobody'll give ye work with the guards after ye. Lose them first.</li>
+      <li><kbd>Enter</kbd> skips the talk.</li>
+    </ul>
+    <ul>
+      <li>If ye make a hames of it, <kbd>E</kbd> goes again from the last good point. <kbd>Backspace</kbd> leaves it.</li>
+      <li>Dyin' or bein' lifted in a job costs ye nothin'.</li>
+    </ul>
+  </div>
+  <div class="foot"><span>Grand Theft St Johnston</span><span>6</span></div>
+</section>
+
+<section class="page" id="guards">
+  <h1>The guards and the border</h1>
+  <p>Do something bad and ye get stars, more if a guard sees it and fewer if nobody's near. The Garda have the Republic and the PSNI have the North.</p>
+  <table>
+    <tr><th style="width:20mm">Stars</th><th>What comes</th></tr>
+    <tr><td><b>1 or 2</b></td><td>One car. Ye should lose it in about a minute</td></tr>
+    <tr><td><b>3</b></td><td>Two cars and road blocks. In the North they bring guns now</td></tr>
+    <tr><td><b>4</b></td><td>Three Garda cars, or two in the North. They box ye in, and the Garda have guns now too</td></tr>
+    <tr><td><b>5</b></td><td>Everything they have, and quicker. In the Republic, Sergeant Blitman comes out himself, unarmed</td></tr>
+  </table>
+  <div class="two">
+    <div>
+      <h2>Losin' them</h2>
+      <ul>
+        <li>Get out of their sight, then get out of the circle on the map. Once they've lost ye, all the stars go at once.</li>
+        <li>Up to three stars, yer own hatchback is faster than their cars.</li>
+        <li>Out of their sight, change to a car they haven't seen ye in. They'll lose ye quicker.</li>
+        <li>With one or two stars, ye can pay €60 a star at the counter in a Garda station. Be quick: they'll be comin' in after ye.</li>
+        <li>A pier or the Peace Bridge won't save ye. They park up and walk out.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>If they lift ye</h2>
+      <ul>
+        <li>It takes them about two seconds with their hands on ye, or a wee bit longer if they have ye stopped in a car. Keep movin'.</li>
+        <li>The fine is €40 a star, and never more than three tenths of what ye have.</li>
+        <li>From three stars, they keep the gun in yer hand if ye've another. Ye can buy it back at any Garda station.</li>
+      </ul>
+    </div>
+  </div>
+  <h2>Over the line</h2>
+  <div class="two">
+    <ul>
+      <li>With one or two stars, cross the border and they stop at the line.</li>
+      <li>With three or more, they ring ahead, and the other side has ye at one star less.</li>
+    </ul>
+    <ul>
+      <li>Come back too soon and they still want ye. It starts to wear off after a minute and a half.</li>
+      <li>The speed sign changes to mph in the North.</li>
+    </ul>
+  </div>
+  <img class="shot" src="pic/town.jpg" style="height:56mm;object-position:50% 40%" alt="Letterkenny cathedral">
+  <p class="cap">The cathedral in Letterkenny. Sergeant Blitman's barracks is in the town too.</p>
+  <div class="foot"><span>Grand Theft St Johnston</span><span>7</span></div>
+</section>
+
+<section class="page" id="guns">
+  <h1>Fightin', guns and drink</h1>
+  <p>Ye start with yer fists and the auld shotgun. The rest are in <b>Bang On Country Sports</b> in Carrigans.</p>
+  <div class="two">
+    <table>
+      <tr><th>Gun</th><th>Key</th><th class="n">Price</th><th class="n">Rounds</th></tr>
+      <tr><td>The good hurl</td><td>2</td><td class="n">€25</td><td class="n">None</td></tr>
+      <tr><td>The slash hook</td><td>2</td><td class="n">€60</td><td class="n">None</td></tr>
+      <tr><td>The wee pistol</td><td>3</td><td class="n">€180</td><td class="n">€20</td></tr>
+      <tr><td>Granda's revolver</td><td>4</td><td class="n">€220</td><td class="n">€20</td></tr>
+      <tr><td>The auld shotgun</td><td>5</td><td class="n">€140</td><td class="n">€15</td></tr>
+      <tr><td>The sawn-off</td><td>5</td><td class="n">€160</td><td class="n">€15</td></tr>
+    </table>
+    <table>
+      <tr><th>Gun</th><th>Key</th><th class="n">Price</th><th class="n">Rounds</th></tr>
+      <tr><td>The pump-action</td><td>5</td><td class="n">€380</td><td class="n">€15</td></tr>
+      <tr><td>The rattler</td><td>6</td><td class="n">€450</td><td class="n">€35</td></tr>
+      <tr><td>The assault rifle</td><td>7</td><td class="n">€700</td><td class="n">€45</td></tr>
+      <tr><td>The deer rifle, with a scope</td><td>8</td><td class="n">€600</td><td class="n">€40</td></tr>
+      <tr><td>Petrol bombs</td><td>9</td><td class="n">€30</td><td class="n">€30</td></tr>
+    </table>
+  </div>
+  <p>Holdin' <kbd>Q</kbd> shows the lot and slows the world down while ye pick. Not every gun fits out a car window. There's guns and rounds lyin' about the roads too, turnin' in the air: walk over one and it's yers.</p>
+  <img class="shot" src="pic/guns.jpg" style="height:62mm;object-position:50% 40%" alt="Inside Bang On Country Sports">
+  <p class="cap">Bang On Country Sports. Mind the rules.</p>
+  <div class="two">
+    <div>
+      <h2>Mendin' yerself</h2>
+      <ul>
+        <li>Keep out of bother for seven seconds and yer health comes back by itself.</li>
+        <li>A bag of chips (€6) fills yer health right up. Bandages from a shop (€12) do the same, and patch up yer wounds.</li>
+        <li>A hip flask from a pub (€20) is drunk by itself when ye're nearly done for. It holds three.</li>
+        <li>Yer own bed in Carrigans mends everything and moves the clock on to mornin' or evenin'.</li>
+        <li>Killed, ye lose a tenth of yer money to the hospital: €15 at the least, €400 at the most.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Drink</h2>
+      <ul>
+        <li>After three pints he falls over now and then, sooner if he's runnin'.</li>
+        <li>After eight he's sick, twice, and that sobers him up some.</li>
+        <li>Tay sobers ye up. It's €2 in any pub.</li>
+      </ul>
+      <h2>The four on the Main Street</h2>
+      <p>Four chavs near the south end of Letterkenny's Main Street sell a bag for €50. Ye run and punch twice as fast for near a minute, and then ye're slow for a bit. The picture thumps and goes red while it lasts.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Grand Theft St Johnston</span><span>8</span></div>
+</section>
+
+<section class="page" id="money">
+  <h1>Money and cars</h1>
+  <h2>Ways to get a few pound</h2>
+  <table>
+    <tr><th style="width:38mm">What</th><th>How</th></tr>
+    <tr><td><b>Yer pension</b></td><td>€45 at the post office in Carrigans, once a day. Sleepin' doesn't bring the next one any quicker: ye have to be playin' twenty minutes</td></tr>
+    <tr><td><b>Jobs</b></td><td>€60 to €5000. See page 6</td></tr>
+    <tr><td><b>Sellin' cars</b></td><td>Lift one and bring it to Wee Hughie in St Johnston. He gives a fifth of what it's worth, or half if it's one of the three he's after that day. Ask him</td></tr>
+    <tr><td><b>Smugglin'</b></td><td>See page 10</td></tr>
+    <tr><td><b>Salmon</b></td><td>See page 11</td></tr>
+    <tr><td><b>Holdin' up a till</b></td><td>Point a gun at whoever's servin' and keep it on them. €60 to €380, dependin' on the place, and ye get stars for it. A till takes a good while to fill again</td></tr>
+    <tr><td><b>The horses</b></td><td>€5 to €100 on a horse at any bookies, from 2/1 to 100/1</td></tr>
+    <tr><td><b>Bingo</b></td><td>€5 a book in the hall in Carrigans. Shout with <kbd>E</kbd> as soon as yer card's full and it's €25. Shout wrong and it costs ye €10</td></tr>
+    <tr><td><b>Darts</b></td><td>Against Oul' Mickey in the pub, for nothin', €10 or €50</td></tr>
+  </table>
+  <div class="two">
+    <div>
+      <h2>Wee Hughie's yard, St Johnston</h2>
+      <ul>
+        <li>He sells cars, from the oul' saloon at €220 to the box lorry at €1100. Ye can keep six.</li>
+        <li>He takes one of yer own back for half of what it's worth.</li>
+        <li>Burn one out and he'll put it back together for a quarter of its price.</li>
+        <li>Yer first hatchback is always yers, for nothing.</li>
+        <li>A spray of paint is €60. It's only for looks.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>The People's Garage, Carrigans</h2>
+      <p>Drive up in a car of yer own, stop, and press <kbd>E</kbd>. It's PARTS on the big map. They won't touch a stolen one.</p>
+      <table>
+        <tr><td>Engine, in three steps</td><td class="n">€180, €400, €850</td></tr>
+        <tr><td>Tyres</td><td class="n">€100, €240, €480</td></tr>
+        <tr><td>Brakes</td><td class="n">€80, €180, €360</td></tr>
+        <tr><td>Turbo, in two</td><td class="n">€260, €600</td></tr>
+        <tr><td>Armour</td><td class="n">€250, €600, €1300</td></tr>
+        <tr><td>Paint, horn, wing, lights</td><td class="n">€60 to €150</td></tr>
+      </table>
+    </div>
+  </div>
+  <img class="shot" src="pic/job.jpg" style="height:48mm;object-position:50% 48%" alt="Dezzie and Nuala outside the post office">
+  <p class="cap">Nuala, outside the post office in Carrigans, where yer pension is.</p>
+  <div class="foot"><span>Grand Theft St Johnston</span><span>9</span></div>
+</section>
+
+<section class="page" id="smug">
+  <h1>Smugglin'</h1>
+  <p>Kerosene's cheap in the North and green diesel's cheap in the South. Buy on the one side, sell on the other, and bring something back with ye. Ye can start any time, but Big Packie's job <b>Near Enough</b> shows ye how.</p>
+  <img class="shot" src="pic/customs.jpg" style="height:62mm;object-position:50% 62%" alt="A customs stop on the road">
+  <p class="cap">Customs, on the Republic's side of the line.</p>
+  <table>
+    <tr><th>Where</th><th>Sells</th><th>Buys</th></tr>
+    <tr><td><b>Near Enough Fuels</b>, in the North, over the line from Carrigans</td><td>Kerosene, about €30 a drum</td><td>Green diesel, about €60</td></tr>
+    <tr><td><b>Packie's cousin</b>, out the country west of Carrigans, by Big Packie's</td><td>Green diesel, about €42</td><td>Kerosene, about €50</td></tr>
+    <tr><td><b>The Lifford yard</b></td><td>Green diesel, about €42</td><td>Kerosene, about €55</td></tr>
+    <tr><td><b>Letterkenny Oil</b></td><td>Green diesel, about €42</td><td>Kerosene, about €100. It's a long road</td></tr>
+  </table>
+  <div class="two">
+    <div>
+      <h2>The load</h2>
+      <ul>
+        <li>Yer hatchback holds 2 drums, the post van 6, the builder's van 10, a box lorry 20 and the tanker 40.</li>
+        <li>A full load makes her slower and wider on the bends, and a bad knock leaves drums in the sheugh.</li>
+        <li>Sell a lot in the one place and the price there drops for a while.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Customs</h2>
+      <ul>
+        <li>Ye often get word which road has lamps on it. Take another.</li>
+        <li>Back roads are quieter, and usin' the same crossin' over and over gets ye noticed.</li>
+        <li>Stop, and ye can brazen it out or slip them something. Caught, ye lose the load and pay a fine.</li>
+        <li>Go through them and it's two stars, or three in a lorry or the tanker.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="tip"><h2>By river</h2><p>The Ferryman, on a jetty on the far bank from St Johnston, sells kerosene and wants diesel. Packie's nephew, on a jetty by Carrigans, is the other way about. Eight drums at most, in the motor boat only. If one goes over the side it floats for seven minutes, and ye can lift it back in. Watch for the customs launch.</p></div>
+  <div class="foot"><span>Grand Theft St Johnston</span><span>10</span></div>
+</section>
+
+<section class="page" id="river">
+  <h1>The river and the salmon</h1>
+  <img class="shot" src="pic/boat.jpg" style="height:76mm;object-position:50% 55%" alt="The motor boat leaving a jetty">
+  <p class="cap">There's a blue sail on the map at every jetty.</p>
+  <h2>Boats</h2>
+  <ul>
+    <li>Fifteen jetties, each with a boat and a jet ski anybody can take. <kbd>F</kbd> or <kbd>E</kbd> gets ye on and off, and they drive like a car, boost and all.</li>
+    <li>There's a racing rowing boat by the jetty at St Johnston as well.</li>
+    <li>The guards don't come out on the water after ye.</li>
+    <li>If yer own car goes to the bottom, it's back outside yer house once ye're well away from it. A stolen one is gone.</li>
+  </ul>
+  <h2>Salmon, by night</h2>
+  <ol>
+    <li>See <b>the Gaffer</b> by the jetty at St Johnston, the fish on the map. The first net's free. Another is €45.</li>
+    <li>Take a boat out in the dark. Not the jet ski. Ye'll do about three times as well as by day.</li>
+    <li>Find where they're leapin', press <kbd>E</kbd> to shoot the net, and go <b>across</b> the river so it runs out behind ye.</li>
+    <li>Wait. The corks go under when fish hit it.</li>
+    <li>Come to either end of it and press <kbd>E</kbd> to haul it in.</li>
+    <li>Sell them to the Gaffer the same day. It's €2.10 a pound, a bit less for a lot at once, and half that after a day.</li>
+  </ol>
+  <div class="tip"><h2>The bailiffs</h2>
+    <p>Two men in a launch with a lamp, and they come more often the more ye're at it. In the dark, outside the lamp, they have to be close to see ye. Boost is faster than they are, and they don't follow ye ashore, but run with fish in the boat and they'll ring the guards.</p>
+    <p>If they pull up beside ye, ye can chance it, slip them something or give them the big one. Caught, ye lose the net and the fish, and there's a fine.</p></div>
+  <div class="foot"><span>Grand Theft St Johnston</span><span>11</span></div>
+</section>
+
+<section class="page" id="biz">
+  <h1>Buyin' the place up</h1>
+  <p>Eleven places are for sale, each over its own counter. The till fills while ye're playin', up to two days' worth, and a day is 24 minutes of play. Sleepin' doesn't fill it. Call in to lift the takings; a mark on the map says when it's worth it.</p>
+  <table>
+    <tr><th>Place</th><th>Where</th><th class="n">Price</th><th class="n">A day</th><th>What else ye get</th></tr>
+    <tr><td><b>Harrigan &amp; Daughters</b></td><td>St Johnston</td><td class="n">€1100</td><td class="n">€150</td><td>Free messages</td></tr>
+    <tr><td><b>The Golden Batter</b></td><td>St Johnston</td><td class="n">€1500</td><td class="n">€200</td><td>Free chips</td></tr>
+    <tr><td><b>The Crooked Till</b></td><td>Strabane</td><td class="n">€1600</td><td class="n">€200</td><td>Free messages</td></tr>
+    <tr><td><b>The Salty Spud</b></td><td>Letterkenny</td><td class="n">€1900</td><td class="n">€240</td><td>Free chips</td></tr>
+    <tr><td><b>Francie's</b></td><td>St Johnston</td><td class="n">€2400</td><td class="n">€300</td><td>Free drink</td></tr>
+    <tr><td><b>Hopeless &amp; Sons</b></td><td>Lifford</td><td class="n">€3200</td><td class="n">€400*</td><td></td></tr>
+    <tr><td><b>Hughie's</b></td><td>St Johnston</td><td class="n">€4000</td><td class="n">€360</td><td>Free paint, and more for the cars ye sell</td></tr>
+    <tr><td><b>Nearly Won</b></td><td>Letterkenny</td><td class="n">€4200</td><td class="n">€480*</td><td></td></tr>
+    <tr><td><b>The Last Hill</b></td><td>Letterkenny</td><td class="n">€5000</td><td class="n">€480</td><td>Free drink</td></tr>
+    <tr><td><b>Near Enough Fuels</b></td><td>In the North</td><td class="n">€6500</td><td class="n">€520</td><td>Drums 15% cheaper there</td></tr>
+    <tr><td><b>The Wee Cannon</b></td><td>Derry</td><td class="n">€7500</td><td class="n">€640</td><td>Free drink</td></tr>
+  </table>
+  <p>* A bookies depends on luck. Some days it's nothing, some days it's a good bit more.</p>
+  <p><b>Doin' a place up</b> costs two fifths of its price, once, and it makes half as much again from then on.</p>
+  <img class="shot" src="pic/pub.jpg" style="height:88mm;object-position:50% 45%" alt="The Wee Cannon pub in Derry, with its price list">
+  <p class="cap">The Wee Cannon in Derry. The last line on the list buys the place.</p>
+  <div class="foot"><span>Grand Theft St Johnston</span><span>12</span></div>
+</section>
+
+<section class="page" id="two">
+  <h1>Playin' together</h1>
+  <img class="shot" src="pic/split.jpg" style="height:80mm;object-position:50% 60%" alt="Split screen in Carrigans">
+  <p class="cap">Split screen. Player 2 has the wine jumper.</p>
+  <h2>Two on the one PC</h2>
+  <ol>
+    <li>Plug in a controller for player 2. Player 1 can have the keyboard, or a controller too.</li>
+    <li>Stop the game with <kbd>Esc</kbd> and press <kbd>K</kbd>.</li>
+    <li>Player 2 presses the bottom button (<kbd>A</kbd> on Xbox, <kbd>B</kbd> on Nintendo). To end it, stop the game and press <kbd>K</kbd> again.</li>
+  </ol>
+  <ul>
+    <li>Player 2 can do nearly everything: cars, boats, guns, shops and jobs. Either of ye can ride in the other's car and fire out the window.</li>
+    <li>Money, stars and jobs are shared. It's <b>player 1</b> who has to reach the places in a job.</li>
+    <li>Ye go in and out of buildings together, and player 2 is brought back if he goes more than 280 m away.</li>
+  </ul>
+  <h2>Online</h2>
+  <ol>
+    <li>Everybody needs the <b>same version</b> of the game. One host, and up to seven more.</li>
+    <li>The host stops the game and presses <kbd>O</kbd>. A join code comes up on his screen.</li>
+    <li>The rest stop theirs, press <kbd>I</kbd> and type the code in.</li>
+    <li>If somebody's in another house, the host presses <kbd>I</kbd> once he's hostin' to get a second code for outside. Not every router allows it.</li>
+  </ol>
+  <ul>
+    <li>Jobs, money and stars are yer own. The time of day is the host's, and so are the people and traffic when ye're near him. Go off a good bit and ye have yer own.</li>
+    <li>The game doesn't stop for anybody while others are in it, not even for the map.</li>
+    <li>Only play with people ye know.</li>
+  </ul>
+  <div class="foot"><span>Grand Theft St Johnston</span><span>13</span></div>
+</section>
+
+<section class="page" id="wrong">
+  <h1>When it goes wrong</h1>
+  <table>
+    <tr><th style="width:56mm">What's wrong</th><th>What to do</th></tr>
+    <tr><td>Windows won't open it</td><td>Press <b>More info</b>, then <b>Run anyway</b></td></tr>
+    <tr><td>It's slow or jumpy</td><td>Press <kbd>G</kbd> till it says low or medium, and shut other big programs</td></tr>
+    <tr><td>It won't start, or files are missing</td><td>Unzip the whole folder again, and run the game from in there, not from inside the zip</td></tr>
+    <tr><td>It crashes while loadin', on a laptop with AMD graphics</td><td>Update the graphics driver. If that doesn't do it, start it as <b style="white-space:nowrap">Gtsj.exe --rendering-driver d3d12</b>. That worked on one laptop with an earlier version</td></tr>
+    <tr><td>The controller does nothin'</td><td>Plug it out and in again. The game doesn't mind when</td></tr>
+    <tr><td>Yer car's lost or stuck</td><td>Get out, walk a good forty metres from it, stay near a road, and press <kbd>C</kbd>. It's brought round to ye, unless it's burnt out</td></tr>
+    <tr><td>Nobody has a job for ye</td><td>Lose the guards, then look for yellow marks on the big map. <kbd>J</kbd> with the game stopped shows what's done</td></tr>
+    <tr><td>A friend can't join</td><td>Check ye both have the same version, and let the game through Windows' firewall on private networks</td></tr>
+  </table>
+  <h2>Saved games</h2>
+  <ul>
+    <li>There's three, and ye pick one while it loads. The game saves after every job, every minute or so between jobs, and when ye quit.</li>
+    <li>It doesn't save in the middle of a job, so finish it before ye stop.</li>
+    <li>When a new version comes out, yer saved games carry on. The game tells ye when there is one.</li>
+  </ul>
+  <h2>A few things worth knowin'</h2>
+  <ul>
+    <li>Do the jobs by the day ye fancy and the salmon by night. <kbd>N</kbd> changes it.</li>
+    <li>Hughie's three wanted cars change every day. Ask him before ye go liftin'.</li>
+    <li>Drive into every town once and the taxi will take ye back there for good.</li>
+    <li>Get turbo and tyres early. They help with every chase and every race.</li>
+    <li>Buy the cheap places first. Harrigan's pays for itself in seven or eight days' takings.</li>
+    <li>In the dark, if there's a man standin' down the road who wasn't there before, leave him be.</li>
+  </ul>
+  <div class="tip"><h2>It's still bein' made</h2><p>The map's wrong in places, and nobody has played this version right through by hand yet. Split screen hasn't been tried by two people with two controllers, and online has only been tried on the one PC.</p></div>
+  <p class="cap" style="position:absolute;left:17mm;right:17mm;bottom:12mm">New versions: github.com/levigeorgelapsley/godot-gtsj/releases. Map data © OpenStreetMap contributors (ODbL). Heights: Copernicus.</p>
+  <div class="foot"><span>Grand Theft St Johnston</span><span>14</span></div>
+</section>
+</body>
+</html>
