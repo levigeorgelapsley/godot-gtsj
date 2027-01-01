@@ -73,7 +73,7 @@ public partial class Main
     Car Hot() { var g = JobPlace("garage"); return cameIn != null && cameIn != mine && cameIn != car && !PalHas(cameIn) && cars.Contains(cameIn) && !Burnt(cameIn) && !cameIn.Ablaze && !cameIn.Kept && JobOf(cameIn) == null && Far(cameIn.Sim.X, cameIn.Sim.Y, g.x, g.y) < 420 ? cameIn : null; }
     void SellHot(Car c)
     {
-        int n = Offered(c); string k = c.Kind.Name; Clear(c, true); if (CopOf(c) is { } q) Off(q); else { if (knownCar == c) knownCar = null; sold.Add(k); int i = Ahead(px, py, 2000); c.Sim.Player = false; if (i >= 0) { var v = new Traffic.Driver { C = c, V0 = k == "tractor" ? 110 : Showroom.Of(k)?.V0 is > 0 and var z ? z : 190 }; Another(v); traffic.Put(v, i); drivers.Add(v); } }
+        int n = Offered(c); string k = c.Kind.Name; Clear(c, true); if (CopOf(c) is { } q) Off(q); else if (parks.IndexOf(c) is >= 0 and var pk) { /* (one of the parked ones goes back among them, to be at some other kerb another day) */ if (knownCar == c) knownCar = null; sold.Add(k); lifted.Remove(c); if (alarmed == c) alarmed = null; c.Hold = null; Weigh(c); Away(c, pk); } else { if (knownCar == c) knownCar = null; sold.Add(k); int i = Ahead(px, py, 2000); c.Sim.Player = false; if (i >= 0) { var v = new Traffic.Driver { C = c, V0 = k == "tractor" ? 110 : Showroom.Of(k)?.V0 is > 0 and var z ? z : 190 }; Another(v); traffic.Put(v, i); drivers.Add(v); } }
         cameIn = null; Earn(n); At("paper", px, py, .9f); Note(One(new[] { $"\"€{n}. I never seen it, and I never seen you\"", $"\"€{n}. It'll be in bits by teatime\"", $"\"€{n}, and I'm robbin' meself\"" }, spareDice));
     }
     void Yard()

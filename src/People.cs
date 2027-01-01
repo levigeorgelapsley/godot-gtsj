@@ -13,12 +13,14 @@ public partial class People
         float[] P = p.Floats(g.GetProperty("p")), Q = p.Floats(g.GetProperty("nor")), T = p.Floats(g.GetProperty("uv")), W = p.Floats(g.GetProperty("bw")); int n = P.Length / 3; var V = shapeV = new Vector3[n]; var N = new Vector3[n]; var U = new Vector2[n]; var C = new Color[n]; for (int i = 0; i < n; i++) { V[i] = new(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); N[i] = new Vector3(Q[i * 4], Q[i * 4 + 1], Q[i * 4 + 2]).Normalized(); U[i] = new(T[i * 2], T[i * 2 + 1]); C[i] = new(W[i * 4] / 255, W[i * 4 + 1] / 255, W[i * 4 + 2] / 255, W[i * 4 + 3] / 255); }
         var I = p.Ints(g.GetProperty("i")); for (int i = 0; i + 2 < I.Length; i += 3) (I[i + 1], I[i + 2]) = (I[i + 2], I[i + 1]); return Shape(V, N, U, C, I, p.Bytes(g.GetProperty("col")), p.Floats(g.GetProperty("det")), p.Bytes(g.GetProperty("mt")), p.Bytes(g.GetProperty("bi")));
     }
+    // what each of the ones made here is made of, so that where he's shot needn't be asked of the graphics card in the middle of it
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Mesh, Vector3[]> made = new(); static void Skins(List<Kind> l) { foreach (var k in l) if (k.Skin == null && k.Lod[1] != null) k.Skin = made.TryGetValue(k.Lod[1], out var v) ? v : (k.Lod[1] as ArrayMesh)?.SurfaceGetArrays(0)[(int)Mesh.ArrayType.Vertex].AsVector3Array(); }
     static Mesh Shape(Vector3[] V, Vector3[] N, Vector2[] U, Color[] C, int[] I, byte[] col, float[] det, byte[] mt, byte[] bi)
     {
         var a = new Godot.Collections.Array(); a.Resize((int)Mesh.ArrayType.Max); a[(int)Mesh.ArrayType.Vertex] = V; a[(int)Mesh.ArrayType.Normal] = N; a[(int)Mesh.ArrayType.TexUV] = U; a[(int)Mesh.ArrayType.Color] = C; a[(int)Mesh.ArrayType.Index] = I;
         a[(int)Mesh.ArrayType.Custom0] = col; a[(int)Mesh.ArrayType.Custom1] = det; a[(int)Mesh.ArrayType.Custom2] = mt; a[(int)Mesh.ArrayType.Custom3] = bi;
         long f = (long)Mesh.ArrayCustomFormat.Rgba8Unorm << (int)Mesh.ArrayFormat.FormatCustom0Shift | (long)Mesh.ArrayCustomFormat.RgFloat << (int)Mesh.ArrayFormat.FormatCustom1Shift | (long)Mesh.ArrayCustomFormat.Rgba8Unorm << (int)Mesh.ArrayFormat.FormatCustom2Shift | (long)Mesh.ArrayCustomFormat.Rgba8Unorm << (int)Mesh.ArrayFormat.FormatCustom3Shift;
-        var m = new ArrayMesh { CustomAabb = new Aabb(new Vector3(-45, -45, -45), new Vector3(90, 95, 90)) }; m.Give(Mesh.PrimitiveType.Triangles, a, null, null, (Mesh.ArrayFormat)f); return m;
+        var m = new ArrayMesh { CustomAabb = new Aabb(new Vector3(-45, -45, -45), new Vector3(90, 95, 90)) }; m.Give(Mesh.PrimitiveType.Triangles, a, null, null, (Mesh.ArrayFormat)f); made.Add(m, V); return m;
     }
     public People(World w)
     {
@@ -30,7 +32,7 @@ public partial class People
         }
         // the same bones where the processor can get at them; and rows of a second picture for whoever is moved by hand: fighting, falling, dead
         Sits(all, ref row, tw);   // (sat in a car: Seats.cs)
-        Casting((p.Tex(Pack.I(p.J, "map")) as Texture2D)?.GetImage(), all, ref row, tw); kinds[3].African = true; Psni = kinds.Count; { var g = kinds.Find(k => k.Name == "garda") ?? kinds[^1]; kinds.Add(new Kind { Name = "psni", Lod = g.Lod, Stand = g.Stand, Walk = g.Walk, Run = g.Run, Sit = g.Sit, Green = true }); } Ras(); foreach (var k in house) { House.Add(kinds.Count); kinds.Add(k); } kinds.AddRange(lone); BlitmanMake();
+        Casting((p.Tex(Pack.I(p.J, "map")) as Texture2D)?.GetImage(), all, ref row, tw); kinds[3].African = true; Psni = kinds.Count; { var g = kinds.Find(k => k.Name == "garda") ?? kinds[^1]; kinds.Add(new Kind { Name = "psni", Lod = g.Lod, Stand = g.Stand, Walk = g.Walk, Run = g.Run, Sit = g.Sit, Green = true }); } Ras(); foreach (var k in house) { House.Add(kinds.Count); kinds.Add(k); } kinds.AddRange(lone); BlitmanMake(); Skins(kinds);
         half = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, Half>(all.ToArray()).ToArray(); TW = tw; hand = new float[tw * 4 * Rows]; for (int i = Rows - 1; i >= 0; i--) free.Push(i); byHand = ImageTexture.CreateFromImage(Image.CreateFromData(tw, Rows, false, Image.Format.Rgbaf, new byte[hand.Length * 4]));
         mat = new ShaderMaterial { Shader = w.Sh("person") }; mat.SetShaderParameter("by_hand", byHand); meat = new ShaderMaterial { Shader = w.Sh("meat") }; stump ??= Blood.Stump(); neck ??= Blood.Stump(true); insides ??= Blood.Insides();   /* (now, and not at the first shot) */ mat.SetShaderParameter("bones", ImageTexture.CreateFromImage(Image.CreateFromData(tw, row, false, Image.Format.Rgbah, all.ToArray()))); mat.SetShaderParameter("map", p.Tex(Pack.I(p.J, "map"))); mat.SetShaderParameter("cloth", p.Tex(Pack.I(p.J, "cloth"))); mat.SetShaderParameter("face", p.Tex(Pack.I(p.J, "face")));
     }

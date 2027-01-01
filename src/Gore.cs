@@ -99,7 +99,7 @@ public partial class Main
         if (w.Pump > 0 && w.Cut is { } p)
         {
             w.Pump -= dt; w.PumpAt += dt; double beat = w.PumpAt * 1.9 % 1, k = Math.Clamp(w.Pump / 6, 0, 1); var (at, way) = CutAt(w, p); bool squirt = beat < .34; if (beat < dt * 1.9 && k > .12) At("spurt", at.X, at.Z, (float)(.35 + .6 * k), Gn(.9, 1.1));
-            if (squirt && Far(at.X, at.Z, px, py) < 900) for (int i = 0; i < 2; i++) { float v = (float)((40 + 120 * k) * (1 - beat * 1.6)) * Gn(.8, 1.1); blood.Fling(at.X, at.Y, at.Z, way.X * v + Gn(-9, 9), way.Y * v + 30 * (float)k + Gn(-6, 10), way.Z * v + Gn(-9, 9), Gn(.5, 1.3) * (float)(.5 + .6 * k), .22f); }
+            if (squirt && ByEither(at.X, at.Z, 900)) for (int i = 0; i < 2; i++) { float v = (float)((40 + 120 * k) * (1 - beat * 1.6)) * Gn(.8, 1.1); blood.Fling(at.X, at.Y, at.Z, way.X * v + Gn(-9, 9), way.Y * v + 30 * (float)k + Gn(-6, 10), way.Z * v + Gn(-9, 9), Gn(.5, 1.3) * (float)(.5 + .6 * k), .22f); }
         }
         if (w.Rag is not { } r || w.Life > 55) return; var m = r.Mid; double x = r.Ax + m.X, y = r.Ay + m.Z, d = Far(x, y, w.SmearX, w.SmearY);
         if (d > 60) { w.SmearX = x; w.SmearY = y; } else if (d > 6 && r.Ah + m.Y - feel.Ground(x, y) < 7) { blood.Ground(Blood.Smear, (x + w.SmearX) / 2, (y + w.SmearY) / 2, Gn(4, 5.5), Math.Atan2(y - w.SmearY, x - w.SmearX) + Gn(-.2, .2), Gn(.45, .75), 260, cut: Gn(.2, .42)); if (d > 9) At("squelch", x, y, .22f, 1.15f, 0, .25); w.SmearX = x; w.SmearY = y; }
