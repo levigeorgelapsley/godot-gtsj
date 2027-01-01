@@ -98,7 +98,7 @@ Known: the camera goes through hedges; guards see and shoot over them; the drawn
 `LinkWords` in `Online.cs` goes up by one whenever what's sent changes. Open `src/Online.cs` and `src/OnlineTest.cs` once in Godot and commit the `.uid` files it makes.
 
 ## Split screen
-`src/Halves.cs` and `src/HalvesHis.cs`, 1 January 2027. **Built and run:** `--halves` passes, without a window and in one; `--halves=NAME` in a window saves pictures and times it: TIMING. **Not tried: two people with two real controllers.** It's the one copy of the game; the branch `split-screen` is another way of doing it, and isn't used.
+`src/Halves.cs` and `src/HalvesHis.cs`, 1 January 2027. **Built and run:** `--halves` passes, without a window and in one; `--halves=NAME` in a window saves pictures and times it: 6.9 ms a frame whole and 10.6 split (1280x720, High, GTX 1650). **Not tried: two people with two real controllers.** It's the one copy of the game; the branch `split-screen` is another way of doing it, and isn't used.
 
 **How to play it.** Stop the game: **K** (or the right button of player 1's controller), then player 2 presses the bottom button on another controller. K again ends it. Player 1 keeps the keyboard, so one controller is enough.
 
@@ -117,6 +117,8 @@ Known: the camera goes through hedges; guards see and shoot over them; the drawn
 - The sound is what player 1 hears. People in the street, and the bouncer in Svetlanas, pass remarks to player 1 only. Somebody player 2 drives into doesn't get out to shout at him.
 - Only player 1 rings Eugene's taxi, and changes the graphics, the sound and the hour.
 - Online and split screen can't both be on.
+
+**Found on the way, 1 January 2027:** a guard's car that had parked and looked once never let its men out again till they saw him, so the second time he was out on the Peace Bridge nobody came. Mended, and `--cutoff` passes at all four places. `--clicks` wants a window.
 
 Tests: `--halves`, and for the game by yerself: `--pad --hudkeys --jack --seats --quiet --folk --guns --aim --clicks --foyle --jobs=1/2 --jobs=2/2 --online --club --rooms --chase --cutoff --travel --river --poach --chavs`.
 

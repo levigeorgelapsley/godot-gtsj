@@ -23,7 +23,7 @@ public partial class Main
             rchT = 15; bool off = !CarNear(x, y, RchOff) && !feel.Wet(x, y, 0); if (!off) { rch = rchNew = null; }
             else if (rchNew == null && (rch == null || Far(rch.X, rch.Y, x, y) > 120)) Begin(x, y); else if (rchNew != null && Far(rchNew.X, rchNew.Y, x, y) > 600) Begin(x, y);
         }
-        if (rchNew != null) { Walked(rchNew); if (rchNew.Done) { rch = rchNew; rchNew = null; } }
+        if (rchNew != null) { Walked(rchNew); if (rchNew.Done) { rch = rchNew; rchNew = null; foreach (var q in cops) q.Parked = false;   /* (somewhere new to look: they can park for that) */ } }
         void Begin(double x, double y)
         {
             var r = rchNew = rch == rchKept[0] ? rchKept[1] : rchKept[0]; r.X = x; r.Y = y; r.Z = Feel.Eye; r.I = (int)Math.Round(x / RchCell) - RchN / 2; r.J = (int)Math.Round(y / RchCell) - RchN / 2; r.Done = r.On = false; Array.Clear(r.Cost); r.Open.Clear(); r.Ends.Clear(); r.Looked = 0; r.Born = t;
@@ -57,7 +57,7 @@ public partial class Main
     /// where that car is to park for him, if it can't be driven to him from where it is
     bool RchPark(Cop q, double x, double y, out double ex, out double ey)
     {
-        ex = ey = 0; if (rch is not { On: true } r || Far(r.X, r.Y, x, y) > 700) return false; var e = r.Ends[(q.Role + q.End) % r.Ends.Count]; ex = e.x; ey = e.y; return true;
+        ex = ey = 0; if (rch is not { On: true } r || Far(r.X, r.Y, x, y) > 700) return false; var e = r.Ends[(q.Role + q.End) % r.Ends.Count]; foreach (var o in r.Ends) if (Far(q.C.Sim.X, q.C.Sim.Y, o.x, o.y) < RchNear) e = o;   /* (it's at one of them already: that one will do) */ ex = e.x; ey = e.y; return true;
     }
     /// over open ground to there: nothing in the road, no wall, no water
     bool Drives(double ax, double ay, double bx, double by) { if (!Open(ax, ay, bx, by, true, 14) || feel.LowBetween(ax, ay, bx, by, 14, true)) return false; int n = (int)(Far(ax, ay, bx, by) / 25) + 1; for (int k = 1; k <= n; k++) if (feel.Wet(ax + (bx - ax) * k / n, ay + (by - ay) * k / n, 0) || feel.Deck(ax + (bx - ax) * k / n, ay + (by - ay) * k / n) > -1e8) return false; return true; }
@@ -74,6 +74,6 @@ public partial class Main
             var l = city.Walk; var p = coGo < 3 ? l[l.Length * (coGo == 0 ? 50 : coGo == 1 ? 30 : 75) / 100] : default; coNow = coGo == 0 ? "the middle of the Peace Bridge" : coGo == 1 ? "a third of the way over it" : coGo == 2 ? "three quarters over it" : "the end of a jetty"; if (coGo == 3) { var j = jetties[0]; p = new((float)j.x, (float)j.y); } px = p.X; py = p.Y; pvx = pvy = 0; cinit = false; BorderOn(0); Wanted(2); copT = 0;
         }
         coT += dt; life = 100; stars = Math.Max(stars, liftT >= 0 ? 0 : 2); if (stars > 2) stars = 2; foreach (var q in cops) if (q.Do == Beat.Chase) coCar = Math.Min(coCar, Far(q.C.Sim.X, q.C.Sim.Y, px, py)); foreach (var w in law) if (w.B.Root.Visible) { if (coOut < 0) coOut = coT; coNear = Math.Min(coNear, Far(w.X, w.Y, px, py)); }
-        if (args.ContainsKey("tellall") && (int)(coT / 5) != (int)((coT - dt) / 5)) GD.Print($"    {coT:0} s: stars {stars} hunted {hunted} unseen {unseen:0} rch {(rch == null ? "none" : $"{rch.On} looked {rch.Looked} ends {string.Join(" ", rch.Ends.ConvertAll(e => $"{e.x:0},{e.y:0} ({e.far:0})"))}")} new {rchNew?.Looked}; {string.Join("; ", cops.FindAll(q => q.Do != Beat.Off).ConvertAll(q => $"{q.Do} in {q.In} at {q.C.Sim.X:0},{q.C.Sim.Y:0} v {q.C.Sim.Speed:0} wedged {q.Wedged}"))}");
+        if (args.ContainsKey("tellall") && (int)coT != (int)(coT - dt)) GD.Print($"    {coT:0} s: stars {stars} hunted {hunted} unseen {unseen:0} rch {(rch == null ? "none" : $"{rch.On} looked {rch.Looked} ends {string.Join(" ", rch.Ends.ConvertAll(e => $"{e.x:0},{e.y:0} ({e.far:0})"))}")} new {rchNew?.Looked}; {string.Join("; ", cops.FindAll(q => q.Do != Beat.Off).ConvertAll(q => $"{q.Do} in {q.In} at {q.C.Sim.X:0},{q.C.Sim.Y:0} v {q.C.Sim.Speed:0} way {q.Way.Count}, he is {Far(px, py, q.C.Sim.X, q.C.Sim.Y):0} off, looked for {Far(px, py, seekX, seekY):0} from there, {(RchPark(q, seekX, seekY, out double ex, out double ey) ? $"to park at {ex:0},{ey:0}, road {Road(ex, ey)} at {traffic.ND[Road(ex, ey)].X:0},{traffic.ND[Road(ex, ey)].Y:0}" : "not to park")}, parkT {q.ParkT:0} on road {Road(q.C.Sim.X, q.C.Sim.Y)} at {traffic.ND[Road(q.C.Sim.X, q.C.Sim.Y)].X:0},{traffic.ND[Road(q.C.Sim.X, q.C.Sim.Y)].Y:0} end {q.End} wedged {q.Wedged}"))}");
     } string coNow = "";
 }
