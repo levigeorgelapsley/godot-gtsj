@@ -13,7 +13,7 @@ public partial class People
     static IEnumerable<Look_> LoneLooks(int man, int priest)
     {
         // black to the ankles, and a face that has had no sun on it in a very long time
-        yield return new Look_ { Is = "loucifer", Name = "man", Head = man, Top = priest, Legs = priest, TopC = Hex("#0b0a0b"), LegC = Hex("#0b0a0b"), Hair = new(.006f, .005f, .005f), Do = Hair_.Close, Tone = new(.50f, .455f, .43f), Fat = -.45f, Tall = 1.16f, NoCollar = true, Gown = Robe.Kaftan, C1 = Hex("#0d0c0e"), C2 = Hex("#0d0c0e"), C3 = Hex("#16090a") };
+        yield return new Look_ { Is = "loucifer", Name = "man", Head = man, Top = priest, Legs = priest, TopC = Hex("#0b0a0b"), LegC = Hex("#0b0a0b"), Hair = new(.006f, .005f, .005f), Tone = new(.44f, .415f, .405f), Fat = -.45f, Tall = 1.16f, NoCollar = true, Gown = Robe.Kaftan, C1 = Hex("#0d0c0e"), C2 = Hex("#0d0c0e"), C3 = Hex("#16090a") };
     }
     /// where his eyes are on his own head, as he was made
     public Vector3[] EyesOf(int kind)
@@ -40,7 +40,7 @@ public partial class Main
             b = s < 0 ? 0 : (n + 1) * m; for (int i = 0; i < n; i++) for (int k = 0; k < m; k++) { int p = b + i * m + k, q = b + i * m + (k + 1) % m; foreach (int j in new[] { p, q, q + m, p, q + m, p + m }) st.AddIndex(j); }
         }
         louHorns = new MeshInstance3D { Mesh = st.Commit(), CastShadow = GeometryInstance3D.ShadowCastingSetting.ShadowsOnly, MaterialOverride = new StandardMaterial3D { CullMode = BaseMaterial3D.CullModeEnum.Disabled }, Visible = false }; root.AddChild(louHorns); GC.KeepAlive(st);
-        var red = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, AlbedoColor = new Color(1.0f, .10f, .03f) }; for (int i = 0; i < 2; i++) { louEyes[i] = new MeshInstance3D { Mesh = new SphereMesh { Radius = .0042f, Height = .0084f, RadialSegments = 8, Rings = 4 }, MaterialOverride = red, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Visible = false }; root.AddChild(louEyes[i]); }
+        var red = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, AlbedoColor = new Color(1.0f, .10f, .03f) }; for (int i = 0; i < 2; i++) { louEyes[i] = new MeshInstance3D { Mesh = new SphereMesh { Radius = .0027f, Height = .0054f, RadialSegments = 8, Rings = 4 }, MaterialOverride = red, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Visible = false }; root.AddChild(louEyes[i]); }
     }
     /// him, if he's anywhere to be seen: the one across from the cathedral, or the one that has come about the job
     Walker LouNow() { if (run != null && run.Men.TryGetValue(Lou, out var q) && q.B.Root.Visible) return q; foreach (var o in leaving) if (o.Who == Lou && o.B.Root.Visible) return o; return givers.TryGetValue(Lou, out var g) && g.B.Root.Visible && g.X < 1e6 ? g : null; }

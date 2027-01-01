@@ -10,8 +10,8 @@ public partial class Main
     void LouTest(double dt) { if (!ready || t < .6) return; if (args["lou"] is "face" or "full" or "shadow") return; Forgiven(null); louRun ??= LouPlay(); if ((louWait -= dt) > 0) return; if (!louRun.MoveNext()) { GD.Print(louBad == 0 ? "lou: all as it should be" : $"lou: {louBad} WRONG"); GetTree().Quit(); louWait = 1e9; return; } louWait = louRun.Current; }
     void LouLook()
     {
-        var g = givers[Lou]; string how = args["lou"]; double a = g.StayFace; if (t < 1) { px = g.StayX + Math.Cos(a) * 34; py = g.StayY + Math.Sin(a) * 34; yaw = pface = a + Math.PI; talk.Clear(); } var w = LouNow(); if (w == null) return; w.Face = a; var f = new Vector3((float)Math.Cos(a), 0, (float)Math.Sin(a)); var r = new Vector3(-f.Z, 0, f.X); var head = w.B.Root.Position + w.B.Take()[Rag.Head] * new Vector3(0, 1.63f, 0);
-        var (from, at, fov) = how == "face" ? (head + f * 11 + r * 2.5f, head, 32f) : how == "full" ? (head + f * 46 + r * 8 + Vector3.Down * 9, head + Vector3.Down * 13, 42f) : (head + f * 34 + r * 20 + Vector3.Up * 46, head + Vector3.Down * 25, 52f); cam.LookAtFromPosition(from / U, at / U, Vector3.Up); cam.Fov = fov; me.Root.Visible = how != "face" && how != "full";
+        var g = givers[Lou]; string how = args["lou"]; double a = g.StayFace; if (t < 1) { double b = a + (how == "shadow" ? 1.3 : 0); px = g.StayX + Math.Cos(b) * 34; py = g.StayY + Math.Sin(b) * 34; yaw = pface = b + Math.PI; talk.Clear(); } var w = LouNow(); if (w == null) return; w.Face = a; var f = new Vector3((float)Math.Cos(a), 0, (float)Math.Sin(a)); var r = new Vector3(-f.Z, 0, f.X); var head = w.B.Root.Position + w.B.Take()[Rag.Head] * new Vector3(0, 1.63f, 0);
+        var (from, at, fov) = how == "face" ? (head + f * 11 + r * 2.5f, head, 32f) : how == "full" ? (head + f * 46 + r * 8 + Vector3.Down * 9, head + Vector3.Down * 13, 42f) : (head + f * 20 + r * 50 + Vector3.Up * 60, head + Vector3.Down * 25 + f * 14, 66f); cam.LookAtFromPosition(from / U, at / U, Vector3.Up); cam.Fov = fov; me.Root.Visible = how != "face" && how != "full";
     }
     IEnumerator<double> LouPlay()
     {
