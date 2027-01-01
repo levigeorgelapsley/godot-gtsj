@@ -8,7 +8,7 @@ What's already built isn't here: that's in [STATUS.md](STATUS.md). Take a thing 
 
 1. ~~Parked cars~~ (done: `src/Kerbs.cs`)
 2. ~~Call the car~~ (done: C, or the left stick pressed in)
-3. **The south side of Letterkenny.** The estates at Lismonaghan, out past Old Town and The Spires, and the roads round them, on the map.
+3. ~~The south side of Letterkenny~~ (done: STATUS.md, "Letterkenny")
 4. **Loucifer, and the pillow.** Loucifer is as good as Satan, in Letterkenny: calm, quiet and really sinister, and never played for a laugh. He gives Dezzie a job: put Veil out of his misery. Round to Veil's house in the estate (it can be gone into, and it's full of empty beer cans), and hold a pillow over his face. Veil is lying down, wallowing: "I loved her", "She's dead", "Need to geomax mann". He's fat, with longish greasy hair and a very lazy eye, and all of that is to be plain to see. **He is made up, and so is his house:** no real address on it, and nobody real to be known by him.
 5. **Sergeant Blitman.** Head of the guards in the area. He's Jewish, and it shows in ordinary things: a kippah, a mezuzah on the station door, a menorah on his desk. The jokes are about him as a guard, never about that. Made up.
 6. **Then v0.7.2.** Once all of that is in `main` and tested, build the .exe and publish it (Levi, 1 January 2027).
