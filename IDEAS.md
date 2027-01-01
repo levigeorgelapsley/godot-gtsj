@@ -6,9 +6,11 @@ What's already built isn't here: that's in [STATUS.md](STATUS.md). Take a thing 
 
 ## Next, from Levi, 1 January 2027, in this order
 
-1. **Gore.** More realistic gore on the bodies, and more squelching sounds with it. On a branch of its own.
-2. **The south side of Letterkenny.** The estates at Lismonaghan, out past Old Town and The Spires, and the roads round them, on the map.
-3. **Loucifer, and the pillow.** Loucifer is as good as Satan, in Letterkenny: calm, quiet and really sinister, and never played for a laugh. He gives Dezzie a job: put Veil out of his misery. Round to Veil's house in the estate (it can be gone into, and it's full of empty beer cans), and hold a pillow over his face. Veil is lying down, wallowing: "I loved her", "She's dead", "Need to geomax mann". He's fat, with longish greasy hair and a very lazy eye, and all of that is to be plain to see. **He is made up, and so is his house:** no real address on it, and nobody real to be known by him.
+1. **Parked cars.** All the cars there are are moving. The odd one parked along the streets and outside houses, to steal.
+2. **Call the car.** A way to have Dezzie's own car brought to him.
+3. **The south side of Letterkenny.** The estates at Lismonaghan, out past Old Town and The Spires, and the roads round them, on the map.
+4. **Loucifer, and the pillow.** Loucifer is as good as Satan, in Letterkenny: calm, quiet and really sinister, and never played for a laugh. He gives Dezzie a job: put Veil out of his misery. Round to Veil's house in the estate (it can be gone into, and it's full of empty beer cans), and hold a pillow over his face. Veil is lying down, wallowing: "I loved her", "She's dead", "Need to geomax mann". He's fat, with longish greasy hair and a very lazy eye, and all of that is to be plain to see. **He is made up, and so is his house:** no real address on it, and nobody real to be known by him.
+5. **Then v0.7.2.** Once all of that is in `main` and tested, build the .exe and publish it (Levi, 1 January 2027).
 
 ## Wanted
 Fast travel, sinking cars, the chavs, Dermie's, playing online and split screen (stage 1) are in `main` since 31 December 2026.

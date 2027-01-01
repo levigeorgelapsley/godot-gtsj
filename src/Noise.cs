@@ -31,10 +31,11 @@ public partial class Main
     void Synth(Sound.Wave k, float f0, float f1, float s, float g, double x, double y, double wait = 0) { if (sound == null) return; var p = Place(x, y); float q = (float)Math.Clamp(1 - p.d / 1500, 0, 1); sound.Synth(k, f0, f1, s, g * q * q, p.pan, wait); }
     // ---- one thing or another happening
     void Whoosh(double x, double y) { Synth(Sound.Wave.Band, 500, 1700, .15f, .2f, x, y); At("bump", x, y, .18f, 1.7f); }
-    void Blow(double x, double y, bool soft) { Synth(Sound.Wave.Sine, 170, 55, .12f, .4f, x, y); At("punch", x, y, soft ? .7f : 1, Rn(.9, 1.2)); if (soft) At("slap", x, y, .8f); if (soft) Synth(Sound.Wave.Hiss, 1500, 180, .13f, .25f, x, y); }
+    void Blow(double x, double y, bool soft) { Synth(Sound.Wave.Sine, 170, 55, .12f, .4f, x, y); At("punch", x, y, soft ? .7f : 1, Rn(.9, 1.2)); if (soft) { At("slap", x, y, .8f); At("squelch", x, y, .95f, Rn2(.85, 1.15), .03, .03); } if (soft) Synth(Sound.Wave.Hiss, 1500, 180, .13f, .25f, x, y); }
     void Bang() { Synth(Sound.Wave.Hiss, 9000, 500, .09f, 1.1f, px, py); Synth(Sound.Wave.Hiss, 2600, 120, .5f, .8f, px, py); Synth(Sound.Wave.Sine, 130, 32, .42f, .9f, px, py); Synth(Sound.Wave.Hiss, 700, 90, inTownNow ? 1.5f : .9f, inTownNow ? .16f : .08f, px, py, .12); }   // (and it comes back off the houses)
     void Break(bool shut) { Synth(Sound.Wave.Square, shut ? 900 : 640, shut ? 260 : 420, .045f, .11f, px, py); Synth(Sound.Wave.Hiss, 4200, 1100, .05f, .16f, px, py); if (!shut) foreach (double w in new[] { .5, .85 }) { Synth(Sound.Wave.Hiss, 2600, 900, .06f, .1f, px, py, w); Synth(Sound.Wave.Sine, 420, 260, .05f, .08f, px, py, w); } }
-    void Gore(double x, double y) { Synth(Sound.Wave.Hiss, 1500, 180, .13f, .4f, x, y); Synth(Sound.Wave.Sine, 300, 90, .09f, .25f, x, y); Synth(Sound.Wave.Saw, 95, 48, .3f, .14f, x, y); }
+    float Rn2(double a, double b) => (float)(a + (b - a) * rnd2.NextDouble());
+    void Gore(double x, double y) { At("rip", x, y, 1); At("squelch", x, y, .9f, .75f, .2); At("bone", x, y, .9f, .8f, .03); Synth(Sound.Wave.Hiss, 1500, 180, .13f, .4f, x, y); Synth(Sound.Wave.Sine, 300, 90, .09f, .25f, x, y); Synth(Sound.Wave.Saw, 95, 48, .3f, .14f, x, y); }
     /// whoever is there cries out, in his own voice: a grunt, or a roar if g is .5 or more. Nobody oftener than every 1.2 s, and four at once at most. One big fright in fourteen is still the old film scream
     void Cry(double x, double y, float g, double odds, double wait = 0)
     {
@@ -53,7 +54,7 @@ public partial class Main
     void Horn(Car c, float g = 1, float rate = 1) { if (c == car) hornAtT = t; if (OwnHorn(c, g)) return; var m = MakeOf(c.Kind.Name); At(m.Horn, c.Sim.X, c.Sim.Y, g, rate * m.HornRate, 0, .3); }
     void Tread(double x, double y, float loud)
     {
-        bool road = y < Feel.RoomY || feel.OnRoad(x, y) || feel.OnSide(x, y, 4), deck = feel.Deck(x, y) > -1e8; var (f0, f1, s, g, low) = blood.Wet(x, y) ? (700f, 1600f, .17f, .08f, 0f) : deck ? (2200, 700, .055f, .055f, 150) : road ? (1700, 500, .06f, .05f, 120) : (900, 1900, .1f, .035f, 0); float k = .85f + .3f * rnd2.NextSingle(); Synth(Sound.Wave.Hiss, f0 * k, f1 * k, s, g * loud, x, y); if (low > 0) Synth(Sound.Wave.Sine, low * k, low * .6f, .05f, g * loud * 1.1f, x, y);
+        bool road = y < Feel.RoomY || feel.OnRoad(x, y) || feel.OnSide(x, y, 4), deck = feel.Deck(x, y) > -1e8; var (f0, f1, s, g, low) = blood.Wet(x, y) ? (700f, 1600f, .17f, .08f, 0f) : deck ? (2200, 700, .055f, .055f, 150) : road ? (1700, 500, .06f, .05f, 120) : (900, 1900, .1f, .035f, 0); float k = .85f + .3f * rnd2.NextSingle(); if (s == .17f) At("squish", x, y, loud); Synth(Sound.Wave.Hiss, f0 * k, f1 * k, s, g * loud, x, y); if (low > 0) Synth(Sound.Wave.Sine, low * k, low * .6f, .05f, g * loud * 1.1f, x, y);
     }
 
     // ---- every frame
