@@ -21,7 +21,7 @@ public partial class Main
         }
     }
     /// away with him, till he's wanted again
-    void Home(Walker w) { w.In = null; Mended(w); w.Mood = Mood.Duty; w.B.Root.Visible = false; w.X = w.Y = 1e7; var g = w.Law; g.Of = null; g.Sees = g.Reach = g.Armed = g.Post = false; g.Aim = g.Rest = g.Ran = g.Puff = g.OffT = g.BackT = g.Idle = g.Lit = 0; g.Swing = 9; g.Stick.Visible = g.Gun.Visible = g.Flash.Visible = false; }
+    void Home(Walker w) { w.In = null; BlitmanHome(w); Mended(w); w.Mood = Mood.Duty; w.B.Root.Visible = false; w.X = w.Y = 1e7; var g = w.Law; g.Of = null; g.Sees = g.Reach = g.Armed = g.Post = false; g.Aim = g.Rest = g.Ran = g.Puff = g.OffT = g.BackT = g.Idle = g.Lit = 0; g.Swing = 9; g.Stick.Visible = g.Gun.Visible = g.Flash.Visible = false; }
     // beside the car: his door, or the other fellow's
     static (double x, double y) Door(Car q, double side) { var c = q.Sim; double s = Math.Sin(c.Angle), k = Math.Cos(c.Angle), a = q.Kind.Door is { } d ? d.D0 - 3 : 5, b = side * (c.Wid / 2 + 10); return (c.X + k * a - s * b, c.Y + s * a + k * b); }   // (behind it, where it opens)
     /// so many of them out of the car (thrown: by him, on their ear)
@@ -29,7 +29,7 @@ public partial class Main
     {
         int side = 1; bool any = false; for (int k = 0; k < n && q.In > 0; k++)
         {
-            Walker w = null; foreach (var o in law) if (o.Law.F == q.F && !o.B.Root.Visible) { w = o; break; } if (w == null) break; q.In--; any = true; Home(w); (w.X, w.Y) = Door(q.C, side); Opens(q.C, side, thrown ? 1.6 : .9, false); w.Law.Side = side; Push(ref w.X, ref w.Y, 6, true); w.Face = q.C.Sim.Angle + side * Math.PI / 2; w.B.Root.Visible = true; w.Speed = 0; w.Law.Of = thrown ? null : q; w.Law.Armed = stars >= q.F.Guns && q.F == Here && !thrown; w.Law.Cd = Dice(.4, .9); w.Law.Rest = Dice(.1, 1); side = -side; if (thrown) { w.B.Show(w.X, w.Y, feel.Ground(w.X, w.Y), w.Face, 0, .016); Fell(w, new Vector3((float)Math.Cos(w.Face), .4f, (float)Math.Sin(w.Face)) * 70, .5f, 0); w.Mood = Mood.Down; w.T = 2; }
+            Walker w = null; foreach (var o in law) if (o.Law.F == q.F && !o.B.Root.Visible) { w = o; break; } if (w == null) break; q.In--; any = true; Home(w); (w.X, w.Y) = Door(q.C, side); Opens(q.C, side, thrown ? 1.6 : .9, false); w.Law.Side = side; Push(ref w.X, ref w.Y, 6, true); w.Face = q.C.Sim.Angle + side * Math.PI / 2; w.B.Root.Visible = true; w.Speed = 0; w.Law.Of = thrown ? null : q; w.Law.Armed = stars >= q.F.Guns && q.F == Here && !thrown; w.Law.Cd = Dice(.4, .9); w.Law.Rest = Dice(.1, 1); side = -side; BlitmanOut(w, thrown); if (thrown) { w.B.Show(w.X, w.Y, feel.Ground(w.X, w.Y), w.Face, 0, .016); Fell(w, new Vector3((float)Math.Cos(w.Face), .4f, (float)Math.Sin(w.Face)) * 70, .5f, 0); w.Mood = Mood.Down; w.T = 2; }
         }
         if (any) { q.OutT = 0; At("bump", q.C.Sim.X, q.C.Sim.Y, .35f, 1.4f); }
     }
