@@ -88,7 +88,7 @@ public partial class Main
     /// him bent over with it in his hands, for as long as it's held down. Either of them can
     bool Smothers(double dt)
     {
-        if (!pwStep || run == null || inRoom == null || !OnHisFeet || pwHands) return false; var s = RoomSpot("veils", 0); double d = Far(s.x, s.y, px, py); if (d > 26 || meRag != null) return false; if (!(K(Key.E) || MouseHeld || Btn(JoyButton.DpadRight) || Btn(JoyButton.X) || Axis(JoyAxis.TriggerRight) > .4 || pwForce && !noKeys)) return false;
+        if (!pwStep || run?.Now?.Kind != Do.Wait || inRoom == null || !OnHisFeet || pwHands) return false; var s = RoomSpot("veils", 0); double d = Far(s.x, s.y, px, py); if (d > 26 || meRag != null) return false; if (!(K(Key.E) || MouseHeld || Btn(JoyButton.DpadRight) || Btn(JoyButton.X) || Axis(JoyAxis.TriggerRight) > .4 || pwForce && !noKeys)) return false;
         pwHands = true; pvx = pvy = 0; aiming = lmb = false; gun.Visible = dot.Visible = false; PadLook(dt); var v = VeilFaceAt; double q = Math.Min(1, dt * 8); px += (s.x - px) * q; py += (s.y - py) * q; pface += CarSim.WrapA(Math.Atan2(v.y - py, v.x - px) - pface) * q; double g = feel.Ground(px, py); me.Show(px, py, g, pface, 0, dt); SmPose(g, (float)pwP); return true;
     }
     /// the arms: the two hands on it, and it where it's wanted
@@ -99,5 +99,5 @@ public partial class Main
         me.Lay(m, px, g, py);
     }
     /// what's said by the key while he's near enough
-    void SmSays() { if (!pwStep || run == null || inRoom == null || car != null) return; var s = RoomSpot("veils", 0); double d = Far(s.x, s.y, px, py); if (d < 26) Offer("Hold the pillow over his face (hold it down)", d * .5, () => { }); }
+    void SmSays() { if (!pwStep || run?.Now?.Kind != Do.Wait || inRoom == null || car != null) return; var s = RoomSpot("veils", 0); double d = Far(s.x, s.y, px, py); if (d < 26) Offer("Hold the pillow over his face (hold it down)", d * .5, () => { }); }
 }
