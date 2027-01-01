@@ -87,6 +87,21 @@ public partial class Main
             At_(); yield return 2; Tap(his, JoyButton.DpadRight); yield return 4; GoOut(); HaIs("player 1 can't pull him away from it", him.menuOpen && dimT < 0); Tap(his, JoyButton.B); yield return 3; PalSwap(); px = inRoom.X + inRoom.DoorX; py = inRoom.Y + inRoom.D / 2 - 12; PalSwap(); yield return 3; Tap(his, JoyButton.DpadRight); yield return 70; HaIs("and out again, the both of them", inRoom == null && !IsIndoors(px, py) && !IsIndoors(pal.Px, pal.Py) && Far(px, py, pal.Px, pal.Py) < 200); him.drunk = 0;
         }
 
+        // ---- a car each
+        {
+            var s = spots.Find(q => q.Kind == "garage") ?? spots[0]; var (cx, cy, ca) = KerbCar(px, py); SetCar(mine, cx, cy, ca); Car two = null; double bd = 1e18; foreach (var c in cars) if (c != mine && c.Kind.Name is not ("asu" or "lorry" or "tractor") && !Burnt(c) && CopOf(c) == null && !c.Kept && Far(c.Sim.X, c.Sim.Y, px, py) < bd) { bd = Far(c.Sim.X, c.Sim.Y, px, py); two = c; } Evict(two); int i = Road(cx, cy); SetCar(two, traffic.ND[i].X, traffic.ND[i].Y, ca); if (Far(two.Sim.X, two.Sim.Y, cx, cy) < 60) SetCar(two, cx + Math.Cos(ca) * 110, cy + Math.Sin(ca) * 110, ca);
+            PalSwap(); PalStep(two, 1); GetIn(two); PalSwap(); GetIn(mine); yield return 5; HaIs("a car each", car == mine && pal.Car == two && mine.SeatOf(0) is { Me: true } && two.SeatOf(0) is { Me: true }); double t0 = t; bx = two.Sim.X; by = two.Sim.Y; ax = mine.Sim.X; ay = mine.Sim.Y; Pull(his, JoyAxis.TriggerRight, 1); Press(Key.W, true); while (t < t0 + 2.2) yield return 0; Shot("12-each"); HaIs("and the both of them drive", Far(two.Sim.X, two.Sim.Y, bx, by) > 60 && Far(mine.Sim.X, mine.Sim.Y, ax, ay) > 60, $"{Far(two.Sim.X, two.Sim.Y, bx, by):0}, {Far(mine.Sim.X, mine.Sim.Y, ax, ay):0}"); HaIs("each with his own dial", speedo.Visible && him.speedo.Visible && him.speedo != speedo); Pull(his, JoyAxis.TriggerRight, 0); Press(Key.W, false); mine.Sim.Speed = mine.Sim.Vx = mine.Sim.Vy = two.Sim.Speed = two.Sim.Vx = two.Sim.Vy = 0; yield return 2; InOut(); PalSwap(); InOut(); PalSwap(); yield return 60;
+        }
+
+        // ---- a job: either of them can take one on, and it's for the both of them
+        if (!jobsOff)
+        {
+            Walker w = null; string who = null; foreach (var (id, q) in givers) if (w == null && Has(id) != null) { w = q; who = id; } HaIs("somebody has a job", w != null); if (w != null)
+            {
+                px = w.StayX + 300; py = w.StayY; Push(ref px, ref py, 7, true); yield return 60; PalSwap(); px = w.X + Math.Cos(w.Face) * 20; py = w.Y + Math.Sin(w.Face) * 20; PalSwap(); yield return 4; HaIs("player 2 is asked", him.offerNow.Contains("Talk to") || him.offerNow.Contains("Ask"), him.offerNow); Tap(his, JoyButton.DpadRight); yield return 5; HaIs("and the job's on", run != null, run?.J.Name); yield return 20; HaIs("it's said on the both halves", goalP.Visible && him.goalP.Visible && him.words == words && talkP.Visible && him.talkP.Visible, him.words); Shot("13-job"); if (run != null) { Fail("That's enough o' that"); again = null; } yield return 5;
+            }
+        }
+
         // ---- stopped, and what can't be done with it split
         Tap(his, JoyButton.Start); yield return 3; HaIs("he can stop the game", paused); Hit(Key.O); yield return 3; HaIs("nobody plays online while it's split", link == null && linkSaid != "", linkSaid); { double t0 = t; yield return 10; HaIs("and it's stopped for the both of them", t == t0); } Tap(his, JoyButton.Start); yield return 3; HaIs("and start it again", !paused);
         { int was = pal.Pad; pal.Pad = -1; Tap(other, JoyButton.A); yield return 3; HaIs("his controller goes dead, and another does him", pal.Pad == other && pad != other); pal.Pad = was; }
