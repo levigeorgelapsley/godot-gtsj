@@ -88,7 +88,7 @@ public partial class People
         /// how far through a step he is, how high his eyes are, and the head off him so he can see past it (his shadow keeps it)
         public double Step => step; /// the plainer shapes that many times further off than by eye: he's being looked at down a scope (Glass.cs)
         public void Reach(float k) { if (M[1] == null) return; for (int i = 0; i < 3; i++) { M[i].VisibilityRangeBegin = Ats[i] * k; M[i].VisibilityRangeEnd = Ats[i + 1] * k; } }
-        public float Size = 1; public double Eye = 24.2; public void Cut(bool on) { foreach (var m in M) m?.SetInstanceShaderParameter("headless", on ? 1f : 0f); }
+        public float Size = 1; public double Eye = 24.2; public void Cut(bool on) { foreach (var m in M) m?.SetInstanceShaderParameter("headless", on ? Wine ? 5f : 1f : 0f); }
         internal void Start(double q) { stand = q; step = q * 7 % 1; }
     }
     /// the three sorts of the Ra, after everybody who's picked at random: each walks and stands as the man he was made from (tools/ra.py)

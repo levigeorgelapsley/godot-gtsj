@@ -1,7 +1,7 @@
 # Where things are
 
 ## Being worked on
-**Levi's Claude, 1 January 2027: nothing on now.** v0.7.1 is out, with these in it: the Velvet Turnip is Svetlanas, a bleak Serbian brothel; the guards park and walk when no car can reach him; and split screen in full ("Split screen", below). **Nobody has played any of it by hand yet.**
+**Levi's Claude, 1 January 2027: on gore and the sounds of it, branch `gore`.** After it, in order: IDEAS.md, "Next, from Levi". v0.7.1 is out, with these in it: the Velvet Turnip is Svetlanas, a bleak Serbian brothel; the guards park and walk when no car can reach him; and split screen in full ("Split screen", below). **Nobody has played any of it by hand yet.**
 
 **Levi's Claude, on the PC that can build, 31 December 2026:** all six branches in BRANCHES.md are built, mended, tested and in `main`: sinking cars, Eugene's taxi, the chavs, Dermie's and the jailbreak, playing online, and split screen (`split-one`; `split-screen` isn't used). Now v0.7.0. **Nobody has played any of it by hand yet**, only the tests and pictures.
 
@@ -111,6 +111,8 @@ Known: the camera goes through hedges; guards see and shoot over them; the drawn
 - **A list or a map only stops the one who opened it.** Start stops them both.
 - **He has to stay about player 1.** At 200 m he's warned, at 280 m he's put back beside him.
 - **His guns aren't kept:** he starts with a copy of player 1's, and they're gone when it ends. The save is player 1's.
+
+**What's left out of one man's own eyes is still there for the other** (after v0.7.1). In first person his head and arms, the near shell of the car, himself in the seat, and down a scope all of him, used to go for both of them. Now it goes by whose camera it is: player 1's sees layer 10 and not 11, player 2's the other way about, and `person.gdshader` and `car.gdshader` ask `CAMERA_VISIBLE_LAYERS`. `Eyed` (HalvesHis.cs) moves the gun and the man. Test: `--halves --others`, and `--halves=NAME --others --disable-vsync` in a window for pictures (with vsync it crawls if the window's covered).
 
 **Known, and left alone:**
 - Grass is laid round player 1, so it stops short in player 2's half when he's far off.
