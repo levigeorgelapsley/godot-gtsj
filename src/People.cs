@@ -10,7 +10,7 @@ public partial class People
     public int Lad(int n) { var l = new List<int>(); for (int i = 0; i < kinds.Count; i++) if (kinds[i].Name == "lad") l.Add(i); return l.Count == 0 ? 5 : l[n % l.Count]; } public int All => kinds.Count; public int Psni { get; private set; } static readonly StringName forceN = "force"; public string NameOf(int k) => kinds[k].Name;
     static Mesh Shape(Pack p, JsonElement g)
     {
-        float[] P = p.Floats(g.GetProperty("p")), Q = p.Floats(g.GetProperty("nor")), T = p.Floats(g.GetProperty("uv")), W = p.Floats(g.GetProperty("bw")); int n = P.Length / 3; var V = new Vector3[n]; var N = new Vector3[n]; var U = new Vector2[n]; var C = new Color[n]; for (int i = 0; i < n; i++) { V[i] = new(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); N[i] = new Vector3(Q[i * 4], Q[i * 4 + 1], Q[i * 4 + 2]).Normalized(); U[i] = new(T[i * 2], T[i * 2 + 1]); C[i] = new(W[i * 4] / 255, W[i * 4 + 1] / 255, W[i * 4 + 2] / 255, W[i * 4 + 3] / 255); }
+        float[] P = p.Floats(g.GetProperty("p")), Q = p.Floats(g.GetProperty("nor")), T = p.Floats(g.GetProperty("uv")), W = p.Floats(g.GetProperty("bw")); int n = P.Length / 3; var V = shapeV = new Vector3[n]; var N = new Vector3[n]; var U = new Vector2[n]; var C = new Color[n]; for (int i = 0; i < n; i++) { V[i] = new(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); N[i] = new Vector3(Q[i * 4], Q[i * 4 + 1], Q[i * 4 + 2]).Normalized(); U[i] = new(T[i * 2], T[i * 2 + 1]); C[i] = new(W[i * 4] / 255, W[i * 4 + 1] / 255, W[i * 4 + 2] / 255, W[i * 4 + 3] / 255); }
         var I = p.Ints(g.GetProperty("i")); for (int i = 0; i + 2 < I.Length; i += 3) (I[i + 1], I[i + 2]) = (I[i + 2], I[i + 1]); return Shape(V, N, U, C, I, p.Bytes(g.GetProperty("col")), p.Floats(g.GetProperty("det")), p.Bytes(g.GetProperty("mt")), p.Bytes(g.GetProperty("bi")));
     }
     static Mesh Shape(Vector3[] V, Vector3[] N, Vector2[] U, Color[] C, int[] I, byte[] col, float[] det, byte[] mt, byte[] bi)
@@ -25,16 +25,16 @@ public partial class People
         var p = Pack.Open("people.gz"); int tw = Pack.I(p.J, "TW"), row = 0; var all = new List<byte>();
         foreach (var o in p.J.GetProperty("who").EnumerateArray())
         {
-            var k = new Kind { Name = Pack.S(o, "kind") }; int l = 0; foreach (var g in o.GetProperty("lod").EnumerateArray()) k.Lod[l++] = Shape(p, g); var cl = o.GetProperty("clips");
+            var k = new Kind { Name = Pack.S(o, "kind") }; int l = 0; foreach (var g in o.GetProperty("lod").EnumerateArray()) { k.Lod[l++] = Shape(p, g); if (l == 2) k.Skin = shapeV; } var cl = o.GetProperty("clips");
             Clip One(string s) { var c = cl.GetProperty(s); int n = Pack.I(c, "n"); all.AddRange(p.Bytes(c.GetProperty("d"), 2)); var q = new Clip(row, n, Pack.F(c, "secs"), Pack.F(c, "v")); row += n; return q; } k.Stand = One("stand"); k.Walk = One("walk"); k.Run = One("run"); kinds.Add(k);
         }
         // the same bones where the processor can get at them; and rows of a second picture for whoever is moved by hand: fighting, falling, dead
         Sits(all, ref row, tw);   // (sat in a car: Seats.cs)
         Casting((p.Tex(Pack.I(p.J, "map")) as Texture2D)?.GetImage(), all, ref row, tw); kinds[3].African = true; Psni = kinds.Count; { var g = kinds.Find(k => k.Name == "garda") ?? kinds[^1]; kinds.Add(new Kind { Name = "psni", Lod = g.Lod, Stand = g.Stand, Walk = g.Walk, Run = g.Run, Sit = g.Sit, Green = true }); } Ras(); foreach (var k in house) { House.Add(kinds.Count); kinds.Add(k); }
         half = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, Half>(all.ToArray()).ToArray(); TW = tw; hand = new float[tw * 4 * Rows]; for (int i = Rows - 1; i >= 0; i--) free.Push(i); byHand = ImageTexture.CreateFromImage(Image.CreateFromData(tw, Rows, false, Image.Format.Rgbaf, new byte[hand.Length * 4]));
-        mat = new ShaderMaterial { Shader = w.Sh("person") }; mat.SetShaderParameter("by_hand", byHand); meat = new ShaderMaterial { Shader = w.Sh("meat") }; mat.SetShaderParameter("bones", ImageTexture.CreateFromImage(Image.CreateFromData(tw, row, false, Image.Format.Rgbah, all.ToArray()))); mat.SetShaderParameter("map", p.Tex(Pack.I(p.J, "map"))); mat.SetShaderParameter("cloth", p.Tex(Pack.I(p.J, "cloth"))); mat.SetShaderParameter("face", p.Tex(Pack.I(p.J, "face")));
+        mat = new ShaderMaterial { Shader = w.Sh("person") }; mat.SetShaderParameter("by_hand", byHand); meat = new ShaderMaterial { Shader = w.Sh("meat") }; stump ??= Blood.Stump(); neck ??= Blood.Stump(true); insides ??= Blood.Insides();   /* (now, and not at the first shot) */ mat.SetShaderParameter("bones", ImageTexture.CreateFromImage(Image.CreateFromData(tw, row, false, Image.Format.Rgbah, all.ToArray()))); mat.SetShaderParameter("map", p.Tex(Pack.I(p.J, "map"))); mat.SetShaderParameter("cloth", p.Tex(Pack.I(p.J, "cloth"))); mat.SetShaderParameter("face", p.Tex(Pack.I(p.J, "face")));
     }
-    const int Rows = 80; readonly Half[] half; readonly int TW; readonly float[] hand; readonly Stack<int> free = new(); readonly ImageTexture byHand; bool changed; readonly Material meat; static ArrayMesh stump, neck, insides;
+    const int Rows = 80; readonly Half[] half; readonly int TW; readonly float[] hand; readonly Stack<int> free = new(); readonly ImageTexture byHand; bool changed; readonly Material meat; static ArrayMesh stump, neck, insides; static Vector3[] shapeV;
     /// once a frame, after everybody has moved
     public void Send() { if (!changed) return; changed = false; var b = sent ??= new byte[hand.Length * 4]; Buffer.BlockCopy(hand, 0, b, 0, b.Length); using var i = Image.CreateFromData(TW, Rows, false, Image.Format.Rgbaf, b); byHand.Update(i); } byte[] sent;
     public int Free => free.Count;

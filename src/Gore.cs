@@ -64,7 +64,7 @@ public partial class Main
     // a head off; a belly, with a shotgun up close; an arm off; one round through him, and another in the face; a leg off
     void GoreStage(int f, Action<Walker, double, double> stand)
     {
-        life = 100; gardaOff = true; hush = true; blamed = false; if (f == 0) { cast = folk.FindAll(w => !Young(w) && w.Law == null && !w.Stays).GetRange(0, 5).ToArray(); var (kx, ky, ka) = KerbCar(px, py, 60); px = kx - Math.Sin(ka) * 20; py = ky + Math.Cos(ka) * 20; pface = yaw = ka; mine.Sim.X += 400; for (int i = 0; i < 5; i++) stand(cast[i], 30 + i * 34, 0); }
+        if (f == 19 && sound is { Ready: false, Trouble: "" }) { goreN = 19; return; } life = 100; gardaOff = true; hush = true; blamed = false; if (f == 0) { cast = folk.FindAll(w => !Young(w) && w.Law == null && !w.Stays).GetRange(0, 5).ToArray(); var (kx, ky, ka) = KerbCar(px, py, 60); px = kx - Math.Sin(ka) * 20; py = ky + Math.Cos(ka) * 20; pface = yaw = ka; mine.Sim.X += 400; for (int i = 0; i < 5; i++) stand(cast[i], 30 + i * 34, 0); }
         foreach (var d in drivers) d.C.Sim.X = 1e7; if (f < 20) foreach (var w in cast) w.Mood = Mood.Calm; if (f == 250)
         {
             int bad = 0; void Is(string what, bool ok, string more = "") { if (!ok) bad++; GD.Print($"  {what}: {(ok ? "yes" : "NO")}{(more == "" ? "" : $" ({more})")}"); } int P(string k) => sound?.Played.GetValueOrDefault(k) ?? 0;

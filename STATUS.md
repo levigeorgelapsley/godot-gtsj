@@ -1,7 +1,7 @@
 # Where things are
 
 ## Being worked on
-**Levi's Claude, 1 January 2027: on gore and the sounds of it, branch `gore`.** After it, in order: IDEAS.md, "Next, from Levi". v0.7.1 is out, with these in it: the Velvet Turnip is Svetlanas, a bleak Serbian brothel; the guards park and walk when no car can reach him; and split screen in full ("Split screen", below). **Nobody has played any of it by hand yet.**
+**Levi's Claude, 1 January 2027: on parked cars, and then calling the car, branch `parked`.** The gore is in. After it, in order: IDEAS.md, "Next, from Levi". v0.7.1 is out, with these in it: the Velvet Turnip is Svetlanas, a bleak Serbian brothel; the guards park and walk when no car can reach him; and split screen in full ("Split screen", below). **Nobody has played any of it by hand yet.**
 
 **Levi's Claude, on the PC that can build, 31 December 2026:** all six branches in BRANCHES.md are built, mended, tested and in `main`: sinking cars, Eugene's taxi, the chavs, Dermie's and the jailbreak, playing online, and split screen (`split-one`; `split-screen` isn't used). Now v0.7.0. **Nobody has played any of it by hand yet**, only the tests and pictures.
 
@@ -113,6 +113,10 @@ Known: the camera goes through hedges; guards see and shoot over them; the drawn
 - **His guns aren't kept:** he starts with a copy of player 1's, and they're gone when it ends. The save is player 1's.
 
 **What's left out of one man's own eyes is still there for the other** (after v0.7.1). In first person his head and arms, the near shell of the car, himself in the seat, and down a scope all of him, used to go for both of them. Now it goes by whose camera it is: player 1's sees layer 10 and not 11, player 2's the other way about, and `person.gdshader` and `car.gdshader` ask `CAMERA_VISIBLE_LAYERS`. `Eyed` (HalvesHis.cs) moves the gun and the man. Test: `--halves --others`, and `--halves=NAME --others --disable-vsync` in a window for pictures (with vsync it crawls if the window's covered).
+
+**Gore, again** (1 January 2027, `src/Gore.cs`, `src/Squelch.cs`). Wounds are holes now: `Body.Shot` puts one in the skin nearest where it went in, and where it came out; the whole part of `wound_*.w` in `person.gdshader` is how wide (4 mm each), what's over is how far it has soaked. Cloth darkens before it's covered. `Blood.Stump` has skin, fat, bundles of muscle and a snapped bone, and at a neck a spine and a windpipe. A shotgun up close to the belly, if it kills him, opens it (`Spill`). What's cut off pumps in beats and runs down (`Bleeding`), he leaves a smear where he slides, and some of them gurgle. Lumps are muscle, fat, bone or clot.
+The wet sounds (squelch, splat, rip, gurgle, spurt, squish) are made when the game starts, not recorded. **Nobody has heard them**: `--gore --look --headless --fixed-fps 60 --wav=FILE.wav` writes them down.
+Tests: `--gore --look` headless says how it went; `--gore --look=NAME --fixed-fps 60 --disable-vsync` in a window takes eight pictures. 39 bodies at once: 9.1 to 9.3 ms a frame with it and 9.1 without. Not changed: children can't be hurt at all. Not checked: online, and Low and Medium.
 
 **Known, and left alone:**
 - Grass is laid round player 1, so it stops short in player 2's half when he's far off.
