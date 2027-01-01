@@ -60,7 +60,7 @@ public partial class Main
     // ---- every frame
     void Hear(double dt)
     {
-        if (sound == null || !sound.Ready) return; sound.Begun = true; bool still = paused || bigOpen || menuOpen; sound.Cars = still && !(InClub && menuOpen && !paused && !bigOpen) ? 0 : 1; if (still) return; ClubHear(dt); var ear = Ears(); if (rode != (car != null)) { rode = car != null; At("bump", ear.x, ear.y, .3f, 1.3f); }
+        if (sound == null || !sound.Ready) return; sound.Begun = true; bool still = paused || bigOpen || menuOpen; sound.Cars = still && !(InClub && menuOpen && !paused && !bigOpen) ? 0 : louQuiet; if (still) return; ClubHear(dt); var ear = Ears(); if (rode != (car != null)) { rode = car != null; At("bump", ear.x, ear.y, .3f, 1.3f); }
         if ((waterT -= dt) < 0) { waterT = .4; double w = feel.Water(ear.x, ear.y, out _); water = w < 90 ? 1 : w < 250 ? .7 : 0; if (water == 0) for (int i = 0; i < 16; i++) { double r = i < 8 ? 430 : 1050, q = i * Math.PI / 4; if (feel.Water(ear.x + Math.Cos(q) * r, ear.y + Math.Sin(q) * r, out _) < 200) { water = i < 8 ? .35 : .12; break; } } inTownNow = feel.InTown(ear.x, ear.y); }
         // the engines: his own and the five nearest
         nearby.Clear(); foreach (var c in cars) { if (c == car || c.Remote == null && !drivers.Exists(d => d.C == c) && CopOf(c) is not { In: > 0 } && !JobDriven(c)) continue; double dx = c.Sim.X - ear.x, dy = c.Sim.Y - ear.y, d = Math.Sqrt(dx * dx + dy * dy); if (d < 1700) nearby.Add((d, c)); } nearby.Sort((a, b) => a.d.CompareTo(b.d)); if (nearby.Count > 5) nearby.RemoveRange(5, nearby.Count - 5); if (car != null) nearby.Add((0, car));

@@ -110,6 +110,7 @@ public partial class Main
             case Do.Ride: { if (InIt(s.Ride) && (car ?? ride) != null) return true; if (r.Cars.TryGetValue(s.Ride, out var q)) { goal = (q.C.Sim.X, q.C.Sim.Y); goalCar = true; } else NearCar(h); return false; }
             case Do.Use: { var q = s.In != null && indoors == s.In ? RoomSpot(s.In, s.Mark) : s.To(); goal = indoors == null ? q : null; if (car != null) { if (Far(q.x, q.y, h.x, h.y) < 260) bid = "Get out"; return false; } double d = Far(q.x, q.y, px, py); if (d < (s.Mark > 0 ? 20 : 42) && (s.In == null || SpotOf(s.In)?.Inside != true || indoors == s.In)) Offer(s.Ask, d * .5, () => { if (run == r && r.Now == s) StepNext(); }); return false; }
             case Do.Beat: { int left = 0; Walker near = null; double bd = 1e18; foreach (var w in r.Foes) if (!w.Foe.Out) { left++; double d = Far(w.X, w.Y, h.x, h.y); if (d < bd) { bd = d; near = w; } } if (near?.In != null) goal = indoors == near.In ? null : s.To(); else if (near != null && bd > 260) goal = (near.X, near.Y); if (r.Count == "" || !r.Count.Contains("wave")) r.Count = left > 0 ? $"{left} left" : ""; if (s.To != null && Far(s.To().x, s.To().y, h.x, h.y) > 1500) { r.Lost += dt; bid = "Get back there!"; goal = s.To(); if (r.Lost > 12) { Fail("Ye ran away on them"); return false; } } else r.Lost = 0; return left == 0 && s.Tick == null; }
+            case Do.Wait: goal = s.In != null && indoors != s.In ? s.To?.Invoke() : null; return false;
             case Do.Lose: { if (stars == 0) return true; bid = ""; return false; }
             case Do.Fetch: return Fetching(s, h, dt);
             case Do.Stay: { var q = s.To(); goal = q; bool near = There(s, q, h, s.R); if (near && s.Armed && !Pulled()) { bid = byPad ? $"Get the gun out: {rb}" : "Get the gun out: Q"; near = false; } if (near) r.V += dt; r.Bar = Math.Clamp(r.V / s.Secs, 0, 1); return r.V >= s.Secs; }
@@ -123,7 +124,7 @@ public partial class Main
     /// what the job wants done at a spot, player 2 can do as well
     void UseSays()
     {
-        if (run is not { } r || r.Now is not { Kind: Do.Use } s || car != null || ride != null || veilT > 0) return; var q = s.In != null && indoors == s.In ? RoomSpot(s.In, s.Mark) : s.To(); double d = Far(q.x, q.y, px, py); if (d < (s.Mark > 0 ? 20 : 42) && (s.In == null || SpotOf(s.In)?.Inside != true || indoors == s.In)) Offer(s.Ask, d * .5, () => AsFirst(() => { if (run == r && r.Now == s) StepNext(); }));
+        SmSays(); if (run is not { } r || r.Now is not { Kind: Do.Use } s || car != null || ride != null || veilT > 0) return; var q = s.In != null && indoors == s.In ? RoomSpot(s.In, s.Mark) : s.To(); double d = Far(q.x, q.y, px, py); if (d < (s.Mark > 0 ? 20 : 42) && (s.In == null || SpotOf(s.In)?.Inside != true || indoors == s.In)) Offer(s.Ask, d * .5, () => AsFirst(() => { if (run == r && r.Now == s) StepNext(); }));
     }
     /// has he a gun in his hands. (When Guns.cs has more of them than the shotgun: any of them, and not his fists)
     bool Pulled() => GunOut;

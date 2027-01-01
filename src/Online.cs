@@ -153,6 +153,7 @@ public partial class Main
         byte[] One(Action<BinaryWriter> put) { using var m = new MemoryStream(); using var w = new BinaryWriter(m); put(w); w.Flush(); return m.ToArray(); }
         foreach (var w in folk)
         {
+            if (w.Who == Lou) continue;   // (everybody has his own of him)
             if (w.Remote != null || !w.B.Root.Visible || w.Glass || w.B.Kind <= 0 || Math.Abs(w.X - x) > LinkReach || Math.Abs(w.Y - y) > LinkReach || IsIndoors(w.X, w.Y)) continue; if (!folkTag.TryGetValue(w, out int tag)) folkTag[w] = tag = ++linkTags;
             double g; using (Feel.From(w.Lev.Z)) g = feel.Ground(w.X, w.Y); int how = w.Mood == Mood.Dead ? 2 : w.Rag != null ? 1 : 0; l.Add(One(q => { q.Write(tag); q.Write((ushort)w.B.Kind); q.Write((byte)how); q.Write((float)w.X); q.Write((float)w.Y); q.Write((float)g); q.Write(Turned_(w.Face)); q.Write((byte)Math.Clamp(w.Speed, 0, 255)); }));
         }

@@ -90,7 +90,7 @@ public partial class Main
     // ---- one of them, for a frame. False: he's up to something Fight.cs sees to (down, dead, fighting)
     bool RoomFolk(Walker w, double dt)
     {
-        if (w.Law != null) return false; if (inRoom == null || w.In != inRoom.Id) { if (w.Mood == Mood.Flee) w.Mood = Mood.Calm; return true; } w.LineT -= dt; if (w.Hit > 0) w.Hit -= dt; if (w.HandsUp > 0) w.HandsUp -= dt; if (w.Mood is not (Mood.Calm or Mood.Flee)) { if (w.Held != null) w.Held.Visible = false; if (w.Arm != null) w.Arm.Visible = false; w.Pose = null; return false; }
+        if (w == veilMan) return VeilLies(w, dt); if (w.Law != null) return false; if (inRoom == null || w.In != inRoom.Id) { if (w.Mood == Mood.Flee) w.Mood = Mood.Calm; return true; } w.LineT -= dt; if (w.Hit > 0) w.Hit -= dt; if (w.HandsUp > 0) w.HandsUp -= dt; if (w.Mood is not (Mood.Calm or Mood.Flee)) { if (w.Held != null) w.Held.Visible = false; if (w.Arm != null) w.Arm.Visible = false; w.Pose = null; return false; }
         double d = Far(w.X, w.Y, px, py); if (w.Staff) { Serve(w, d, dt); return true; }
         if (w == clubIn && w.Mood == Mood.Flee && w.Life > 45) w.Mood = Mood.Calm;   // (it would take more than that to shift the man on the door)
         if (w.Mood == Mood.Flee)
@@ -99,7 +99,7 @@ public partial class Main
             if (w.Held != null) { At("tick", w.X, w.Y, .8f, .6f); w.Held.QueueFree(); w.Held = null; } w.Pose = null; w.T = 9; var q = inRoom.Spots["door"]; double tx = inRoom.X + q.X, ty = inRoom.Y + q.Y; if (Far(w.X, w.Y, tx, ty) < 15) { w.B.Root.Visible = false; w.Stays = true; if (crowd.Contains(w)) folkGone.Add(w); return true; } Run(w, Way(w.Legs, w.X, w.Y, tx, ty, 6, dt), w.Hit > 0 ? 40 : 98 + w.Off * 2, dt); w.B.Show(w.X, w.Y, Feel.RoomZ, w.Face, w.Speed, dt); return true;
         }
         w.Speed = 0; if (Far(w.X, w.Y, w.StayX, w.StayY) > 5) { if (crowd.Contains(w) && w != clubIn && w != clubStair && w != clubRuza) { w.Mood = Mood.Flee; return true; } Run(w, Way(w.Legs, w.X, w.Y, w.StayX, w.StayY, 6, dt), 50, dt); w.B.Show(w.X, w.Y, Feel.RoomZ, w.Face, w.Speed, dt); return true; }
-        double to = w.StayFace; if (w.Do != Inn.How.Sit && d < 46) to = Math.Atan2(py - w.Y, px - w.X); w.X = w.StayX; w.Y = w.StayY; w.Face += CarSim.WrapA(to - w.Face) * Math.Min(1, dt * 3); w.B.Show(w.X, w.Y, Feel.RoomZ, w.Face, 0, dt); Stance(w, dt); return true;
+        double to = w.StayFace; if (w.Do != Inn.How.Sit && d < 46) to = Math.Atan2(py - w.Y, px - w.X); w.X = w.StayX; w.Y = w.StayY; w.Face += CarSim.WrapA(to - w.Face) * Math.Min(1, dt * 3); w.B.Show(w.X, w.Y, Feel.RoomZ, w.Face, 0, w.Who == Lou ? 0 : dt); Stance(w, dt); return true;
     }
     readonly List<Walker> folkGone = new();
 

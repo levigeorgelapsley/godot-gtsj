@@ -12,9 +12,9 @@ public partial class People
     public bool African(int k) => kinds[k].African; public bool Robed(int k) => kinds[k].Robed; internal int DarkRows;
 
     /// the same steps over again for somebody whose brows, eyes, lips and stubble are dark: those are kept in the steps' picture, at the end of each row
-    Kind Darker(Kind b, List<byte> all, ref int row, int tw)
+    Kind Darker(Kind b, List<byte> all, ref int row, int tw, bool devil = false)
     {
-        int Rows(int from, int n, ref int at) { int to = at; for (int i = 0; i < n; i++) { var h = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, Half>(all.GetRange((from + i) * tw * 8, tw * 8).ToArray()).ToArray(); void Set(int t, float x, float y, float z) { h[t * 4] = (Half)x; h[t * 4 + 1] = (Half)y; h[t * 4 + 2] = (Half)z; } Set(102, .016f, .012f, .010f); Set(103, .135f, .045f, .036f); Set(105, .010f, .008f, .007f); Set(107, .085f, .040f, .016f); all.AddRange(System.Runtime.InteropServices.MemoryMarshal.AsBytes<Half>(h).ToArray()); at++; } DarkRows += n; return to; }
+        int Rows(int from, int n, ref int at) { int to = at; for (int i = 0; i < n; i++) { var h = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, Half>(all.GetRange((from + i) * tw * 8, tw * 8).ToArray()).ToArray(); void Set(int t, float x, float y, float z) { h[t * 4] = (Half)x; h[t * 4 + 1] = (Half)y; h[t * 4 + 2] = (Half)z; } if (devil) { Set(102, .006f, .005f, .005f); Set(103, .16f, .085f, .085f); Set(105, .10f, .095f, .095f); Set(107, .34f, .012f, .004f); h[104 * 4] = (Half).55f; h[104 * 4 + 1] = (Half)0; h[104 * 4 + 2] = (Half).12f; h[104 * 4 + 3] = (Half).7f; } else { Set(102, .016f, .012f, .010f); Set(103, .135f, .045f, .036f); Set(105, .010f, .008f, .007f); Set(107, .085f, .040f, .016f); } all.AddRange(System.Runtime.InteropServices.MemoryMarshal.AsBytes<Half>(h).ToArray()); at++; } DarkRows += n; return to; }
         return new Kind { Name = b.Name, Stand = b.Stand with { Row = Rows(b.Stand.Row, b.Stand.N, ref row) }, Walk = b.Walk with { Row = Rows(b.Walk.Row, b.Walk.N, ref row) }, Run = b.Run with { Row = Rows(b.Run.Row, b.Run.N, ref row) }, Sit = Rows(b.Sit, SitRows, ref row) };
     }
     static List<Look_> More(int man, int man2, int woman, int woman2, int granny, int farmer, int lad, int priest)
@@ -49,7 +49,7 @@ public partial class People
         q = P("granny", woman, woman2, granny, 4, Hair_.Tie, "#6a1f4a", "#1b1d22", .8f, .94f); q.Gown = Robe.Wrapper; q.C1 = Hex("#7a2458"); q.C2 = Hex("#d8a838"); q.C3 = Hex("#2a6a8a"); q.Hair = grey;
         q = P("granny", woman2, granny, granny, 2, Hair_.Tie, "#2f5a6a", "#22262e", .3f, .95f); q.C1 = Hex("#2f5a6a"); q.C2 = Hex("#d8d2c0"); q.C3 = Hex("#a8482a"); q.Hair = grey;
         q = P("farmer", man, man2, man, 5, Hair_.Close, "#4a4640", "#22262e", .5f, .99f); q.Hair = grey; q.Beard = true;
-        q = P("farmer", man2, priest, priest, 3, Hair_.Close, "#7a4a2a", "#5d5136", .7f, 1.0f); q.Gown = Robe.Kaftan; q.C1 = Hex("#8a3f24"); q.C2 = Hex("#1f2a3a"); q.C3 = Hex("#d8b050"); q.Hair = grey; q.Beard = true; q.Kufi = true; l.AddRange(HouseLooks(man, man2, woman2, priest)); l.AddRange(ChavLooks(man, man2, woman2, lad)); return l;
+        q = P("farmer", man2, priest, priest, 3, Hair_.Close, "#7a4a2a", "#5d5136", .7f, 1.0f); q.Gown = Robe.Kaftan; q.C1 = Hex("#8a3f24"); q.C2 = Hex("#1f2a3a"); q.C3 = Hex("#d8b050"); q.Hair = grey; q.Beard = true; q.Kufi = true; l.AddRange(HouseLooks(man, man2, woman2, priest)); l.AddRange(ChavLooks(man, man2, woman2, lad)); l.AddRange(LoneLooks(man, priest)); return l;
     }
 
     /// how far a spot on the head is in over the edge of the hair (metres): lower at the back than over the brow

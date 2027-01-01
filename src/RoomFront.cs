@@ -17,7 +17,7 @@ public partial class Main
         foreach (var p in Inn.Places)
         {
             if (!walls_.TryGetValue(p.id, out var w)) { var l = Sides(p.x, p.y, 1500); foreach (var (q, _) in l) if (used.Add((Math.Round(q.X / 60), Math.Round(q.Y / 60)))) { w = q; break; } if (w.L == 0) { GD.Print($"no wall for {p.id}"); continue; } walls_[p.id] = w; }
-            double ca = Math.Cos(w.A), sa = Math.Sin(w.A), z = w.Dz, x = w.X + ca * 14 - sa * z, y = w.Y + sa * 14 + ca * z; Push(ref x, ref y, 7.5, false); spots.Add(new Spot { Id = p.id, Kind = p.kind, Name = p.name, Town = p.town, X = x, Y = y, Face = w.A + Math.PI, Inside = true }); if (p.id == "dermies") DermieFence(w);
+            double ca = Math.Cos(w.A), sa = Math.Sin(w.A), z = w.Dz, x = w.X + ca * 14 - sa * z, y = w.Y + sa * 14 + ca * z; Push(ref x, ref y, 7.5, false); spots.Add(new Spot { Id = p.id, Kind = p.kind, Name = p.name, Town = p.town, X = x, Y = y, Face = w.A + Math.PI, Inside = true }); if (p.id == "dermies") DermieFence(w); if (p.id == "veils") VeilYard(w);
         }
     }
     static readonly Wall TuneWall = new(7003.2, -8658.7, -2.9208, 112);
@@ -33,13 +33,13 @@ public partial class Main
         }
         l.Sort((a, b) => a.Item2.CompareTo(b.Item2)); return l;
     }
-    /// --fronts: the best walls near each place wished for, with how high what's drawn there goes, ready to be put in Found
+    /// --fronts (or --fronts=pub_derry: a couple of dozen for the one place): the best walls near each place wished for, with how high what's drawn there goes, ready to be put in Found
     void FrontsTell()
     {
         var s = new Solid(feel, ProjectSettings.GlobalizePath("res://data/valley/")); var used = new HashSet<(double, double)>(); foreach (var p in Inn.Places)
         {
-            var l = Sides(p.x, p.y, 2200); if (l.Count > 60) l.RemoveRange(60, l.Count - 60); var tall = s.Walls(l.ConvertAll(q => (q.w.X, q.w.Y, q.w.A, Math.Min(q.w.L, 84)))); var m = new List<(Wall w, double bad, double h, double off)>(); for (int i = 0; i < l.Count; i++) m.Add((l[i].w, l[i].bad + Math.Max(0, 44 - tall[i].h) * .9 + Math.Abs(tall[i].off) * 2.5 + (1 - tall[i].full) * 40 + tall[i].stuck * 5, tall[i].h, tall[i].off)); m.Sort((a, b) => a.bad.CompareTo(b.bad)); bool one = false; int n = 0;
-            foreach (var (w, bad, h, off) in m) { bool take = !one && used.Add((Math.Round(w.X / 60), Math.Round(w.Y / 60))); if (take) { one = true; GD.Print(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"        [\"{p.id}\"] = new({w.X + Math.Cos(w.A) * off:0.0}, {w.Y + Math.Sin(w.A) * off:0.0}, {CarSim.WrapA(w.A):0.0000}, {w.L:0}),   // wall {h:0} high, drawn {off:0.0} out, bad {bad:0.0}")); } if (n++ > 3 && one) break; }
+            if (args["fronts"] is { Length: > 0 } one_ && one_ != p.id) continue; bool lots = args["fronts"] != ""; var l = Sides(p.x, p.y, 2200); if (l.Count > 60) l.RemoveRange(60, l.Count - 60); var tall = s.Walls(l.ConvertAll(q => (q.w.X, q.w.Y, q.w.A, Math.Min(q.w.L, 84)))); var m = new List<(Wall w, double bad, double h, double off)>(); for (int i = 0; i < l.Count; i++) m.Add((l[i].w, l[i].bad + Math.Max(0, 44 - tall[i].h) * .9 + Math.Abs(tall[i].off) * 2.5 + (1 - tall[i].full) * 40 + tall[i].stuck * 5, tall[i].h, tall[i].off)); m.Sort((a, b) => a.bad.CompareTo(b.bad)); bool one = false; int n = 0;
+            foreach (var (w, bad, h, off) in m) { bool take = !one && used.Add((Math.Round(w.X / 60), Math.Round(w.Y / 60))); if (take || lots) { one = true; GD.Print(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"        [\"{p.id}\"] = new({w.X + Math.Cos(w.A) * off:0.0}, {w.Y + Math.Sin(w.A) * off:0.0}, {CarSim.WrapA(w.A):0.0000}, {w.L:0}),   // wall {h:0} high, drawn {off:0.0} out, bad {bad:0.0}")); } if (n++ > (lots ? 24 : 3) && one) break; }
         }
     }
 
@@ -47,7 +47,7 @@ public partial class Main
     {
         frontMat = new ShaderMaterial { Shader = world.Sh("room") }; frontMat.SetShaderParameter("stuff", sheet); frontMat.SetShaderParameter("box", Vector4.Zero); int no = 0; foreach (var p in Inn.Places)
         {
-            if (!walls_.TryGetValue(p.id, out var w)) continue; var k = new Kit(); float L = (float)Math.Min(w.L, 84); double g = feel.Ground(w.X + Math.Cos(w.A) * 8, w.Y + Math.Sin(w.A) * 8), low = g, high = g; for (double u = -L / 2; u <= L / 2; u += L / 8) { double h = feel.Ground(w.X + Math.Cos(w.A) * 7 - Math.Sin(w.A) * u, w.Y + Math.Sin(w.A) * 7 + Math.Cos(w.A) * u); low = Math.Min(low, h); high = Math.Max(high, h); } double dz = w.Dz, gd = feel.Ground(w.X + Math.Cos(w.A) * 7 - Math.Sin(w.A) * dz, w.Y + Math.Sin(w.A) * 7 + Math.Cos(w.A) * dz); if (p.id == "dermies") { DermieFront(k, (float)dz, (float)(gd - low) + 8, no++); DermieGarden(k, w, gd); } else { Front(k, p.kind, p.name, p.style, p.paint, p.trim, L, (float)dz, (float)(gd - low) + 6, no++); Flags(k, w, L, gd); }
+            if (!walls_.TryGetValue(p.id, out var w)) continue; var k = new Kit(); float L = (float)Math.Min(w.L, 84); double g = feel.Ground(w.X + Math.Cos(w.A) * 8, w.Y + Math.Sin(w.A) * 8), low = g, high = g; for (double u = -L / 2; u <= L / 2; u += L / 8) { double h = feel.Ground(w.X + Math.Cos(w.A) * 7 - Math.Sin(w.A) * u, w.Y + Math.Sin(w.A) * 7 + Math.Cos(w.A) * u); low = Math.Min(low, h); high = Math.Max(high, h); } double dz = w.Dz, gd = feel.Ground(w.X + Math.Cos(w.A) * 7 - Math.Sin(w.A) * dz, w.Y + Math.Sin(w.A) * 7 + Math.Cos(w.A) * dz); if (p.id == "dermies") { DermieFront(k, (float)dz, (float)(gd - low) + 8, no++); DermieGarden(k, w, gd); } else if (p.id == "veils") VeilFront(k, w, gd, (float)(gd - low) + 8); else { Front(k, p.kind, p.name, p.style, p.paint, p.trim, L, (float)dz, (float)(gd - low) + 6, no++); Flags(k, w, L, gd); }
             var n = new Node3D { Transform = new Transform3D(new Basis(Vector3.Up, (float)-w.A), new Vector3((float)w.X, (float)gd, (float)w.Y)) }; root.AddChild(n); n.AddChild(new MeshInstance3D { Mesh = k.Mesh(), MaterialOverride = frontMat, VisibilityRangeEnd = 420 }); var l = new OmniLight3D { LightColor = new Color(1, .8f, .52f), OmniRange = 9, LightEnergy = 1.6f, Visible = false, DistanceFadeEnabled = true, DistanceFadeBegin = 60, DistanceFadeLength = 20, Position = P(w.X + Math.Cos(w.A) * 13 - Math.Sin(w.A) * dz * .4, gd + 33, w.Y + Math.Sin(w.A) * 13 + Math.Cos(w.A) * dz * .4) }; AddChild(l); fronts.Add((SpotOf(p.id), l, n));
         }
         YardsMake(); TunePlace();
