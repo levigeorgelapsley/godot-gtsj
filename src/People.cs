@@ -6,7 +6,7 @@ using System.Text.Json;
 /// The people, out of data/people.gz. The bones of every step are in one picture, so a person is three shapes (near, middling, far) and a couple of numbers
 public partial class People
 {
-    internal record struct Clip(int Row, int N, float Secs, float V); internal class Kind { public string Name; public Mesh[] Lod = new Mesh[3]; public Clip Stand, Walk, Run; public int Sit; /* how tall, against the way he was made (Cast.cs) */ public float Tall = 1; /* has something in the right hand (Cast.cs) */ public bool Bag; /* a guard's shape in the PSNI's colours */ public bool Green; /* Cast.cs, CastMore.cs */ public bool African, Robed; } readonly List<Kind> kinds = new(); ShaderMaterial mat; /* the ones to pick somebody out of at random; the PSNI's officer comes after them, and is never one of them */ public int Kinds => Psni; /// the nth sort of young fella there is
+    internal record struct Clip(int Row, int N, float Secs, float V); internal class Kind { public Vector3[] Skin; public string Name; public Mesh[] Lod = new Mesh[3]; public Clip Stand, Walk, Run; public int Sit; /* how tall, against the way he was made (Cast.cs) */ public float Tall = 1; /* has something in the right hand (Cast.cs) */ public bool Bag; /* a guard's shape in the PSNI's colours */ public bool Green; /* Cast.cs, CastMore.cs */ public bool African, Robed; } readonly List<Kind> kinds = new(); ShaderMaterial mat; /* the ones to pick somebody out of at random; the PSNI's officer comes after them, and is never one of them */ public int Kinds => Psni; /// the nth sort of young fella there is
     public int Lad(int n) { var l = new List<int>(); for (int i = 0; i < kinds.Count; i++) if (kinds[i].Name == "lad") l.Add(i); return l.Count == 0 ? 5 : l[n % l.Count]; } public int All => kinds.Count; public int Psni { get; private set; } static readonly StringName forceN = "force"; public string NameOf(int k) => kinds[k].Name;
     static Mesh Shape(Pack p, JsonElement g)
     {
@@ -34,7 +34,7 @@ public partial class People
         half = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, Half>(all.ToArray()).ToArray(); TW = tw; hand = new float[tw * 4 * Rows]; for (int i = Rows - 1; i >= 0; i--) free.Push(i); byHand = ImageTexture.CreateFromImage(Image.CreateFromData(tw, Rows, false, Image.Format.Rgbaf, new byte[hand.Length * 4]));
         mat = new ShaderMaterial { Shader = w.Sh("person") }; mat.SetShaderParameter("by_hand", byHand); meat = new ShaderMaterial { Shader = w.Sh("meat") }; mat.SetShaderParameter("bones", ImageTexture.CreateFromImage(Image.CreateFromData(tw, row, false, Image.Format.Rgbah, all.ToArray()))); mat.SetShaderParameter("map", p.Tex(Pack.I(p.J, "map"))); mat.SetShaderParameter("cloth", p.Tex(Pack.I(p.J, "cloth"))); mat.SetShaderParameter("face", p.Tex(Pack.I(p.J, "face")));
     }
-    const int Rows = 80; readonly Half[] half; readonly int TW; readonly float[] hand; readonly Stack<int> free = new(); readonly ImageTexture byHand; bool changed; readonly Material meat; static ArrayMesh stump;
+    const int Rows = 80; readonly Half[] half; readonly int TW; readonly float[] hand; readonly Stack<int> free = new(); readonly ImageTexture byHand; bool changed; readonly Material meat; static ArrayMesh stump, neck, insides;
     /// once a frame, after everybody has moved
     public void Send() { if (!changed) return; changed = false; var b = sent ??= new byte[hand.Length * 4]; Buffer.BlockCopy(hand, 0, b, 0, b.Length); using var i = Image.CreateFromData(TW, Rows, false, Image.Format.Rgbaf, b); byHand.Update(i); } byte[] sent;
     public int Free => free.Count;
@@ -65,10 +65,21 @@ public partial class People
         public void Lose(Part p, bool only = false)
         {
             var c = Cuts[(int)p]; if (only) foreach (var m in M) m?.SetInstanceShaderParameter(onlyN, c.bones); else { Gone |= c.bones; foreach (var m in M) m?.SetInstanceShaderParameter(goneN, Gone); }
-            var cap = new MeshInstance3D { Mesh = stump ??= Blood.Stump(), MaterialOverride = Of.meat }; Root.AddChild(cap); caps.Add((cap, only ? c.bone : c.stays, c.at, only ? -c.way : c.way, c.r));
+            var cap = new MeshInstance3D { Mesh = p == Part.Head ? neck ??= Blood.Stump(true) : stump ??= Blood.Stump(), MaterialOverride = Of.meat }; Root.AddChild(cap); caps.Add((cap, only ? c.bone : c.stays, c.at, only ? -c.way : c.way, c.r));
         }
         /// a wound at a spot on a bone (as he was made), that soaks out to so wide
         public void Wound(Vector3 at, float to) { int k = wounds++ % 4; wound[k] = new Vector4(at.X, at.Y, at.Z, .03f); grow[k] = to; }
+        /// a hole so wide (in m, as he was made) where something going that way went in, and another where it came out if it did. The whole part of the number the shader has is the hole, in 4 mm; what's over is how far it has soaked
+        public void Shot(Vector3 at, Vector3 way, float to, float hole, float through = 0)
+        {
+            way = way.Normalized(); void One(Vector3 from, float h, float soak) { int k = wounds++ % 4; var v = Skin(from); wound[k] = new Vector4(v.X, v.Y, v.Z, .03f + MathF.Round(h / .004f)); grow[k] = MathF.Round(h / .004f) + Math.Min(.9f, soak); } One(at - way * .12f, hole, to); if (through > 0) One(at + way * .14f, through, to * 1.25f);
+        }
+        // the nearest of his skin (or his clothes) to there
+        Vector3 Skin(Vector3 p) { var a = K.Skin ??= (K.Lod[1] as ArrayMesh)?.SurfaceGetArrays(0)[(int)Mesh.ArrayType.Vertex].AsVector3Array() ?? Array.Empty<Vector3>(); var v = p; float d = 1e9f; foreach (var q in a) { float e = q.DistanceSquaredTo(p); if (e < d) { d = e; v = q; } } return v; }
+        /// his insides, out at the front of his belly
+        public void Spill() { var cap = new MeshInstance3D { Mesh = insides ??= Blood.Insides(), MaterialOverride = Of.meat }; Root.AddChild(cap); caps.Add((cap, Rag.Abd, Skin(new Vector3(.4f, 1.08f, 0)) - new Vector3(.012f, 0, 0), Vector3.Right, .085f)); }
+        internal int Wounds => wounds; internal int Holes { get { int n = 0; foreach (var g in grow) if (g >= 1) n++; return n; } }
+
         public void Bleed(float dt) { for (int k = 0; k < 4; k++) if (wound[k].W < grow[k]) { wound[k].W = Math.Min(grow[k], wound[k].W + dt * (grow[k] - wound[k].W + .02f) * .8f); foreach (var m in M) m?.SetInstanceShaderParameter(woundN[k], wound[k]); } }
         /// good as new
         public void Mend() { Drop(); Gone = 0; wounds = 0; foreach (var c in caps) c.m.QueueFree(); caps.Clear(); for (int k = 0; k < 4; k++) { wound[k] = default; grow[k] = 0; } foreach (var m in M) if (m != null) { m.SetInstanceShaderParameter(goneN, 0); m.SetInstanceShaderParameter(onlyN, 0); foreach (var n in woundN) m.SetInstanceShaderParameter(n, Vector4.Zero); } }
