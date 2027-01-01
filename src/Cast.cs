@@ -21,7 +21,7 @@ public partial class People
     static float On(Raw r, int i, Func<int, bool> of) { var w = r.W[i]; float s = 0; for (int k = 0; k < 4; k++) if (of(r.Bi[i * 4 + k])) s += w[k]; return s / Math.Max(.01f, w.R + w.G + w.B + w.A); }
 
     /// what one of them is like
-    sealed class Look_ { public string Name, Is; /* one of a kind: Loucifer.cs */ public int Head, Top, Legs; public Vector3? TopC, LegC, Hair; public float Skin, Fat, Tall = 1; public bool Hands, NoCollar, Cap, Beanie, Bucket, Scarf, Beard, Tash, Pack, Vis, Skirt, Hoops, Phones; public Vector3 Extra = Vector3.One, Extra2 = Vector3.One; /* the rest: CastMore.cs */ public Vector3? Tone; public bool Dark, Kufi, House; public Hair_ Do; public Robe Gown; public Vector3 C1, C2, C3; }
+    sealed class Look_ { public string Name, Is; /* one of a kind: Loucifer.cs */ public int Head, Top, Legs; public Vector3? TopC, LegC, Hair; public float Skin, Fat, Tall = 1; public bool Hands, NoCollar, Cap, Beanie, Bucket, Scarf, Beard, Tash, Pack, Vis, Skirt, Hoops, Phones; public Vector3 Extra = Vector3.One, Extra2 = Vector3.One; /* the rest: CastMore.cs */ public Vector3? Tone; public bool Dark, Kufi, House; public int Kippah; /* Blitman.cs */ public Hair_ Do; public Robe Gown; public Vector3 C1, C2, C3; }
     static Vector3 Hex(string h) { var c = new Color(h).SrgbToLinear(); return new(c.R, c.G, c.B); }
 
     sealed partial class Sew
@@ -74,7 +74,7 @@ public partial class People
             if (q.Vis && bit == Bit.Top && k is 0 or 3 && v.Y > .88f && On(r, i, b => b is >= 3 and <= 6 or >= 18 and <= 25) < .5f) { bool tape = v.Y is > 1.06f and < 1.105f or > 1.19f and < 1.235f; c = tape ? new Vector3(.62f, .64f, .66f) : new Vector3(.62f, .80f, .05f); c /= k == 0 ? Vector3.One * Math.Max(.25f, Map(r, i).X * .4f + Map(r, i).Y * .4f + Map(r, i).Z * .2f) : Vector3.One; }
             s.V.Add(Fuller(v, r.N[i], On(r, i, b => b is >= 3 and <= 6 or >= 18 and <= 25), k, q.Fat)); s.N.Add(r.N[i]); s.U.Add(r.U[i]); s.W.Add(r.W[i]); for (int j = 0; j < 4; j++) { s.Bi.Add(r.Bi[i * 4 + j]); s.Mt.Add(r.Mt[i * 4 + j]); } foreach (float z in new[] { c.X, c.Y, c.Z }) s.Col.Add((byte)Math.Clamp(MathF.Sqrt(Math.Max(0, z) / 2) * 255, 0, 255)); s.Col.Add(r.Col[i * 4 + 3]); s.Det.Add(r.Det[i * 2]); s.Det.Add(r.Det[i * 2 + 1]);
         }
-        Extras_(q, s, head, lod); Grown(q, s, head, lod); return Shape(s.V.ToArray(), s.N.ToArray(), s.U.ToArray(), s.W.ToArray(), s.I.ToArray(), s.Col.ToArray(), s.Det.ToArray(), s.Mt.ToArray(), s.Bi.ToArray());
+        Extras_(q, s, head, lod); Grown(q, s, head, lod); if (q.Kippah > 0) Kippah(s, head, q.Kippah); return Shape(s.V.ToArray(), s.N.ToArray(), s.U.ToArray(), s.W.ToArray(), s.I.ToArray(), s.Col.ToArray(), s.Det.ToArray(), s.Mt.ToArray(), s.Bi.ToArray());
     }
     // fatter (or thinner): mostly round the belly, some on the legs, arms and jaw. By where a bit of him is and not by what it is, so a coat and the trousers under it go out together
     static Vector3 Fuller(Vector3 v, Vector3 n, float arm, int k, float fat)

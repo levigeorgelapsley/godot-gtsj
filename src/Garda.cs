@@ -15,14 +15,14 @@ public partial class Main
     double heat, copT, unseen, blockT, patrolT = 25, crashT = -9, spotT = -9; bool met, gardaOff; Car knownCar; int sightI; readonly Random dice = new(41);   // (its own dice, so the older tests fall as they did)
     static readonly string[][] Radio = {
         null,
-        new[] { "Lifford: \"Go out and have a word with him, would yez?\"", "Somebody's rung the guards on ye", "Lifford: \"There's a hallion actin' the maggot\"" },
-        new[] { "Lifford: \"All cars. Aye, him AGAIN\"", "They've left their dinners for this", "Lifford: \"Bring the batons\"" },
-        new[] { "Lifford: \"Shut the road. Use the good cars\"", "Now ye've done it, hi", "Lifford: \"I want him, and I want him afore the news\"" },
-        new[] { "Lifford: \"Give the lads the guns. The LOADED ones\"", "Armed Support's on the road", "They've stopped askin' nicely" },
-        new[] { "Lifford: \"Every guard in Donegal. Wake them that's sleepin'\"", "The whole county's after ye", "Lifford: \"I don't care if he's yer cousin\"" } };
-    static readonly string[] LostSay = { "Ye lost them", "They're away home for their tea", "Lifford: \"Forget it. He'll turn up\"" };
-    static readonly string[] LiftSay = { "They made ye a cup o' tea, and took it off ye", "Lifted, printed, and laughed at", "The sergeant knows yer mother", "Ye got the cell wi' the smell" };
-    static readonly string[] OutSay = { "Out ye go. They forgot to ask for the gun", "Let out the back door. Yer car's where ye left it", "Mind yerself now, says the sergeant, and kept yer sweets" };
+        new[] { "Lifford: \"Go out and have a word with him, would yez?\"", "Somebody's rung the guards on ye", "Lifford: \"There's a hallion actin' the maggot\"", "Sgt. Blitman: \"Dezzie? Ask him nicely. The once\"" },
+        new[] { "Lifford: \"All cars. Aye, him AGAIN\"", "They've left their dinners for this", "Lifford: \"Bring the batons\"", "Sgt. Blitman: \"Him AGAIN? I'd just wet the tay\"" },
+        new[] { "Lifford: \"Shut the road. Use the good cars\"", "Now ye've done it, hi", "Lifford: \"I want him, and I want him afore the news\"", "Sgt. Blitman: \"Shut the road. And somebody write it DOWN\"" },
+        new[] { "Lifford: \"Give the lads the guns. The LOADED ones\"", "Armed Support's on the road", "They've stopped askin' nicely", "Sgt. Blitman: \"Guns, then. Sign for them. ALL of yez\"" },
+        new[] { "Lifford: \"Every guard in Donegal. Wake them that's sleepin'\"", "The whole county's after ye", "Lifford: \"I don't care if he's yer cousin\"", "Sgt. Blitman: \"Right. I'll get him meself. Mind me tay\"" } };
+    static readonly string[] LostSay = { "Ye lost them", "They're away home for their tea", "Lifford: \"Forget it. He'll turn up\"", "Sgt. Blitman: \"Leave him. He'll be in to report himself\"" };
+    static readonly string[] LiftSay = { "They made ye a cup o' tea, and took it off ye", "Lifted, printed, and laughed at", "Sergeant Blitman knows yer mother", "Sergeant Blitman did the forms. All nine pages", "Ye got the cell wi' the smell" };
+    static readonly string[] OutSay = { "Out ye go. They forgot to ask for the gun", "Let out the back door. Yer car's where ye left it", "Mind yerself now, says Sergeant Blitman, and gave ye a bun for the road" };
     string Pick(string[] l) => l[dice.Next(l.Length)];
     double Dice(double a, double b) => a + (b - a) * dice.NextDouble();
 

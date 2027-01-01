@@ -238,6 +238,13 @@ The town, Manorcunningham, and the roads out to them from Lifford and St Johnsto
 
 Tests: `--drive=letterkenny,stjohnston`, `--drive=letterkenny,lifford`, `--folk=letterkenny`, `--chase --town=letterkenny`.
 
+**The south side of the town** (1 January 2027, Levi's ask): the estates at Lismonaghan, out past Old Town and The Spires, and the roads round them, down to 2,050 m south of the old middle of the map.
+- It's baked by the browser game's map-maker, on its branch `letterkenny-south` (pushed there, never to be merged), and joined on by `src/PackSouth.cs`: `--headless -- --pack=FOLDER --old=data --south --to=NEW`, copy NEW over `data/`, then `--oldwalls --walls=make` and `--walls=lows`. The ground meets the old ground exactly, and nothing more than 80 m north of the old edge has changed. Pictures nothing used any more (110 MB) were left out.
+- LISMONAGHAN is a place by itself, with its name on the screen when he comes into it.
+- People out walking no longer stop for a rest where a car is waiting on them (`HoldsUp`, `src/Walk.cs`): one stood on the Old Town bridge and held up the road.
+
+Tests: `--check`, `--rooms`, `--chase --town=letterkenny`, `--folk=lismonaghan`, `--drive=` from Lismonaghan to Manorcunningham and to Lifford and from Letterkenny to it, `--nature --talk --brawl --chase --chavs --travel --jobs=1/2 --jobs=2/2`. **Not checked:** timed there, or played by hand.
+
 **The roundabouts** (`src/Rounds.cs`, 30 December 2026; Levi's ask). `data/rounds.json` has every one on the map with its ring and its one-way slips, out of the raw OpenStreetMap downloads (`tools/rounds.pl` writes it). Traffic used to go both ways round all of them; now it goes clockwise, and in and out by the right slip (`Roundabouts.Turn`, on top of `Two.Wrong` in `Dual.cs`), and so does the way to his pin. The Polestar, the Dry Arch and the Manor one (OpenStreetMap calls it Pluck) are laid out as well: a kerbed, mown middle that a car can mount (`Feel.Mound`), low islands between in and out, lanes, yield lines and signs, chevrons. The middles of the last two were ploughed fields. At the Dry Arch are the two steel railway workers on their stone arch, made from what's written about them and not from a photograph. What stands on the Manor one couldn't be found out, so it's shrubs and flowers. People don't walk round the middles. **Test:** `--rounds` (`--headless --fixed-fps 60`). **Not checked:** driven by hand. Drivers don't yield to who's on it already, only to who's in front of them. The other 35 aren't laid out, only made one way.
 
 **Timed with all five parts joined**, 27 December 2026, GTX 1650, 1920x1080, High, `--bench=14 --hour=13`, no other copy of the game running (short: a guide only). None had a frame over 50 ms:
