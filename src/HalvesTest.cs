@@ -9,9 +9,27 @@ public partial class Main
     IEnumerator<int> haT; int haWait, haBad; double haUi;
     void HalvesTest()
     {
-        if (!ready || t < .5) return; haT ??= HalvesGo(); if (haWait-- > 0 || ui < haUi) return; if (haT.MoveNext()) { haWait = haT.Current; haUi = ui + (haWait + .5) / 60; return;   /* (and in a window, where the frames are shorter, as long as so many of them would be) */ } GD.Print(haBad == 0 ? "split screen: all as it should be" : $"split screen: {haBad} WRONG"); args.Remove("halves"); GetTree().Quit(haBad == 0 ? 0 : 1);
+        if (!ready || t < .5) return; haT ??= args.ContainsKey("others") ? OthersGo() : HalvesGo(); if (haWait-- > 0 || ui < haUi) return; if (haT.MoveNext()) { haWait = haT.Current; haUi = ui + (haWait + .5) / 60; return;   /* (and in a window, where the frames are shorter, as long as so many of them would be) */ } GD.Print(haBad == 0 ? "split screen: all as it should be" : $"split screen: {haBad} WRONG"); args.Remove("halves"); GetTree().Quit(haBad == 0 ? 0 : 1);
     }
     void HaIs(string s, bool ok, string more = "") { GD.Print($"  {s}: {(ok ? "yes" : "NO")}{(more == "" ? "" : $" ({more})")}"); if (!ok) haBad++; }
+    /// --halves --others (--halves=NAME --others in a window, for pictures): one of them in his own eyes, close up, and what the other one sees of him
+    IEnumerator<int> OthersGo()
+    {
+        string pic = args["halves"] ?? ""; void Shot(string n) { if (pic != "") GetViewport().GetTexture().GetImage().SavePng($"{pic}-{n}.png"); } gardaOff = true; hush = true; hour = 13; PalStart(3); yield return 20;
+        static uint On(Node n) { if (n is VisualInstance3D v) return v.Layers; foreach (var k in n.GetChildren()) { uint q = On(k); if (q != 0) return q; } return 0; } var him = pal.His; const uint one = 1u << 10, two = 1u << 11;
+        HaIs("each camera leaves out what's only for the other", (cam.CullMask & two) == 0 && (cam.CullMask & one) != 0 && (pal.Cam.CullMask & one) == 0 && (pal.Cam.CullMask & two) != 0);
+        void Face2(double gap) { double a = yaw; pal.Px = px + Math.Cos(a) * gap; pal.Py = py + Math.Sin(a) * gap; pal.Yaw = pal.Pface = a + Math.PI; }
+        mine.Sim.X += 300; Face2(20); FirstOn(true); yield return 40; Face2(20); yield return 5; Shot("o1-first"); AsHim(() => FirstOn(true)); yield return 30; Face2(20); yield return 5; Shot("o2-both");
+        has[Gid.Hunting] = true; loaded[Gid.Hunting] = 5; Take(Gid.Hunting); yield return 50; Face2(22); yield return 5; Shot("o3-gun"); HaIs("the gun in the world is for the other one only, and not hidden", armless && gun.Visible && On(gun) == two && him.armless == (him.seen?.Visible == true)); HaIs("he's all there himself", me.Root.Visible && On(me.Root) == 1);
+        Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = MouseButton.Right, Pressed = true }); Input.MouseMode = Input.MouseModeEnum.Captured; yield return 40; rmb = true; yield return 40; Face2(22); yield return 5; Shot("o4-scope"); HaIs("down the scope he's still there for the other one", scopeK > .5 && me.Root.Visible && On(me.Root) == two && gun.Visible && On(gun) == two && Now.Shown is { Visible: true, CastShadow: GeometryInstance3D.ShadowCastingSetting.On }, $"scope {scopeK:0.0}, gun {gun.Visible} {On(gun)}, {Now.Shown?.Visible}, {Now.Shown?.CastShadow}, {(gun.Position - new Vector3((float)px, (float)Footing(px, py), (float)py))}"); rmb = false; yield return 30; HaIs("and it's put back after", scopeK < .5 && On(me.Root) == 1); weapon = 0; yield return 20;
+        foreach (bool his in new[] { false, true })
+        {
+            var (kx, ky, ka) = KerbCar(px, py, 60); SetCar(mine, kx, ky, ka); if (his) { if (car != null) InOut(); AsHim(() => { FirstOn(true); GetIn(mine); }); FirstOn(false); } else { AsHim(() => FirstOn(false)); FirstOn(true); GetIn(mine); }
+            void Look2(double side) { double a = ka + Math.PI + side, x = kx - Math.Cos(a) * 60, y = ky - Math.Sin(a) * 60; if (his) { px = x; py = y; yaw = pface = a; } else { pal.Px = x; pal.Py = y; pal.Yaw = pal.Pface = a; } } Look2(Math.PI); yield return 40; Look2(Math.PI); yield return 5; Shot(his ? "o7-his-back" : "o5-back"); Look2(1.4); yield return 30; Look2(1.4); yield return 5; Shot(his ? "o8-his-side" : "o6-side");
+            var r = mine.SeatOf(0); uint other = his ? one : two; HaIs($"player {(his ? 2 : 1)} at the wheel in his own eyes: he's in the seat for the other one, and not for himself", r is { Me: true, At: not null } && On(r.At.At) == other, $"{r?.At != null}"); var cb = his ? him.cabin : cabin; HaIs("and the dash is only for him", cb != null && On(cb) == (his ? two : one)); if (his) { AsHim(PalOut); } else { InOut(); } yield return 10;
+        }
+        FirstOn(true); yield return 10; PalEnd(); yield return 10; HaIs("and when it ends it's all on the one layer", On(me.Root) == 1 && On(gun) == 1 && satAll.TrueForAll(s => s.Lay == 1)); Shot("o9-alone");
+    }
     IEnumerator<int> HalvesGo()
     {
         const int his = 3, other = 5; gardaOff = true;

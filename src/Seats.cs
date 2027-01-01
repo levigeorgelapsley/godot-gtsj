@@ -32,7 +32,7 @@ public partial class Main
     };
     static Place3 Room(Car c) { if (Seating.TryGetValue(c.Kind.Name, out var p)) return p; if (Showroom.Of(c.Kind.Name) is { } f) return Seating[c.Kind.Name] = new(f.Hip, f.Side, f.Back, f.Size, f.BackSize, f.Seats, f.Shown); return Seating["polo"]; } static (Vector3 at, float size) Chair(Car c, int seat) { var p = Room(c); return seat switch { 0 => (p.Hip, p.Size), 1 => (p.Side, p.Size), 2 => (p.Back, p.BackSize), _ => (new Vector3(p.Back.X, p.Back.Y, -p.Back.Z), p.BackSize) }; }
 
-    public class InSeat { public Node3D At = new(); internal People.Body B; internal MeshInstance3D Wheel; internal Rider Of; internal Car In; }
+    public class InSeat { public Node3D At = new(); internal People.Body B; internal MeshInstance3D Wheel; internal Rider Of; internal Car In; internal uint Lay = 1; }
     readonly List<InSeat> satAll = new(); readonly Stack<InSeat> satFree = new(); const float SatFar = 118; readonly Random seatDice = new(77); readonly Dictionary<string, int> kindNo = new(); Mesh wheelMesh; ShaderMaterial wheelMat; int seatI, seatFrame;
     int NamedKind(string n) => kindNo.GetValueOrDefault(n, 1);
     InSeat NewSat() { var s = new InSeat { B = people.Make(null, 1, 0) }; s.At.AddChild(s.B.Root); s.Wheel = new MeshInstance3D { Mesh = wheelMesh, MaterialOverride = wheelMat, Position = People.Hub, Basis = People.Tilt, VisibilityRangeEnd = 45, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off }; s.At.AddChild(s.Wheel); s.B.InCar(SatFar); satAll.Add(s); return s; }
@@ -103,7 +103,7 @@ public partial class Main
         for (int i = 0; i < cars.Count; i++)
         {
             var c = cars[i]; Whose(c, CopOf(c), dt); Knocks(c, dt); double dx = c.Sim.X - eye.X, dy = c.Sim.Y - eye.Z, d2 = dx * dx + dy * dy; bool near = c.Root.Visible && d2 < (AtWheel(c) ? 1e9 : c.In.Count > 0 && c.In[0].At != null ? far2 * 1.05 : far2) && (AtWheel(c) || d2 < eye2 || InGlass(c.Sim.X, c.Sim.Y)); int shown = Room(c).Shown;
-            foreach (var r in c.In) { bool on = near && r.Seat < shown && !(r.Me && first && !PalHas(c)); if (on != (r.At != null)) { if (on) Sit(c, r); else Unsit(r); } if (on && (d2 < 300 * 300 || (seatFrame + i) % 5 == 0)) Posed(c, r, d2 < 300 * 300 ? dt : dt * 5); }
+            foreach (var r in c.In) { bool eyes = r.Me && (c == pal?.Car ? pal.First : first && c == car), on = near && r.Seat < shown && !(eyes && pal == null); if (on != (r.At != null)) { if (on) Sit(c, r); else Unsit(r); } if (on) { uint lay = !eyes ? 1 : c == pal.Car ? 1u << 10 : 1u << 11; if (r.At.Lay != lay) Layered(r.At.At, r.At.Lay = lay); }   /* (out of his own sight, and not the other one's) */ if (on && (d2 < 300 * 300 || (seatFrame + i) % 5 == 0)) Posed(c, r, d2 < 300 * 300 ? dt : dt * 5); }
         }
         foreach (var s in satAll) if (s.Of != null && !s.In.Root.Visible) Unsit(s.Of);
         SeatsOut(dt); DoorsStep(dt); if (args.ContainsKey("seats")) SeatsTest(dt); if (args.ContainsKey("seatpic")) SeatsPic();

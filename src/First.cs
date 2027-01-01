@@ -27,7 +27,7 @@ public partial class Main
     // his eyes, at the wheel
     void Wheel(double dt)
     {
-        var c = car.Sim; if (cabin == null) { if (!cabins.TryGetValue(car.Kind.Name, out cabin)) cabins[car.Kind.Name] = cabin = new Cabin(world, car.Kind); car.Body.AddChild(cabin); car.Lining(true, cabin.Eye); }
+        var c = car.Sim; if (cabin == null) { if (!cabins.TryGetValue(car.Kind.Name, out cabin)) cabins[car.Kind.Name] = cabin = new Cabin(world, car.Kind); car.Body.AddChild(cabin); Layered(cabin, MyLayer); car.Lining(true, cabin.Eye, noKeys); }
         double lx = Curve(Axis(JoyAxis.RightX), 0.2, 1), ly = Curve(Axis(JoyAxis.RightY), 0.2, 1); if (lx != 0 || ly != 0) Look(lx * 3 * dt, ly * 1.6 * dt);
         if (t - headT > 1.2 && Math.Abs(c.Speed) > 40) { double q = Math.Min(1, dt * 4); headY -= headY * q; headP += (0.05 - headP) * q; }
         cabin.Show(c.Steer, Math.Abs(c.Speed) * 0.19, night); var T = car.Root.Transform * car.Body.Transform; var B = T.Basis; float sh = (float)c.Shake * 0.05f; var at = T * (cabin.Eye + new Vector3(0, ((float)rnd.NextDouble() * 2 - 1) * sh, ((float)rnd.NextDouble() * 2 - 1) * sh));

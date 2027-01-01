@@ -64,7 +64,7 @@ public partial class Main
     // ---- begun and ended
     void PalStart(int device)
     {
-        HisSwap(); Piece.Change = PalSwap; var o = pal = new Pal { Pad = device, Me = people.Make(root, 0, .6), Since = ui, His = new Main() }; palSus = false; if (pad == device) { pad = -1; byPad = false; } palIs = PalIs.On; if (!palHeard) { palHeard = true; Input.JoyConnectionChanged += (d, on) => { if (pal == null || on || d != pal.Pad) return; pal.Pad = -1; paused = true; linkSaid = "Player 2's controller is away. The bottom button on it, or on another, and he's back"; }; }
+        Armless(false); HisSwap(); Piece.Change = PalSwap; var o = pal = new Pal { Pad = device, Me = people.Make(root, 0, .6), Since = ui, His = new Main() }; palSus = false; if (pad == device) { pad = -1; byPad = false; } palIs = PalIs.On; if (!palHeard) { palHeard = true; Input.JoyConnectionChanged += (d, on) => { if (pal == null || on || d != pal.Pad) return; pal.Pad = -1; paused = true; linkSaid = "Player 2's controller is away. The bottom button on it, or on another, and he's back"; }; }
         SubViewport View() { var v = new SubViewport { RenderTargetUpdateMode = SubViewport.UpdateMode.Always, GuiDisableInput = true, HandleInputLocally = false, Size = new(960, 1080) }; AddChild(v); return v; } o.ViewA = View(); o.ViewB = View();
         // the same light and weather, from the world; but the last touches to the picture are each camera's own, for they keep things the size of it
         o.Look = new Look(); var looks = new Godot.Collections.Array<CompositorEffect> { o.Look }; o.Me.Jumper(true); o.Cam = new Camera3D { Near = .25f, Far = 12000, Compositor = new Compositor { CompositorEffects = looks } }; GC.KeepAlive(looks); o.ViewB.AddChild(o.Cam); o.Cam.Current = true;
@@ -77,7 +77,7 @@ public partial class Main
     bool palHeard;
     void PalEnd()
     {
-        if (pal == null) return; var o = pal; PalSwap(); try { MenuShutQuiet(); PlayStop(); JackStop(); if (ride != null) RideOut(true); if (car != null) PalOut(); boat = null; if (cabin != null) { cabin.GetParent()?.RemoveChild(cabin); cabin = null; } HisGone(); } finally { PalSwap(); } if (ride != null) RideOut(true); palSus = false; cam.CullMask = 0xFFFFF; Layered(seen, 1);
+        if (pal == null) return; var o = pal; PalSwap(); try { MenuShutQuiet(); PlayStop(); JackStop(); if (ride != null) RideOut(true); if (car != null) PalOut(); boat = null; if (cabin != null) { cabin.GetParent()?.RemoveChild(cabin); cabin = null; } HisGone(); } finally { PalSwap(); } if (ride != null) RideOut(true); Armless(false); layMe = layGun = 1; foreach (var n in new Node[] { me.Root, gun, sleeve }) Layered(n, 1); foreach (var s in satAll) Layered(s.At, s.Lay = 1); palSus = false; cam.CullMask = 0xFFFFF; Layered(seen, 1);
         o.ViewA.RemoveChild(cam); AddChild(cam); cam.Current = true; GetViewport().Disable3D = false; o.Me.Free(); o.His.Free(); pal = null; palIs = PalIs.Off; PalHalf(false); foreach (Node n in new Node[] { o.Under, o.Over_, o.ViewA, o.ViewB }) n.QueueFree();
     }
     // what lies over the whole of the picture lies over player 1's half of it, and what he's shown doesn't run over into the other
@@ -116,7 +116,7 @@ public partial class Main
     /// the rest of him, once player 1's are done
     void PalOn(double dt)
     {
-        if (palIs != PalIs.On) return; if (pal.His.liftT < 0 && IsIndoors(pal.Px, pal.Py) != IsIndoors(px, py)) PalIn(); bool d0 = deaf; double hx = car?.Sim.X ?? px, hy = car?.Sim.Y ?? py; var his = car; PalSwap(); try { using var lev = Feel.From(MyLevel()); deaf = bigOpen || menuOpen; PalTurn(dt, hx, hy, his); } finally { PalSwap(); deaf = d0; }
+        if (palIs != PalIs.On) return; if (pal.His.liftT < 0 && IsIndoors(pal.Px, pal.Py) != IsIndoors(px, py)) PalIn(); bool d0 = deaf; double hx = car?.Sim.X ?? px, hy = car?.Sim.Y ?? py; var his = car; PalSwap(); try { using var lev = Feel.From(MyLevel()); deaf = bigOpen || menuOpen; PalTurn(dt, hx, hy, his); } finally { PalSwap(); deaf = d0; } EachOf(Eyed);
     }
     // (changed over: px and car and the rest are player 2's here, and pal has player 1's)
     void PalTurn(double dt, double hx, double hy, Car his)

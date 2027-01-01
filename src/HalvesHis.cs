@@ -16,7 +16,7 @@ public partial class Main
         "arms has loaded spare weapon hot clickT throwT hitT rackT zoom sightK letT aimWas carAim hitDead threw throwTo trigOn wasOne shownArm fired trig lastHit scopeYaw scopeUp fullT helpPull helpSee helpA " +
         "wheelPick wheelAt qHeld qPad qFor slowK crossR roundY roundP roundT outT outK outWay toldLong sleeve wool fist " +
         // his own eyes
-        "bobbing eyeOn eyeUp eyeM gaze headY headP headT eyeZ ffov cabin cabins inHand seen seenMat seenW seenUp seenDip seenRun seenSway seenStepK seenLag seenYaw seenGaze seenShade seenShadeT seenShadeTo handsN seenCar fistR fistL armless " +
+        "bobbing eyeOn eyeUp eyeM gaze headY headP headT eyeZ ffov cabin cabins inHand layMe layGun seen seenMat seenW seenUp seenDip seenRun seenSway seenStepK seenLag seenYaw seenGaze seenShade seenShadeT seenShadeTo handsN seenCar fistR fistL armless " +
         // getting in and out
         "jack jackM mixM mixM2 seatM camK camA camF ride rideSat " +
         // drink, and the other thing
@@ -83,6 +83,9 @@ public partial class Main
     // ---- for what isn't done by one of them or the other but to them
     /// that, done as player 2. Nothing, if there isn't one
     void AsHim(Action a) { if (pal == null || noKeys) { if (noKeys) a(); return; } PalSwap(); try { a(); } finally { PalSwap(); } }
+    /// the layer only he sees, and the one only the other one does. What's left out of his own eyes (himself down a scope, the gun he has a nearer one of) is still there for the other
+    uint MyLayer => noKeys ? 1u << 11 : 1u << 10; uint layMe = 1, layGun = 1;
+    void Eyed() { bool scope = pal != null && scopeK > .5 && car == null; uint his = noKeys ? 1u << 10 : 1u << 11, a = scope ? his : 1, b = scope || pal != null && armless ? his : 1; if (layMe != a) Layered(me.Root, layMe = a); if (layGun != b) { layGun = b; Layered(gun, b); Layered(sleeve, b); } }
     /// that, done as player 1, whoever's asking: the jobs are his
     void AsFirst(Action a) { if (!noKeys) { a(); return; } PalSwap(); try { a(); } finally { PalSwap(); } }
     /// that, done to each of them that's playing
