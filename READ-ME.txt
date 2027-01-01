@@ -29,8 +29,10 @@ Up on the cross  graphics              Down on the cross   sound on or off
 Right on it      talk, buy, go in doors  Left on it         bubbles or subtitles
 Plug it in before or after starting, whichever.
 
-SPLIT SCREEN, a first go at it: stop the game, press K (A (B) on a controller), and player 2 presses B (A) on another controller. One of ye can have
-the keyboard. Player 2 can walk, drive, and get in beside player 1, and no more than that yet. K again ends it.
+SPLIT SCREEN: stop the game, press K (A (B) on a controller), and player 2 presses B (A) on another controller. One of ye can have the keyboard.
+Player 2 is the man in the wine jumper. He can do near enough all that player 1 can: cars and boats, fists and guns, shops, pubs and jobs. Each of ye has his
+own map and menus. Money, stars and jobs are shared. Ye go in and out of buildings together, and it's player 1 who has to reach the places in a job.
+K again ends it.
 
 PLAYING ONLINE, a first go at it: stop the game and press O (X (Y) on a controller) to be the host. The rest, up to seven, stop theirs, press I (B (A))
 and type in the code off the host's screen. Everybody needs the same version of the game. In the one house that is all. To let in somebody from
