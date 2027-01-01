@@ -17,7 +17,7 @@ public partial class Room
         ("pub_derry", "pub", "THE WEE CANNON", "DERRY", 59318, -46125, 4, "141418", "d8a848"), ("chipper_derry", "chipper", "CODSWALLOP", "DERRY", 59650, -46000, 1, "b8342a", "fff0c0"), ("bookies_derry", "bookies", "SURE THING", "DERRY", 59000, -46300, 1, "5a1f6a", "ffd84a"),
         ("pub_letterkenny", "pub", "THE CROOKED PEW", "LETTERKENNY", -139830, -9310, 0, "1c3a2a", "e8c868"), ("pub_letterkenny2", "pub", "THE LAST HILL", "LETTERKENNY", -140640, -6640, 3, "5a1c2c", "f0d8a0"), ("chipper_letterkenny", "chipper", "THE SALTY SPUD", "LETTERKENNY", -139400, -9720, 1, "1c6a5a", "ffe08a"), ("shop_letterkenny", "shop", "BITS & BOBS & BREAD", "LETTERKENNY", -140500, -7640, 1, "2c4a8a", "f4e4b8"),
         ("bookies_letterkenny", "bookies", "NEARLY WON", "LETTERKENNY", -139730, -9200, 1, "1c5a2c", "ffd84a"), ("garda_letterkenny", "garda", "GARDA SÍOCHÁNA", "LETTERKENNY", -140020, -8700, 1, "2a4a8a", "f2f2ee"),
-        ("club_letterkenny", "club", "THE VELVET TURNIP", "LETTERKENNY", -139600, -8900, 0, "3a0f24", "ff9ac4"), ("dermies", "home", "DERMIE'S", "ST JOHNSTON", -5937, 2555, 1, "7c937a", "f4f0dc"),
+        ("club_letterkenny", "club", "SVETLANAS", "LETTERKENNY", -139600, -8900, 0, "45463e", "a39c84"), ("dermies", "home", "DERMIE'S", "ST JOHNSTON", -5937, 2555, 1, "7c937a", "f4f0dc"),
     };
     /// how many places there are inside for others to stand somebody (Main.StandIn): Marks[0] is beside the counter
     public byte[] Foot; public readonly List<(float x, float z, float face)> Marks = new();
