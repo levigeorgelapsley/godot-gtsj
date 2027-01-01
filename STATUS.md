@@ -1,7 +1,7 @@
 # Where things are
 
 ## Being worked on
-**Levi's Claude, 1 January 2027: on parked cars, and then calling the car, branch `parked`.** The gore is in. After it, in order: IDEAS.md, "Next, from Levi". v0.7.1 is out, with these in it: the Velvet Turnip is Svetlanas, a bleak Serbian brothel; the guards park and walk when no car can reach him; and split screen in full ("Split screen", below). **Nobody has played any of it by hand yet.**
+**Levi's Claude, 1 January 2027: on the south side of Letterkenny (the map), branch `south`.** The gore, the parked cars and calling the car are in. After it, in order: IDEAS.md, "Next, from Levi". v0.7.1 is out, with these in it: the Velvet Turnip is Svetlanas, a bleak Serbian brothel; the guards park and walk when no car can reach him; and split screen in full ("Split screen", below). **Nobody has played any of it by hand yet.**
 
 **Levi's Claude, on the PC that can build, 31 December 2026:** all six branches in BRANCHES.md are built, mended, tested and in `main`: sinking cars, Eugene's taxi, the chavs, Dermie's and the jailbreak, playing online, and split screen (`split-one`; `split-screen` isn't used). Now v0.7.0. **Nobody has played any of it by hand yet**, only the tests and pictures.
 

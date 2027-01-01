@@ -63,10 +63,10 @@ public partial class Main
     {
         double bd = 1e18; (double, double, double) best = default; for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) foreach (int i in traffic.By.At(x + a * 1000, y + b * 1000))
                 { var n = traffic.ND[i]; if (n.Code > 2 || n.To.Length == 0) continue; var m = traffic.ND[n.To[0]]; double h = Math.Atan2(m.Y - n.Y, m.X - n.X); foreach (int s in new[] { -1, 1 }) { double o = Math.Max(10, n.Hw - 22), X = n.X + Math.Sin(h) * s * o, Y = n.Y - Math.Cos(h) * s * o, d = Far(X, Y, x, y); if (d < least || d >= bd || feel.Inside(X, Y, 24) || feel.Wet(X, Y, 25) || feel.Under(X, Y, 0) || !Bare(X, Y, 24) || Taken(X, Y)) continue; bd = d; best = (X, Y, s > 0 ? h : h + Math.PI); } }
-        if (bd < 1e17) return best; var q = traffic.ND[Near(x, y, 2)]; return (q.X, q.Y, 0); bool Taken(double X, double Y) { foreach (var q in jcars) if (Far(q.C.Sim.X, q.C.Sim.Y, X, Y) < 95) return true; return mine != null && Far(mine.Sim.X, mine.Sim.Y, X, Y) < 95; }
+        if (bd < 1e17) return best; var q = traffic.ND[Near(x, y, 2)]; return (q.X, q.Y, 0); bool Taken(double X, double Y) { foreach (var q in jcars) if (Far(q.C.Sim.X, q.C.Sim.Y, X, Y) < 95) return true; foreach (var p in parks) if (Far(p.Sim.X, p.Sim.Y, X, Y) < 95) return true; return mine != null && Far(mine.Sim.X, mine.Sim.Y, X, Y) < 95; }
     }
     /// whatever of the traffic is standing where a car is wanted goes somewhere else
-    void Shift(Car c) { foreach (var d in drivers) if (d.C != c && Far(d.C.Sim.X, d.C.Sim.Y, c.Sim.X, c.Sim.Y) < 110) { int i = Ahead(c.Sim.X, c.Sim.Y, 2000); if (i >= 0) traffic.Put(d, i); } }
+    void Shift(Car c) { foreach (var d in drivers) if (d.C != c && Far(d.C.Sim.X, d.C.Sim.Y, c.Sim.X, c.Sim.Y) < 110) { int i = Ahead(c.Sim.X, c.Sim.Y, 2000); if (i >= 0) traffic.Put(d, i); } for (int k = 0; k < parks.Count; k++) { var p = parks[k]; if (p != c && OnKerb(p) && Far(p.Sim.X, p.Sim.Y, c.Sim.X, c.Sim.Y) < 110) Away(p, k); } }
 
     // ---------------------------------------------------------------- the ones with work to give
     void CastMake()

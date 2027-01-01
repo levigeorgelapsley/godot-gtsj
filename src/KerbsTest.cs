@@ -1,0 +1,26 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+
+/// --parked --headless --fixed-fps 60: the cars left about, one lifted, and his own sent for. --parked=NAME in a window: pictures of them as it goes
+public partial class Main
+{
+    IEnumerator<int> pkT; int pkWait, pkBad; void PkIs(string what, bool ok, string more = "") { if (!ok) pkBad++; GD.Print($"  {what}: {(ok ? "yes" : "NO")}{(more == "" ? "" : $" ({more})")}"); }
+    void ParkTest() { if (!args.ContainsKey("parked") || args["parked"] == "on") return; if (pkWait-- > 0) return; pkT ??= ParkGo(); if (pkT.MoveNext()) { pkWait = pkT.Current; return; } GD.Print(pkBad == 0 ? "parked: all as it should be" : $"parked: {pkBad} WRONG"); GetTree().Quit(); }
+    IEnumerator<int> ParkGo()
+    {
+        string pic = args["parked"] ?? ""; void Shot(string n) { if (pic != "") GetViewport().GetTexture().GetImage().SavePng($"{pic}-{n}.png"); } gardaOff = true; hush = true; yield return 200;
+        List<Car> Out() => parks.FindAll(c => c.Root.Visible && Far(c.Sim.X, c.Sim.Y, px, py) < ParkGone);
+        foreach (string town in args.ContainsKey("send") ? new[] { "CARRIGANS" } : new[] { "CARRIGANS", "DERRY", "LETTERKENNY" })
+        {
+            var v = feel.Towns.Find(q => q.Name == town); var at = Kerb(v.X, v.Y); px = at.x; py = at.y; cinit = false; int was = parkPut; yield return 260; var l = Out(); PkIs($"{town}: some parked about", l.Count >= 3, $"{l.Count}"); int inside = 0, tar = 0; foreach (var c in l) { double s = Math.Sin(c.Sim.Angle), k = Math.Cos(c.Sim.Angle); for (int i = -1; i <= 1; i++) if (feel.Inside(c.Sim.X + k * c.Sim.Len * .45 * i, c.Sim.Y + s * c.Sim.Len * .45 * i, 4)) inside++; int n = traffic.ND.Count; if (Road(c.Sim.X, c.Sim.Y) is var r && r >= 0 && Far(traffic.ND[r].X, traffic.ND[r].Y, c.Sim.X, c.Sim.Y) > 700) tar++; } PkIs("none in a wall, or away from a road", inside == 0 && tar == 0, $"{inside}, {tar}");
+            if (pic != "" && l.Count > 0) { l.Sort((a, b) => Far(a.Sim.X, a.Sim.Y, px, py).CompareTo(Far(b.Sim.X, b.Sim.Y, px, py))); for (int i = 0; i < Math.Min(2, l.Count); i++) { var c = l[i].Sim; double a = c.Angle + .5; px = c.X - Math.Cos(a) * 70; py = c.Y - Math.Sin(a) * 70; yaw = pface = a; cinit = false; yield return 40; Shot($"{town.ToLowerInvariant()}{i + 1}"); } }
+            var stood = new Dictionary<Car, (double, double)>(); foreach (var c in Out()) stood[c] = (c.Sim.X, c.Sim.Y); yield return args.ContainsKey("send") ? 60 : 1500; int moved = 0, jams = 0; foreach (var (c, p) in stood) if (c.Root.Visible && Far(c.Sim.X, c.Sim.Y, p.Item1, p.Item2) is > 25 and < 600) moved++; foreach (var d in drivers) if (!d.Home && d.Jam > 12) jams++; PkIs("the traffic gets by them", moved <= 2 && jams <= 1, $"{moved} of {stood.Count} shoved, {jams} jammed");
+        }
+        var got = Out()[0]; double ang = got.Sim.Angle; px = got.Sim.X + Math.Sin(ang) * 30; py = got.Sim.Y - Math.Cos(ang) * 30; if (feel.Inside(px, py, 4)) { px = got.Sim.X - Math.Sin(ang) * 30; py = got.Sim.Y + Math.Cos(ang) * 30; } cinit = false; yield return 5; Climb(); for (int i = 0; i < 300 && car == null; i++) yield return 1; PkIs("he gets into one, and it's his to drive", car == got && !OnKerb(got), car?.Kind.Name ?? "no car"); alarmed = got; alarmT = 3; yield return 5; PkIs("the alarm goes", alarmed == got); yield return 200; PkIs("and stops", alarmed == null);
+        if (car != null) { car.Sim.Speed = 0; InOut(); } yield return 20; var far = feel.Towns.Find(q => q.Name == (args.ContainsKey("send") ? "LETTERKENNY" : "CARRIGANS")); px = far.X; py = far.Y; cinit = false; yield return 400; PkIs("left behind, it's put out again near him", OnKerb(got) && Far(got.Sim.X, got.Sim.Y, px, py) < ParkGone || !got.Root.Visible, $"{Far(got.Sim.X, got.Sim.Y, px, py):0}");
+        for (int go = 0; go < (args.ContainsKey("send") ? 6 : 1); go++) { int w0 = fetched; var k2 = Kerb(px, py); px = k2.x; py = k2.y; if (go > 0) { var v = feel.Towns[go * 2]; k2 = Kerb(v.X, v.Y); px = k2.x; py = k2.y; cinit = false; } SetCar(mine, px + 9000, py + 9000, 0); stars = 0; yield return 90; Summon(); PkIs("his car's sent for, and somebody brings it", fetch != null && mine.SeatOf(0) is { Dead: false } && Far(mine.Sim.X, mine.Sim.Y, px, py) < 5000, $"{Far(mine.Sim.X, mine.Sim.Y, px, py):0} off"); PkIs("it's no use asking twice", FetchNo() != null); double t0 = t; bool shot = false; for (int i = 0; i < 7200 && fetch != null; i++) { if (pic != "" && !shot && Far(mine.Sim.X, mine.Sim.Y, px, py) < 260) { shot = true; yaw = Math.Atan2(mine.Sim.Y - py, mine.Sim.X - px); yield return 20; Shot("coming"); } yield return 1; }
+        PkIs("and it gets to him", fetched == w0 + 1 && Far(mine.Sim.X, mine.Sim.Y, px, py) < 420, $"{t - t0:0} s, {Far(mine.Sim.X, mine.Sim.Y, px, py):0} off"); yaw = Math.Atan2(mine.Sim.Y - py, mine.Sim.X - px); yield return 30; Shot("there"); PkIs("with nobody in it, and standing", mine.SeatOf(0) == null && Math.Abs(mine.Sim.Speed) < 15 && mine.Root.Visible); PkIs("and when it's there, it's only over there", FetchNo() != null || Far(mine.Sim.X, mine.Sim.Y, px, py) >= 260); }
+        stars = 2; SetCar(mine, px + 9000, py + 9000, 0); PkIs("not with the guards after him", FetchNo() != null); stars = 0; PkIs("but after that, aye", FetchNo() == null, FetchNo() ?? "");
+    }
+}
