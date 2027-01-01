@@ -117,7 +117,7 @@ public partial class Main
         }
     }
     /// where the words go over him: lower if he's sat, or down on his hunkers
-    double HeadOf(Walker w) => w.In != null && w.Pose != null && w.Do == Inn.How.Sit ? w.High + 19.5 : 33 - (w.PoseIs == Act.Cower ? 11 * w.PoseK : w.PoseIs == Act.Hands ? -4 * w.PoseK : 0);
+    double HeadOf(Walker w) => w == veilMan ? 18 : w.In != null && w.Pose != null && w.Do == Inn.How.Sit ? w.High + 19.5 : 33 - (w.PoseIs == Act.Cower ? 11 * w.PoseK : w.PoseIs == Act.Hands ? -4 * w.PoseK : 0);
     void ChatDraw(Piece q, int k)
     {
         if (k >= chatL.Count || chatL[k].L == null) return; var c = chatL[k]; int z = inRoom != null ? 23 : 20; float row = z + 6, w = c.Wide, h = c.High; var line = c.Rank == 1 ? Stamp.Whin : Stamp.Cream; q.Plate(new Rect2(-w / 2 + 3, -h - 11, w, h), new Color(0, 0, 0, .3f), 9); if (c.Up > 4) { q.DrawLine(new(0, -17), new(0, c.Up), Stamp.Ink, 6); q.DrawCircle(new(0, c.Up), 6, Stamp.Ink); q.DrawLine(new(0, -17), new(0, c.Up), line, 2); q.DrawCircle(new(0, c.Up), 3.5f, line); }   // (lifted: a string down to whoever said it) else q.DrawColoredPolygon(new Vector2[] { new(-9, -17), new(9, -17), new(0, 0) }, Stamp.Ink);
