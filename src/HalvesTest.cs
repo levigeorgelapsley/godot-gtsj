@@ -96,10 +96,18 @@ public partial class Main
         // ---- a job: either of them can take one on, and it's for the both of them
         if (!jobsOff)
         {
-            Walker w = null; string who = null; foreach (var (id, q) in givers) if (w == null && Has(id) != null) { w = q; who = id; } HaIs("somebody has a job", w != null); if (w != null)
+            Walker w = null; string who = null; foreach (var (id, q) in givers) if (w == null && Has(id) != null && q.Mood == Mood.Calm) { w = q; who = id; } HaIs("somebody has a job", w != null); if (w != null)
             {
-                px = w.StayX + 300; py = w.StayY; Push(ref px, ref py, 7, true); yield return 60; PalSwap(); px = w.X + Math.Cos(w.Face) * 20; py = w.Y + Math.Sin(w.Face) * 20; PalSwap(); yield return 4; HaIs("player 2 is asked", him.offerNow.Contains("Talk to") || him.offerNow.Contains("Ask"), him.offerNow); Tap(his, JoyButton.DpadRight); yield return 5; HaIs("and the job's on", run != null, run?.J.Name); yield return 20; HaIs("it's said on the both halves", goalP.Visible && him.goalP.Visible && him.words == words && talkP.Visible && him.talkP.Visible, him.words); Shot("13-job"); if (run != null) { Fail("That's enough o' that"); again = null; } yield return 5;
+                px = w.StayX + 300; py = w.StayY; Push(ref px, ref py, 7, true); yield return 60; PalSwap(); px = w.X + Math.Cos(w.Face) * 20; py = w.Y + Math.Sin(w.Face) * 20; PalSwap(); yield return 4; HaIs("player 2 is asked", him.offerNow.Contains("Talk to") || him.offerNow.Contains("Ask"), him.offerNow != "" ? him.offerNow : $"nothing: {who} is {Far(pal.Px, pal.Py, w.X, w.Y):0} off him, {w.Mood}, shown {w.B.Root.Visible}, says {w.Tv:0.0}; he is down {him.meRag != null}, lifted {him.liftT:0.0}, in a car {pal.Car != null}, indoors {inRoom != null}, on {him.ride != null}, offer '{him.offer}'"); Tap(his, JoyButton.DpadRight); yield return 5; HaIs("and the job's on", run != null, run?.J.Name); yield return 20; HaIs("it's said on the both halves", goalP.Visible && him.goalP.Visible && him.words == words && talkP.Visible && him.talkP.Visible, him.words); Shot("13-job"); if (run != null) { Fail("That's enough o' that"); again = null; } yield return 5;
             }
+        }
+
+        // ---- the one car between two of them: never the two at the one wheel, nobody left sitting in one that's been swapped, no taxi from the seat of it, and if it blows they're both hurt
+        {
+            meRag = null; him.meRag = null; stars = 0; life = him.life = 100; var (sx, sy, sa) = KerbCar(px, py, 60); SetCar(mine, sx, sy, sa); px = sx; py = sy; GetIn(mine); yield return 3; PalSwap(); if (car != null) PalOut(); px = sx + 40; py = sy; Push(ref px, ref py, 7, true); GetIn(mine); PalSwap(); yield return 5; HaIs("the two of them are never at the one wheel", car == mine && pal.Car == null);
+            var old = mine; AsHim(() => Bring(ownI)); yield return 5; HaIs("player 2 swaps the car player 1's sitting in: he's put out of it", mine != old && car == null && cars.Contains(mine) && !GodotObject.IsInstanceValid(old.Root)); yield return 20;
+            PalSwap(); px = mine.Sim.X; py = mine.Sim.Y; GetIn(mine); PalSwap(); px = mine.Sim.X + 20; py = mine.Sim.Y; ride = mine; rideSat = Seat(mine, 1, 0); rideSat.Put = true; yield return 5; HaIs("player 1 rides with him, and can't ring the taxi", ride == mine && pal.Car == mine && TaxiNo() != null, $"{TaxiNo()}; riding {ride != null}, player 2 in {pal.Car != null}");
+            life = him.life = 100; CarShot(mine, mine.Root.Position, 1, false); Blow(mine, wrecks[mine]); yield return 2; HaIs("it blows up with the both of them in it: they're out of it, and hurt", ride == null && car == null && pal.Car == null && life < 100 && him.life < 100, $"{life:0}, {him.life:0}"); yield return 200; void Up() { meRag = null; meUp = null; liftT = -1; life = 100; me.Mend(); me.Cut(first); } EachOf(Up); stars = 0; black.Visible = false; yield return 5;
         }
 
         // ---- stopped, and what can't be done with it split
@@ -108,6 +116,6 @@ public partial class Main
 
         // ---- and put back
         var gone = pal; paused = true; yield return 3; Hit(Key.K); yield return 5; HaIs("K again ends it", palIs == PalIs.Off && pal == null); HaIs("the one camera's where it was", cam == camWas && cam.GetParent() == this && cam.Current && !GetViewport().Disable3D); HaIs("and so is the rest", me == meWas && myLev == levWas && !noKeys && black.AnchorRight == 1 && !face.ClipContents && GetWindow() != null); paused = false; yield return 10; HaIs("his half's away", !GodotObject.IsInstanceValid(gone.ViewB));
-        ax = px; ay = py; Press(Key.W, true); yield return 60; Press(Key.W, false); HaIs("and player 1 walks on", Far(px, py, ax, ay) > 15);
+        for (int k = 0; k < 4; k++) { ax = px; ay = py; Press(Key.W, true); yield return 60; Press(Key.W, false); if (Far(px, py, ax, ay) > 15) break; yaw += Math.PI / 2; yield return 2; }   /* (there may be a wreck or a wall before him) */ HaIs("and player 1 walks on", Far(px, py, ax, ay) > 15, $"{Far(px, py, ax, ay):0}; down {meRag != null}, getting up {meUp != null}, lifted {liftT:0}, life {life:0}, in a car {car != null}, riding {ride != null}, at a door {jack != null}, stopped {paused}, menu {menuOpen}, map {bigOpen}, wet {swims}, black {dimT:0.0}, deaf {deaf}");
     }
 }

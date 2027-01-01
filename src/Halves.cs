@@ -42,7 +42,7 @@ public partial class Main
     {
         if (palIs == PalIs.Off || e is not (InputEventJoypadButton or InputEventJoypadMotion)) return false; var b = e as InputEventJoypadButton; bool a = b is { Pressed: true, ButtonIndex: JoyButton.A };
         if (palIs == PalIs.Asking) { if (e.Device == askPad) return false; if (a) palSoon = e.Device; return true; }
-        if (pal.Pad < 0 && e.Device != pad) { if (a) { pal.Pad = e.Device; linkSaid = ""; } return true; }   // (his went dead: this is it back, or another one)
+        if (pal.Pad < 0 && e.Device != pad) { if (a) { pal.Pad = e.Device; linkSaid = ""; AsHim(() => PadNames(e.Device)); } return true; }   // (his went dead: this is it back, or another one)
         if (e.Device != pal.Pad) return false; if (b is not { Pressed: true }) return true;
         if (b.ButtonIndex == JoyButton.Start && !pal.His.menuOpen && !pal.His.bigOpen) { paused = !paused; if (!paused) Input.MouseMode = Input.MouseModeEnum.Captured; } else if (!paused) pal.Pressed.Enqueue(b.ButtonIndex); return true;   // (kept for his turn, and done then)
     }
@@ -71,13 +71,13 @@ public partial class Main
         RemoveChild(cam); o.ViewA.AddChild(cam); cam.Current = true; GetViewport().Disable3D = true;
         o.Under = new CanvasLayer { Layer = -20 }; AddChild(o.Under); o.Back = new ColorRect { Color = Colors.Black, MouseFilter = Control.MouseFilterEnum.Ignore }; o.Under.AddChild(o.Back); TextureRect Pic(SubViewport v) { var p = new TextureRect { Texture = v.GetTexture(), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.Scale, MouseFilter = Control.MouseFilterEnum.Ignore }; o.Under.AddChild(p); return p; } o.PicA = Pic(o.ViewA); o.PicB = Pic(o.ViewB);
         o.Over_ = new CanvasLayer { Layer = 4 }; AddChild(o.Over_); o.Page = new Control { MouseFilter = Control.MouseFilterEnum.Ignore, ClipContents = true }; o.Over_.AddChild(o.Page); o.Card = new Piece { On = PalCard }; o.Page.AddChild(o.Card); o.Line = new ColorRect { Color = Stamp.Ink, MouseFilter = Control.MouseFilterEnum.Ignore }; o.Over_.AddChild(o.Line);
-        cam.CullMask = ~(1u << 11); o.Cam.CullMask = ~(1u << 10); Layered(seen, 1u << 10); PalHalf(true); PalSwap(); try { HisMake(o.His); PalBeside(o.Car?.Sim.X ?? o.Px, o.Car?.Sim.Y ?? o.Py, o.Car?.Sim.Angle ?? o.Pface, o.Car == null ? 26 : o.Car.Sim.Wid / 2 + 12); me.Show(px, py, feel.Ground(px, py), pface, 0, 0); Behind(0); } finally { PalSwap(); }
+        cam.CullMask = ~(1u << 11); o.Cam.CullMask = ~(1u << 10); Layered(seen, 1u << 10); PalHalf(true); PalSwap(); try { HisMake(o.His); PadNames(device); PalBeside(o.Car?.Sim.X ?? o.Px, o.Car?.Sim.Y ?? o.Py, o.Car?.Sim.Angle ?? o.Pface, o.Car == null ? 26 : o.Car.Sim.Wid / 2 + 12); me.Show(px, py, feel.Ground(px, py), pface, 0, 0); Behind(0); } finally { PalSwap(); }
         PalFit(); paused = false; Input.MouseMode = Input.MouseModeEnum.Captured;
     }
     bool palHeard;
     void PalEnd()
     {
-        if (pal == null) return; var o = pal; PalSwap(); try { JackStop(); if (ride != null) RideOut(true); if (car != null) PalOut(); boat = null; if (cabin != null) { cabin.GetParent()?.RemoveChild(cabin); cabin = null; } HisGone(); } finally { PalSwap(); } if (ride != null) RideOut(true); palSus = false; cam.CullMask = 0xFFFFF; Layered(seen, 1);
+        if (pal == null) return; var o = pal; PalSwap(); try { MenuShutQuiet(); PlayStop(); JackStop(); if (ride != null) RideOut(true); if (car != null) PalOut(); boat = null; if (cabin != null) { cabin.GetParent()?.RemoveChild(cabin); cabin = null; } HisGone(); } finally { PalSwap(); } if (ride != null) RideOut(true); palSus = false; cam.CullMask = 0xFFFFF; Layered(seen, 1);
         o.ViewA.RemoveChild(cam); AddChild(cam); cam.Current = true; GetViewport().Disable3D = false; o.Me.Free(); o.His.Free(); pal = null; palIs = PalIs.Off; PalHalf(false); foreach (Node n in new Node[] { o.Under, o.Over_, o.ViewA, o.ViewB }) n.QueueFree();
     }
     // what lies over the whole of the picture lies over player 1's half of it, and what he's shown doesn't run over into the other
@@ -122,7 +122,7 @@ public partial class Main
     void PalTurn(double dt, double hx, double hy, Car his)
     {
         var o = pal; HisParts(dt); while (o.Pressed.Count > 0) { PadDown(o.Pressed.Dequeue()); deaf = bigOpen || menuOpen; } WheelOn(dt); HisGuns(dt);
-        if (car != null) { if (Burnt(car) || !cars.Contains(car)) PalOut(); else { px = car.Sim.X; py = car.Sim.Y; if (Alight(car)) PalTell("She's on fire! GET OUT!"); } }
+        if (car != null) { if (car == his || Burnt(car) || !cars.Contains(car)) PalOut();   /* (two can't be at the one wheel) */ else { px = car.Sim.X; py = car.Sim.Y; if (Alight(car)) PalTell("She's on fire! GET OUT!"); } }
         double d = Far(px, py, hx, hy); palFar = d > PalWarn; o.BackT -= dt; if (d > PalMost && o.BackT < 0 && liftT < 0) { PalBack(hx, hy, his); PalTell("Back with player 1"); palFar = false; } Wet();
         HisTurn(dt); HisRest(dt);
     }

@@ -6,8 +6,8 @@ using System.Collections.Generic;
 /// All four are grown men and women, and made up. They stand on the footpath, in the gap between two buildings, and are only there while he's about. What's in him is never saved, and is gone when he's killed or lifted. Test: --chavs
 public partial class People
 {
-    /// where they come in House, after the five of the Velvet Turnip (Club.cs), in the order of Main.ChavNames
-    public const int Chavs = 5;
+    /// where they come in House, after the five that work in Svetlanas and the seven that sit in it (HouseLooks in Club.cs), in the order of Main.ChavNames
+    public const int Chavs = 12;
     static IEnumerable<Look_> ChavLooks(int man, int man2, int woman2, int lad)
     {
         Look_ P(string n, int head, int top, int legs, string cloth, string hair, float fat, float tall) => new() { House = true, Name = n, Head = head, Top = top, Legs = legs, TopC = Hex(cloth), LegC = Hex(cloth), Hair = Hex(hair), Fat = fat, Tall = tall };

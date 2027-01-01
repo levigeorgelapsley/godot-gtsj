@@ -20,6 +20,7 @@ public partial class Main
     string TaxiNo()
     {
         if (MeDown || life <= 0 || liftT >= 0 || jack != null || dimT >= 0) return "Ye're in no state to ring anybody";
+        if (ride != null) return "Get out o' the car first";
         if (stars > 0 || hunted) return "\"I'm not stoppin' for ye wi' THEM behind ye\"";
         if (run != null) return "Ye've a job on. Finish that first";
         if (inRoom != null || indoors != null) return "Go on out intil the street first";
@@ -49,7 +50,7 @@ public partial class Main
         // (it's black by now. If he was knocked down or lifted while it went black, Rooms.cs drops this, and nothing is paid)
         dimRest = () =>
         {
-            if (stars > 0 || !Spend(fare)) return; double from = hour; hour = (hour + hours) % 24; if (hour < from) days++; hourSeen = hour; drunk = Math.Max(0, drunk - hours * .5); wind = 1;
+            if (stars > 0 || ride != null || !Spend(fare)) return; double from = hour; hour = (hour + hours) % 24; if (hour < from) days++; hourSeen = hour; drunk = Math.Max(0, drunk - hours * .5); wind = 1;
             foreach (var w in folk) if (w.Mood == Mood.Fight) w.Mood = Mood.Calm; StandBy(q.X, q.Y); Push(ref px, ref py, 7, true); pvx = pvy = 0; pitch = .2; cinit = false; eyeZ = double.NaN;
             if (taxiTows) { var k = KerbCar(px, py, 60); SetCar(mine, k.x, k.y, k.a); Shift(mine); Push(ref px, ref py, 7, true); } SetNight(true); taxiTo = q.Name; taxiT = 0;
         };

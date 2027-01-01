@@ -16,7 +16,7 @@ public partial class Main
         "arms has loaded spare weapon hot clickT throwT hitT rackT zoom sightK letT aimWas carAim hitDead threw throwTo trigOn wasOne shownArm fired trig lastHit scopeYaw scopeUp fullT helpPull helpSee helpA " +
         "wheelPick wheelAt qHeld qPad qFor slowK crossR roundY roundP roundT outT outK outWay toldLong sleeve wool fist " +
         // his own eyes
-        "bobbing eyeOn eyeUp eyeM gaze headY headP headT eyeZ ffov cabin cabins inHand seen seenW seenUp seenDip seenRun seenSway seenStepK seenLag seenYaw seenGaze seenShade seenShadeT seenShadeTo handsN seenCar fistR fistL armless " +
+        "bobbing eyeOn eyeUp eyeM gaze headY headP headT eyeZ ffov cabin cabins inHand seen seenMat seenW seenUp seenDip seenRun seenSway seenStepK seenLag seenYaw seenGaze seenShade seenShadeT seenShadeTo handsN seenCar fistR fistL armless " +
         // getting in and out
         "jack jackM mixM mixM2 seatM camK camA camF ride rideSat " +
         // drink, and the other thing

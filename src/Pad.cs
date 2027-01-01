@@ -16,9 +16,13 @@ public partial class Main
     {
         if (PalHears(e)) { GetViewport().SetInputAsHandled(); return; }   // (player 2's: Halves.cs)
         if (e is InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: false }) rmb = false;   // (heard here, before anything on the screen can keep it to itself: he'd go on aiming till the next click)
-        if (e is InputEventKey or InputEventMouseButton) { byPad = false; return; } bool hit = e is InputEventJoypadButton { Pressed: true } || e is InputEventJoypadMotion m && Math.Abs(m.AxisValue) > .4; if (!hit) return; byPad = true; if (e.Device == pad) return; pad = e.Device;
-        string n = Input.GetJoyName(pad).ToLowerInvariant(); bool nin = n.Contains("nintendo") || n.Contains("switch") || n.Contains("pro controller") || n.Contains("joy-con"), ps = n.Contains("ps4") || n.Contains("ps5") || n.Contains("dualsense") || n.Contains("dualshock") || n.Contains("playstation");
-        (top, left, bottom, right, view, start, rt, lt, rb, lb) = nin ? ("X", "Y", "B", "A", "Minus", "Plus", "ZR", "ZL", "R", "L") : ps ? ("Triangle", "Square", "Cross", "Circle", "Share", "Options", "R2", "L2", "R1", "L1") : ("Y", "X", "A", "B", "Back", "Start", "RT", "LT", "RB", "LB"); GD.Print($"playing with controller {pad}: {n}");
+        if (e is InputEventKey or InputEventMouseButton) { byPad = false; return; } bool hit = e is InputEventJoypadButton { Pressed: true } || e is InputEventJoypadMotion m && Math.Abs(m.AxisValue) > .4; if (!hit) return; byPad = true; if (e.Device == pad) return; pad = e.Device; PadNames(pad); GD.Print($"playing with controller {pad}: {Input.GetJoyName(pad)}");
+    }
+    /// what's written on the buttons of that one
+    void PadNames(int d)
+    {
+        string n = Input.GetJoyName(d).ToLowerInvariant(); bool nin = n.Contains("nintendo") || n.Contains("switch") || n.Contains("pro controller") || n.Contains("joy-con"), ps = n.Contains("ps4") || n.Contains("ps5") || n.Contains("dualsense") || n.Contains("dualshock") || n.Contains("playstation");
+        (top, left, bottom, right, view, start, rt, lt, rb, lb) = nin ? ("X", "Y", "B", "A", "Minus", "Plus", "ZR", "ZL", "R", "L") : ps ? ("Triangle", "Square", "Cross", "Circle", "Share", "Options", "R2", "L2", "R1", "L1") : ("Y", "X", "A", "B", "Back", "Start", "RT", "LT", "RB", "LB");
     }
     void PadDown(JoyButton b)
     {

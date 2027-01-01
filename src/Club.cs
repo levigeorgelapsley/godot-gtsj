@@ -129,7 +129,7 @@ public partial class Main
         clubIn = put(H[1], r.Marks[1].x, r.Marks[1].z, r.Marks[1].face, Inn.How.Stand); clubIn.Who = "DRAGAN"; clubIn.Hard = true; clubIn.Life = 170; clubIn.Wits = 80; clubRuza = put(H[3], r.Marks[3].x, r.Marks[3].z, r.Marks[3].face, Inn.How.Stand); clubRuza.Who = "RUŽA"; clubStair = put(H[4], r.Marks[2].x, r.Marks[2].z, r.Marks[2].face, Inn.How.Stand); clubStair.Who = "VESNA";
     }
     /// a grown man for the chairs in there. They're Serbs, near enough nine in ten, whatever the town outside is (Levi, 1 January 2027); the odd one's from round about
-    int Grown(Random d) { if (people.House.Count > 5 && d.NextDouble() < .88) { var l = people.House.GetRange(5, people.House.Count - 5); var not = l.FindAll(k => !crowd.Exists(w => w.B.Kind == k)); if (not.Count > 0) l = not; return l[d.Next(l.Count)]; } var s = SpotOf(ClubId); int k = s == null ? 0 : Local(s.X, s.Y, d, n => n is "man" or "farmer"); return k > 0 ? k : 4; }
+    int Grown(Random d) { if (people.House.Count >= People.Chavs && d.NextDouble() < .88) { var l = people.House.GetRange(5, People.Chavs - 5);   /* (the chavs come after them) */ var not = l.FindAll(k => !crowd.Exists(w => w.B.Kind == k)); if (not.Count > 0) l = not; return l[d.Next(l.Count)]; } var s = SpotOf(ClubId); int k = s == null ? 0 : Local(s.X, s.Y, d, n => n is "man" or "farmer"); return k > 0 ? k : 4; }
 
     // ---- once a frame while he's in there
     void ClubOn(double dt)
@@ -162,7 +162,7 @@ public partial class Main
         l.Add(Buy("An hour", 80, () => ClubUp(One(new[] { "She kept her coat on. Ye sat at the one end o' the bed and looked at the lino. Neither of ye said anythin'", "There was a wean's photo on the sill, turned til the wall. Ye didn't ask. She saw ye lookin'", "She asked was it still rainin'. It was the only thing she said", "She cried a while with her back til ye, and then stopped, and then the hour was up" }, rnd2), 1))); l.Add(Buy("Ten minutes", 20, () => ClubUp("She looked at the clock the whole time. So did you", .2))); l.Add(("Ask what's in there", 0, () => { if (clubStair != null) Chat(clubStair, One(new[] { "Bed. Chair. Window does not open", "Number two is taken. He only sleeps. He has nowhere", "They are from home, same as me. They send the money back. Don't ask them more" }, rnd2), 3.6); }));
     }
     /// in one of the rooms: the screen goes black, and it's later. It does nobody any good
-    void ClubUp(string after, double hours) { if (dimT >= 0) return; dimTo = null; dimT = 0; dimSwap = false; dimRest = () => { double from = hour; hour = (hour + hours) % 24; if (hour < from) { days++; } hourSeen = hour; drunk = Math.Max(0, drunk - hours * .5); roomHour = null; pvx = pvy = 0; Say(after); }; }
+    void ClubUp(string after, double hours) { if (dimT >= 0) return; dimTo = null; dimT = 0; dimSwap = false; bool his = noKeys; dimRest = () => { double from = hour; hour = (hour + hours) % 24; if (hour < from) { days++; } hourSeen = hour; roomHour = null; void Him_() { drunk = Math.Max(0, drunk - hours * .5); pvx = pvy = 0; Say(after); } if (his) AsHim(Him_); else Him_(); }; }
 
     // ---- the wireless on the counter: made here, a slow sad air on an accordion with a bass and a wee drum, out of a speaker the size of a biscuit. From the street ye'd hardly hear it
     const double Beats = 76;

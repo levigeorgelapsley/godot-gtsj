@@ -18,7 +18,7 @@ public partial class Main
         void Up() { PutAt(-139578, -9566); pvx = pvy = 0; wind = 1; yaw = pface = Math.Atan2(-9878 + 9566, -139388 + 139578); cinit = false; }   // (up the street, with his back to them)
         void To() { PutAt(chavMid.x + Math.Cos(chavMid.a) * 9, chavMid.y + Math.Sin(chavMid.a) * 9); pvx = pvy = 0; cinit = false; }
         bool Says(string[] l) => chats.Exists(c => c.W != null && Array.IndexOf(ChavNames, c.W.Who) >= 0 && Array.IndexOf(l, c.S) >= 0);
-        gardaOff = true; life = 100; ChavIs("the two of them say what they were told to", ChavTalks[0][0].s == "Dyou ever ride a doll on coke" && ChavTalks[0][1].s == "Mannn its such a good buzz liek" && ChavTalks[0][0].who != ChavTalks[0][1].who); ChavIs("there are bodies made for all of them", people.House.Count >= People.Chavs + ChavNames.Length, $"{people.House.Count}"); if (chavBad > 0) yield break;
+        gardaOff = true; life = 100; ChavIs("the two of them say what they were told to", ChavTalks[0][0].s == "Dyou ever ride a doll on coke" && ChavTalks[0][1].s == "Mannn its such a good buzz liek" && ChavTalks[0][0].who != ChavTalks[0][1].who); ChavIs("there are bodies made for all of them", people.House.Count == People.Chavs + ChavNames.Length, $"{people.House.Count}"); if (chavBad > 0) yield break;
 
         // ---- where they are
         Up(); for (int i = 0; i < 100 && !chavsOut; i++) yield return .1; ChavIs("they come out when he's in the town", chavsOut && chavs != null); if (!chavsOut) yield break; yield return .3;

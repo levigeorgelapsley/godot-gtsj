@@ -68,7 +68,7 @@ public partial class Main
     }
     void Sleep()
     {
-        if (dimT >= 0) return; dimTo = null; dimT = 0; dimSwap = false; dimRest = () => { double from = hour; hour = hour is > 5 and < 17 ? 21 : 8; if (hour == 8 && from >= 17) days++; hourSeen = hour; life = 100; wind = 1; drunk = 0; me.Mend(); pvx = pvy = 0; SetNight(true); roomHour = null; Banner(hour == 8 ? "MORNIN'" : "EVENIN'", hour == 8 ? "Ye slept like a man wi' nothin' on his conscience" : "Ye slept through the whole day. Again"); Slept?.Invoke(); };
+        if (dimT >= 0) return; dimTo = null; dimT = 0; dimSwap = false; dimRest = () => { double from = hour; hour = hour is > 5 and < 17 ? 21 : 8; if (hour == 8 && from >= 17) days++; hourSeen = hour; EachOf(() => { life = 100; wind = 1; drunk = 0; me.Mend(); pvx = pvy = 0; }); SetNight(true); roomHour = null; Banner(hour == 8 ? "MORNIN'" : "EVENIN'", hour == 8 ? "Ye slept like a man wi' nothin' on his conscience" : "Ye slept through the whole day. Again"); Slept?.Invoke(); };
     }
     Action dimRest;
 
