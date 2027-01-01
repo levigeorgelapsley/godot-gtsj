@@ -29,7 +29,7 @@ public partial class Main
     void RiverOn(double dt)
     {
         if (args.ContainsKey("river")) RiverTest(dt); if (riverBack > 0) { money += riverBack; riverBack = 0; Note("The boat's away, but ye got yer money back for the drums"); } if (quays.Count < 2) return; foreach (var q in quays) if (!folk.Contains(q.W) || q.W.Mood == Mood.Dead && Far(q.X, q.Y, px, py) > 1300) { if (folk.Contains(q.W)) Unstand(q.W); q.W = Stand(q.Kind, q.X, q.Y, q.A); }
-        var c = boat; if (cargoN > 0)
+        var c = pal != null && cargoIn != null && pal.Boat == cargoIn ? pal.Boat : boat; if (cargoN > 0)
         {
             if (cargoIn != c && Far(cargoIn.X, cargoIn.Y, px, py) > 3400) { DrumsGone(); Note("Somebody's come on yer boat. That's the drums away"); }
             // heavy, she's slower; and a dunt puts one over the side
@@ -37,7 +37,11 @@ public partial class Main
         }
         rWas = c; if (c != null) { rvx = c.Vx; rvy = c.Vy; } Loose(dt); Filling(dt); CargoShow();
         if (customsT > 0 && cargoN > 0 && run == null && (customsT -= dt) <= 0) { if (patrol != null || c != cargoIn || !CustomsOut()) customsT = 8; else customsT = -1; }
-        if (run != null || riverFill != null || inRoom != null || car != null) return; bool chased = patrol?.Do == Rounds.Chase;
+        QuaySays(boat);
+    }
+    void QuaySays(Craft c)
+    {
+        if (quays.Count < 2) return; if (run != null || riverFill != null || inRoom != null || car != null) return; bool chased = patrol?.Do == Rounds.Chase;
         if (c is { Nets: true } && Math.Abs(c.V) < 70) foreach (var q in quays) { if (Far(c.X, c.Y, q.At.HomeX, q.At.HomeY) > 170 || q.W.Mood != Mood.Calm || q.W.Rag != null) continue; if (net != Net.None && netBoat == c) return; Offer(stars > 0 || chased ? $"{q.D.Who}: \"Get rid o' them first\"" : cargoN > 0 && cargoIn == c && cargoWhat == q.D.Buys ? $"Sell {cargoN} drums o' {Goods[cargoWhat].Said}" : "Load the boat", -.5, () => { if (stars > 0 || chased) Note("\"I don't know ye. Away wi' ye\""); else RiverDeal(q); }); return; }
         if (c != null && c == cargoIn && cargoN > 0 && patrol != null && Far(patrol.C.X, patrol.C.Y, c.X, c.Y) < 1500 && patrol.Do != Rounds.Home) Offer("Put the drums over the side", -.4, () => { Over_(cargoN, true); Note("Over they go. They'll float, if ye come back for them"); });
         if (c == null && !swims) foreach (var q in quays) { double d = Far(q.X, q.Y, px, py); if (d < 46 && q.W.Mood == Mood.Calm && q.W.Rag == null) Offer("Talk to " + (q.D == FarMan ? "the Ferryman" : q.D.Who), d, () => { Chat(q.W, stars > 0 ? "Not wi' them after ye" : $"Bring a boat up to the jetty. {char.ToUpper(Goods[q.D.Sells].Said[0]) + Goods[q.D.Sells].Said[1..]}, €{Price(q.D.Sells, q.D)} a drum", 5); Note(q.D == FarMan ? "He sells kerosene, and buys green diesel. Packie's nephew, by Carrigans, is the other way about" : "He sells green diesel, and buys kerosene. The Ferryman, on the far bank, is the other way about"); }); }

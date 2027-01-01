@@ -50,7 +50,7 @@ public partial class Main
 
     void PoachOn(double dt)
     {
-        if (args.ContainsKey("poach")) PoachTest(dt); if (jetties.Count == 0) return; wary = Math.Max(0, wary - dt / 45); fishStock = Math.Min(1, fishStock + dt / 1100); if (bag.Count > 0) { double was = bagAge; bagAge += dt; if (was < 1440 && bagAge >= 1440) Note("Them salmon'll not keep for ever. The Gaffer'll notice"); } PatrolOn(dt); BailiffsOn(); Leaping(dt); GafferOn(); NetOn(dt); DeckFish(); NetShow(dt);
+        if (args.ContainsKey("poach")) PoachTest(dt); if (jetties.Count == 0) return; wary = Math.Max(0, wary - dt / 45); fishStock = Math.Min(1, fishStock + dt / 1100); if (bag.Count > 0) { double was = bagAge; bagAge += dt; if (was < 1440 && bagAge >= 1440) Note("Them salmon'll not keep for ever. The Gaffer'll notice"); } PatrolOn(dt); BailiffsOn(); Leaping(dt); GafferOn(); if (Mans(boat is { Nets: true }, pal?.Boat is { Nets: true })) NetOn(dt); DeckFish(); NetShow(dt);
     }
     void NetOn(double dt)
     {
@@ -119,7 +119,11 @@ public partial class Main
     void GafferOn()
     {
         if (gafferAt is not { } G) return; double d = Far(G.x, G.y, px, py); if (gaffer == null || !folk.Contains(gaffer) || gaffer.Mood == Mood.Dead && d > 1300) { if (gaffer != null && folk.Contains(gaffer)) Unstand(gaffer); GafferIn(); return; }
-        if (car != null || boat != null || swims || inRoom != null || d > 46 || gaffer.Mood != Mood.Calm || gaffer.Rag != null) return; Offer(stars > 0 ? "The Gaffer's sayin' nothin' (get rid o' the guards)" : bag.Count > 0 ? $"Sell the Gaffer {bag.Count} salmon" : "Talk to the Gaffer", d, () => { if (stars > 0) { Chat(gaffer, "Never seen ye before in me life", 3); return; } Gaffer(); });
+        GafferSays();
+    }
+    void GafferSays()
+    {
+        if (gafferAt is not { } G || gaffer == null) return; double d = Far(G.x, G.y, px, py); if (car != null || boat != null || swims || inRoom != null || d > 46 || gaffer.Mood != Mood.Calm || gaffer.Rag != null) return; Offer(stars > 0 ? "The Gaffer's sayin' nothin' (get rid o' the guards)" : bag.Count > 0 ? $"Sell the Gaffer {bag.Count} salmon" : "Talk to the Gaffer", d, () => { if (stars > 0) { Chat(gaffer, "Never seen ye before in me life", 3); return; } Gaffer(); });
     }
     void Gaffer()
     {

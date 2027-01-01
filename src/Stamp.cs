@@ -50,7 +50,9 @@ public static partial class Stamp
 /// A piece of the display that is only drawn again when something in it changes
 public partial class Piece : Control
 {
-    public Action<Piece> On; long said = long.MinValue; public Piece() { MouseFilter = MouseFilterEnum.Ignore; } public override void _Draw() => On?.Invoke(this);
+    public Action<Piece> On; long said = long.MinValue; public Piece() { MouseFilter = MouseFilterEnum.Ignore; }
+    /// made while player 2 was the one playing, it's his, and it's drawn with him changed over (Halves.cs): it's long after his turn that things are drawn
+    public static bool Two; public static Action Change; readonly bool his = Two; public override void _Draw() { bool turn = his != Two && Change != null; if (turn) Change(); try { On?.Invoke(this); } finally { if (turn) Change(); } }
     /// draws it again if what it shows isn't what it showed
     public void Say(long what) { if (what == said) return; said = what; QueueRedraw(); }
 

@@ -27,7 +27,7 @@ public partial class Main
     double Dice(double a, double b) => a + (b - a) * dice.NextDouble();
 
     /// where he is and how he's going, whichever way he's going
-    (double x, double y, double vx, double vy, double v) Him() { if (inRoom != null) { var (sx, sy) = Street(); return (sx, sy, 0, 0, 0); } double vx = car?.Sim.Vx ?? pvx, vy = car?.Sim.Vy ?? pvy; return (car?.Sim.X ?? px, car?.Sim.Y ?? py, vx, vy, Math.Sqrt(vx * vx + vy * vy)); }
+    (double x, double y, double vx, double vy, double v) Him() { if (inRoom != null) { var (sx, sy) = Street(); return (sx, sy, 0, 0, 0); } double vx = (car ?? ride)?.Sim.Vx ?? pvx, vy = (car ?? ride)?.Sim.Vy ?? pvy; return (car?.Sim.X ?? px, car?.Sim.Y ?? py, vx, vy, Math.Sqrt(vx * vx + vy * vy)); }
     static double Far(double ax, double ay, double bx, double by) => Math.Sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by));
     /// no house between the two (low: nor a wall)
     bool Open(double ax, double ay, double bx, double by, bool low = false, double pad = 0)

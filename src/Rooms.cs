@@ -23,8 +23,8 @@ public partial class Main
     Walker StandIn(string id, int kind, int place) { if (!roomBy.TryGetValue(id, out var r)) { var (x, y) = RoomSpot(id, place); return Stand(kind, x, y, 0); } var m = r.Marks[place % r.Marks.Count]; var w = Stand(kind, r.X + m.x, r.Y + m.z, m.face); w.In = id; w.Do = Inn.How.Stand; return w; }
     void Unstand(Walker w) { if (folk.Remove(w)) { w.Lit = 0; lit.Remove(w); w.B.Free(); } }
     /// in through the door of there, wherever he is, or out of where he is: the way the use key does it. now: no fade
-    void GoIn(string id, bool now = false) { if (!roomBy.ContainsKey(id)) return; if (now) { Swap(id); return; } if (dimT >= 0) return; dimTo = id; dimT = 0; dimSwap = false; At("bump", px, py, .35f, 1.5f); }
-    void GoOut(bool now = false) { if (indoors == null) return; if (now) { Swap(null); return; } if (dimT >= 0) return; dimTo = null; dimT = 0; dimSwap = false; At("bump", px, py, .35f, 1.5f); }
+    void GoIn(string id, bool now = false) { if (!roomBy.ContainsKey(id)) return; if (now) { Swap(id); return; } if (dimT >= 0 || Waits(true)) return; dimTo = id; dimT = 0; dimSwap = false; At("bump", px, py, .35f, 1.5f); }
+    void GoOut(bool now = false) { if (indoors == null) return; if (now) { Swap(null); return; } if (dimT >= 0 || Waits(false)) return; dimTo = null; dimT = 0; dimSwap = false; At("bump", px, py, .35f, 1.5f); }
 
     Task<Room[]> roomsJob;
     /// the furniture, the stuff it is made of and the shapes of it all are begun on other threads as soon as the game is, and are there when RoomsMake wants them
@@ -89,7 +89,12 @@ public partial class Main
             else if (dimHold > 0) { if (!TaxiWaits(dt)) dimHold--; dimT = 0; } else { dim.Color = new Color(0, 0, 0, (float)Math.Max(0, 1 - dimT / DimIn)); if (dimT >= DimIn) { dimT = -1; dim.Visible = false; } }
         }
         if (inRoom != null && !IsIndoors(px, py)) { Shut(); Inside(null); eyeZ = double.NaN; }
-        if (inRoom != null) { Lit(); double d = Far(px, py, inRoom.X + inRoom.DoorX, inRoom.Y + inRoom.D / 2 - 6); if (d < 17 && dimT < 0 && play == null) Offer("Out intil the street", d, () => GoOut()); InThere(dt); ClubOn(dt); if (inRoom != null) Raid(dt); /* (he may just have been put out) */ return; }
+        if (inRoom != null) { Lit(); OutSays(); InThere(dt); ClubOn(dt); if (inRoom != null) Raid(dt); /* (he may just have been put out) */ return; }
+        DoorSays();
+    }
+    void OutSays() { double d = Far(px, py, inRoom.X + inRoom.DoorX, inRoom.Y + inRoom.D / 2 - 6); if (d < 17 && dimT < 0 && play == null) Offer("Out intil the street", d, () => GoOut()); }
+    void DoorSays()
+    {
         if (car == null && !IsIndoors(px, py)) foreach (var s in spots) { if (!s.Inside || Math.Abs(s.X - px) > 24 || Math.Abs(s.Y - py) > 24) continue; double d = Far(s.X, s.Y, px, py); OfferDoor(s, d); }
     }
     void OfferDoor(Spot s, double d) { if (s.Kind == "club") { if (d < 21 && dimT < 0) ClubDoor(s, d); return; } if (d < 21 && dimT < 0) Offer(s.Id == "home" ? "Go on in home" : "Go intil " + Called(s), d, () => GoIn(s.Id)); }

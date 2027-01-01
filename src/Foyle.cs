@@ -118,6 +118,10 @@ public partial class Main
             double d = Far(c.X, c.Y, px, py); if (!Crewed(c)) { if (d > 5200 && (c.X != c.HomeX || c.Y != c.HomeY)) { c.X = c.HomeX; c.Y = c.HomeY; c.A = c.HomeA; c.V = c.Vx = c.Vy = 0; c.Root.Transform = Rides(c, 0); } if (d > 3000) continue; Drift(c, default, dt); } if (d < 3000) c.Root.Transform = Rides(c, dt); c.Helm.Rotation = c.Ski ? new Vector3(0, (float)(-c.Steer * .5), 0) : new Vector3((float)(-c.Steer * 1.6), 0, 0); if (c.Row != null) { if (!Crewed(c) && (c.Up > 0 || c.V != 0 || d < 500)) { c.Up = Math.Max(0, c.Up - dt * 1.4); Sculls(c, c.Row.Turn + (Parked - c.Row.Turn) * (float)Math.Min(1, dt * 3), 1, 0, dt); } continue; }
             if (sound is { Ready: true }) { putter ??= Putter(sound.SR); var p = Place(c.X, c.Y); bool on = Crewed(c) || Math.Abs(c.V) > 25; if (!on) { if (c.Hum != null) { c.Hum.Gone = true; c.Hum = null; } } else { c.Hum ??= sound.Start(putter); float v = (float)Math.Min(1.3, Math.Abs(c.V) / 420); c.Hum.F = (c.Ski ? 1.25f : .8f) * (.55f + v * 1.15f); c.Hum.In = .9f; c.Hum.Tone = 900 + v * 3800; c.Hum.Vol = p.g * (.16f + v * .2f); c.Hum.Pan = p.pan; } }
         }
+        BoatSays();
+    }
+    void BoatSays()
+    {
         if (car == null && boat == null && inRoom == null && !MeDown && jack == null && CraftBy(swims ? 34 : 40) is { } near) Offer(near.Row != null ? "Get in the rowing boat" : near.Ski ? "Get on the jet ski" : "Get in the boat", Far(near.X, near.Y, px, py) * .5, () => Board(near)); else if (boat != null && Math.Abs(boat.V) < 70) Offer("Get off", 1, Ashore);
     }
     // a two-stroke, going round without a join

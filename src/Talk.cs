@@ -11,7 +11,13 @@ public partial class Main
     const double Hush1 = 2.5, Hush2 = 7, HelloWait = 40, Earshot = 170; const int MostOut = 4, MostIn = 3, NotTwice = 24;
     partial class Walker { public double QuipT = -99, HelloT = -99, BumpT = -99, SawT = -99; public int Bumps; }
     /// one thing said. Rank 0: only passing the time; 1: about something that has just happened; 2: told to say it. Up: how far it's lifted clear of a nearer one
-    class Chatter { public Walker W; public Car C; public string S; public double T, Age, LookT, Far; public int Rank; public bool Sees = true, Me; public List<string> L; public float Wide, High, Up = -1; public Vector2 At; }
+    class Chatter
+    {
+        public Walker W; public Car C; public string S; public double T, Age; public int Rank; public bool Me; public List<string> L; public float Wide, High;
+        // how each player sees it: [1] is player 2's
+        readonly double[] look = new double[2], far = new double[2]; readonly bool[] sees = { true, true }; readonly float[] up = { -1, -1 }; readonly Vector2[] at = new Vector2[2]; static int I => noKeys ? 1 : 0; public readonly bool His = noKeys;
+        public double LookT { get => look[I]; set => look[I] = value; } public double Far { get => far[I]; set => far[I] = value; } public bool Sees { get => sees[I]; set => sees[I] = value; } public float Up { get => up[I]; set => up[I] = value; } public Vector2 At { get => at[I]; set => at[I] = value; }
+    }
     readonly List<Chatter> chats = new(), chatL = new(); readonly List<Piece> chatP = new(); readonly List<Rect2> chatR = new(); Piece subP; bool subtitles, chatUp; readonly Random talkDice = new(103);
     readonly Queue<string> spokenL = new(); readonly HashSet<string> spokenS = new(); readonly List<string> pool = new(); double idleAt = -99, quickAt = -99, idleT = 3, nearT, roadT, passT; Walker shoutBy; Car shoutCar; int idleSaid, quickSaid;
     class Yarn { public Walker A, B; public string[] L; public int I; public double T; } Yarn yarn;
@@ -48,7 +54,7 @@ public partial class Main
     void Chat(Car c, string s, double secs) { if (c != null) Put(new Chatter { C = c, S = s, T = secs, Rank = 2 }); }
     /// himself. Through his own eyes, or at the wheel, there's no head to put it over: it goes along the bottom
     void Mouth(string s, double secs) { if (first || car != null || meRag != null) { Note(s); return; } Put(new Chatter { Me = true, S = s, T = secs, Rank = 2 }); }
-    double XOf(Chatter c) => c.Me ? px : c.W?.X ?? c.C.Sim.X; double YOf(Chatter c) => c.Me ? py : c.W?.Y ?? c.C.Sim.Y;
+    double XOf(Chatter c) => c.Me ? c.His == noKeys || pal == null ? px : pal.Px : c.W?.X ?? c.C.Sim.X; double YOf(Chatter c) => c.Me ? c.His == noKeys || pal == null ? py : pal.Py : c.W?.Y ?? c.C.Sim.Y;
     void Put(Chatter c) { chats.RemoveAll(o => c.Me && o.Me || c.W != null && o.W == c.W || c.C != null && o.C == c.C); int most = inRoom != null ? MostIn : MostOut; while (chats.Count >= most) { int k = 0; for (int i = 1; i < chats.Count; i++) if (chats[i].Rank < chats[k].Rank) k = i; chats.RemoveAt(k); } chats.Add(c); }
     /// what a driver, or somebody out of a car, roars: over his own head if he's near enough to be read. False: it has to go along the bottom
     bool Aloud(string s) { var w = shoutBy; var c = shoutCar; shoutBy = null; shoutCar = null; if (inRoom != null || talk.Count > 0) return false; var h = Him(); double secs = 1.4 + Takes(s); s = s.Trim('"'); if (w != null && Upright(w) && Far(w.X, w.Y, h.x, h.y) < Earshot - 15 && Shows(w.X, w.Y)) { Chat(w, s, secs); return true; } if (c != null && c != car && c.Root.Visible && Far(c.Sim.X, c.Sim.Y, h.x, h.y) < Earshot - 15 && Shows(c.Sim.X, c.Sim.Y)) { Chat(c, s, secs); return true; } return false; }
@@ -95,7 +101,7 @@ public partial class Main
         bool indoor = inRoom != null; chatUp = false; var h = Him(); for (int i = chats.Count - 1; i >= 0; i--)
         {
             var c = chats[i]; c.Age += dt; if (!indoor && (talk.Count > 0 && c.Rank < 2 || c.Rank == 0 && c.W != null && c.W.Mood != Mood.Calm)) c.T = Math.Min(c.T, .25);   // (hushed for somebody with a job for him; and nobody goes on about the milk with a gun going off)
-            if ((c.T -= dt) < 0 || (c.Me ? car != null || meRag != null || first : c.W != null ? c.W.Rag != null || !c.W.B.Root.Visible || !folk.Contains(c.W) || indoor != IsIndoors(c.W.X, c.W.Y) : indoor || c.C == car || !c.C.Root.Visible || c.C.SeatOf(0) is { Dead: true } || c.Age > 1.5 && c.C.Driver == null)) { chats.RemoveAt(i); continue; } double x = XOf(c), y = YOf(c); c.Far = indoor ? Far(x, y, px, py) : Far(x, y, h.x, h.y); if (!indoor && c.Far > Earshot + 5) { chats.RemoveAt(i); continue; } if ((c.LookT -= dt) < 0) { c.LookT = .25; c.Sees = c.Me || indoor || Shows(x, y); }
+            if ((c.T -= dt) < 0 || (c.Me ? c.His == noKeys && (car != null || meRag != null || first) : c.W != null ? c.W.Rag != null || !c.W.B.Root.Visible || !folk.Contains(c.W) || indoor != IsIndoors(c.W.X, c.W.Y) : indoor || AtWheel(c.C) || !c.C.Root.Visible || c.C.SeatOf(0) is { Dead: true } || c.Age > 1.5 && c.C.Driver == null)) { chats.RemoveAt(i); continue; } double x = XOf(c), y = YOf(c); c.Far = indoor ? Far(x, y, px, py) : Far(x, y, h.x, h.y); if (!indoor && c.Far > Earshot + 5 && (pal == null || !noKeys && Far(x, y, pal.Car?.Sim.X ?? pal.Px, pal.Car?.Sim.Y ?? pal.Py) > Earshot + 5)) { chats.RemoveAt(i); continue; } if ((c.LookT -= dt) < 0) { c.LookT = .25; c.Sees = c.Me || indoor || Shows(x, y); }
         }
         chatL.Clear(); chatL.AddRange(chats); chatL.Sort(static (a, b) => a.Far.CompareTo(b.Far)); int z = indoor ? 23 : 20; float row = z + 6;
         while (chatP.Count < MostOut) { int k = chatP.Count; var p = new Piece { Visible = false }; p.On = q => ChatDraw(q, k); face.AddChild(p); face.MoveChild(p, 0); chatP.Add(p); }

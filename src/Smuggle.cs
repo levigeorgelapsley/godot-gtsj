@@ -35,14 +35,14 @@ public partial class Main
     double wasHX, wasHY;   // (put somewhere else, as when a job's tried again, is not a crash)
     void SmuggleOn(double dt)
     {
-        if (keptSet && car != mine && ownShown == owned[ownI]) { keptSet = false; mine.Hold = keptHaul; Weigh(mine); } foreach (string k in new List<string>(glut.Keys)) glut[k] = Math.Max(0, glut[k] - dt / 6000); smell = Math.Max(0, smell - dt / 60);   // (a hundredth of the price a minute, and one of the smell)
+        if (!noKeys) { if (keptSet && car != mine && ownShown == owned[ownI]) { keptSet = false; mine.Hold = keptHaul; Weigh(mine); } foreach (string k in new List<string>(glut.Keys)) glut[k] = Math.Max(0, glut[k] - dt / 6000); smell = Math.Max(0, smell - dt / 60); }   // (a hundredth of the price a minute, and one of the smell)
         foreach (var d in drivers) if (d.C.Hold != null) Unload(d.C);   // (somebody else's now)
         if (car != null && car.Hold is { } h)
         {
             var s = car.Sim; if (wasCar == car && Far(s.X, s.Y, wasHX, wasHY) < 40) { double dv = Math.Sqrt((s.Vx - wasVx) * (s.Vx - wasVx) + (s.Vy - wasVy) * (s.Vy - wasVy)); if (dv > 90) { int n = Math.Min(h.N, 1 + (int)((dv - 90) / 120)); h.Paid -= h.Paid * n / h.N; h.N -= n; At("clang", s.X, s.Y, .8f); if (h.N <= 0) { Unload(car); Note("That's the last of it in the sheugh"); CheckOff(); } else { Weigh(car); Note(n == 1 ? $"That's one in the sheugh. {h.N} left" : $"That's {n} in the sheugh. {h.N} left"); } } }
             if (Burnt(car) || car.Ablaze) { Unload(car); Note("There goes the profit"); CheckOff(); }
         }
-        wasCar = car; if (car != null) { wasVx = car.Sim.Vx; wasHX = car.Sim.X; wasHY = car.Sim.Y; wasVy = car.Sim.Vy; } CheckOn(dt);
+        wasCar = car; if (car != null) { wasVx = car.Sim.Vx; wasHX = car.Sim.X; wasHY = car.Sim.Y; wasVy = car.Sim.Vy; } if (Mans(car?.Hold != null, pal?.Car?.Hold != null)) CheckOn(dt);
         // filling it, a drum at a time
         if (loadIn != null)
         {
@@ -51,6 +51,8 @@ public partial class Main
         }
         if (run != null || inRoom != null || car == null || Math.Abs(car.Sim.Speed) > 25) return; foreach (var d in Dealers) { if (!yardAt.TryGetValue(d.Id, out var w)) continue; double far = Far(car.Sim.X, car.Sim.Y, w.x + Math.Cos(w.a) * 70, w.y + Math.Sin(w.a) * 70); if (far > 150) continue; var q = d; Offer(yardSays = stars > 0 ? $"{d.Who}: shut (get rid o' the lights)" : car.Hold?.What == d.Buys ? $"Sell {car.Hold.N} drums o' {Goods[d.Buys].Said}" : "Load her up", far, () => { if (stars > 0) Note("\"Not wi' them blue lights behind ye\""); else Deal(q); }); }
     }
+    /// what only the one of them can be at at a time (a load past the customs, a net out): player 1, unless it's player 2 that is and he isn't
+    bool Mans(bool me_, bool other) => pal == null || (noKeys ? me_ && !other : me_ || !other);
     void Deal(Dealer d)
     {
         var l = new List<(string words, int price, Action pick)>(); int room = Holds(car.Kind.Name) - (car.Hold?.N ?? 0); if (car.Hold is { } h && h.What == d.Buys) { int all = Fetch(h.What, d, h.N); l.Add(($"Sell all {h.N} for €{all} (ye gave €{h.Paid})", 0, () => Sold(d, all))); }

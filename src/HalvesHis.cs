@@ -25,6 +25,14 @@ public partial class Main
         "swims swimK swimA swimSplash swamFor overK drownT splashed boatT boatTurn boatFire boatWas lidK lidY " +
         // lifted
         "holdT liftT batT liftMoved holders liftedAt black " +
+        // what's offered him, and what he's at
+        "offer offerAct offerFar offerNow offerDo yardSays mark natureT cameIn wasCar wasVx wasVy wasHX wasHY loadIn loadAt loadWhat loadWant fillT robT robFor robId robLine play roomCd wetT " +
+        // his list and his big map
+        "menuOpen menuTitle menuL menuI menuFrom menuAt menuHold menuStick menuNo moneyWas moneySeen menuP moneyP robP playP bigOpen dragging dragged bigZoom mouseAt bigBack bigMarks bigFrame bigWell bigMap padWas " +
+        // his own display, every piece of it
+        "below upon over face front halo marks ring clockTab speedo sign starRow townSign caption prompt keyCard bannerP cross stopCard drain hurtP drainM hurtM mini page scale drainK hurtK lifeWas bannerAt keysTill starT seenX seenY sayWas zoomK bigWords smallWords note noteAt starsWas keysOn drove bate leadK quietK " +
+        "breath blips northA himA himAt ringR ringAt north gear kmh starsUp signFor askKey ask toldWas wetWas townWas signAt wheelP scopeP scopeM " +
+        "goalP talkP purseP titleP failCard bookP bookHint wordsT shownMoney words wordsKm bidNow wordsL talkL talkWas talkFor chatP chatL chatR subP chatUp " +
         // whose buttons they are called after
         "top left bottom right view start rt lt rb lb";
 
@@ -48,15 +56,35 @@ public partial class Main
         for (int i = 0; i < arms.Length; i++) { var a = arms[i] = one.arms[i].Copy(); a.Shown = Put(a.Mesh); a.ShownPart = a.Shown == null ? null : Put(a.Part); } Array.Copy(one.has, has, has.Length); Array.Copy(one.loaded, loaded, loaded.Length); Array.Copy(one.spare, spare, spare.Length);
         dot = new ColorRect { Color = Colors.Transparent, Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore }; AddChild(dot); SeenMake(); Layered(seen, 1u << 11);
         var l = new CanvasLayer { Layer = -10 }; AddChild(l); black = new ColorRect { Color = new Color(0, 0, 0, 0), Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore }; black.SetAnchorsPreset(Control.LayoutPreset.FullRect); black.SetAnchor(Side.Left, .5f, true); l.AddChild(black);
+        HudPieces(); JobPieces(); MenuPieces(); starRow.Position = new(0, 62); foreach (var c in new Control[] { drain, hurtP, scopeP }) c.SetAnchor(Side.Left, .5f, true); face.ClipContents = front.ClipContents = true; keysTill = ui + 14; moneyWas = money; starsWas = stars; townWas = townT; toldWas = toldAt;
     }
     /// (changed over) and away with them
-    void HisGone() { foreach (var n in new Node[] { gun, dot, sleeve, seen, poundRed, black?.GetParent() }) n?.QueueFree(); gun = null; dot = null; sleeve = null; seen = null; }
+    void HisGone() { foreach (var n in new Node[] { gun, dot, sleeve, seen, poundRed, black?.GetParent(), below, upon, over }) n?.QueueFree(); gun = null; dot = null; sleeve = null; seen = null; }
     /// what only the one of them sees (the hands before his own eyes) is on a layer that the other's camera leaves out
     static void Layered(Node n, uint layer) { if (n == null) return; if (n is VisualInstance3D v) v.Layers = layer; foreach (var k in n.GetChildren()) Layered(k, layer); }
+
+    /// (changed over) what there is for him to do where he is. PartsOn is player 1's, and sees to the world as well
+    void HisParts(double dt)
+    {
+        offerFar = 1e9; offer = ""; offerAct = null; if (car != null) cameIn = car; Drink(dt); if (play != null && (meRag != null || liftT >= 0 || inRoom == null || !play.Step(dt))) PlayStop(); SmuggleOn(dt); NatureOn(dt); UseSays();
+        if (inRoom != null) { if (IsIndoors(px, py)) { OutSays(); RoomSays(); Threat(dt); } }
+        else { HughieSays(); TuneSays(); BoatSays(); QuaySays(boat); GafferSays(); if (boat is { Nets: true } && Mans(true, pal.Boat is { Nets: true })) NetOn(dt); CastSays(); ChavSays(); DoorSays(); }
+        offerNow = ride == null && !MeDown && liftT < 0 && jack == null && dimT < 0 ? offer : ""; offerDo = offerNow == "" ? null : offerAct;
+    }
+    /// they go in and out of a place together, for there's the one light and the one crowd in it. True: the other one isn't ready to
+    bool Waits(bool into)
+    {
+        if (pal == null) return false; string no = !into ? (pal.His.menuOpen || pal.His.play != null ? "busy" : null) : !noKeys ? null : pal.Car != null || pal.His.ride != null || pal.Boat != null || pal.His.liftT >= 0 || pal.His.meRag != null || Far(px, py, pal.Px, pal.Py) > 450 ? "here" : null; if (no == null) return false;
+        Say(no == "busy" ? $"Player {(noKeys ? 1 : 2)}'s busy yet" : "Ye'll have to wait till player 1's here, and on foot"); return true;
+    }
+    /// the display, for each of them
+    void Displays(double dt) { Display(dt); if (pal == null) return; PalSwap(); try { Display(dt); } finally { PalSwap(); } }
 
     // ---- for what isn't done by one of them or the other but to them
     /// that, done as player 2. Nothing, if there isn't one
     void AsHim(Action a) { if (pal == null || noKeys) { if (noKeys) a(); return; } PalSwap(); try { a(); } finally { PalSwap(); } }
+    /// that, done as player 1, whoever's asking: the jobs are his
+    void AsFirst(Action a) { if (!noKeys) { a(); return; } PalSwap(); try { a(); } finally { PalSwap(); } }
     /// that, done to each of them that's playing
     void EachOf(Action a) { a(); if (pal == null) return; PalSwap(); try { a(); } finally { PalSwap(); } }
     /// the door that either of them is at

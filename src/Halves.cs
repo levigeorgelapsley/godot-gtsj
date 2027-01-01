@@ -12,7 +12,7 @@ public partial class Main
     sealed class Pal
     {
         public double Px, Py, Pvx, Pvy, Pface, Wind = 1, Yaw, Pitch = .28, LookT = -99, Gx, Gy, Gz, Cd = 86, Cyaw, CyawV, Cgy, Cay, Ccy, Crush, Cfov = 57, Clean, AimK, ScopeK, SwingT = 9, FireT = -99, OverUp, OverU, OverTo; public bool Cinit, Chase, First, Aiming, HelpWas, WheelOpen;
-        public int Pad = -1, LowHit = -1; public People.Body Me; public Car Car; public Camera3D Cam; public Feel.Hold Lev = new(); public Hop Over; public Walker HelpOn; public Vector3? AimAt; public Room In; public Craft Boat;
+        public int Pad = -1, LowHit = -1; public People.Body Me; public Car Car; public Camera3D Cam; public Feel.Hold Lev = new(); public Hop Over; public Walker HelpOn; public Vector3? AimAt; public Craft Boat;
         // these are never changed over
         public Main His; public bool ByPad = true; public readonly System.Collections.Generic.Queue<JoyButton> Pressed = new(); public double BackT, Since, SaidT = -99; public string Said = "";
         public SubViewport ViewA, ViewB; public TextureRect PicA, PicB; public ColorRect Back, Line; public CanvasLayer Under, Over_; public Control Page; public Piece Card; public Look Look; public int Tier = -1; public Vector2I Size;
@@ -32,8 +32,8 @@ public partial class Main
         (yaw, o.Yaw) = (o.Yaw, yaw); (pitch, o.Pitch) = (o.Pitch, pitch); (lookT, o.LookT) = (o.LookT, lookT); (gx, o.Gx) = (o.Gx, gx); (gy, o.Gy) = (o.Gy, gy); (gz, o.Gz) = (o.Gz, gz); (cd, o.Cd) = (o.Cd, cd); (cinit, o.Cinit) = (o.Cinit, cinit); (cam, o.Cam) = (o.Cam, cam);
         (cyaw, o.Cyaw) = (o.Cyaw, cyaw); (cyawV, o.CyawV) = (o.CyawV, cyawV); (cgy, o.Cgy) = (o.Cgy, cgy); (cay, o.Cay) = (o.Cay, cay); (ccy, o.Ccy) = (o.Ccy, ccy); (crush, o.Crush) = (o.Crush, crush); (cfov, o.Cfov) = (o.Cfov, cfov); (clean, o.Clean) = (o.Clean, clean); (chase, o.Chase) = (o.Chase, chase);
         (first, o.First) = (o.First, first); (aiming, o.Aiming) = (o.Aiming, aiming); (aimK, o.AimK) = (o.AimK, aimK); (aimAt, o.AimAt) = (o.AimAt, aimAt); (scopeK, o.ScopeK) = (o.ScopeK, scopeK); (helpOn, o.HelpOn) = (o.HelpOn, helpOn); (helpWas, o.HelpWas) = (o.HelpWas, helpWas); (wheelOpen, o.WheelOpen) = (o.WheelOpen, wheelOpen); (swingT, o.SwingT) = (o.SwingT, swingT); (fireT, o.FireT) = (o.FireT, fireT);
-        (lowHit, o.LowHit) = (o.LowHit, lowHit); (meOver, o.Over) = (o.Over, meOver); (overUp, o.OverUp) = (o.OverUp, overUp); (overU, o.OverU) = (o.OverU, overU); (overTo, o.OverTo) = (o.OverTo, overTo); (inRoom, o.In) = (o.In, inRoom); (boat, o.Boat) = (o.Boat, boat); (myLev, o.Lev) = (o.Lev, myLev);
-        (pad, o.Pad) = (o.Pad, pad); (byPad, o.ByPad) = (o.ByPad, byPad); hisSwap(this, o.His); noKeys = !noKeys;   // (the keyboard's player 1's)
+        (lowHit, o.LowHit) = (o.LowHit, lowHit); (meOver, o.Over) = (o.Over, meOver); (overUp, o.OverUp) = (o.OverUp, overUp); (overU, o.OverU) = (o.OverU, overU); (overTo, o.OverTo) = (o.OverTo, overTo); (boat, o.Boat) = (o.Boat, boat); (myLev, o.Lev) = (o.Lev, myLev);
+        (pad, o.Pad) = (o.Pad, pad); (byPad, o.ByPad) = (o.ByPad, byPad); hisSwap(this, o.His); Piece.Two = noKeys = !noKeys;   // (the keyboard's player 1's)
     }
 
     // ---- who's pressing what
@@ -44,7 +44,7 @@ public partial class Main
         if (palIs == PalIs.Asking) { if (e.Device == askPad) return false; if (a) palSoon = e.Device; return true; }
         if (pal.Pad < 0 && e.Device != pad) { if (a) { pal.Pad = e.Device; linkSaid = ""; } return true; }   // (his went dead: this is it back, or another one)
         if (e.Device != pal.Pad) return false; if (b is not { Pressed: true }) return true;
-        if (b.ButtonIndex == JoyButton.Start && !menuOpen && !bigOpen) { paused = !paused; if (!paused) Input.MouseMode = Input.MouseModeEnum.Captured; } else if (!paused && inRoom == null) pal.Pressed.Enqueue(b.ButtonIndex); return true;   // (kept for his turn, and done then)
+        if (b.ButtonIndex == JoyButton.Start && !pal.His.menuOpen && !pal.His.bigOpen) { paused = !paused; if (!paused) Input.MouseMode = Input.MouseModeEnum.Captured; } else if (!paused) pal.Pressed.Enqueue(b.ButtonIndex); return true;   // (kept for his turn, and done then)
     }
     /// with the game stopped, from the keyboard and from player 1's controller. True: it's been dealt with
     bool PalKey(Key c)
@@ -64,7 +64,7 @@ public partial class Main
     // ---- begun and ended
     void PalStart(int device)
     {
-        HisSwap(); var o = pal = new Pal { Pad = device, Me = people.Make(root, 0, .6), Since = ui, His = new Main() }; palSus = false; if (pad == device) { pad = -1; byPad = false; } palIs = PalIs.On; if (!palHeard) { palHeard = true; Input.JoyConnectionChanged += (d, on) => { if (pal == null || on || d != pal.Pad) return; pal.Pad = -1; paused = true; linkSaid = "Player 2's controller is away. The bottom button on it, or on another, and he's back"; }; }
+        HisSwap(); Piece.Change = PalSwap; var o = pal = new Pal { Pad = device, Me = people.Make(root, 0, .6), Since = ui, His = new Main() }; palSus = false; if (pad == device) { pad = -1; byPad = false; } palIs = PalIs.On; if (!palHeard) { palHeard = true; Input.JoyConnectionChanged += (d, on) => { if (pal == null || on || d != pal.Pad) return; pal.Pad = -1; paused = true; linkSaid = "Player 2's controller is away. The bottom button on it, or on another, and he's back"; }; }
         SubViewport View() { var v = new SubViewport { RenderTargetUpdateMode = SubViewport.UpdateMode.Always, GuiDisableInput = true, HandleInputLocally = false, Size = new(960, 1080) }; AddChild(v); return v; } o.ViewA = View(); o.ViewB = View();
         // the same light and weather, from the world; but the last touches to the picture are each camera's own, for they keep things the size of it
         o.Look = new Look(); var looks = new Godot.Collections.Array<CompositorEffect> { o.Look }; o.Cam = new Camera3D { Near = .25f, Far = 12000, Compositor = new Compositor { CompositorEffects = looks } }; GC.KeepAlive(looks); o.ViewB.AddChild(o.Cam); o.Cam.Current = true;
@@ -81,7 +81,7 @@ public partial class Main
         o.ViewA.RemoveChild(cam); AddChild(cam); cam.Current = true; GetViewport().Disable3D = false; o.Me.Free(); o.His.Free(); pal = null; palIs = PalIs.Off; PalHalf(false); foreach (Node n in new Node[] { o.Under, o.Over_, o.ViewA, o.ViewB }) n.QueueFree();
     }
     // what lies over the whole of the picture lies over player 1's half of it, and what he's shown doesn't run over into the other
-    void PalHalf(bool on) { foreach (var c in new Control[] { black, dim, veil, drain, hurtP, scopeP }) c?.SetAnchor(Side.Right, on ? .5f : 1, true); face.ClipContents = front.ClipContents = on; }
+    void PalHalf(bool on) { foreach (var c in new Control[] { black, veil, drain, hurtP, scopeP }) c?.SetAnchor(Side.Right, on ? .5f : 1, true); face.ClipContents = front.ClipContents = on; }
 
     // ---- every frame, whether the game's stopped or not
     void PalShow()
@@ -94,40 +94,41 @@ public partial class Main
         var o = pal; var w = GetWindow().Size; var half = new Vector2I(Math.Max(16, w.X / 2), Math.Max(16, w.Y)); if (half != o.Size) { o.Size = half; o.ViewA.Size = o.ViewB.Size = half; }
         if (o.Tier != tier) { o.Tier = tier; var r = GetViewport(); foreach (var v in new[] { o.ViewA, o.ViewB }) { v.Msaa3D = r.Msaa3D; v.Scaling3DMode = r.Scaling3DMode; v.Scaling3DScale = r.Scaling3DScale; v.ScreenSpaceAA = r.ScreenSpaceAA; v.UseDebanding = r.UseDebanding; v.PositionalShadowAtlasSize = r.PositionalShadowAtlasSize; v.PositionalShadowAtlas16Bits = r.PositionalShadowAtlas16Bits; } }
         o.Look.Now = look.Now; o.Look.Corners = look.Corners; o.Look.Glow = look.Glow;
-        var z = GetViewport().GetVisibleRect().Size; float h = z.X / 2; o.Back.Size = z; o.PicA.Position = Vector2.Zero; o.PicB.Position = new(h, 0); o.PicA.Size = o.PicB.Size = new(h, z.Y); o.Line.Position = new(h - 2, 0); o.Line.Size = new(4, z.Y); o.Page.Position = new(h, 0); o.Page.Scale = Vector2.One * scale; o.Page.Size = page;
-        o.Page.Visible = hud.Visible; o.Card.Say(HashCode.Combine(PalSays(), inRoom != null, ui - o.Since < 12, page));
+        o.Cam.Far = cam.Far; var z = GetViewport().GetVisibleRect().Size; float h = z.X / 2; o.Back.Size = z; o.PicA.Position = Vector2.Zero; o.PicB.Position = new(h, 0); o.PicA.Size = o.PicB.Size = new(h, z.Y); o.Line.Position = new(h - 2, 0); o.Line.Size = new(4, z.Y); o.Page.Position = new(h, 0); o.Page.Scale = Vector2.One * scale; o.Page.Size = page;
+        o.Page.Visible = hud.Visible; o.Card.Say(HashCode.Combine(PalSays(), ui - o.Since < 12, page));
     }
     /// where something in the world comes on player 1's page. (His picture is as big as the window has dots while it's split, and the page isn't)
     Vector2 OnPage(Vector3 at) { var q = cam.UnprojectPosition(at); if (palIs == PalIs.On && pal != null) { Vector2 v = cam.GetViewport().GetVisibleRect().Size, z = GetViewport().GetVisibleRect().Size; q *= new Vector2(z.X / 2 / v.X, z.Y / v.Y); } return q / scale; }
-    string PalSays() => pal.Pad < 0 ? "Yer controller's away" : inRoom == null && palFar ? "Too far. Ye'll be brought back to player 1" : ui - pal.SaidT < 3 ? pal.Said : t - pal.His.sayAt < 3 ? pal.His.saying : ""; bool palFar;
+    string PalSays() => pal.Pad < 0 ? "Yer controller's away" : palFar ? "Too far. Ye'll be brought back to player 1" : ui - pal.SaidT < 3 ? pal.Said : ""; bool palFar;
     void PalTell(string s) { pal.Said = s; pal.SaidT = ui; }
     void PalCard(Piece p)
     {
         if (pal == null) return; float x = page.X / 2; void Words(string s, float y, int size, Color ink, float wide) { p.Plate(new Rect2(x - wide / 2, y - size - 14, wide, size + 34), Stamp.Paper, 11, 3, Stamp.Ink); p.Text(Piece.Bold, s, x, y, size, ink, .5f); }
-        if (inRoom != null) { p.DrawRect(new Rect2(0, 0, page.X, page.Y), new Color(0, 0, 0, .82f)); Words("Player 1's inside. Ye're waitin' at the door", page.Y / 2, 34, Stamp.Ink, 860); return; }
-        if (ui - pal.Since < 12) { Words("PLAYER 2", 90, 40, Stamp.Red, 300); Words("Top button: in and out of a car, or in with player 1", 164, 28, Stamp.Ink, 860); Words("Bottom button: run, or the handbrake", 234, 28, Stamp.Ink, 860); } if (PalSays() is { Length: > 0 } s) Words(s, page.Y - 90, 30, Stamp.Ink, 860);
+        if (ui - pal.Since < 12) Words("PLAYER 2", 90, 40, Stamp.Red, 300); if (PalSays() is { Length: > 0 } s) Words(s, page.Y * .3f, 30, Stamp.Ink, 860);
     }
 
     // ---- his turn
     /// his car, along with everybody else's, before they're seen to hit each other
     void PalDrive(double dt)
     {
-        if (palIs != PalIs.On) return; if (pal.Car != null && inRoom != null) { var s = pal.Car.Sim; s.Speed = s.Vx = s.Vy = 0; return; }   // (stopped where he is till player 1 is out again)
-        PalSwap(); try { using var lev = Feel.From(MyLevel()); Sinking(dt); if (car != null && !Burnt(car)) car.Sim.Step(drownT > 0 ? default : Hands(), dt); } finally { PalSwap(); }
+        if (palIs != PalIs.On) return; bool d0 = deaf; PalSwap(); try { deaf = bigOpen || menuOpen; using var lev = Feel.From(MyLevel()); Sinking(dt); if (car != null && !Burnt(car)) car.Sim.Step(drownT > 0 ? default : Hands(), dt); } finally { PalSwap(); deaf = d0; }
     }
     /// the rest of him, once player 1's are done
     void PalOn(double dt)
     {
-        if (palIs != PalIs.On || inRoom != null) return; double hx = car?.Sim.X ?? px, hy = car?.Sim.Y ?? py; var his = car; PalSwap(); try { using var lev = Feel.From(MyLevel()); PalTurn(dt, hx, hy, his); } finally { PalSwap(); }
+        if (palIs != PalIs.On) return; if (pal.His.liftT < 0 && IsIndoors(pal.Px, pal.Py) != IsIndoors(px, py)) PalIn(); bool d0 = deaf; double hx = car?.Sim.X ?? px, hy = car?.Sim.Y ?? py; var his = car; PalSwap(); try { using var lev = Feel.From(MyLevel()); deaf = bigOpen || menuOpen; PalTurn(dt, hx, hy, his); } finally { PalSwap(); deaf = d0; }
     }
     // (changed over: px and car and the rest are player 2's here, and pal has player 1's)
     void PalTurn(double dt, double hx, double hy, Car his)
     {
-        var o = pal; while (o.Pressed.Count > 0) PadDown(o.Pressed.Dequeue()); WheelOn(dt); HisGuns(dt);
+        var o = pal; HisParts(dt); while (o.Pressed.Count > 0) { PadDown(o.Pressed.Dequeue()); deaf = bigOpen || menuOpen; } WheelOn(dt); HisGuns(dt);
         if (car != null) { if (Burnt(car) || !cars.Contains(car)) PalOut(); else { px = car.Sim.X; py = car.Sim.Y; if (Alight(car)) PalTell("She's on fire! GET OUT!"); } }
         double d = Far(px, py, hx, hy); palFar = d > PalWarn; o.BackT -= dt; if (d > PalMost && o.BackT < 0 && liftT < 0) { PalBack(hx, hy, his); PalTell("Back with player 1"); palFar = false; } Wet();
         HisTurn(dt); HisRest(dt);
     }
+    /// player 1 has gone in somewhere, or out of it: in after him, or out
+    void PalIn() { double hx = px, hy = py; PalSwap(); try { MenuShutQuiet(); PlayStop(); PalBack(hx, hy, null); } finally { PalSwap(); } }
+    void MenuShutQuiet() { menuOpen = false; if (menuP != null) menuP.Visible = false; if (bigOpen) BigOpen(false); }
     /// whatever he's at, he's back with player 1
     void PalBack(double hx, double hy, Car his)
     {
@@ -138,6 +139,7 @@ public partial class Main
     void PalBeside(double hx, double hy, double face_, double wide)
     {
         // (to his right, or his left, behind him or before him: whichever has room)
+        if (IsIndoors(hx, hy)) { (px, py) = (hx, hy); for (double r = 16; r < 60; r += 7) for (int i = 0; i < 12; i++) { double a = face_ + Math.PI / 2 + i * Math.PI / 6 * (i % 2 == 0 ? 1 : -1), x = hx + Math.Cos(a) * r, y = hy + Math.Sin(a) * r; if (!feel.Inside(x, y, 7) && Open(hx, hy, x, y)) { (px, py) = (x, y); r = 99; break; } } myLev.Set(px, py, pal.Lev.Z); pface = yaw = face_; pvx = pvy = 0; cinit = false; eyeZ = roomCd = double.NaN; me.Root.Visible = true; return; }
         pface = yaw = face_; bool room = false; foreach (double turn in new[] { 0, Math.PI, Math.PI / 2, -Math.PI / 2 })
         {
             px = hx + Math.Sin(face_ + turn) * wide; py = hy - Math.Cos(face_ + turn) * wide; myLev.Set(px, py, pal.Lev.Z); Push(ref px, ref py, 7, true); room = !feel.Inside(px, py, 4) && Depth(px, py, out _) <= Afoot && Far(px, py, hx, hy) < wide * 2 + 14; if (room) break;
