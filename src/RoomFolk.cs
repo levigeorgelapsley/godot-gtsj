@@ -90,7 +90,7 @@ public partial class Main
     // ---- one of them, for a frame. False: he's up to something Fight.cs sees to (down, dead, fighting)
     bool RoomFolk(Walker w, double dt)
     {
-        if (w.Law != null) return false; if (inRoom == null || w.In != inRoom.Id) { if (w.Mood == Mood.Flee) w.Mood = Mood.Calm; return true; } w.LineT -= dt; if (w.Hit > 0) w.Hit -= dt; if (w.HandsUp > 0) w.HandsUp -= dt; if (w.Mood is not (Mood.Calm or Mood.Flee)) { if (w.Held != null) w.Held.Visible = false; if (w.Arm != null) w.Arm.Visible = false; w.Pose = null; return false; }
+        if (w == veilMan) return VeilLies(w, dt); if (w.Law != null) return false; if (inRoom == null || w.In != inRoom.Id) { if (w.Mood == Mood.Flee) w.Mood = Mood.Calm; return true; } w.LineT -= dt; if (w.Hit > 0) w.Hit -= dt; if (w.HandsUp > 0) w.HandsUp -= dt; if (w.Mood is not (Mood.Calm or Mood.Flee)) { if (w.Held != null) w.Held.Visible = false; if (w.Arm != null) w.Arm.Visible = false; w.Pose = null; return false; }
         double d = Far(w.X, w.Y, px, py); if (w.Staff) { Serve(w, d, dt); return true; }
         if (w == clubIn && w.Mood == Mood.Flee && w.Life > 45) w.Mood = Mood.Calm;   // (it would take more than that to shift the man on the door)
         if (w.Mood == Mood.Flee)

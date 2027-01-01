@@ -105,7 +105,7 @@ public partial class Main
 
     // ---------------------------------------------------------------- the ones a job makes
     /// the three teenagers in THE CARRY-OUT, the only ones there are: a bit smaller, and nothing can hurt them (shots go by them, and cars, digs, blasts and fire do nothing)
-    static bool Young(Walker w) => w.Who is "caolan" or "fergal" or "oran";
+    static bool Young(Walker w) => w.Who is "caolan" or "fergal" or "oran" or "VEIL";   // (nor Veil (Veil.cs): a grown man, but there's only the one thing that's done to him)
     /// somebody for a job. who: a name out of People_ (JobList.cs), or null with a kind
     Walker Actor(string who, double x, double y, double face, int kind = -1)
     {
