@@ -1,7 +1,7 @@
 using Godot;
 using System;
 
-/// Split screen, two on the one PC in the one copy of the game. This is the first stage of it: a second player who can walk, drive, and ride along with the first, with his own half of the screen.
+/// Split screen, two on the one PC in the one copy of the game. The second player is a whole man of his own: he does all that the first does, in his own half of the screen, with his own guns, life, lists, map and display.
 /// With the game stopped: K, or the right button of a controller, and then player 2 presses the bottom button on his. Player 1 keeps the keyboard and mouse, or the controller he had.
 /// How: everything in Main that belongs to whoever's playing (px, car, cam, yaw, pad...) is one man's. Player 2's are kept in Pal and in the second Main it holds (HalvesHis.cs, which has the list of them), and put in place of player 1's while it's his turn, and then taken out again (PalSwap). So it's the one code for the both of them, and with nobody split none of it runs.
 /// He has to stay about player 1, for the map, the crowd and the traffic are all put round one place. Money, the stars and the jobs are between the two of them. Test: --halves (with --headless --fixed-fps 60)
@@ -127,12 +127,12 @@ public partial class Main
         HisTurn(dt); HisRest(dt);
     }
     /// player 1 has gone in somewhere, or out of it: in after him, or out
-    void PalIn() { double hx = px, hy = py; PalSwap(); try { MenuShutQuiet(); PlayStop(); PalBack(hx, hy, null); } finally { PalSwap(); } }
+    void PalIn() { double hx = px, hy = py; PalSwap(); try { PalBack(hx, hy, null); } finally { PalSwap(); } }
     void MenuShutQuiet() { menuOpen = false; if (menuP != null) menuP.Visible = false; if (bigOpen) BigOpen(false); }
     /// whatever he's at, he's back with player 1
     void PalBack(double hx, double hy, Car his)
     {
-        pal.BackT = 3; JackStop(); if (ride != null) RideOut(true); if (car != null) { var s = car.Sim; s.Speed = s.Vx = s.Vy = 0; PalOut(); } boat = null; swims = false; if (meRag != null || meUp != null) { meRag = null; meUp = null; me.Cut(first); }
+        pal.BackT = 3; MenuShutQuiet(); PlayStop(); JackStop(); if (ride != null) RideOut(true); if (car != null) { var s = car.Sim; s.Speed = s.Vx = s.Vy = 0; PalOut(); } boat = null; swims = false; if (meRag != null || meUp != null) { meRag = null; meUp = null; me.Cut(first); }
         PalBeside(hx, hy, his?.Sim.Angle ?? pal.Pface, his == null ? 26 : his.Sim.Wid / 2 + 12);
     }
     /// beside player 1, or if there's nowhere to stand there, on the nearest footpath

@@ -1,7 +1,7 @@
 # Where things are
 
 ## Being worked on
-**Levi's Claude, 1 January 2027, two things, one at a time:** (1) the Velvet Turnip made into Svetlanas, a drab Serbian brothel (branch `svetlanas`); (2) split screen in full: player 2 fights, shoots, is hurt, gets in and out of cars properly, goes in at doors, buys, swims (branch `split-full`). And, asked for after: the guards park and walk when no car can reach him (done, in `main`).
+**Levi's Claude, 1 January 2027: nothing on now.** Done and in `main`: the Velvet Turnip is Svetlanas, a bleak Serbian brothel; the guards park and walk when no car can reach him; and split screen in full ("Split screen", below). **Nobody has played any of it by hand yet.**
 
 **Levi's Claude, on the PC that can build, 31 December 2026:** all six branches in BRANCHES.md are built, mended, tested and in `main`: sinking cars, Eugene's taxi, the chavs, Dermie's and the jailbreak, playing online, and split screen (`split-one`; `split-screen` isn't used). Now v0.7.0. **Nobody has played any of it by hand yet**, only the tests and pictures.
 
@@ -98,31 +98,29 @@ Known: the camera goes through hedges; guards see and shoot over them; the drawn
 `LinkWords` in `Online.cs` goes up by one whenever what's sent changes. Open `src/Online.cs` and `src/OnlineTest.cs` once in Godot and commit the `.uid` files it makes.
 
 ## Split screen
-`src/Halves.cs`, stage 1 of four, 31 December 2026, in `main`. **Built and run:** `--halves` passes, and `--halves=NAME` in a window saves pictures and times it: 7.9 ms a frame whole and 11.5 split (1280x720, High, GTX 1650, a warm room, so time it again). **Not tried: two people with two real controllers.** It's the one copy of the game; the branch `split-screen` is the other way of doing it, a second copy of the game joined to the first.
+`src/Halves.cs` and `src/HalvesHis.cs`, 1 January 2027. **Built and run:** `--halves` passes, without a window and in one; `--halves=NAME` in a window saves pictures and times it: TIMING. **Not tried: two people with two real controllers.** It's the one copy of the game; the branch `split-screen` is another way of doing it, and isn't used.
 
 **How to play it.** Stop the game: **K** (or the right button of player 1's controller), then player 2 presses the bottom button on another controller. K again ends it. Player 1 keeps the keyboard, so one controller is enough.
 
-**How it works.** Everything in `Main` that belongs to whoever's playing (`px`, `car`, `cam`, `yaw`, `pad`...) is still one man's. Player 2's are kept in `Pal`, and `PalSwap` puts them in place of player 1's while `OnFoot`, `Behind`, `Chase` and his car's `Step` run for him, and then takes them out. So the walking, driving and cameras aren't written twice. **If you add something to `Main` that those touch and that's one player's, add it to `PalSwap`.** Each view is a `SubViewport` on the one world; the main one draws no 3D while it's split.
+**How it works.** Everything in `Main` that belongs to whoever's playing (`px`, `car`, `cam`, `yaw`, `pad`...) is one man's. Player 2's are kept in `Pal`, and in a second `Main` it holds that never runs and is only a place to keep them. `PalSwap` puts them in place of player 1's while the same code runs for him (`PalTurn`), and takes them out again. **If you add something to `Main` that's one player's own, put its name in `HisOwn` in HalvesHis.cs.** If it's a thing somebody offers him to do, give it a `...Says()` of its own and call that from `HisParts` too. Each view is a `SubViewport` on the one world; the main one draws no 3D while it's split. A `Piece` of the display made while he's changed over is his, and is drawn with him changed over.
 
-- **Player 2 can** walk, run, climb walls, look about, take a car (nobody is wanted for it), drive, and ride along with player 1. His Start stops the game for both.
-- **Not in it yet:** guns, fists, being hurt, police, money, jobs, going in at doors, boats, swimming (he's put back where he was dry). While player 1's indoors, player 2 waits.
+- **Player 2 has all that player 1 has:** he opens the door of a car and climbs in, steals one, drives, fires out of the window; fists, every gun, the scope; he's hurt, put down and gets up, burnt and blown up; the guards go for whichever of them did the last thing; he's lifted; he swims and takes boats; his own eyes, map, prompts, lists and banners. His jumper is the colour of wine.
+- **Either can ride with the other:** the get-in button at a car the other one's driving. A passenger can fire out of his own window.
+- **Shared:** money, stars, the time, the jobs, the flask, and the pin in the map. Either of them can take a job on or do the thing at a spot, but it's player 1 who has to get to places, and it fails if he's lifted or put down. A car either of them drives counts if player 1 is in it.
+- **They go indoors together.** When one goes in or out, so does the other, for there's one light and one crowd in a room. Player 2 can only go in if player 1's near, and on foot. Nobody can be pulled out while he has a list up or is at the darts.
+- **A list or a map only stops the one who opened it.** Start stops them both.
 - **He has to stay about player 1.** At 200 m he's warned, at 280 m he's put back beside him.
+- **His guns aren't kept:** he starts with a copy of player 1's, and they're gone when it ends. The save is player 1's.
 
-**Known, and left alone so that the game by yerself is as it was:**
-- `g_eye` is player 1's. So in player 2's half the rooms behind windows and the shine on water are drawn for the wrong eye, trees go flat and grass stops by where player 1 is. For the fragments (`water`, `window`) it's likely only `CAMERA_POSITION_WORLD * U` in place of `g_eye`; for the vertices (`detail`, `tree`, `treefar`) `MAIN_CAM_INV_VIEW_MATRIX[3].xyz * U`. Try it once the rest runs.
-- Both of them are Dezzie, and look the same. If player 1's in first person, player 2 sees him with no head.
-- The sound is what player 1 hears.
+**Known, and left alone:**
+- Grass is laid round player 1, so it stops short in player 2's half when he's far off.
+- The sound is what player 1 hears. People in the street, and the bouncer in Svetlanas, pass remarks to player 1 only. Somebody player 2 drives into doesn't get out to shout at him.
+- Only player 1 rings Eugene's taxi, and changes the graphics, the sound and the hour.
+- Online and split screen can't both be on.
 
-**To try, in this order:**
-1. `dotnet build`. Send back whatever it says.
-2. `$GODOT --path . --headless --fixed-fps 60 -- --halves`: a pretend player 2 does all of the above.
-3. The game by yerself must be as it was: `--pad --hudkeys --jack --seats --quiet --folk --guns --aim --jobs --online`.
-4. Play it. Look for: is each half the right shape and as sharp as before, is the picture graded the same in both, is player 1's display all inside his half, does the crowd come and go where player 2 can see it.
-5. Time it, on Medium and on High. Two halves were reckoned at 11 to 12 ms on the card on High (IDEAS.md).
+Tests: `--halves`, and for the game by yerself: `--pad --hudkeys --jack --seats --quiet --folk --guns --aim --clicks --foyle --jobs=1/2 --jobs=2/2 --online --club --rooms --chase --cutoff --travel --river --poach --chavs`.
 
-**After it, a stage at a time, each tried before the next:** (2) fists, guns, life and a display of his own; (3) the police, and whether money and jobs are shared; (4) going as far apart as they like, which means the map, grass, crowd and traffic round two places.
-
-Open `src/Halves.cs` and `src/HalvesTest.cs` once in Godot and commit the `.uid` files it makes.
+**Left to do, if it's wanted:** going as far apart as they like, which means the map, grass, crowd and traffic round two places.
 
 ## The Garda
 `src/Garda.cs` (heat, stars, being lifted), `GardaCar.cs`, `GardaFoot.cs`, `GardaTest.cs`; `shaders/beacon`, `beaconhalo`, and the livery in `car.gdshader`.
