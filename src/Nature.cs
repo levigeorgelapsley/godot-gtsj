@@ -124,7 +124,7 @@ public partial class Main
     // ---------------------------------------------------------------- every frame
     void NatureOn(double dt)
     {
-        if (args.ContainsKey("nature")) NatureTest(dt); if (natureOff || inRoom != null || liftT >= 0) { mark = null; return; } bool foot = car == null && meRag == null; Pointed(foot, dt); if ((natureT -= dt) > 0) return; natureT = .12; var h = Him(); bool shows = foot && GunOut;
+        if (args.ContainsKey("nature")) NatureTest(dt); if (args.ContainsKey("lou")) LouTest(dt); if (natureOff || inRoom != null || liftT >= 0) { mark = null; return; } bool foot = car == null && meRag == null; Pointed(foot, dt); if ((natureT -= dt) > 0) return; natureT = .12; var h = Him(); bool shows = foot && GunOut;
         foreach (var w in folk)
         {
             if (w.Sore > 0) w.Sore = Math.Max(0, w.Sore - .12 / 120); if (!Plain(w) || w.Stays || !Upright(w) || w.Mood != Mood.Calm) continue; double dx = w.X - h.x, dy = w.Y - h.y; if (Math.Abs(dx) > 600 || Math.Abs(dy) > 600) continue; double d = Math.Sqrt(dx * dx + dy * dy);

@@ -99,7 +99,7 @@ public partial class Main
             if (w.Held != null) { At("tick", w.X, w.Y, .8f, .6f); w.Held.QueueFree(); w.Held = null; } w.Pose = null; w.T = 9; var q = inRoom.Spots["door"]; double tx = inRoom.X + q.X, ty = inRoom.Y + q.Y; if (Far(w.X, w.Y, tx, ty) < 15) { w.B.Root.Visible = false; w.Stays = true; if (crowd.Contains(w)) folkGone.Add(w); return true; } Run(w, Way(w.Legs, w.X, w.Y, tx, ty, 6, dt), w.Hit > 0 ? 40 : 98 + w.Off * 2, dt); w.B.Show(w.X, w.Y, Feel.RoomZ, w.Face, w.Speed, dt); return true;
         }
         w.Speed = 0; if (Far(w.X, w.Y, w.StayX, w.StayY) > 5) { if (crowd.Contains(w) && w != clubIn && w != clubStair && w != clubRuza) { w.Mood = Mood.Flee; return true; } Run(w, Way(w.Legs, w.X, w.Y, w.StayX, w.StayY, 6, dt), 50, dt); w.B.Show(w.X, w.Y, Feel.RoomZ, w.Face, w.Speed, dt); return true; }
-        double to = w.StayFace; if (w.Do != Inn.How.Sit && d < 46) to = Math.Atan2(py - w.Y, px - w.X); w.X = w.StayX; w.Y = w.StayY; w.Face += CarSim.WrapA(to - w.Face) * Math.Min(1, dt * 3); w.B.Show(w.X, w.Y, Feel.RoomZ, w.Face, 0, dt); Stance(w, dt); return true;
+        double to = w.StayFace; if (w.Do != Inn.How.Sit && d < 46) to = Math.Atan2(py - w.Y, px - w.X); w.X = w.StayX; w.Y = w.StayY; w.Face += CarSim.WrapA(to - w.Face) * Math.Min(1, dt * 3); w.B.Show(w.X, w.Y, Feel.RoomZ, w.Face, 0, w.Who == Lou ? 0 : dt); Stance(w, dt); return true;
     }
     readonly List<Walker> folkGone = new();
 

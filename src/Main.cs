@@ -66,7 +66,8 @@ public partial class Main : Node3D
     {
         foreach (var w in folk)
         {
-            if (!w.B.Root.Visible) continue; using var lev = Feel.From(w.Lev.At(feel, w.X, w.Y)); w.B.Bleed((float)dt); if (w.Remote != null) { RemoteWalk(w, dt); continue; } if (w.Rag == null) RunOver(w); if (w.In != null && w.Foe is null or { Out: true } && RoomFolk(w, dt)) continue; if (Minded(w, dt)) continue; if (w.Mood != Mood.Calm) { Upset(w, dt); continue; } if (w.Ex != null && Homing(w, dt)) { } else if (!w.Stays) { if (Idles(w, dt)) continue; Stroll(w, dt); } else if (!Errand(w, dt)) w.Speed = 0; w.B.Show(w.X, w.Y, feel.Ground(w.X, w.Y), w.Face, w.Speed, dt);
+            if (!w.B.Root.Visible) continue; using var lev = Feel.From(w.Lev.At(feel, w.X, w.Y)); w.B.Bleed((float)dt); if (w.Remote != null) { RemoteWalk(w, dt); continue; } if (w.Rag == null) RunOver(w); if (w.In != null && w.Foe is null or { Out: true } && RoomFolk(w, dt)) continue; if (Minded(w, dt)) continue; if (w.Mood != Mood.Calm) { Upset(w, dt); continue; } if (w.Ex != null && Homing(w, dt)) { } else if (!w.Stays) { if (Idles(w, dt)) continue; Stroll(w, dt); } else if (!Errand(w, dt)) w.Speed = 0; w.B.Show(w.X, w.Y, feel.Ground(w.X, w.Y), w.Face, w.Speed, w.Who == Lou ? 0 : dt);   // (he doesn't breathe)
+
         }
     }
     void Push(ref double x, ref double y, double r, bool all)
@@ -169,7 +170,7 @@ public partial class Main : Node3D
     /// what he does this frame, and where he sees it from. For whichever of them is playing (Halves.cs)
     void HisTurn(double dt)
     {
-        if (ride != null) AlongWith(dt); else if (car != null) { if (first) Wheel(dt); else { CamFrom(); Chase(dt); RoundCar(dt); CamTo(dt); } } else if (Nicked(dt) || Floored(dt)) Behind(dt); else if (Jack(dt)) { if (first) JackEyes(dt); else { CamFrom(); Behind(dt); CamTo(dt); } } else if (RoomHold(dt) || PlayCam(dt)) { } else if (Afloat(dt)) AtTheNet(dt); else if (Boking(dt)) { if (first) Eyes(dt); else Behind(dt); } else { OnFoot(dt); if (first) Eyes(dt); else Behind(dt); Scope(dt); Hands(dt); handsN = Engine.GetProcessFrames(); }
+        if (ride != null) AlongWith(dt); else if (car != null) { if (first) Wheel(dt); else { CamFrom(); Chase(dt); RoundCar(dt); CamTo(dt); } } else if (Nicked(dt) || Floored(dt)) Behind(dt); else if (Jack(dt)) { if (first) JackEyes(dt); else { CamFrom(); Behind(dt); CamTo(dt); } } else if (RoomHold(dt) || PlayCam(dt)) { } else if (Afloat(dt)) AtTheNet(dt); else if (Boking(dt) || Smothers(dt)) { if (first) Eyes(dt); else Behind(dt); } else { OnFoot(dt); if (first) Eyes(dt); else Behind(dt); Scope(dt); Hands(dt); handsN = Engine.GetProcessFrames(); }
     }
     void HisRest(double dt) { if (car != null) CarGun(dt); Quake(); if (life < 100 && t - hurtT > 7 && meRag == null && liftT < 0) life = Math.Min(100, life + dt * 6); Sway(dt); Pound(dt); if (handsN == Engine.GetProcessFrames()) SeenHands(dt); else if (seenCar != Engine.GetProcessFrames()) SeenHide(); }
     public override void _Process(double raw)

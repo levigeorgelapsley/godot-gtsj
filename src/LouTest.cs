@@ -1,0 +1,31 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+
+/// --lou (with --headless --fixed-fps 60): Loucifer, what he does and what can't be done to him. The job itself is --jobs=kindness
+/// --lou=face, full or shadow (with --shot): how he looks
+public partial class Main
+{
+    IEnumerator<double> louRun; double louWait; int louBad; void LouIs(string what, bool ok) { GD.Print($"  {what}: {(ok ? "yes" : "NO")}"); if (!ok) louBad++; }
+    void LouTest(double dt) { if (!ready || t < .6) return; if (args["lou"] is "face" or "full" or "shadow") return; Forgiven(null); louRun ??= LouPlay(); if ((louWait -= dt) > 0) return; if (!louRun.MoveNext()) { GD.Print(louBad == 0 ? "lou: all as it should be" : $"lou: {louBad} WRONG"); GetTree().Quit(); louWait = 1e9; return; } louWait = louRun.Current; }
+    void LouLook()
+    {
+        var g = givers[Lou]; string how = args["lou"]; double a = g.StayFace; if (t < 1) { px = g.StayX + Math.Cos(a) * 34; py = g.StayY + Math.Sin(a) * 34; yaw = pface = a + Math.PI; talk.Clear(); } var w = LouNow(); if (w == null) return; w.Face = a; var f = new Vector3((float)Math.Cos(a), 0, (float)Math.Sin(a)); var r = new Vector3(-f.Z, 0, f.X); var head = w.B.Root.Position + w.B.Take()[Rag.Head] * new Vector3(0, 1.63f, 0);
+        var (from, at, fov) = how == "face" ? (head + f * 11 + r * 2.5f, head, 32f) : how == "full" ? (head + f * 46 + r * 8 + Vector3.Down * 9, head + Vector3.Down * 13, 42f) : (head + f * 34 + r * 20 + Vector3.Up * 46, head + Vector3.Down * 25, 52f); cam.LookAtFromPosition(from / U, at / U, Vector3.Up); cam.Fov = fov; me.Root.Visible = how != "face" && how != "full";
+    }
+    IEnumerator<double> LouPlay()
+    {
+        var g = givers[Lou]; done["pension"] = 1; hour = 13; LouIs("he's made, and he's the only one of him", people.Named(Lou) >= people.Kinds && g.B.Kind == people.Named(Lou)); LouIs($"he's across from the cathedral ({g.StayX:0},{g.StayY:0})", Far(g.StayX, g.StayY, -141378, -8919) < 900 && !feel.Inside(g.StayX, g.StayY, 4) && !feel.Wet(g.StayX, g.StayY, 0));
+        void Before(double off, double turn = 0) { double a = g.StayFace + turn; px = g.StayX + Math.Cos(a) * off; py = g.StayY + Math.Sin(a) * off; pvx = pvy = 0; yaw = pface = a + Math.PI; cinit = false; }
+        Before(34); yield return 2; LouIs($"he can be talked to (\"{offerNow}\")", offerNow == "Talk to Loucifer"); LouIs($"the street is quiet by him ({louQuiet:0.00})", louQuiet < .3); LouIs("his shadow has horns", louHorns.Visible && louHorns.CastShadow == GeometryInstance3D.ShadowCastingSetting.ShadowsOnly); LouIs("no light in his eyes by day", !louEyes[0].Visible);
+        { var was = (Transform3D[])g.B.Take().Clone(); yield return 1.5; var now = g.B.Take(); float most = 0; for (int i = 0; i < 20; i++) most = Math.Max(most, (now[i].Origin - was[i].Origin).Length()); LouIs($"he doesn't stir ({most:0.000})", most < .02f); }
+        // round behind him, looking at him, and he's as he was; then looking away
+        { yaw += .0; double f0 = g.Face; Before(40, 1.4); yaw = pface + Math.PI; yield return .8; yaw = pface + Math.PI; cinit = false; yield return .2; double off = Math.Abs(CarSim.WrapA(Math.Atan2(py - g.Y, px - g.X) - g.Face)); LouIs($"look away and back, and he's facing ye (turned {Math.Abs(CarSim.WrapA(g.Face - f0)):0.0}, out by {off:0.00})", off < .25); }
+        { float l = (float)g.Life; double x = g.X, y = g.Y; Torch(g, 4, true); Fright(px, py, 950, 1); Startle(g, px, py, "gun", 25, 200); Harm(g, 400, Vector3.Right, 200, new(), 0, true); yield return 1; LouIs("nothing hurts him, and nothing frightens him", g.Lit <= 0 && g.Mood == Mood.Calm && g.Rag == null && g.Act == Act.None && Far(g.X, g.Y, x, y) < 2); }
+        { Before(300); GetIn(mine); SetCar(mine, px, py, Math.Atan2(g.Y - py, g.X - px)); int n = louSeen; bool hit = false, gone = false; double cx = Math.Cos(mine.Sim.Angle), cy = Math.Sin(mine.Sim.Angle); for (int i = 0; i < 90 && !gone; i++) { mine.Sim.Vx = cx * 330; mine.Sim.Vy = cy * 330; mine.Sim.Speed = 330; hit |= g.Rag != null; gone = !g.B.Root.Visible; yield return .016; } LouIs("drive at him and he isn't there", gone && !hit && louSeen > n); mine.Sim.Speed = mine.Sim.Vx = mine.Sim.Vy = 0; yield return .2; InOut(); Before(900); yield return 8; LouIs("and he's back after", g.B.Root.Visible && Far(g.X, g.Y, g.StayX, g.StayY) < 3 && !louAway); }
+        hour = 23; Before(34); yield return 1.5; LouIs("there is after dark", louEyes[0].Visible && Far(louEyes[0].Position.X, louEyes[0].Position.Z, g.X, g.Y) < 6);
+        // after it's done
+        done["kindness"] = 1; LouIs("he's nothing more to ask", Has(Lou) == null); var p = JobPlace("shop"); px = p.x; py = p.y; cinit = false; louNextT = 1; double wait = 0; while (!louAway && wait < 60) { yield return .5; wait += .5; yaw += .15; } LouIs($"he's seen down the road, in St Johnston ({Far(g.X, g.Y, px, py):0} off, after {wait:0} s)", louAway && g.B.Root.Visible && Far(g.X, g.Y, px, py) is > 200 and < 720);
+        if (louAway) { var (x, y) = (g.X, g.Y); px = x + 100; py = y; cinit = false; yield return .3; LouIs("and gone when he's gone to", !louAway && !g.B.Root.Visible); } hour = 13; yield return 5; px = givers["nuala"].StayX; LouIs("back by the cathedral", Far(g.StayX, g.StayY, -141120, -8700) < 900);
+    }
+}
