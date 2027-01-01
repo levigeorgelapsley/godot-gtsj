@@ -219,6 +219,14 @@ Known: `--jack` passes where it starts (Carrigans road), but started in some oth
 - At each end a stretch of the road's edge has no railing, where other roads come in beside it. It was so before.
 - The stairs at the Waterside aren't made.
 
+## Parked cars, and calling his own
+`src/Kerbs.cs`, 1 January 2027 (Levi's ask).
+- **Parked cars.** Eight at most within reach of him (`ParkMost`), in at the kerb beside houses, never put down or taken away in sight. F lifts one; three in ten have an alarm, which the guards may hear. One he has lifted and left goes back to being parked somewhere else once he's well away.
+- **Calling the car.** C, or the left stick pressed in. A cousin of Eugene's drives it round by the road from out of sight, pulls in, gets out and walks off: 14 to 30 seconds. He won't with the guards after Dezzie, on a job, indoors, in the water, or with drums in it. If he gets stuck he starts again from nearer, and failing that it's left at the kerb round the corner. Either player can send for it.
+- There are no parked cars in the tests but `--parked`, or with `--parked=on` beside another. Somebody who has joined a game online doesn't see them.
+
+**Tests:** `--parked`, and `--parked --send` (sent for in six towns). `--jobs=1/2 2/2 --chase --halves --purse --travel --brawl --jack` were run with `--parked=on` too. No dearer that could be measured (Letterkenny 11.4 ms with, 11.3 without). **Not checked:** played by hand, online.
+
 ## Letterkenny
 
 **Four jobs** (30 December 2026, `src/JobList.cs`), by themselves: the bigger story is Levi's to say. TWELFTH TIME LUCKY (Goretti, after LAST ORDERS: he sits her grown son's driving test, under 60 and no bumps), THE CARRY-OUT (Caolan), THE GOOD OIL (Sadie), THE LATE JOE (Malachy, after the oil). The three lads in THE CARRY-OUT are teenagers: Levi said there can be, in that one, and the rule is as it was everywhere else. Nothing can hurt them (`Young`, `src/JobFolk.cs`; `--jobs=save` checks it). **Tests:** `--jobs=drivingtest,carryout,goodoil,latejoe`, and with `--real`. **Not checked:** played by hand; whether the driving test is too hard or too easy for a person.
