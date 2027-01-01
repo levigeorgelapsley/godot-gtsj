@@ -15,7 +15,7 @@ public partial class Main
         // the corners still to go round, where that way was meant to end, when he looks again, how old the way is
         internal readonly List<(double x, double y)> By = new(); internal int At; internal double Gx = 1e9, Gy, Look, Age;
     }
-    partial class Walker { public readonly Foot Legs = new(); public double Gx, Gy, Best, Since; public int Lost, Ga = -1, Gb = -1, Gs; }
+    partial class Walker { public readonly Foot Legs = new(); public double Gx, Gy, Best, Since, StX, StY, StT; public int Lost, Ga = -1, Gb = -1, Gs; }
 
     const double Cell = 7; const int Grid = 151; readonly byte[] land = new byte[Grid * Grid]; readonly int[] came = new int[Grid * Grid]; readonly float[] cost = new float[Grid * Grid]; readonly PriorityQueue<int, float> open = new(); readonly List<int> back = new(); int gridI, gridJ; double gridX, gridY; bool gridKerb; int searches; double searchT = -1, searchAll, searchMost; int searchN, searchLong;
 
@@ -113,10 +113,13 @@ public partial class Main
     }
     // he's run off somewhere: it's from here that he goes on
     void Settle(Walker w) { int b = -1; double bd = 1e18; for (int a = -1; a <= 1; a++) for (int c = -1; c <= 1; c++) foreach (int i in traffic.By.At(w.X + a * 1000, w.Y + c * 1000)) { var n = traffic.ND[i]; double d = (n.X - w.X) * (n.X - w.X) + (n.Y - w.Y) * (n.Y - w.Y); if (d < bd && n.To.Length > 0 && n.Code <= 2 && traffic.SameLevel(i, w.X, w.Y, w.Lev.Z)) { bd = d; b = i; } } w.Ga = -1; if (b < 0) return; var q = traffic.ND[b]; w.To = b; w.A = q.To[rnd.Next(q.To.Length)]; var m = traffic.ND[w.A]; w.Side = (w.X - q.X) * (q.Y - m.Y) - (w.Y - q.Y) * (q.X - m.X) > 0 ? 1 : -1; }
+    /// standing where a car has stopped for him (at Old Town bridge, where there's no footpath, one had a rest at the very edge and held up the whole road): he goes on, and if nobody sees him he's somebody else, somewhere else
+    bool HoldsUp(Walker w) { bool By(Traffic.Driver d) => d != null && d.Person && Math.Abs(d.C.Sim.Speed) < 14 && Math.Abs(d.Who.x - w.X) < 12 && Math.Abs(d.Who.y - w.Y) < 12; if (By(autoD)) return true; foreach (var d in drivers) if (By(d)) return true; return false; }
+    bool Rooted(Walker w, double dt) { if (Far(w.X, w.Y, w.StX, w.StY) > 20) { w.StX = w.X; w.StY = w.Y; w.StT = 0; return false; } if ((w.StT += dt) < 3 || !HoldsUp(w)) return false; w.StT = 0; w.Wait = 0; if (!Seen(w.X, w.Y)) { w.X = 1e7; return true; } (w.A, w.To) = (w.To, w.A); w.Ga = -1; w.Climbs = t + 10; w.Legs.Look = 0; return false; }
     /// one frame of somebody out for a walk
     void Stroll(Walker w, double dt)
     {
-        if (Over(ref w.Over, ref w.X, ref w.Y, w.B, dt)) return; double speed = 0; if (w.Wait > 0) w.Wait -= dt; else
+        if (Over(ref w.Over, ref w.X, ref w.Y, w.B, dt)) return; if (Rooted(w, dt)) return; double speed = 0; if (w.Wait > 0) w.Wait -= dt; else
         {
             if (w.Ga == -2) Settle(w);
             var (tx, ty) = Aim(w); double dx = tx - w.X, dy = ty - w.Y, d = Math.Sqrt(dx * dx + dy * dy); if (w.Legs.Lost && t > w.Climbs + 6) { w.Climbs = t + 10; w.Legs.Look = 0; w.Since = 0; } w.Legs.Kerb = t > w.Climbs; /* (no way round it: he goes over, then) */ if (d < w.Best - 6) { if (!w.Legs.Lost) w.Lost = 0; w.Best = d; w.Since = 0; } else w.Since += dt;
