@@ -11,7 +11,7 @@ What's already built isn't here: that's in [STATUS.md](STATUS.md). Take a thing 
 3. ~~The south side of Letterkenny~~ (done: STATUS.md, "Letterkenny")
 4. ~~Loucifer, and the pillow~~ (done: STATUS.md, "Letterkenny")
 5. ~~Sergeant Blitman~~ (done: the same)
-6. **Then v0.7.2.** Once all of that is in `main` and tested, build the .exe and publish it (Levi, 1 January 2027).
+6. ~~Then v0.7.2~~ (out, 1 January 2027)
 
 ## Wanted
 Fast travel, sinking cars, the chavs, Dermie's, playing online and split screen (stage 1) are in `main` since 31 December 2026.
