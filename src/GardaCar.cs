@@ -141,7 +141,7 @@ public partial class Main
     Pedals GardaDrive(Car it, double dt)
     {
         if (palSus && pal != null && !noKeys && CopOf(it) != null) { PalSwap(); try { return GardaDrive(it, dt); } finally { PalSwap(); } }
-        using var lev = Feel.From(it.Sim.High); var q = CopOf(it); if (q == null && JobOf(it) is { } jq) return JobDrive(jq, dt); if (q == null || q.Do == Beat.Taken) return Loose(it); if (q.Do is Beat.Off or Beat.Block) return default; if (q.In == 0 && it.SeatOf(0) is { Dead: true }) return Loose(it); if (q.In == 0) { q.Want = 0; return Whoa(it.Sim); } if (q.Do == Beat.Line) return AtLine(q, dt); if (q.Do is Beat.Patrol or Beat.Leave) { q.Want = 0; return traffic.Drive(q.D, dt, sims, bodies); } return After(q, dt);
+        using var lev = Feel.From(it.Sim.High); var q = CopOf(it); if (q == null && it == mine && fetch != null) return FetchDrive(dt); if (q == null && JobOf(it) is { } jq) return JobDrive(jq, dt); if (q == null || q.Do == Beat.Taken) return Loose(it); if (q.Do is Beat.Off or Beat.Block) return default; if (q.In == 0 && it.SeatOf(0) is { Dead: true }) return Loose(it); if (q.In == 0) { q.Want = 0; return Whoa(it.Sim); } if (q.Do == Beat.Line) return AtLine(q, dt); if (q.Do is Beat.Patrol or Beat.Leave) { q.Want = 0; return traffic.Drive(q.D, dt, sims, bodies); } return After(q, dt);
     }
     static Pedals Whoa(CarSim c) => new() { Down = c.Speed > 12, Up = c.Speed < -12, UpAmt = 1, DownAmt = 1, Hand = Math.Abs(c.Speed) < 60 };
     static Pedals To(CarSim c, double steer, double v, double slack) => new() { Up = c.Speed < v, UpAmt = 1, Down = c.Speed > v + slack, DownAmt = 1, Steer = Math.Clamp(steer, -1, 1) };
