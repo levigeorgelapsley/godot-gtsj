@@ -18,7 +18,7 @@ public partial class Main
     }
     /// dead, and patched up again
     void Hospital() { int n = Math.Min(money, Math.Clamp(money / 10, 15, 400)); if (dyingInJob || n <= 0) { Say("Patched up, and thrown back out on the road"); return; } Earn(-n); Say($"Patched up, and thrown back out on the road. The hospital wanted €{n}"); }
-    void GunsBack(List<(string words, int price, Action pick)> l) { foreach (var (id, rounds) in held.ToArray()) { int i = GunNo(id); if (i < 0) continue; int cost = Math.Max(10, arms[i].Price * 4 / 10); l.Add(Buy($"Yer own {arms[i].Name.ToLowerInvariant().Replace("the ", "")}, out o' the evidence room", cost, () => { held.RemoveAll(h => h.id == id); GiveGun(id, rounds); Chat(barman, "Sign here. Not yer real name", 3); }, "garda")); } }
+    void GunsBack(List<(string words, int price, Action pick)> l) { foreach (var (id, rounds) in held.ToArray()) { int i = GunNo(id); if (i < 0) continue; int cost = Math.Max(10, arms[i].Price * 4 / 10); l.Add(Buy($"Yer own {arms[i].Name.ToLowerInvariant().Replace("the ", "")}, out o' the evidence room", cost, () => { held.RemoveAll(h => h.id == id); GiveGun(id, rounds); Chat(barman, AtBlitmans ? "Sign here. Yer REAL name, Dezzie" : "Sign here. Not yer real name", 3); }, "garda")); } }
     /// one till is a lark. Two in the one day, and they're waiting on him
     void TillDone() { if (tillsDay != days) { tillsDay = days; tillsN = 0; } if (++tillsN > 1) Crime(px, py, 1); }
 
